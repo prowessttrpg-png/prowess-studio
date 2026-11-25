@@ -1,0 +1,396 @@
+{
+  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238) is fully reviewed: every entry is carried by a Skill benefit or granted Action, with manual resolution marked where the app does not apply it. The other Skills' rank benefits, Skill Actions and Counter Actions are not yet populated, so they are PARTIAL. Sections not listed here are unreviewed. Read by scripts/content/rules-wo2-entries.mjs.",
+  "batch": "B2",
+  "skills": [
+    {
+      "record": "skill.arcana",
+      "header": null,
+      "span": [
+        "s187",
+        "s200"
+      ],
+      "note": "no Skill heading of its own; rank sections follow the chapter introduction"
+    },
+    {
+      "record": "skill.animal_handling",
+      "header": "s201",
+      "span": [
+        "s201",
+        "s222"
+      ]
+    },
+    {
+      "record": "skill.athletics",
+      "header": "s223",
+      "span": [
+        "s223",
+        "s238"
+      ]
+    },
+    {
+      "record": "skill.awareness",
+      "header": "s239",
+      "span": [
+        "s239",
+        "s262"
+      ]
+    },
+    {
+      "record": "skill.burglary",
+      "header": "s263",
+      "span": [
+        "s263",
+        "s298"
+      ]
+    },
+    {
+      "record": "skill.crafting",
+      "header": "s299",
+      "span": [
+        "s299",
+        "s305"
+      ]
+    },
+    {
+      "record": "skill.influence",
+      "header": null,
+      "span": [
+        "s306",
+        "s319"
+      ],
+      "note": "no Skill heading of its own"
+    },
+    {
+      "record": "skill.insight",
+      "header": "s320",
+      "span": [
+        "s320",
+        "s335"
+      ]
+    },
+    {
+      "record": "skill.lore",
+      "header": "s336",
+      "span": [
+        "s336",
+        "s352"
+      ]
+    },
+    {
+      "record": "skill.martial",
+      "header": "s353",
+      "span": [
+        "s353",
+        "s373"
+      ]
+    },
+    {
+      "record": "skill.medicine",
+      "header": "s374",
+      "span": [
+        "s374",
+        "s386"
+      ]
+    },
+    {
+      "record": "skill.pilot",
+      "header": "s387",
+      "span": [
+        "s387",
+        "s402"
+      ]
+    },
+    {
+      "record": "skill.survival",
+      "header": "s403",
+      "span": [
+        "s403",
+        "s420"
+      ]
+    },
+    {
+      "record": "skill.engineering",
+      "header": null,
+      "span": null,
+      "note": "a Skill by ruling M5-SC-030; the packet has no Engineering section, so it has no rank benefits to populate"
+    },
+    {
+      "record": "skill.stealth",
+      "header": null,
+      "span": null,
+      "note": "a Skill by ruling M5-SC-030; the packet has no Stealth section, so it has no rank benefits to populate"
+    }
+  ],
+  "sections": {
+    "s177": {
+      "status": "REFERENCE_ONLY",
+      "note": "chapter introduction"
+    },
+    "s178": {
+      "status": "DUPLICATE",
+      "of": "s29",
+      "records": [
+        "core.skill_rank.bonuses"
+      ]
+    },
+    "s179": {
+      "status": "DUPLICATE",
+      "of": "s37",
+      "records": [
+        "core.resolution.skill_check"
+      ],
+      "entries": {
+        "b4-b5": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s180": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.skill_check"
+      ],
+      "note": "the Stat follows the approach (CHOSEN_STAT)"
+    },
+    "s183": {
+      "status": "DUPLICATE",
+      "of": "s31",
+      "records": [
+        "core.resolution.skill_automatic_success"
+      ],
+      "entries": {
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s184": {
+      "status": "DUPLICATE",
+      "of": "s37",
+      "records": [
+        "core.resolution.skill_check"
+      ]
+    },
+    "s185": {
+      "status": "POPULATED",
+      "records": [
+        "skill.arcana",
+        "skill.animal_handling",
+        "skill.athletics",
+        "skill.awareness",
+        "skill.burglary",
+        "skill.crafting",
+        "skill.engineering",
+        "skill.influence",
+        "skill.insight",
+        "skill.lore",
+        "skill.martial",
+        "skill.medicine",
+        "skill.pilot",
+        "skill.survival"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s186": {
+      "status": "POPULATED",
+      "records": [
+        "character.advancement_rule",
+        "core.rank_ladder.skill"
+      ],
+      "entries": {
+        "b4-b7": {
+          "status": "REFERENCE_ONLY",
+          "note": "what higher ranks may grant (each benefit is its own entry)"
+        }
+      }
+    },
+    "s201": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.animal_handling)"
+    },
+    "s223": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.athletics)"
+    },
+    "s225": {
+      "status": "MANUAL",
+      "records": [
+        "benefit.athletics.trained"
+      ],
+      "note": "chosen +1 save (STR / CON / AGI) — written; no structured chosen save bonus yet"
+    },
+    "s226": {
+      "status": "MANUAL",
+      "records": [
+        "benefit.athletics.trained"
+      ],
+      "note": "+5 HP, +5 ft Base Movement, +1 Initiative, Throw Distance +5 ft per STR — written; Skill benefits cannot add to derived statistics yet, and the base Throw Distance is not stated (Q-06)"
+    },
+    "s228": {
+      "status": "DUPLICATE",
+      "of": "s44",
+      "records": [
+        "action.sprint",
+        "benefit.athletics.trained"
+      ],
+      "note": "the core Sprint Action, granted again by Trained Athletics"
+    },
+    "s229": {
+      "status": "MANUAL",
+      "records": [
+        "action.athletics.leap",
+        "benefit.athletics.trained"
+      ],
+      "note": "2 AP applied by the app; distances resolved at the table",
+      "entries": {
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s231": {
+      "status": "MANUAL",
+      "records": [
+        "benefit.athletics.expert"
+      ]
+    },
+    "s232": {
+      "status": "MANUAL",
+      "records": [
+        "benefit.athletics.expert"
+      ],
+      "note": "Expert additions and stated totals — written"
+    },
+    "s234": {
+      "status": "MANUAL",
+      "records": [
+        "action.athletics.air_step",
+        "benefit.athletics.expert"
+      ],
+      "entries": {
+        "b1": {
+          "status": "MANUAL",
+          "records": [
+            "action.athletics.leap",
+            "benefit.athletics.expert"
+          ],
+          "note": "Leap Expert upgrade"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s235": {
+      "status": "MANUAL",
+      "records": [
+        "benefit.athletics.expert"
+      ],
+      "note": "Surface Walk (1 AP and 3 MP per Round upkeep) — written"
+    },
+    "s236": {
+      "status": "MANUAL",
+      "records": [
+        "action.athletics.athletic_escape",
+        "benefit.athletics.expert"
+      ],
+      "note": "Counter Action cost applied; the escape resolved at the table"
+    },
+    "s237": {
+      "status": "MANUAL",
+      "records": [
+        "action.athletics.save_conversion",
+        "benefit.athletics.expert"
+      ],
+      "note": "Counter Action cost applied; the replacement save rolled at the table"
+    },
+    "s238": {
+      "status": "MANUAL",
+      "records": [
+        "benefit.athletics.expert"
+      ],
+      "note": "passives — written"
+    },
+    "s239": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.awareness)"
+    },
+    "s240": {
+      "status": "RULED",
+      "ruling": "M5-SC-002",
+      "records": [
+        "core.resolution.skill_check"
+      ],
+      "note": "\"Player Dice\" is the Character Die; the Awareness Check is a Skill Check"
+    },
+    "s241": {
+      "status": "PENDING",
+      "note": "Awareness Range = 15 ft × PER + rank bonus (+5 / +10 / +15 ft): no calculated value yet"
+    },
+    "s263": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.burglary)"
+    },
+    "s264": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses"
+    },
+    "s265": {
+      "status": "RULED",
+      "ruling": "M5-SC-002",
+      "records": [
+        "core.resolution.skill_check"
+      ],
+      "entries": {
+        "b2-b6": {
+          "status": "REFERENCE_ONLY",
+          "note": "common Stats by approach"
+        }
+      }
+    },
+    "s266": {
+      "status": "DUPLICATE",
+      "of": "s31",
+      "records": [
+        "core.resolution.skill_automatic_success"
+      ],
+      "entries": {
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s299": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.crafting)"
+    },
+    "s320": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.insight)"
+    },
+    "s336": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.lore)"
+    },
+    "s353": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill quote and scope (identity: skill.martial)"
+    },
+    "s374": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill scope (identity: skill.medicine)"
+    },
+    "s387": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill scope and design principles (identity: skill.pilot)"
+    },
+    "s403": {
+      "status": "REFERENCE_ONLY",
+      "note": "Skill scope (identity: skill.survival)"
+    }
+  }
+}

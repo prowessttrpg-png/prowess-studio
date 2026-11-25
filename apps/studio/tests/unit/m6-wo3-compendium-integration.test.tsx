@@ -42,7 +42,8 @@ function Editor({ kind, onChange }: { kind: string; onChange: (c: DefinitionCand
 
 describe("M6-WO3 catalog and descriptors (§10, §50)", () => {
   it("the catalog lists ANCESTRY v1, SKILL v1 and CHARACTER_CREATION_RULE v1 (CHARACTER family)", () => {
-    expect(kindRow("ANCESTRY").supportedSchemaVersions).toEqual([1]);
+    // RULES-WO2 adds ANCESTRY version 2 (Armor grants); version 1 is unchanged (rules-wo2-descriptors.test.ts).
+    expect(kindRow("ANCESTRY").supportedSchemaVersions).toEqual([1, 2]);
     expect(kindRow("SKILL").supportedSchemaVersions).toEqual([1]);
     expect(kindRow("CHARACTER_CREATION_RULE")).toMatchObject({ systemFamily: "CHARACTER", supportedSchemaVersions: [1] });
     expect(CATALOG.vocabularies.ancestryStatGrantKinds).toEqual(["FIXED", "CHOOSE_DISTINCT"]);
@@ -54,6 +55,12 @@ describe("M6-WO3 catalog and descriptors (§10, §50)", () => {
       const row = kindRow(k);
       expect(descriptorFor(row, 1)).toBe(CHARACTER_KIND_DESCRIPTORS[k]);
       expect(presentationDescriptorFor(row, 1)).toBe(CHARACTER_KIND_DESCRIPTORS[k]);
+      if (k === "ANCESTRY") {
+        // RULES-WO2: version 2 has its own editor and presentation (version 1's fields plus Armor grants).
+        expect(descriptorFor(row, 2).fields.map((f) => f.key)).toContain("armorGrants");
+        expect(presentationDescriptorFor(row, 2)).toBe(descriptorFor(row, 2));
+        continue;
+      }
       expect(descriptorFor(row, 2)).toBe(GENERIC_DESCRIPTOR);
       expect(presentationDescriptorFor(row, 2)).toBeNull();
     }

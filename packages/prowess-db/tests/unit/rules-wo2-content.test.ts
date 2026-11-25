@@ -15,6 +15,9 @@ type Def = { canonicalKey: string; definitionKind: string; schemaVersion: number
 const B1 = (read("content/core-playtest/b1-characters.json").definitions as Def[]);
 const CANDIDATE = read("content/core-playtest/candidate.json") as { sources: Array<{ module?: string; curated?: string }>; exclude: Record<string, string> };
 const byKey = (k: string) => B1.find((d) => d.canonicalKey === k)!;
+const ATHLETICS = (read("content/core-playtest/b2-skill-athletics.json").definitions as Def[]);
+const RUNTIME = (read("packages/prowess-game/src/content/core-playtest-v0.1/runtime-resources.json").definitions as Def[]);
+const ALL = [...B1, ...ATHLETICS, ...RUNTIME];
 
 /** Resolves {"$ref": key} to a well-formed exact reference (ids derived from the key) so the M5 reader can check it. */
 const fakeId = (key: string, salt: number) => {
@@ -27,7 +30,7 @@ const resolve = (v: unknown): unknown => {
   if (v !== null && typeof v === "object") {
     const r = v as Record<string, unknown>;
     if (Object.keys(r).length === 1 && typeof r.$ref === "string") {
-      const target = B1.find((d) => d.canonicalKey === r.$ref)!;
+      const target = ALL.find((d) => d.canonicalKey === r.$ref)!;
       const kind = PROWESS_DEFINITION_KINDS[target.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
       return { entityId: fakeId(r.$ref, 1), entityVersionId: fakeId(r.$ref, 2), canonicalKey: r.$ref, definitionKind: target.definitionKind, systemFamily: kind.family };
     }
@@ -66,6 +69,19 @@ describe("RULES-WO2 B1 — curated character content", () => {
     expect(fixed("ancestry.dwarf")).toEqual({ CON: 1, RES: 1, STR: 1 });
   });
 
+  it("Stone Build (s176): the Dwarf carries a structured +2 Armor grant (ANCESTRY version 2); Human and Elf grant no Armor", () => {
+    expect(byKey("ancestry.dwarf").schemaVersion).toBe(2);
+    expect(byKey("ancestry.dwarf").payload.armorGrants).toEqual([{ grantKey: "stone_build", amount: 2 }]);
+    for (const k of ["ancestry.human", "ancestry.elf"]) expect(byKey(k).payload.armorGrants ?? []).toEqual([]);
+  });
+
+  it("once-per-Mission racial features keep their effect and limit in the text and say they are resolved manually (s167, s170, s173)", () => {
+    const text = (k: string) => (B1.find((d) => d.canonicalKey === k) as unknown as { rulesText: string }).rulesText;
+    expect(text("ancestry.human")).toMatch(/Lucky Creature — once per Mission: you may reroll a failed roll by spending your Counter Action\. Manual resolution/);
+    expect(text("ancestry.elf")).toMatch(/Studious Observer — once per Mission: when you fail an Awareness Check or a Perception Saving Throw, you may spend your Counter Action to reroll the result\. Manual resolution/);
+    expect(text("ancestry.dwarf")).toMatch(/Stone Build: gain \+2 Armor\. \(Applied/);
+  });
+
   it("Racial Skills: every Race grants exactly 2 Trained Skills (s96) with the stated options (s170, s173, s176)", () => {
     const grants = (k: string) => (byKey(k).payload.skillGrants as Array<{ selectionKind: string; count: number; rankKey: string; options: Array<{ $ref: string }> }>);
     for (const k of ["ancestry.human", "ancestry.elf", "ancestry.dwarf"]) {
@@ -101,17 +117,18 @@ describe("RULES-WO2 B1 — curated character content", () => {
 
 describe("RULES-WO2 B1 — shipped foundations verified against the source", () => {
   const core = (read("packages/prowess-game/src/content/core-playtest-v0.1/core-resolution.json").definitions as Def[]);
-  const get = (k: string) => core.find((d) => d.canonicalKey === k)!.payload as Record<string, any>;
+  type Payload = { minimum: number; maximum: number; formula: { expression: string }; progression: Array<{ levelMinimum: number; levelMaximum: number; dieKey: string }>; entries: Array<{ rankKey: string; bonus: number; attemptAllowed: boolean }> };
+  const get = (k: string) => core.find((d) => d.canonicalKey === k)!.payload as unknown as Payload;
   const formula = (k: string) => get(k).formula.expression as string;
 
   it("six Stats, each from 1 with no score above 10 (s97)", () => {
     for (const s of ["str", "agi", "con", "per", "res", "pro"]) expect([get(`core.stat.${s}`).minimum, get(`core.stat.${s}`).maximum]).toEqual([1, 10]);
   });
   it("Character Die by Level (s159): d4 1–2, d6 3–4, d8 5–6, d10 7–8, d12 9–10", () => {
-    expect(get("core.character_die.progression").progression.map((p: any) => [p.levelMinimum, p.levelMaximum, p.dieKey])).toEqual([[1, 2, "D4"], [3, 4, "D6"], [5, 6, "D8"], [7, 8, "D10"], [9, 10, "D12"]]);
+    expect(get("core.character_die.progression").progression.map((p) => [p.levelMinimum, p.levelMaximum, p.dieKey])).toEqual([[1, 2, "D4"], [3, 4, "D6"], [5, 6, "D8"], [7, 8, "D10"], [9, 10, "D12"]]);
   });
   it("Skill ranks (s178): Untrained —, Trained +2, Expert +4, Master +6; untrained attempts are not free", () => {
-    expect(get("core.skill_rank.bonuses").entries.map((e: any) => [e.rankKey, e.bonus, e.attemptAllowed])).toEqual([["UNTRAINED", 0, false], ["TRAINED", 2, true], ["EXPERT", 4, true], ["MASTER", 6, true]]);
+    expect(get("core.skill_rank.bonuses").entries.map((e) => [e.rankKey, e.bonus, e.attemptAllowed])).toEqual([["UNTRAINED", 0, false], ["TRAINED", 2, true], ["EXPERT", 4, true], ["MASTER", 6, true]]);
   });
   it("core statistics (s102–s111): HP, MP, Base Range, Mana Efficiency, Signature slots, Armor from STR, AP, Counter Actions", () => {
     expect(formula("core.derived.maximum_hp")).toBe("base_hp + con");
@@ -123,5 +140,96 @@ describe("RULES-WO2 B1 — shipped foundations verified against the source", () 
     expect(formula("core.derived.ap_agility_bonus")).toBe("floor(agi / 3)");
     expect(formula("core.derived.base_ap_capacity")).toBe("3 + agility_bonus");
     expect(formula("core.derived.counter_action_capacity")).toBe("1");
+  });
+});
+
+describe("RULES-WO2 B2 — Athletics (s224–s238)", () => {
+  const def = (k: string) => ATHLETICS.find((d) => d.canonicalKey === k)!;
+  const text = (k: string) => (def(k) as unknown as { rulesText: string }).rulesText;
+  it("every Athletics Definition is accepted by the real M5 reader", () => {
+    for (const d of ATHLETICS) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolve(d.payload) } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+    }
+  });
+  it("Skill Actions and Counter Actions carry the stated costs: Leap 2 AP, Air Step 2 AP (s229, s234); Athletic Escape and Save Conversion 1 Counter Action (s236, s237)", () => {
+    const cost = (k: string) => def(k).payload as { timing: string; actionPointCost: { model: string; amount?: number }; otherCosts: Array<{ costKey: string; amount: number }> };
+    expect([cost("action.athletics.leap").timing, cost("action.athletics.leap").actionPointCost]).toEqual(["OWN_TURN", { model: "FIXED", amount: 2 }]);
+    expect([cost("action.athletics.air_step").timing, cost("action.athletics.air_step").actionPointCost]).toEqual(["OWN_TURN", { model: "FIXED", amount: 2 }]);
+    for (const k of ["action.athletics.athletic_escape", "action.athletics.save_conversion"]) expect([cost(k).timing, cost(k).actionPointCost.model, cost(k).otherCosts], k).toEqual(["OUTSIDE_OWN_TURN", "NONE", [{ costKey: "COUNTER_ACTION", policy: "COUNTER_ACTION_COST", amount: 1 }]]);
+  });
+  it("Trained grants Sprint and Leap; Expert grants Air Step, Athletic Escape and Save Conversion — and no numeric contribution is invented", () => {
+    const benefit = (k: string) => def(k).payload as { minimumRankKey: string; contributions: unknown[]; grantedActions: Array<{ $ref: string }>; skill: { $ref: string } };
+    expect([benefit("benefit.athletics.trained").minimumRankKey, benefit("benefit.athletics.trained").grantedActions.map((a) => a.$ref)]).toEqual(["TRAINED", ["action.sprint", "action.athletics.leap"]]);
+    expect([benefit("benefit.athletics.expert").minimumRankKey, benefit("benefit.athletics.expert").grantedActions.map((a) => a.$ref)]).toEqual(["EXPERT", ["action.athletics.air_step", "action.athletics.athletic_escape", "action.athletics.save_conversion"]]);
+    for (const k of ["benefit.athletics.trained", "benefit.athletics.expert"]) {
+      expect(benefit(k).skill.$ref).toBe("skill.athletics");
+      expect(benefit(k).contributions, k).toEqual([]); // Throw Distance has no stated base (Q-06); HP / Movement / Initiative have no structured home yet
+    }
+  });
+  it("the written benefits keep the stated values and say what is resolved manually (s225, s226, s231, s232, s238)", () => {
+    expect(text("benefit.athletics.trained")).toContain("choose +1 to Strength, Constitution, or Agility Saves");
+    expect(text("benefit.athletics.trained")).toContain("+5 HP; +5 ft to Base Movement; +1 to Initiative; increase Throw Distance by 5 ft per STR");
+    expect(text("benefit.athletics.expert")).toContain("+5 ft to Base Movement (total +10 at Expert); +1 to Initiative (total +2); +5 to Base Throw Distance (total +10 at Expert)");
+    expect(text("benefit.athletics.expert")).toContain("spend 1 AP and 3 MP per Round");
+    expect(text("benefit.athletics.expert")).toContain("Fall Damage is reduced by half");
+    for (const d of ATHLETICS) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
+  });
+});
+
+describe("RULES-WO2 entry ledger — section coverage is kept apart from individual-rule completion", () => {
+  const DOCS = "docs/content/rules-wo2";
+  const csvRows = (f: string) => {
+    const [head, ...body] = readFileSync(path.join(ROOT, DOCS, f), "utf8").trim().split("\n");
+    const cols = head!.split(",");
+    // The generated CSVs quote only cells holding commas or quotes; the columns read here never do.
+    return body.map((line) => Object.fromEntries(line.split(",").slice(0, cols.length).map((v, i) => [cols[i]!, v])));
+  };
+  const entries = csvRows("entry-ledger.csv");
+  const summary = read(`${DOCS}/entry-summary.json`) as { entries: number; byBatch: Record<string, { entries: number; entryStatus: Record<string, number> }> };
+  const candidateKeys = new Set<string>();
+  for (const s of CANDIDATE.sources) {
+    const file = s.module ? `packages/prowess-game/src/content/core-playtest-v0.1/${s.module}` : `content/core-playtest/${s.curated}`;
+    for (const d of read(file).definitions as Def[]) if (!CANDIDATE.exclude[d.canonicalKey]) candidateKeys.add(d.canonicalKey);
+  }
+
+  it("every source entry has one row (16,129 = 10,974 blocks + 5,155 table rows), with a text hash and no rule text", () => {
+    expect(entries.length).toBe(16129);
+    expect(summary.entries).toBe(16129);
+    expect(Object.keys(entries[0]!)).toEqual(["entryId", "section", "batch", "type", "textSha256", "chars", "status", "records", "ref", "review"]);
+    expect(new Set(entries.map((e) => e.entryId)).size).toBe(entries.length);
+    for (const e of entries) expect(e.textSha256, e.entryId).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it("every record a review names is in the candidate Release (or held out by name)", () => {
+    for (const e of entries.filter((x) => x.records)) for (const k of e.records!.split(" ")) expect(candidateKeys.has(k), `${e.entryId} → ${k}`).toBe(true);
+  });
+
+  it("B1 is not marked complete: deferred, held and pending entries are counted, never folded into a section's coverage", () => {
+    const b1 = summary.byBatch.B1!.entryStatus;
+    expect(b1.HELD).toBeGreaterThan(0); // Orcani (W2-C01)
+    expect(b1.PENDING).toBeGreaterThan(0);
+    expect(b1.DEFERRED).toBeGreaterThan(0);
+    const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
+    expect([status.s166, status.s167]).toEqual(["HELD", "HELD"]);
+    expect(status.s176).toBe("COMPLETE"); // Stone Build is applied, not prose-only
+    expect(entries.find((e) => e.entryId === "s176.b2")).toMatchObject({ status: "POPULATED", records: "ancestry.dwarf" });
+    expect(entries.find((e) => e.entryId === "s170.b2")).toMatchObject({ status: "MANUAL" }); // Lucky Creature
+    expect(entries.find((e) => e.entryId === "s173.b2")).toMatchObject({ status: "MANUAL" }); // Studious Observer
+  });
+
+  it("Skill headers are partially populated: identity from the SKILL record, rank benefits still pending", () => {
+    const skills = csvRows("skill-coverage.csv");
+    expect(skills.map((s) => s.record).sort()).toEqual(B1.filter((d) => d.definitionKind === "SKILL").map((d) => d.canonicalKey).sort());
+    // Athletics is the first Skill reviewed in full; it resolves every entry but most of them manually, and says so.
+    const athletics = skills.find((s) => s.record === "skill.athletics")!;
+    expect([athletics.status, athletics.pending, Number(athletics.manual) > 0]).toEqual(["COMPLETE_WITH_MANUAL", "0", true]);
+    for (const s of skills.filter((x) => x.record !== "skill.athletics")) expect(["PARTIAL", "IDENTITY_ONLY"], s.record).toContain(s.status);
+    const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
+    expect(status.s223).toBe("COMPLETE_WITH_MANUAL");
+    for (const header of ["s201", "s239", "s263", "s299", "s320", "s336", "s353", "s374", "s387", "s403"]) expect(status[header], header).toBe("PARTIAL");
+    expect(status.s176).toBe("COMPLETE"); // Stone Build is applied by the app, not resolved manually
+    expect(status.s170).toBe("COMPLETE_WITH_MANUAL"); // Lucky Creature
   });
 });

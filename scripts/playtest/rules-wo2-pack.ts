@@ -1,0 +1,187 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
+  getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
+  saveCharacterCreation,
+} from "../../packages/prowess-db/src/index";
+import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
+import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
+import { preparePlaytestRelease } from "../../packages/prowess-db/tests/fixtures/m6-wo12-playtest";
+
+/**
+ * RULES-WO2 — the Core Playtest candidate Release crosses into an independent workspace as a .prowesspack.
+ *
+ *   export   (source DB, prepared twice by scripts/content/prepare-core-playtest.ts): exports the candidate Release.
+ *   receiver (an independent fresh DB): first holds an OLDER Release (the WO12 test Ruleset) with a Character, saved play
+ *            state and an encounter — recorded. Then the Core Playtest pack: preview writes nothing; a tampered copy is
+ *            refused; install; an unchanged replay is "Already installed" and writes nothing. Characters are created on
+ *            the installed Release (a Human, and a Dwarf whose sheet Armor is Strength Armor + 2 from Stone Build), and
+ *            the older Release, its Character, play state and encounter read exactly as recorded.
+ *   resume   (a NEW process — restart — or a database restored from the receiver's backup): every Release, Character,
+ *            sheet, play state and encounter reads identically and nothing is written.
+ */
+const [role, runId, directory, releaseArg] = process.argv.slice(2);
+assert(role && runId && directory, "Usage: rules-wo2-pack.ts export|receiver|resume <run-id> <directory> [releaseId]");
+assertRunningAgainstTestDatabase(process.env.DATABASE_URL!);
+const PACK = path.join(directory, "prowess-core-candidate.prowesspack");
+const STATE = path.join(directory, "rules-wo2-state.json");
+const counts = async () => ({
+  entityVersions: await prisma.entityVersion.count(), releases: await prisma.rulesetRelease.count(), keywords: await prisma.keywordDefinition.count(),
+  characters: await prisma.character.count(), encounterEvents: await prisma.encounterEvent.count(), playEvents: await prisma.characterPlayEvent.count(),
+});
+
+async function exportPack() {
+  assert(releaseArg, "export needs the prepared Release id");
+  const bytes = await exportContentPack(releaseArg, { producerId: randomUUID(), label: "Prowess Core Playtest (RULES-WO2 candidate)", provenance: { claimedCreator: "Prowess Core Playtest (RULES-WO2 candidate)", category: "official" } });
+  await writeFile(PACK, bytes, { flag: "wx" });
+  const { manifest, archiveSha256 } = readContentPack(bytes);
+  console.log(JSON.stringify({ stage: "export", bytes: bytes.length, archiveSha256, releaseId: manifest.release.releaseId }));
+}
+
+async function snapshot(id: string) {
+  const sheet = await getCharacterSheet(id);
+  const [character, playState, resources, runtime, events] = await Promise.all([
+    prisma.character.findUnique({ where: { id } }),
+    prisma.characterPlayState.findUnique({ where: { characterId: id } }),
+    prisma.characterResourceState.findMany({ where: { characterId: id }, orderBy: { resourceKey: "asc" } }),
+    prisma.characterPlayRuntime.findUnique({ where: { characterId: id } }),
+    prisma.characterPlayEvent.findMany({ where: { characterId: id }, orderBy: { sequence: "asc" } }),
+  ]);
+  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events })) as Record<string, unknown>;
+}
+const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
+
+async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf") {
+  const c = await createCharacter({ name: `RULES-WO2 ${ancestryKey}`, rulesetReleaseId: releaseId });
+  const ctx = await getCharacterCreationContext(c.id);
+  const sel = (list: ReadonlyArray<{ ref: { canonicalKey: string; entityId: string; entityVersionId: string } }>, key: string) => {
+    const o = list.find((x) => x.ref.canonicalKey === key);
+    assert(o, `${key} is offered by the installed Release`);
+    return { entityId: o.ref.entityId, entityVersionId: o.ref.entityVersionId };
+  };
+  const statAllocations = { STR: 3, AGI: 3, CON: 4, PER: 2, RES: 2, PRO: 1 };
+  const candidate = ancestryKey === "ancestry.human"
+    ? {
+      ancestry: sel(ctx.ancestries, "ancestry.human"),
+      ancestryStatChoices: [{ grantKey: "human_versatility", stat: "STR" }, { grantKey: "human_versatility", stat: "CON" }, { grantKey: "human_versatility", stat: "PRO" }],
+      statAllocations,
+      skills: [
+        { skill: sel(ctx.skills, "skill.martial"), sourceKind: "ANCESTRY", sourceGrantKey: "human_adaptive_training" },
+        { skill: sel(ctx.skills, "skill.athletics"), sourceKind: "ANCESTRY", sourceGrantKey: "human_adaptive_training" },
+        { skill: sel(ctx.skills, "skill.awareness"), sourceKind: "FREE", sourceGrantKey: null },
+        { skill: sel(ctx.skills, "skill.survival"), sourceKind: "FREE", sourceGrantKey: null },
+      ],
+      primaryAffinity: sel(ctx.affinities, "affinity.enhancement"),
+    }
+    : {
+      ancestry: sel(ctx.ancestries, "ancestry.dwarf"),
+      ancestryStatChoices: [],
+      statAllocations,
+      skills: [
+        { skill: sel(ctx.skills, "skill.crafting"), sourceKind: "ANCESTRY", sourceGrantKey: "dwarf_master_artisans_choice" },
+        { skill: sel(ctx.skills, "skill.athletics"), sourceKind: "ANCESTRY", sourceGrantKey: "dwarf_master_artisans" },
+        { skill: sel(ctx.skills, "skill.martial"), sourceKind: "FREE", sourceGrantKey: null },
+        { skill: sel(ctx.skills, "skill.survival"), sourceKind: "FREE", sourceGrantKey: null },
+      ],
+      primaryAffinity: sel(ctx.affinities, "affinity.enhancement"),
+    };
+  const saved = await saveCharacterCreation(c.id, { expectedLockVersion: c.lockVersion, candidate: candidate as never });
+  const done = await finalizeCharacterCoreCreation(c.id, { expectedLockVersion: saved.lockVersion });
+  const sheet = await getCharacterSheet(done.id);
+  const str = sheet.mechanics.stats.find((s) => s.stat === "STR")!.total;
+  const armor = (sheet.mechanics as unknown as { combat: { armor: { value: number } } }).combat.armor.value;
+  const skillBenefits = ((sheet.mechanics as unknown as { skillBenefits?: Array<{ benefitKey: string; status: string }> }).skillBenefits ?? []).map((x) => [x.benefitKey, x.status]);
+  return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits };
+}
+
+async function receiver() {
+  assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable receiver database");
+  // An OLDER Release already in this workspace, with a Character, saved play state and an encounter.
+  const { world } = await preparePlaytestRelease(runId!);
+  const old = await createCharacter({ name: "RULES-WO2 older Release", rulesetReleaseId: world.release.id });
+  const saved = await saveCharacterCreation(old.id, { expectedLockVersion: old.lockVersion, candidate: workedChoices(world.pins) as never });
+  const oldId = (await finalizeCharacterCoreCreation(old.id, { expectedLockVersion: saved.lockVersion })).id;
+  const v = (await getCharacterPlayWorkspace(oldId)).versions;
+  await commitCharacterPlayOperation(oldId, { operation: { kind: "TIMING", event: "BEGIN_COMBAT" }, idempotencyKey: randomUUID(), expectedRuntimeVersion: v.runtimeVersion, expectedPlayStateVersion: v.playStateVersion });
+  const enc = (await createEncounter({ name: "RULES-WO2: Yard", rulesetReleaseId: world.release.id, idempotencyKey: randomUUID() })).encounter;
+  await commandEncounter(enc.id, { command: { kind: "ADD_PARTICIPANT", characterId: oldId, sideId: null }, expectedVersion: (await getEncounter(enc.id)).version, idempotencyKey: randomUUID() });
+  const olderBefore = { release: await releaseSnapshot(world.release.id), character: await snapshot(oldId), encounter: JSON.parse(JSON.stringify(await getEncounter(enc.id))) as unknown };
+
+  const bytes = await readFile(PACK);
+  // Preview writes nothing.
+  const beforePreview = await counts();
+  const preview = await previewContentPack(bytes);
+  assert.equal(preview.state, "Ready", JSON.stringify(preview.conflicts));
+  assert.deepEqual(await counts(), beforePreview, "a preview writes nothing");
+  // A tampered copy (one payload byte changed) is refused and writes nothing.
+  const tampered = Buffer.from(bytes);
+  tampered[tampered.length - 2] = tampered[tampered.length - 2]! ^ 0xff;
+  let refused = false;
+  try {
+    const p = await previewContentPack(tampered);
+    refused = p.state !== "Ready";
+  } catch {
+    refused = true;
+  }
+  assert(refused, "a tampered pack is refused");
+  assert.deepEqual(await counts(), beforePreview, "a refused pack writes nothing");
+  // Install, then an unchanged replay.
+  assert.equal((await installContentPack(bytes, preview.previewFingerprint)).state, "Installed");
+  const afterInstall = await counts();
+  const again = await previewContentPack(bytes);
+  assert.equal(again.state, "Already installed");
+  assert.equal((await installContentPack(bytes, again.previewFingerprint)).state, "Already installed");
+  assert.deepEqual(await counts(), afterInstall, "an unchanged replay writes nothing");
+
+  const coreId = readContentPack(bytes).manifest.release.releaseId;
+  const core = await getRulesetRelease(coreId);
+  const bundle = (await materializeProwessDefinitionsFromRelease(coreId)).bundle;
+  const kinds = bundle.definitions.reduce<Record<string, number>>((m, d) => ((m[d.definitionKind] = (m[d.definitionKind] ?? 0) + 1), m), {});
+  const keys = new Set(bundle.definitions.map((d) => d.canonicalKey));
+  assert(!keys.has("ancestry.orcani"), "Orcani is held out");
+  assert(!keys.has("maneuver.effect.cone_attack_conversion"), "the Cone correction is held out");
+  assert.equal(kinds.SKILL, 15);
+  assert.equal(kinds.ANCESTRY, 3);
+
+  const human = await coreCharacter(coreId, "ancestry.human");
+  const dwarf = await coreCharacter(coreId, "ancestry.dwarf");
+  assert.equal(human.armor, human.strengthArmor, "a Human's sheet Armor is Strength Armor");
+  assert.equal(dwarf.armor, dwarf.strengthArmor + 2, "a Dwarf's sheet Armor is Strength Armor + 2 (Stone Build)");
+  // Both are Trained in Athletics: the Trained benefit is granted, the Expert benefit is not.
+  for (const c of [human, dwarf]) assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("ATHLETICS_")).sort(), [["ATHLETICS_EXPERT", "RANK_NOT_REACHED"], ["ATHLETICS_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
+
+  // The older Release, its Character, play state and encounter are exactly as recorded before the install.
+  assert.deepEqual(await releaseSnapshot(world.release.id), olderBefore.release, "the older Release is unchanged");
+  assert.deepEqual(await snapshot(oldId), olderBefore.character, "the older Character, sheet and play state are unchanged");
+  assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(enc.id))), olderBefore.encounter, "the older encounter is unchanged");
+
+  const state = {
+    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id }, encounter: enc.id,
+    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), encounter: olderBefore.encounter },
+  };
+  await writeFile(STATE, JSON.stringify(state, null, 2));
+  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, skillBenefits: human.skillBenefits }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor }, olderUnchanged: true }));
+}
+
+async function resume() {
+  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string }; encounter: string; snapshots: Record<string, unknown> };
+  const before = await counts();
+  assert.deepEqual(await releaseSnapshot(state.releases.older), state.snapshots.olderRelease, "the older Release reads identically");
+  assert.deepEqual(await releaseSnapshot(state.releases.core), state.snapshots.coreRelease, "the Core Playtest Release reads identically");
+  for (const k of ["older", "human", "dwarf"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
+  assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(state.encounter))), state.snapshots.encounter, "the encounter reads identically");
+  assert.deepEqual(await counts(), before, "reading writes nothing");
+  console.log(JSON.stringify({ stage: "resume", database: new URL(process.env.DATABASE_URL!).pathname.slice(1), unchanged: true }));
+}
+
+try {
+  if (role === "export") await exportPack();
+  else if (role === "receiver") await receiver();
+  else if (role === "resume") await resume();
+  else throw new Error(`unknown role ${role}`);
+} finally {
+  await prisma.$disconnect();
+}

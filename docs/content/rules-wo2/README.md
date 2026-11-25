@@ -195,3 +195,64 @@ Rule and Levelling. A Human was created and finalized on it through the Characte
 **Tests** — `packages/prowess-db/tests/unit/rules-wo2-content.test.ts` (11): every curated record passes the real M5 reader;
 source-read expectations for Skills, Races, racial Skill grants, creation, levelling and the shipped foundations; exclusions
 and no test content. A one-point Base HP drift fails it.
+
+## 9. Checkpoint 2 — B1 proof and B2 under way
+
+**Source identity re-verified (24 Nov 2026).** The full SHA-256, file name, owner modification time, bytes, parser and
+structure hash are recorded in the approved import report (`docs/import-reports/m3-wo9-core-playtest-v0.1.md`, "RULES-WO2
+re-verification"), computed on both the owner's device and the staged copy — identical. Per M3-I19 the full hash appears
+only there.
+
+**Stone Build applied (W2-G01 closed).** ANCESTRY version 2 adds structured Armor grants. The sheet's Armor for a Character
+of a version-2 Ancestry is Strength Armor + its grants (+ equipped Armor modifiers), computed by the M4 Modifier total with
+provenance; a version-1 Ancestry (every earlier Release) produces a byte-identical profile and sheet. The Dwarf is version 2
+with `stone_build: 2`. Registered approved M5 change `RULES-WO2` (11 changed files, 1 added test), pinned by
+`rules-wo2-static.test.ts`; the Compendium's guided editor shows "Armor grants" for version 2 only.
+
+**Once-per-Mission racial features.** Lucky Creature and Studious Observer keep their effect and limit in the Race's rules
+text and say plainly that the app does not apply them or count uses (entry status `MANUAL`, W2-G02).
+
+**Entry-level ledger.** `scripts/content/rules-wo2-entries.mjs` breaks every section into its entries — 16,129 (10,974
+blocks + 5,155 table rows) — each with a text hash, never text. Reviews live in `entry-reviews/<batch>.json`; outputs are
+`entry-ledger.csv`, `section-status.csv`, `skill-coverage.csv` and `entry-summary.json`. A section is COMPLETE only when every
+entry is resolved (COMPLETE_WITH_MANUAL when any entry is resolved manually at the table); DEFERRED (owned by a later batch),
+HELD and PENDING entries are counted, never folded into coverage.
+
+| Batch | Entries | Populated | Manual | Ruled | Reference / duplicate | Deferred | Held | Pending | Sections complete |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B1 | 681 | 197 | 2 | 12 | 377 | 79 | 5 | 9 | 97 of 117 (2 with manual entries) |
+| B2 (in progress) | 1,634 | 19 | 29 | 2 | 266 | 0 | 0 | 1,318 | 48 of 362 (11 with manual entries) |
+
+B1 is therefore **not complete**: its remaining entries are the DC guideline table (s15, pending), Orcani (held, W2-C01),
+and rules owned by later batches (weapon scaling and gear → B2; Spell AP cost → B3; Active Effects, Concentration and Mage
+Art scaling → B4; the damage pipeline, save-use and when-to-roll references → B5).
+
+**Skills.** Identity is populated for all 15 (SKILL records). **Athletics** (s223–s238) is the first Skill reviewed in full
+(`content/core-playtest/b2-skill-athletics.json`): a Trained and an Expert Skill benefit and four new Actions (Leap, Air Step,
+Athletic Escape, Save Conversion; Sprint is the core Action). The app applies the rank gate and each granted Action's AP or
+Counter Action cost and timing; the chosen save bonuses, +HP / Base Movement / Initiative, Throw Distance (no stated base,
+Q-06), distances, Surface Walk upkeep and passives are written and marked "Manual resolution" — no contribution or base is
+invented. Status: COMPLETE_WITH_MANUAL (29 of 35 entries manual). The other 12 Skills with sections are PARTIAL; Engineering
+and Stealth have no section in the packet (identity only).
+
+**Pack proof** — `scripts/distribution/verify-rules-wo2-pack.mjs` (disposable databases only):
+
+| Step | Result (local run, this branch) |
+| --- | --- |
+| Prepare, earlier candidate | B1 only: 88 Entities and revisions, 29 Keywords, Release `core-playtest-v0.1+wo2.1` |
+| Prepare, full candidate | a governed ChangeSet adds the 6 Athletics records → Release `…+wo2.2`; Release 1 unchanged |
+| Prepare, unchanged replay | created nothing; same Release, same content digest |
+| Export | `prowess-core-candidate.prowesspack` of Release 2, 136,214 bytes |
+| Independent workspace | already holds an older Release with a Character, saved play state and an encounter |
+| Preview | Ready; writes nothing. A tampered copy is refused and writes nothing |
+| Install, then replay | Installed; replay "Already installed", writes nothing |
+| Content | 94 Definitions: 15 Skills, 3 Races (no Orcani), 2 Athletics benefits, 17 Actions, no Cone correction |
+| Characters | Human: Armor 1 (= floor(STR 5 / 3)); Dwarf: Armor 3 (= 1 + Stone Build 2). Both Trained in Athletics: Trained benefit GRANTED, Expert RANK_NOT_REACHED |
+| Older Release | Release, Character sheet, play state and encounter identical to before the install |
+| Restart / restore | a new process, and a database restored from the workspace backup, read everything identically and write nothing |
+
+The pack carries a version-2 Ancestry, so it installs only on an app build that contains RULES-WO2; the installed 0.1.3
+app refuses it (it reads ANCESTRY version 1 only). Delivery to the owner's installed app therefore needs the next build.
+
+**Gate.** `RULES-WO2` audit gate (static, descriptor, game and content suites) with 10 mutation controls, all caught and
+restored; the pack proof runs in the db-api job and uploads the pack and evidence.

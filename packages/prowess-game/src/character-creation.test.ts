@@ -16,7 +16,8 @@ const value = (r: ReturnType<typeof run>, statistic: string) => r.derivedPreview
 
 describe("M6-WO3 registry activation", () => {
   it("ANCESTRY and SKILL are version 1; CHARACTER_CREATION_RULE is a CHARACTER kind at version 1", () => {
-    expect(PROWESS_DEFINITION_KINDS.ANCESTRY).toEqual({ family: "ANCESTRY", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1] });
+    // A LATER Work Order (RULES-WO2) adds ANCESTRY version 2 beside version 1 (rules-wo2-ancestry.test.ts); version 1 is unchanged.
+    expect(PROWESS_DEFINITION_KINDS.ANCESTRY).toEqual({ family: "ANCESTRY", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1, 2] });
     expect(PROWESS_DEFINITION_KINDS.SKILL).toEqual({ family: "SKILL", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1] });
     expect(PROWESS_DEFINITION_KINDS.CHARACTER_CREATION_RULE).toEqual({ family: "CHARACTER", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1] });
   });

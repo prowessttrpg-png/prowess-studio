@@ -6,7 +6,8 @@
     { "module": "core-resolution.json" },
     { "module": "runtime-resources.json" },
     { "module": "affinity.json" },
-    { "curated": "b1-characters.json" }
+    { "curated": "b1-characters.json" },
+    { "curated": "b2-skill-athletics.json" }
   ],
   "exclude": {
     "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner's approval (decision register D)",

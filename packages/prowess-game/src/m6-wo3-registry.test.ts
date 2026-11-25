@@ -45,7 +45,8 @@ describe("M6-WO3 registry characterization (§10, §84)", () => {
     for (const kind of ["ANCESTRY", "SKILL"]) {
       const before = baseline.kinds[kind]!;
       expect(before.schemaVersions, kind).toEqual([]);
-      expect(current[kind], kind).toEqual({ ...before, schemaVersions: [1] });
+      // RULES-WO2 (a LATER Work Order) adds ANCESTRY version 2 beside version 1 (rules-wo2-ancestry.test.ts).
+      expect(current[kind], kind).toEqual({ ...before, schemaVersions: kind === "ANCESTRY" ? [1, 2] : [1] });
     }
   });
 

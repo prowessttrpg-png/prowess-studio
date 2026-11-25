@@ -239,3 +239,20 @@ pnpm import:verify-real-source --file "<path-to-docx>" --pilot "SPELL AP COST" -
 ```
 
 Permanent CI continues to use deterministic synthetic fixtures only.
+
+## RULES-WO2 re-verification (24 Nov 2026)
+
+RULES-WO2 (content population) uses this source as the designated primary playtest. The owner's working file was read
+from the linked `prowess-studio/Prowess Playtest Document/` folder and checked again; this is the only place its full
+identity is recorded (M3-I19). Every RULES-WO2 document refers here.
+
+| | |
+| --- | --- |
+| File | `Prowess Core Playtest Packet VO.1_2.docx` (on the owner's computer: modified 2026-10-10 05:29:47 UTC) |
+| Bytes | 98,897,516 — identical to §1 |
+| SHA-256 | `21fa6771ebdbb984941e55e45adaa8a7b6747555645530854ad401540ecde54d` — identical to §1, computed both on the owner's computer and on the copy parsed in the cloud session |
+| Parser | `prowess-docx-structure@1.0.0` (unchanged) |
+| Structure hash | `3d9a429c8a52c493141f4c5a8971a098d7e84e65262aeb88f461fef18d9bf1e7` — reproduced by a fresh parse |
+| Structure | 2,487 sections (759 H1 / 1,394 H2 / 320 H3 / 14 H4); 14,269 nodes: 13,461 blocks, 772 tables, 36 asset placements |
+
+The parse output and any extracted text stay outside the repository.

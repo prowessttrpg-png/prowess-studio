@@ -43,11 +43,19 @@ export interface AncestrySkillGrant {
   readonly options: readonly ProwessDefinitionRef[];
 }
 
+/** RULES-WO2 (ANCESTRY version 2): a permanent Armor grant (e.g. +2 Armor), added to the sheet's Armor total. */
+export interface AncestryArmorGrant {
+  readonly grantKey: string;
+  readonly amount: number;
+}
+
 export interface AncestryDefinitionPayload {
   readonly baseHp: number;
   readonly baseMp: number;
   readonly statGrants: readonly AncestryStatGrant[];
   readonly skillGrants: readonly AncestrySkillGrant[];
+  /** Version 2 only (absent in version 1). */
+  readonly armorGrants?: readonly AncestryArmorGrant[];
   readonly source: CoreDefinitionSource;
 }
 
@@ -159,7 +167,17 @@ function readSkillGrant(value: unknown, at: readonly PathSegment[], p: Problems,
   return { grantKey: grantKey as string, rankKey: rankKey as string, selectionKind: selectionKind as AncestrySkillSelectionKind, count: count as number, options };
 }
 
-function readAncestry(r: Record<string, unknown>, at: readonly PathSegment[], p: Problems): AncestryDefinitionPayload | null {
+function readArmorGrant(value: unknown, at: readonly PathSegment[], p: Problems, seen: Set<string>): AncestryArmorGrant | null {
+  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, ["grantKey", "amount"], ["grantKey", "amount"]);
+  if (r === null) return null;
+  const before = p.count;
+  const grantKey = readGrantKey(own(r, "grantKey"), [...at, "grantKey"], p, seen);
+  const amount = readCount(own(r, "amount"), [...at, "amount"], p, "amount", 1);
+  if (p.count > before) return null;
+  return { grantKey: grantKey as string, amount: amount as number };
+}
+
+function readAncestry(r: Record<string, unknown>, at: readonly PathSegment[], p: Problems, schemaVersion = 1): AncestryDefinitionPayload | null {
   const before = p.count;
   const baseHp = readCount(own(r, "baseHp"), [...at, "baseHp"], p, "baseHp", 0);
   const baseMp = readCount(own(r, "baseMp"), [...at, "baseMp"], p, "baseMp", 0);
@@ -176,11 +194,12 @@ function readAncestry(r: Record<string, unknown>, at: readonly PathSegment[], p:
   };
   const statGrants = list("statGrants", readStatGrant);
   const skillGrants = list("skillGrants", readSkillGrant);
+  const armorGrants = schemaVersion === 2 ? list("armorGrants", readArmorGrant) : null;
   const fixedStats = statGrants.filter((g): g is AncestryFixedStatGrant => g.kind === "FIXED").map((g) => g.stat);
   if (new Set(fixedStats).size !== fixedStats.length) p.add(C.INVALID_PAYLOAD, [...at, "statGrants"], "a Stat receives at most one FIXED grant");
   const source = readSource(own(r, "source"), [...at, "source"], p);
   if (p.count > before) return null;
-  return { baseHp: baseHp as number, baseMp: baseMp as number, statGrants, skillGrants, source: source as CoreDefinitionSource };
+  return { baseHp: baseHp as number, baseMp: baseMp as number, statGrants, skillGrants, ...(armorGrants === null ? {} : { armorGrants }), source: source as CoreDefinitionSource };
 }
 
 function readSkill(r: Record<string, unknown>, at: readonly PathSegment[], p: Problems): SkillDefinitionPayload | null {
@@ -223,10 +242,15 @@ const FIELDS: Readonly<Record<CharacterPayloadKind, readonly string[]>> = {
   CHARACTER_CREATION_RULE: ["startingLevel", "statPointBudget", "freeTrainedSkillCount", "startingSkillRankKey", "requiredAncestryCount", "requiredPrimaryAffinityCount", "source"],
 };
 
-/** Validates `value` as the version-1 payload of a character-facing kind (the caller checked the version). */
-export function readCharacterPayload(kind: CharacterPayloadKind, value: unknown, at: readonly PathSegment[], p: Problems): JsonObject | null {
-  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, FIELDS[kind], FIELDS[kind]);
+/** ANCESTRY version 2: version 1's fields plus `armorGrants` (RULES-WO2). */
+const ANCESTRY_V2_FIELDS = ["baseHp", "baseMp", "statGrants", "skillGrants", "armorGrants", "source"];
+
+/** Validates `value` as the payload of a character-facing kind at `schemaVersion` (the caller checked the version). */
+export function readCharacterPayload(kind: CharacterPayloadKind, value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): JsonObject | null {
+  const fields = kind === "ANCESTRY" && schemaVersion === 2 ? ANCESTRY_V2_FIELDS : FIELDS[kind];
+  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, fields, fields);
   if (r === null) return null;
-  const readers = { ANCESTRY: readAncestry, SKILL: readSkill, CHARACTER_CREATION_RULE: readCreationRule } as const;
+  if (kind === "ANCESTRY") return readAncestry(r, at, p, schemaVersion) as unknown as JsonObject | null;
+  const readers = { SKILL: readSkill, CHARACTER_CREATION_RULE: readCreationRule } as const;
   return readers[kind](r, at, p) as unknown as JsonObject | null;
 }

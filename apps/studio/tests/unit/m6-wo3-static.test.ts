@@ -302,7 +302,8 @@ describe("M6-WO3 gate — approved M5 change, invariants, documentation and CI (
     for (const [f, h] of [...Object.entries(wo3.changedFiles), ...Object.entries(wo3.addedFiles)]) expect(hash(readFileSync(path.join(ROOT, f))), f).toBe(expectedFrozenHash(f, h));
     // The changed M5 files gain only additive WO3 lines (no existing kind, reader or compiler is rewritten).
     const families = read("packages/prowess-game/src/vocabulary/families.ts");
-    expect(families).toMatch(/ANCESTRY: active\("ANCESTRY"\),\n\s+SKILL: active\("SKILL"\),/);
+    // RULES-WO2 (registered, pinned by rules-wo2-static) gives ANCESTRY exactly one more schema version, 2; nothing else here changes.
+    expect(families).toMatch(/ANCESTRY: (?:active\("ANCESTRY"\)|\{ \.\.\.active\("ANCESTRY"\), schemaVersions: \[1, 2\] \}),\n\s+SKILL: active\("SKILL"\),/);
     expect(families).toMatch(/CHARACTER_CREATION_RULE: active\("CHARACTER"\),/);
     expect(read("packages/prowess-game/src/compilation/compile.ts")).toMatch(/CHARACTER_CREATION_RULE: null,/);
     expect(read("packages/prowess-game/src/testing/m6-wo3-registry-baseline.json")).toMatch(/"baseCommit": "89b0834020dcdc6f8ffc9a1483eeb871b5625077"/);

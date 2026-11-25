@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { expectedFrozenHash } from "./later-milestone-schema";
 
 /**
  * RULES-WO1 gate — Complete Game Authoring (Phase B scope). Pins the boundaries this Work Order relies on:
@@ -66,7 +67,8 @@ describe("RULES-WO1 gate — the approved M5 change is additive and exact", () =
     expect(Object.keys(entry.addedFiles).sort()).toEqual(
       ["ability/concentration-preview.ts", "character/calculated-values.ts", "character/skill-benefits.ts", "definition/rules-authoring-payload.ts", "definition/rules-reference-payload.ts", "reference/preview.ts", "rules-wo1-authoring.test.ts", "rules-wo1-cone-conversion.test.ts", "rules-wo1-reference.test.ts", "rules-wo1-skill-benefit-preview.test.ts", "rules-wo1-targeting-preview.test.ts"].map((f) => G + f),
     );
-    for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
+    // A LATER registered change (RULES-WO2) may replace a file's hash; each file must match the latest registered hash.
+    for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(expectedFrozenHash(f, h));
   });
 
   it("adds six version-1 kinds, activates five reserved kinds and MAGE_ART v2, and keeps SUMMON_ACTION_MODEL reserved", () => {

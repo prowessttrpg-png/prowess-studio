@@ -2,7 +2,10 @@
  * RULES-WO2 — reproducible, idempotent preparation of the Prowess Core Playtest candidate Release.
  *
  *   DATABASE_URL=<disposable *_test database> node --experimental-transform-types --no-warnings \
- *     --import ./scripts/playtest/register.mjs scripts/content/prepare-core-playtest.ts [--dry-run] [--report <file>]
+ *     --import ./scripts/playtest/register.mjs scripts/content/prepare-core-playtest.ts [--dry-run] [--report <file>] [--candidate <file>]
+ *
+ * --candidate reads another candidate definition (same shape; its sources still resolve against content/core-playtest
+ * and the shipped modules) — used by the pack proof to publish an earlier candidate first and prove a governed revision.
  *
  * Reads content/core-playtest/candidate.json: the shipped core-playtest-v0.1 modules and the curated RULES-WO2 records it
  * lists, minus its exclusions. Every Definition goes through the supported services only — Entities, Entity Versions,
@@ -36,13 +39,14 @@ const MODULES = path.join(ROOT, "packages/prowess-game/src/content/core-playtest
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const reportFile = args.includes("--report") ? args[args.indexOf("--report") + 1] : null;
+const candidateFile = args.includes("--candidate") ? path.resolve(args[args.indexOf("--candidate") + 1]!) : path.join(CONTENT, "candidate.json");
 const read = (file: string) => JSON.parse(readFileSync(file, "utf8")) as Record<string, Json>;
 /** Key-order-independent JSON (PostgreSQL jsonb does not keep object key order). */
 const canonical = (v: unknown): unknown => (Array.isArray(v) ? v.map(canonical) : v !== null && typeof v === "object" ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, canonical((v as Record<string, unknown>)[k])])) : v);
 const sha = (v: unknown) => createHash("sha256").update(JSON.stringify(canonical(v))).digest("hex");
 
 // ---- Assemble the desired content ---------------------------------------------------------------------------------------
-const candidate = read(path.join(CONTENT, "candidate.json")) as unknown as {
+const candidate = read(candidateFile) as unknown as {
   ruleset: { canonicalKey: string; name: string; channel: string; description: string };
   canonPolicy: string; sources: Array<{ module?: string; curated?: string }>; exclude: Record<string, string>;
 };

@@ -1219,6 +1219,21 @@ export const REFERENCE_FAMILY_DESCRIPTORS: Readonly<Record<string, ContractDescr
 /** RULES-WO1: MAGE_ART version 2 = version 1 plus per-mode scaling steps, granted benefits and maintenance exceptions. */
 const MAGE_ART_KIND = Object.keys(REMAINING_KIND_DESCRIPTORS).find((k) => REMAINING_KIND_DESCRIPTORS[k]!.fields.some((f) => f.key === "artKey")) ?? "";
 const MAGE_ART_V1 = REMAINING_KIND_DESCRIPTORS[MAGE_ART_KIND] ?? null;
+/**
+ * RULES-WO2: ANCESTRY version 2 — version 1's fields plus Armor grants (e.g. the Dwarves' Stone Build, +2 Armor), which the
+ * Character sheet adds to its Armor total. Version-1 Ancestries keep the version-1 editor.
+ */
+const ANCESTRY_BASE = CHARACTER_KIND_DESCRIPTORS.ANCESTRY as ContractDescriptor;
+const ANCESTRY_V2: ContractDescriptor = {
+  ...ANCESTRY_BASE,
+  purpose: `${ANCESTRY_BASE.purpose} Version 2 adds permanent Armor grants the Character sheet adds to its Armor.`,
+  fields: [
+    ...ANCESTRY_BASE.fields.slice(0, -1),
+    { key: "armorGrants", label: "Armor grants", group: "Armor", input: "list", itemLabel: "Armor grant", required: true, item: [tok("grantKey", "Grant name", "In plain words, for example Stone Build."), n("amount", "Armor added")], help: "Permanent Armor from the Ancestry (for example Stone Build: +2). Added to the sheet's Armor with Strength and equipped items." },
+    ...ANCESTRY_BASE.fields.slice(-1),
+  ],
+};
+
 const MAGE_ART_V2_DESCRIPTOR: ContractDescriptor | null =
   MAGE_ART_V1 === null
     ? null
@@ -1258,6 +1273,7 @@ export function descriptorFor(kind: { definitionKind: string; sharedContract: st
     return d.fields.some((f) => f.input === "componentMechanics") ? { ...d, fields: d.fields.map((f) => (f.input === "componentMechanics" ? { ...f, branch: kind.branch ?? null, definitionKind: kind.definitionKind, kinds: MECHANICS_KINDS } : f)) } : d;
   }
   if (schemaVersion === 1 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
+  if (schemaVersion === 2 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] === ANCESTRY_BASE) return ANCESTRY_V2;
   if (schemaVersion === 1 && CORE_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return CORE_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
   if (schemaVersion === 1 && EQUIPMENT_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return EQUIPMENT_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
   if (schemaVersion === 1 && REMAINING_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return REMAINING_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;

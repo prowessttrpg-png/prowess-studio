@@ -87,8 +87,9 @@ const DEFINITION_KIND_TABLE = {
   RANK_LADDER: active("SKILL"),
   SKILL_RANK: active("SKILL"),
   // Ancestry / Skill catalogs — reserved by M5; activated at version 1 by PAS-10 M6-WO3 (definition/character-payload.ts)
-  // so Character creation can select Release-pinned Ancestries and Skills.
-  ANCESTRY: active("ANCESTRY"),
+  // so Character creation can select Release-pinned Ancestries and Skills. RULES-WO2: ANCESTRY version 2 adds structured
+  // Armor grants (e.g. the Dwarves' Stone Build, s176) that the sheet's Armor total reads; version 1 is unchanged.
+  ANCESTRY: { ...active("ANCESTRY"), schemaVersions: [1, 2] },
   SKILL: active("SKILL"),
   /** M6-WO3: the Level-1 creation values (point budget, free Skill count, starting rank) as authored Definition data. */
   CHARACTER_CREATION_RULE: active("CHARACTER"),

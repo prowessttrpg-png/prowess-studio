@@ -1,0 +1,51 @@
+{
+  "$comment": "RULES-WO2 B2 — Athletics rank benefits, Skill Actions and Counter Actions (s224–s238), the first Skill reviewed at entry level. Every benefit keeps its full written effect. What the app applies: the Skill rank gate and each granted Action's AP / Counter Action cost and timing. What it does not apply yet (no structured home): chosen Saving Throw bonuses, additions to HP, Base Movement and Initiative, Throw Distance (its base is not stated, Q-06), leap and surface distances and passives — each says 'Manual resolution'. Nothing is invented: no base, no default, no extra value.",
+  "definitions": [
+    {
+      "canonicalKey": "action.athletics.leap", "definitionKind": "ACTION", "schemaVersion": 1, "displayName": "Leap",
+      "shortDescription": "Athletics (Trained) Movement Action, 2 AP: leap up to 5 ft vertically or 10 ft horizontally per STR.",
+      "rulesText": "Leap (Movement Action — 2 AP). You may leap 5 ft vertically per Strength Score and 10 ft horizontally per STR Score. Used for gap-crossing, rooftop mobility, and aerial engagements.\nExpert Athletics: double the distance of the Leap vertically and horizontally per Skill Rank.\nManual resolution: the app spends the 2 AP; resolve the distance at the table.",
+      "payload": { "actionKey": "ATHLETICS_LEAP", "timing": "OWN_TURN", "actionPointCost": { "model": "FIXED", "amount": 2 }, "otherCosts": [], "movementGrant": null, "requiresTrigger": false, "costOverridableByExplicitRule": true, "rules": {}, "source": { "locators": ["s229", "s234"], "conflicts": [] } }
+    },
+    {
+      "canonicalKey": "action.athletics.air_step", "definitionKind": "ACTION", "schemaVersion": 1, "displayName": "Air Step",
+      "shortDescription": "Athletics (Expert) Movement Action, 2 AP: move up to your Movement stepping on air while you keep moving.",
+      "rulesText": "Air Step (2 AP) (Movement Action). You may move up to your Movement and step on air as if it were a solid surface as long as you continue moving. Once movement ends, you fall. (At Master Rank, you may spend 1 AP to Sustain your Position in the air.)\nManual resolution: the app spends the 2 AP; resolve the movement and the fall at the table.",
+      "payload": { "actionKey": "ATHLETICS_AIR_STEP", "timing": "OWN_TURN", "actionPointCost": { "model": "FIXED", "amount": 2 }, "otherCosts": [], "movementGrant": null, "requiresTrigger": false, "costOverridableByExplicitRule": true, "rules": {}, "source": { "locators": ["s234"], "conflicts": [] } }
+    },
+    {
+      "canonicalKey": "action.athletics.athletic_escape", "definitionKind": "ACTION", "schemaVersion": 1, "displayName": "Athletic Escape",
+      "shortDescription": "Athletics (Expert) Counter Action: when forced to make an Agility Saving Throw, take a Movement Action instead.",
+      "rulesText": "Athletic Escape (Counter Action). When forced to make an Agility Saving Throw, you may instead take a Movement Action. If the movement takes you outside the AoE or hazard radius, you avoid the effect entirely.\nManual resolution: the app spends the Counter Action; resolve the movement and whether you leave the area at the table.",
+      "payload": { "actionKey": "ATHLETICS_ATHLETIC_ESCAPE", "timing": "OUTSIDE_OWN_TURN", "actionPointCost": { "model": "NONE" }, "otherCosts": [{ "costKey": "COUNTER_ACTION", "policy": "COUNTER_ACTION_COST", "amount": 1 }], "movementGrant": null, "requiresTrigger": true, "costOverridableByExplicitRule": true, "rules": {}, "source": { "locators": ["s236"], "conflicts": [] } }
+    },
+    {
+      "canonicalKey": "action.athletics.save_conversion", "definitionKind": "ACTION", "schemaVersion": 1, "displayName": "Save Conversion",
+      "shortDescription": "Athletics (Expert) Counter Action: replace a Strength Save with an Agility Save, or vice versa.",
+      "rulesText": "Save Conversion (Counter Action). You may replace a Strength Save with an Agility Save or vice versa.\nManual resolution: the app spends the Counter Action; roll the replacement save at the table.",
+      "payload": { "actionKey": "ATHLETICS_SAVE_CONVERSION", "timing": "OUTSIDE_OWN_TURN", "actionPointCost": { "model": "NONE" }, "otherCosts": [{ "costKey": "COUNTER_ACTION", "policy": "COUNTER_ACTION_COST", "amount": 1 }], "movementGrant": null, "requiresTrigger": true, "costOverridableByExplicitRule": true, "rules": {}, "source": { "locators": ["s237"], "conflicts": [] } }
+    },
+    {
+      "canonicalKey": "benefit.athletics.trained", "definitionKind": "SKILL_BENEFIT", "schemaVersion": 1, "displayName": "Athletics — Trained",
+      "shortDescription": "Trained Athletics: save bonus, HP, Base Movement, Initiative, Throw Distance; Sprint and Leap.",
+      "rulesText": "Saving Throw Bonus: choose +1 to Strength, Constitution, or Agility Saves.\nStat / Resource Bonuses: +5 HP; +5 ft to Base Movement; +1 to Initiative; increase Throw Distance by 5 ft per STR.\nSkill Actions: Sprint (Movement Action — 3 AP): move 4 × your Base Movement (the core Sprint Action). Leap (Movement Action — 2 AP).\nManual resolution: the app does not yet add the save bonus, HP, Base Movement, Initiative or Throw Distance (the base Throw Distance is not stated) — apply them at the table.",
+      "payload": {
+        "benefitKey": "ATHLETICS_TRAINED", "skill": { "$ref": "skill.athletics" }, "minimumRankKey": "TRAINED", "contributions": [],
+        "grantedActions": [{ "$ref": "action.sprint" }, { "$ref": "action.athletics.leap" }], "prerequisiteGroups": [],
+        "writtenBenefit": "Choose +1 to Strength, Constitution, or Agility Saves. +5 HP. +5 ft to Base Movement. +1 to Initiative. Increase Throw Distance by 5 ft per STR. Skill Actions: Sprint, Leap.",
+        "source": { "locators": ["s225", "s226", "s228", "s229"], "conflicts": [] }
+      }
+    },
+    {
+      "canonicalKey": "benefit.athletics.expert", "definitionKind": "SKILL_BENEFIT", "schemaVersion": 1, "displayName": "Athletics — Expert",
+      "shortDescription": "Expert Athletics: another save bonus, more HP, Base Movement, Initiative and Throw Distance; Leap upgrade, Air Step, Surface Walk; Athletic Escape and Save Conversion; passives.",
+      "rulesText": "Saving Throw Bonus: choose an additional +1 to Strength, Constitution, or Agility Saves.\nStat / Resource Bonuses: +5 HP; +5 ft to Base Movement (total +10 at Expert); +1 to Initiative (total +2); +5 to Base Throw Distance (total +10 at Expert).\nLeap (Expert Upgrade): double the distance of the Leap vertically and horizontally per Skill Rank.\nAir Step (2 AP) (Movement Action).\nSurface Walk (Movement Action Upgrade): you may move along walls, water and other surfaces that do not deal direct damage. You may spend 1 AP and 3 MP per Round to maintain your position on the surface; you can maintain this, or choose to end it. Once ended you fall as normal. Movement must be continuous; once the action ends, you fall.\nCounter Actions: Athletic Escape; Save Conversion.\nPassives: Fall Damage is reduced by half. Climb Speed and Swim Speed equal your Base Movement Speed.\nManual resolution: the app spends the AP and Counter Actions of Air Step, Athletic Escape and Save Conversion; it does not yet apply the save bonus, HP, Base Movement, Initiative, Throw Distance, the Leap upgrade, Surface Walk's upkeep or the passives — apply them at the table.",
+      "payload": {
+        "benefitKey": "ATHLETICS_EXPERT", "skill": { "$ref": "skill.athletics" }, "minimumRankKey": "EXPERT", "contributions": [],
+        "grantedActions": [{ "$ref": "action.athletics.air_step" }, { "$ref": "action.athletics.athletic_escape" }, { "$ref": "action.athletics.save_conversion" }], "prerequisiteGroups": [],
+        "writtenBenefit": "Choose an additional +1 to Strength, Constitution, or Agility Saves. +5 HP. +5 ft to Base Movement (total +10). +1 to Initiative (total +2). +5 to Base Throw Distance (total +10). Leap upgrade; Air Step; Surface Walk; Athletic Escape; Save Conversion; Fall Damage halved; Climb and Swim Speed equal Base Movement.",
+        "source": { "locators": ["s231", "s232", "s234", "s235", "s236", "s237", "s238"], "conflicts": [] }
+      }
+    }
+  ]
+}

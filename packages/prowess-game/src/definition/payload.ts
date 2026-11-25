@@ -388,7 +388,7 @@ export function readDefinitionPayload(kind: ProwessDefinitionKind, contract: Abi
   else if (isCorePayloadKind(kind)) payload = readCorePayload(kind, value, at, p);
   else if (isRuntimePayloadKind(kind)) payload = readRuntimePayload(kind, value, at, p);
   else if (isAffinityPayloadKind(kind)) payload = readAffinityPayload(kind, value, at, p);
-  else if (isCharacterPayloadKind(kind)) payload = readCharacterPayload(kind, value, at, p);
+  else if (isCharacterPayloadKind(kind)) payload = readCharacterPayload(kind, value, at, p, schemaVersion);
   else if (isAdvancementPayloadKind(kind)) payload = readAdvancementPayload(kind, value, at, p);
   else if (isEquipmentPayloadKind(kind)) payload = readEquipmentPayload(kind, value, at, p);
   else if (isActionImprovementPayloadKind(kind)) payload = readActionImprovementPayload(kind, value, at, p);

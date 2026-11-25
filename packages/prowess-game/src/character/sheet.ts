@@ -275,7 +275,9 @@ export function buildCharacterSheetMechanics(request: { readonly bundle: Prowess
       characterDc: derived("CHARACTER_DC"),
       accuracy: derived("ACCURACY"),
       // M6-WO6: while equipped, Armor is the profile's derived equipment total (STRENGTH_ARMOR + equipped modifiers).
-      armor: profile.equipment?.armor ? { ...derived("STRENGTH_ARMOR"), value: profile.equipment.armor.total } : derived("STRENGTH_ARMOR"),
+      // RULES-WO2: an Ancestry Armor grant (Stone Build) makes the profile's Armor total authoritative (it includes the
+      // equipped modifiers too); without one the earlier behaviour is unchanged.
+      armor: profile.armor ? { ...derived("STRENGTH_ARMOR"), value: profile.armor.total } : profile.equipment?.armor ? { ...derived("STRENGTH_ARMOR"), value: profile.equipment.armor.total } : derived("STRENGTH_ARMOR"),
       dodge: derived("DODGE"),
       initiative: modifier("INITIATIVE", null),
       movement: derived("MOVEMENT"),

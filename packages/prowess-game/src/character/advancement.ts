@@ -1,14 +1,14 @@
 import { evaluateModifiers, orchestrateRulesEvaluation, type RulesetContext } from "@prowess/rules";
 import { validateAffinityProfile, validateAffinityProgression, type CharacterAffinityProfile } from "../affinity/profile.js";
 import { findAffinityEntry, indexAffinityDefinitions, type AffinityDefinitionIndex } from "../affinity/definitions.js";
-import type { ProwessDefinitionBundle } from "../bundle/bundle.js";
+import { findBundleDefinition, type ProwessDefinitionBundle } from "../bundle/bundle.js";
 import { PROWESS_COMPILATION_CONTRACT_VERSION } from "../contract-version.js";
 import { resolveCharacterDie } from "../core/character.js";
 import { buildCoreResolutionContexts, compileCoreResolution } from "../core/compile.js";
 import { indexCoreDefinitions, type CoreDefinitionIndex, type CoreEntry } from "../core/definitions.js";
 import type { CharacterAdvancementLevel, CharacterAdvancementRulePayload } from "../definition/advancement-payload.js";
 import type { AffinityAdvancementOption, AffinityProgressionLevel, AffinityProgressionPayload } from "../definition/affinity-payload.js";
-import type { SkillDefinitionPayload } from "../definition/character-payload.js";
+import type { AncestryDefinitionPayload, SkillDefinitionPayload } from "../definition/character-payload.js";
 import type { StatMasteryPayload } from "../definition/core-payload.js";
 import { definitionRefOf, type ProwessDefinitionEnvelope, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { deepFreeze } from "../internal/plain-data.js";
@@ -181,6 +181,18 @@ export interface CharacterMechanicalProfile {
   };
   /** M6-WO6: present ONLY when equipment is equipped (absent ⇒ byte-identical to the unequipped profile). */
   readonly equipment?: ProfileEquipment;
+  /**
+   * RULES-WO2: present ONLY when the Character's Ancestry grants Armor (ANCESTRY version 2, e.g. Stone Build): the Armor
+   * total — STRENGTH_ARMOR plus each Ancestry grant plus each equipped ARMOR modifier, one M4 Modifier total. Absent ⇒
+   * byte-identical to the profile before RULES-WO2.
+   */
+  readonly armor?: ProfileArmor;
+}
+
+export interface ProfileArmor {
+  readonly base: number;
+  readonly total: number;
+  readonly contributions: readonly { readonly source: "ANCESTRY" | "EQUIPMENT"; readonly definition: ProwessDefinitionRef; readonly key: string; readonly value: number }[];
 }
 
 /**
@@ -392,6 +404,8 @@ interface ProgressionState {
   readonly affinities: readonly AffinityState[];
   readonly baseHp: number;
   readonly baseMp: number;
+  /** RULES-WO2: the Ancestry's Armor grants (ANCESTRY version 2); empty for version 1. */
+  readonly armorGrants: readonly { readonly definition: ProwessDefinitionRef; readonly grantKey: string; readonly amount: number }[];
 }
 
 type IssueSink = (code: string, severity: "ERROR" | "INCOMPLETE", path: string, message: string, source?: ProwessDefinitionRef | null) => void;
@@ -417,7 +431,15 @@ function initialState(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, 
     affinities: [{ affinity: primary.ref, identity: primary.affinity, role: "PRIMARY", rank: choose.startingRank, acquisition: { level: c.startingLevel, optionKey: choose.optionKey }, history: [] }],
     baseHp: created.resolved.baseHp,
     baseMp: created.resolved.baseMp,
+    armorGrants: ancestryArmorGrants(bundle, created.resolved.ancestry),
   };
+}
+
+/** The exact Ancestry's Armor grants (ANCESTRY version 2); none for version 1 or an unreadable pin. */
+function ancestryArmorGrants(bundle: ProwessDefinitionBundle, ancestry: ProwessDefinitionRef): ProgressionState["armorGrants"] {
+  const envelope = findBundleDefinition(bundle, ancestry);
+  const grants = (envelope?.payload as AncestryDefinitionPayload | undefined)?.armorGrants ?? [];
+  return grants.map((g) => ({ definition: ancestry, grantKey: g.grantKey, amount: g.amount }));
 }
 
 /** Final Stats of a state (Level-1 final + every advancement point), through M4. */
@@ -747,6 +769,24 @@ function profileOf(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c: 
     }
     profileEquipment = { equipped: equipment.equipped, explicitBonuses, armor };
   }
+  let profileArmor: ProfileArmor | null = null;
+  if (state.armorGrants.length > 0) {
+    const strengthArmor = derived.find((d) => d.statistic === "STRENGTH_ARMOR");
+    if (strengthArmor === undefined) {
+      add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", "the Ancestry grants Armor but this Release has no STRENGTH_ARMOR statistic to add it to");
+      return null;
+    }
+    const contributions: ProfileArmor["contributions"] = [
+      ...state.armorGrants.map((g) => ({ source: "ANCESTRY" as const, definition: g.definition, key: g.grantKey, value: g.amount })),
+      ...(profileEquipment?.armor?.contributions ?? []).map((x) => ({ source: "EQUIPMENT" as const, definition: x.definition, key: x.modifierKey, value: x.value })),
+    ];
+    const total = totals([{ key: "armor", base: strengthArmor.value }], contributions.map((x) => ({ target: "armor", amount: x.value, sourceType: x.source === "ANCESTRY" ? "character.ancestry" : "equipment.weapon", sourceKey: x.definition.canonicalKey })));
+    if (total === null) {
+      add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", "the Armor total could not be evaluated");
+      return null;
+    }
+    profileArmor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };
+  }
   return deepFreeze({
     level: state.level,
     maximumLevel: c.levels.at(-1) as number,
@@ -765,6 +805,7 @@ function profileOf(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c: 
     constructionContext: { stats: statScores, skillRanks, affinityProfile: profileOut.value },
     provenance: { rulesetId: bundle.rulesetProvenance.rulesetId, manifestId: bundle.rulesetProvenance.manifestId, advancementRule: c.rule.ref, characterDieProgression: c.core.progression.ref, skillLadder: c.ladder.ref, affinityProgression: c.progression.ref },
     ...(profileEquipment === null ? {} : { equipment: profileEquipment }),
+    ...(profileArmor === null ? {} : { armor: profileArmor }),
   });
 }
 
