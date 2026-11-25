@@ -175,3 +175,23 @@ reference-only or partial in the application today, so populating it does not ma
 | SUMMON_TYPE, SUMMON_TRAIT | No Summon is created or played |
 | MISSION_RULE, REFERENCE_RULE | Nothing generates or runs Missions; reference only |
 | TERRAIN, CREATURE_SIZE | Hazards not applied (CREATURE_SIZE note is stale — see §5) |
+
+## 8. Progress (Phase B)
+
+**Preparation pipeline** — `scripts/content/prepare-core-playtest.ts` (candidate definition `content/core-playtest/candidate.json`):
+supported services only; dependency-ordered `$ref` resolution to exact pins; a new revision only when the Definition or its
+written text changes (key-order-independent comparison, since `jsonb` reorders keys); a new Release only when the pin set
+changes. Checked on a disposable `*_test` database: run 1 created 88 Entities, 88 revisions (every one validated by the M5
+readers on its way to APPROVED), 29 Keywords and Release 1; an unchanged run 2 created **nothing** (88 revisions and 29
+Keywords reused, no Release). The first attempt was not idempotent (the `jsonb` key-order defect) and was fixed before any
+evidence was kept.
+
+**Checkpoint 1 content** (Release 1 on the disposable database): the shipped foundations (Stats, derived statistics, core
+resolution, Character Die, Skill ranks, resources, Actions, sizes, terrain, Affinities and their Keywords) and B1's curated
+records (`content/core-playtest/b1-characters.json`): 15 Skills (identity), Human, Elf and Dwarf, the Character Creation
+Rule and Levelling. A Human was created and finalized on it through the Character services (capability READY; HP 14 =
+8 + CON 6; MP 9 = 6 + RES 3).
+
+**Tests** — `packages/prowess-db/tests/unit/rules-wo2-content.test.ts` (11): every curated record passes the real M5 reader;
+source-read expectations for Skills, Races, racial Skill grants, creation, levelling and the shipped foundations; exclusions
+and no test content. A one-point Base HP drift fails it.

@@ -42,6 +42,14 @@ Wording is quoted only as far as needed to identify the rule.
 | H-01 | B5 | **Terrain hazard** effects in combat: the movement / terrain rules (s69–s84) state none; the Mission chapter's Environmental Hazard Tables (s2398) are GM tables | s69–s84, s2398 | Terrain movement cost only; hazard tables as reference |
 | A-01 | B2 | **Ammunition capacity** (magazine / quiver size) is not stated anywhere (searched); weapons state Loading and Reload | s526, s529 | Loading / Reload only |
 
+## B2. Found during RULES-WO2 entry review
+
+| ID | Batch | Question / gap | Source | Affected content | Current handling |
+| --- | --- | --- | --- | --- | --- |
+| W2-C01 | B1 | **Orcani racial Skills**: s96 says every Race grants 2 Trained Skills (or a choice between listed options); Orcani's Racial Skill grants one choice, Athletics or Survival. Is that the whole grant, or is a second Skill missing? (The s152–s154 example is a draft.) | s96, s167, s154 | ANCESTRY Orcani | **Held out** of the candidate; Human, Elf and Dwarf grant 2 each |
+| W2-G01 | B1 | **Contract gap**: Dwarves' Stone Build "+2 Armor" — the ANCESTRY contract has no Armor grant and the sheet's Armor reads only STR and equipment | s176 | ANCESTRY Dwarf; Character sheet Armor | Written in the Race's rules text and marked "not yet applied"; Dwarf otherwise complete |
+| W2-G02 | B1 | **Written only**: once-per-Mission racial features (Critical Resilience, Lucky Creature, Studious Observer) — no contract executes once-per-Mission rerolls or damage halving | s167, s170, s173 | ANCESTRY text | Rules text; play does not apply them |
+
 ## C. Reconciled (no decision needed)
 
 | Item | Older listing | Evidence |

@@ -1,0 +1,15 @@
+{
+  "$comment": "The governed candidate Release of the Prowess Core Playtest Ruleset: which content enters it, in order, and what is held out. Read by scripts/content/prepare-core-playtest.ts.",
+  "ruleset": { "canonicalKey": "prowess.core_playtest", "name": "Prowess Core Playtest", "channel": "CORE_PLAYTEST", "description": "Settled rules of the Prowess Core Playtest packet V0.1 (RULES-WO2). Open decisions are excluded, not defaulted." },
+  "canonPolicy": "Prowess Core Playtest — designer rulings",
+  "sources": [
+    { "module": "core-resolution.json" },
+    { "module": "runtime-resources.json" },
+    { "module": "affinity.json" },
+    { "curated": "b1-characters.json" }
+  ],
+  "exclude": {
+    "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner's approval (decision register D)",
+    "ancestry.orcani": "Held: racial Skill count unresolved (decision register W2-C01)"
+  }
+}
