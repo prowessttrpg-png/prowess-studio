@@ -5,21 +5,26 @@
  *
  * Section coverage and individual-rule completion are kept apart. Every section of the designated packet (approved
  * parser output, never committed) is broken into its entries: b<n> = the n-th non-heading block (paragraph or list item)
- * and t<n>r<m> = row m of the section's n-th table. Each entry gets exactly ONE status from the batch review files
- * (docs/content/rules-wo2/entry-reviews/<batch>.json) or, for an unreviewed section, from the section's heading role in
- * the first-pass ledger (examples and design notes → REFERENCE_ONLY; summaries → DUPLICATE; register conflicts →
- * UNRESOLVED_CANON); everything else is UNIMPLEMENTED.
+ * and t<n>r<m> = row m of the section's n-th table. Each entry gets exactly ONE status.
  *
- *   resolved     POPULATED · RULED · MANUAL_RESOLUTION · REFERENCE_ONLY · DUPLICATE
- *   unresolved   UNRESOLVED_CANON (waiting on an owner decision) · UNIMPLEMENTED (this batch, no record yet) ·
- *                UNIMPLEMENTED_LATER_BATCH (owned by a later batch, no record yet)
+ *   resolved (only by an entry-level review in docs/content/rules-wo2/entry-reviews/<batch>.json)
+ *     POPULATED       a structured record carries it and the app applies it
+ *     RULED           its wording is superseded by a recorded designer ruling; the named record carries the ruling
+ *     TABLE_JUDGMENT  the rule itself leaves the outcome to the GM / the table — nothing to apply
+ *     REFERENCE_ONLY  example, guidance, overview
+ *     DUPLICATE       restates an entry owned elsewhere
+ *   unresolved
+ *     APPLICATION_GAP an established mechanic, written in its record, that the app does not apply yet; names the gap
+ *                     (W2-Gnn) whose decision-register entry states the contract change it needs
+ *     UNRESOLVED_CANON  waits on an open owner decision
+ *     UNIMPLEMENTED / UNIMPLEMENTED_LATER_BATCH  no record yet (this batch / a later batch)
+ *     PROVISIONAL_REFERENCE_ONLY / PROVISIONAL_DUPLICATE  not reviewed; the first-pass heading role only SUGGESTS it
  *
- * Every batch reconciles: the eight status counts add up to its entries, which equal its blocks plus table rows in the
- * first-pass ledger (the run fails otherwise); section statuses likewise add up to its sections. A section is COMPLETE
- * only when every entry is resolved (COMPLETE_WITH_MANUAL when any is resolved at the table), STRUCTURAL when it has no
- * entries of its own, UNRESOLVED_CANON / UNIMPLEMENTED / LATER_BATCH when all its entries are, and PARTIAL otherwise; a
- * Skill (its header and span) is PARTIAL while any entry in its span is unresolved. Output keeps entry ids, a short text
- * hash and lengths — no text.
+ * Every batch reconciles: the status counts add up to its entries, which equal its blocks plus table rows in the
+ * first-pass ledger (the run fails otherwise); section statuses add up to its sections. A section is COMPLETE only when it
+ * was reviewed and every entry is resolved; an unreviewed section is PROVISIONAL (or UNIMPLEMENTED / UNRESOLVED_CANON),
+ * never COMPLETE; STRUCTURAL is a heading with no entries of its own. A Skill (header and span) is PARTIAL while any entry
+ * in its span is unresolved. Output keeps entry ids, a short text hash and lengths — no text.
  */
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -49,9 +54,12 @@ const parseCsv = (text) => {
 };
 const ledger = new Map(parseCsv(readFileSync(path.join(DOCS, "source-ledger.csv"), "utf8")).map((r) => [r.key, r]));
 
-const RESOLVED = new Set(["POPULATED", "RULED", "MANUAL_RESOLUTION", "REFERENCE_ONLY", "DUPLICATE"]);
-const STATUSES = ["POPULATED", "RULED", "MANUAL_RESOLUTION", "REFERENCE_ONLY", "DUPLICATE", "UNRESOLVED_CANON", "UNIMPLEMENTED", "UNIMPLEMENTED_LATER_BATCH"];
-const SECTION_STATUSES = ["COMPLETE", "COMPLETE_WITH_MANUAL", "PARTIAL", "UNRESOLVED_CANON", "UNIMPLEMENTED", "LATER_BATCH", "STRUCTURAL"];
+// Resolved only after an entry-level review. Heading roles never resolve anything: an unreviewed entry the first-pass ledger
+// calls an example or a summary is PROVISIONAL_REFERENCE_ONLY / PROVISIONAL_DUPLICATE, which count as unresolved.
+const RESOLVED = new Set(["POPULATED", "RULED", "TABLE_JUDGMENT", "REFERENCE_ONLY", "DUPLICATE"]);
+const STATUSES = ["POPULATED", "RULED", "TABLE_JUDGMENT", "REFERENCE_ONLY", "DUPLICATE", "APPLICATION_GAP", "UNRESOLVED_CANON", "UNIMPLEMENTED", "UNIMPLEMENTED_LATER_BATCH", "PROVISIONAL_REFERENCE_ONLY", "PROVISIONAL_DUPLICATE"];
+const REVIEWABLE = new Set(STATUSES.filter((x) => !x.startsWith("PROVISIONAL_")));
+const SECTION_STATUSES = ["COMPLETE", "PARTIAL", "APPLICATION_GAP", "UNRESOLVED_CANON", "UNIMPLEMENTED", "LATER_BATCH", "PROVISIONAL", "STRUCTURAL"];
 const reviews = new Map();
 const skills = [];
 for (const batch of ["B1", "B2", "B3", "B4", "B5"]) {
@@ -110,9 +118,11 @@ for (const s of structure.sections) {
       const decided = override ? override[1] : review;
       if (override) used.add(override[0]);
       status = decided.status; records = decided.records ?? []; source = "REVIEWED";
-      ref = decided.ruling ?? decided.decision ?? decided.of ?? decided.batch ?? "";
+      if (!REVIEWABLE.has(status)) throw new Error(`${s.key}.${e.id}: a review cannot record ${status}`);
+      if (status === "APPLICATION_GAP" && !/^W2-G\d\d$/.test(decided.gap ?? "")) throw new Error(`${s.key}.${e.id}: an APPLICATION_GAP names its gap (W2-Gnn)`);
+      ref = decided.gap ?? decided.ruling ?? decided.decision ?? decided.of ?? decided.batch ?? "";
     } else if (led.disposition === "REFERENCE_ONLY" || led.disposition === "DUPLICATE") {
-      status = led.disposition; source = "HEADING_ROLE";
+      status = `PROVISIONAL_${led.disposition}`; source = "HEADING_ROLE";
     } else if (led.disposition === "UNRESOLVED_CANON") {
       status = "UNRESOLVED_CANON"; ref = led.reason; source = "REGISTER";
     } else {
@@ -125,10 +135,11 @@ for (const s of structure.sections) {
   entryRows.push(...out);
   const pending = out.filter((e) => !RESOLVED.has(e.status)).length;
   const every = (st) => out.every((e) => e.status === st);
-  const status = out.length === 0 ? "STRUCTURAL" : every("UNRESOLVED_CANON") ? "UNRESOLVED_CANON" : every("UNIMPLEMENTED") ? "UNIMPLEMENTED"
-    : every("UNIMPLEMENTED_LATER_BATCH") ? "LATER_BATCH"
-    : pending === 0 ? (out.some((e) => e.status === "MANUAL_RESOLUTION") ? "COMPLETE_WITH_MANUAL" : "COMPLETE") : "PARTIAL";
-  sectionRows.push({ key: s.key, batch: led.batch, title: led.title, entries: out.length, resolved: out.length - pending, manual: out.filter((e) => e.status === "MANUAL_RESOLUTION").length, pending, status, reviewed: review ? "yes" : "no", note: review?.note ?? "" });
+  // A section is COMPLETE only when it was reviewed and every entry is resolved; an unreviewed section is PROVISIONAL.
+  const status = out.length === 0 ? "STRUCTURAL" : !review ? (every("UNRESOLVED_CANON") ? "UNRESOLVED_CANON" : out.some((e) => e.status.startsWith("PROVISIONAL_")) ? "PROVISIONAL" : "UNIMPLEMENTED")
+    : every("APPLICATION_GAP") ? "APPLICATION_GAP" : every("UNRESOLVED_CANON") ? "UNRESOLVED_CANON" : every("UNIMPLEMENTED") ? "UNIMPLEMENTED" : every("UNIMPLEMENTED_LATER_BATCH") ? "LATER_BATCH"
+    : pending === 0 ? "COMPLETE" : "PARTIAL";
+  sectionRows.push({ key: s.key, batch: led.batch, title: led.title, entries: out.length, resolved: out.length - pending, tableJudgment: out.filter((e) => e.status === "TABLE_JUDGMENT").length, applicationGaps: out.filter((e) => e.status === "APPLICATION_GAP").length, pending, status, reviewed: review ? "yes" : "no", note: review?.note ?? "" });
 }
 
 // Skills: identity (the SKILL record) is populated; the Skill is COMPLETE only when every entry in its span is resolved.
@@ -136,24 +147,24 @@ const sectionByKey = new Map(sectionRows.map((r) => [r.key, r]));
 const skillRows = skills.map((sk) => {
   const inSpan = sk.span ? entryRows.filter((e) => n(e.section) >= n(sk.span[0]) && n(e.section) <= n(sk.span[1])) : [];
   const pending = inSpan.filter((e) => !RESOLVED.has(e.status)).length;
-  const manual = inSpan.filter((e) => e.status === "MANUAL_RESOLUTION").length;
-  const status = inSpan.length === 0 ? "IDENTITY_ONLY" : pending > 0 ? "PARTIAL" : manual > 0 ? "COMPLETE_WITH_MANUAL" : "COMPLETE";
+  const gaps = inSpan.filter((e) => e.status === "APPLICATION_GAP").length;
+  const status = inSpan.length === 0 ? "IDENTITY_ONLY" : pending > 0 ? "PARTIAL" : "COMPLETE";
   if (sk.header) {
     const row = sectionByKey.get(sk.header);
     row.status = status === "IDENTITY_ONLY" ? "PARTIAL" : status;
-    row.note = status !== "PARTIAL"
-      ? `Skill header: every entry in its span is resolved (${sk.record}); ${manual} resolved manually at the table`
-      : `Skill header: identity populated (${sk.record}); ${pending} of ${inSpan.length} entries in its span still pending`;
+    row.note = status === "COMPLETE"
+      ? `Skill header: every entry in its span is resolved (${sk.record})`
+      : `Skill header: identity populated (${sk.record}); ${pending} of ${inSpan.length} entries in its span unresolved (${gaps} application gaps)`;
   }
-  return { record: sk.record, header: sk.header ?? "", span: sk.span ? sk.span.join("-") : "", entries: inSpan.length, manual, pending, status, note: sk.note ?? "" };
+  return { record: sk.record, header: sk.header ?? "", span: sk.span ? sk.span.join("-") : "", entries: inSpan.length, applicationGaps: gaps, pending, status, note: sk.note ?? "" };
 });
 
 mkdirSync(outDir, { recursive: true });
 const csv = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 const write = (file, cols, rows) => writeFileSync(path.join(outDir, file), [cols.join(","), ...rows.map((r) => cols.map((c) => csv(r[c])).join(","))].join("\n") + "\n");
 write("entry-ledger.csv", ["entryId", "section", "batch", "type", "textSha256", "chars", "status", "records", "ref", "review"], entryRows);
-write("section-status.csv", ["key", "batch", "title", "entries", "resolved", "manual", "pending", "status", "reviewed", "note"], sectionRows);
-write("skill-coverage.csv", ["record", "header", "span", "entries", "manual", "pending", "status", "note"], skillRows);
+write("section-status.csv", ["key", "batch", "title", "entries", "resolved", "tableJudgment", "applicationGaps", "pending", "status", "reviewed", "note"], sectionRows);
+write("skill-coverage.csv", ["record", "header", "span", "entries", "applicationGaps", "pending", "status", "note"], skillRows);
 
 const tally = (rows, f) => rows.reduce((m, r) => ((m[f(r)] = (m[f(r)] ?? 0) + 1), m), {});
 /** Every category present (0 when empty), in a fixed order, so the columns always add up. */
@@ -182,7 +193,7 @@ if (Object.values(byBatch).reduce((a, x) => a + x.entries, 0) !== total) throw n
 const summary = {
   generator: "scripts/content/rules-wo2-entries.mjs", parser: `${structure.parserName}@${structure.parserVersion}`, entries: total,
   statuses: { resolved: [...RESOLVED], unresolved: STATUSES.filter((x) => !RESOLVED.has(x)) }, sectionStatuses: SECTION_STATUSES, byBatch,
-  skills: skillRows.map(({ record, status, entries: e, manual, pending }) => ({ record, status, entries: e, manual, unresolved: pending })),
+  skills: skillRows.map(({ record, status, entries: e, applicationGaps, pending }) => ({ record, status, entries: e, applicationGaps, unresolved: pending })),
 };
 writeFileSync(path.join(outDir, "entry-summary.json"), JSON.stringify(summary, null, 2) + "\n");
 console.log(JSON.stringify({ entries: summary.entries, B1: byBatch.B1, B2: byBatch.B2 }));

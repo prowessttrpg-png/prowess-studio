@@ -1,16 +1,16 @@
-record,header,span,entries,manual,pending,status,note
+record,header,span,entries,applicationGaps,pending,status,note
 skill.arcana,,s187-s200,26,0,26,PARTIAL,no Skill heading of its own; rank sections follow the chapter introduction
 skill.animal_handling,s201,s201-s222,62,0,60,PARTIAL,
-skill.athletics,s223,s223-s238,35,27,1,PARTIAL,
+skill.athletics,s223,s223-s238,35,27,28,PARTIAL,
 skill.awareness,s239,s239-s262,94,0,90,PARTIAL,
 skill.burglary,s263,s263-s298,172,0,154,PARTIAL,
 skill.crafting,s299,s299-s305,18,0,14,PARTIAL,
 skill.influence,,s306-s319,73,0,73,PARTIAL,no Skill heading of its own
 skill.insight,s320,s320-s335,75,0,60,PARTIAL,
-skill.lore,s336,s336-s352,64,0,47,PARTIAL,
+skill.lore,s336,s336-s352,64,0,60,PARTIAL,
 skill.martial,s353,s353-s373,48,0,45,PARTIAL,
-skill.medicine,s374,s374-s386,49,0,41,PARTIAL,
+skill.medicine,s374,s374-s386,49,0,46,PARTIAL,
 skill.pilot,s387,s387-s402,63,0,40,PARTIAL,
-skill.survival,s403,s403-s420,52,34,2,PARTIAL,
+skill.survival,s403,s403-s420,52,30,32,PARTIAL,
 skill.engineering,,,0,0,0,IDENTITY_ONLY,"a Skill by ruling M5-SC-030; the packet has no Engineering section, so it has no rank benefits to populate"
 skill.stealth,,,0,0,0,IDENTITY_ONLY,"a Skill by ruling M5-SC-030; the packet has no Stealth section, so it has no rank benefits to populate"

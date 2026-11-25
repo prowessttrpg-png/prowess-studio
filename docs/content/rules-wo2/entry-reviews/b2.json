@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238) and Survival (s403–s420) are fully reviewed: every entry is carried by a Skill benefit or granted Action, with manual resolution marked where the app does not apply it. The other Skills' rank benefits, Skill Actions and Counter Actions are not yet populated, so they are PARTIAL. Sections not listed here are unreviewed. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238) and Survival (s403–s420) are reviewed entry by entry: what the app applies is POPULATED; established mechanics written in the records but not yet applied are APPLICATION_GAP (named gap, required contract change in the decision register); rules that leave the outcome to the GM are TABLE_JUDGMENT. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B2",
   "skills": [
     {
@@ -152,6 +152,14 @@
       ],
       "note": "the Stat follows the approach (CHOSEN_STAT)"
     },
+    "s181": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s182": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s183": {
       "status": "DUPLICATE",
       "of": "s31",
@@ -217,18 +225,20 @@
       "note": "Skill quote and scope (identity: skill.athletics)"
     },
     "s225": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "+1 to a chosen STR, CON or AGI Save",
       "records": [
         "benefit.athletics.trained"
-      ],
-      "note": "chosen +1 save (STR / CON / AGI) — written; no structured chosen save bonus yet"
+      ]
     },
     "s226": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G04",
       "records": [
         "benefit.athletics.trained"
       ],
-      "note": "+5 HP, +5 ft Base Movement, +1 Initiative — written (Skill benefits cannot add to derived statistics yet); b4 Throw Distance is structured",
+      "note": "+5 HP (b1), +5 ft Base Movement (b2), +1 Initiative (b3)",
       "entries": {
         "b4": {
           "status": "POPULATED",
@@ -236,7 +246,7 @@
             "value.throw_distance",
             "benefit.athletics.trained"
           ],
-          "note": "Throw Distance +5 ft per STR — structured contribution; the base is not stated (Q-06), shown as 'base not stated'"
+          "note": "Throw Distance +5 ft per STR — structured contribution; base not stated (Q-06)"
         }
       }
     },
@@ -250,12 +260,13 @@
       "note": "the core Sprint Action, granted again by Trained Athletics"
     },
     "s229": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
       "records": [
         "action.athletics.leap",
         "benefit.athletics.trained"
       ],
-      "note": "2 AP applied by the app; distances resolved at the table",
+      "note": "Leap's 2 AP is applied; its distances are not",
       "entries": {
         "b4": {
           "status": "REFERENCE_ONLY"
@@ -263,17 +274,20 @@
       }
     },
     "s231": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "another +1 to a chosen STR, CON or AGI Save",
       "records": [
         "benefit.athletics.expert"
       ]
     },
     "s232": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G04",
       "records": [
         "benefit.athletics.expert"
       ],
-      "note": "Expert additions and stated totals — written",
+      "note": "+5 HP (b1), +5 ft Base Movement (b2), +1 Initiative (b3)",
       "entries": {
         "b4": {
           "status": "UNRESOLVED_CANON",
@@ -281,67 +295,75 @@
           "records": [
             "benefit.athletics.expert"
           ],
-          "note": "'+5 to Base Throw Distance (total +10 at Expert)' — +5 ft, or +5 ft per STR like Trained? Written, not applied"
+          "note": "'+5 to Base Throw Distance (total +10 at Expert)' — +5 ft or +5 ft per STR?"
         }
       }
     },
     "s234": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
       "records": [
         "action.athletics.air_step",
         "benefit.athletics.expert"
       ],
+      "note": "Air Step's 2 AP is applied; stepping on air and the fall are not",
       "entries": {
         "b1": {
-          "status": "MANUAL_RESOLUTION",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G08",
+          "note": "Leap Expert upgrade (double distance per rank)",
           "records": [
             "action.athletics.leap",
             "benefit.athletics.expert"
-          ],
-          "note": "Leap Expert upgrade"
+          ]
         },
         "b5": {
           "status": "REFERENCE_ONLY"
         },
         "b6": {
-          "status": "MANUAL_RESOLUTION",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G08",
+          "note": "Master: sustain position in the air (1 AP applied; the effect is not) — the only Master Athletics rule (W2-G03)",
           "records": [
             "action.athletics.air_step_sustain",
             "benefit.athletics.master"
-          ],
-          "note": "Master rank: sustain position in the air (1 AP) — the only Master Athletics rule stated (W2-G03)"
+          ]
         }
       }
     },
     "s235": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Surface Walk: surfaces, continuous movement, 1 AP + 3 MP per Round upkeep — no record applies it",
       "records": [
         "benefit.athletics.expert"
-      ],
-      "note": "Surface Walk (1 AP and 3 MP per Round upkeep) — written"
+      ]
     },
     "s236": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Athletic Escape: the Counter Action is spent; the Movement-Action replacement of an AGI save is not applied",
       "records": [
         "action.athletics.athletic_escape",
         "benefit.athletics.expert"
-      ],
-      "note": "Counter Action cost applied; the escape resolved at the table"
+      ]
     },
     "s237": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Save Conversion: the Counter Action is spent; the save swap is not applied",
       "records": [
         "action.athletics.save_conversion",
         "benefit.athletics.expert"
-      ],
-      "note": "Counter Action cost applied; the replacement save rolled at the table"
+      ]
     },
     "s238": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G09",
+      "note": "Fall Damage halved; Climb and Swim Speed equal Base Movement",
       "records": [
         "benefit.athletics.expert"
-      ],
-      "note": "passives — written"
+      ]
     },
     "s239": {
       "status": "REFERENCE_ONLY",
@@ -400,6 +422,10 @@
       "status": "REFERENCE_ONLY",
       "note": "Skill quote and scope (identity: skill.insight)"
     },
+    "s321": {
+      "status": "REFERENCE_ONLY",
+      "note": "design principles"
+    },
     "s336": {
       "status": "REFERENCE_ONLY",
       "note": "Skill quote and scope (identity: skill.lore)"
@@ -416,9 +442,21 @@
       "status": "REFERENCE_ONLY",
       "note": "Skill scope and design principles (identity: skill.pilot)"
     },
+    "s388": {
+      "status": "REFERENCE_ONLY",
+      "note": "mechanical overview (each item is its own entry)"
+    },
     "s403": {
       "status": "REFERENCE_ONLY",
       "note": "Skill scope (identity: skill.survival)"
+    },
+    "s404": {
+      "status": "REFERENCE_ONLY",
+      "note": "design principles"
+    },
+    "s405": {
+      "status": "REFERENCE_ONLY",
+      "note": "mechanical overview (each item is its own entry)"
     },
     "s407": {
       "status": "UNRESOLVED_CANON",
@@ -429,48 +467,81 @@
       "note": "which save is chosen; the size of the bonus is not stated"
     },
     "s408": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G04",
       "records": [
         "benefit.survival.trained"
       ],
-      "note": "+5 HP, Resistance 1 (chosen type), environment, food and water — written"
+      "note": "b1 +5 HP",
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G06",
+          "note": "Resistance 1 to one chosen Damage Type",
+          "records": [
+            "benefit.survival.trained"
+          ]
+        },
+        "b3": {
+          "status": "TABLE_JUDGMENT",
+          "note": "ignoring penalties from basic natural environments — the GM sets environmental penalties",
+          "records": [
+            "benefit.survival.trained"
+          ]
+        },
+        "b4": {
+          "status": "TABLE_JUDGMENT",
+          "note": "surviving twice as long without food or water — no food / water tracking exists; the GM adjudicates",
+          "records": [
+            "benefit.survival.trained"
+          ]
+        }
+      }
     },
     "s410": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Adaptive Save: the Counter Action is spent; the save substitution is not applied",
       "records": [
         "action.survival.adaptive_save",
         "benefit.survival.trained"
-      ],
-      "note": "Counter Action cost applied; the substituted save rolled at the table"
+      ]
     },
     "s411": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Brace for Impact: the Counter Action is spent; Advantage on the save is not applied",
       "records": [
         "action.survival.brace_for_impact",
         "benefit.survival.trained"
       ]
     },
     "s412": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G07",
       "records": [
         "action.survival.reduce_lethal_harm",
         "benefit.survival.trained"
       ],
+      "note": "once per Scene damage reduction (Character Dice × Survival Rank) — no use tracking or damage reduction in play",
       "entries": {
         "b5": {
-          "status": "MANUAL_RESOLUTION",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G07",
+          "note": "Expert: 2 dice",
           "records": [
             "action.survival.reduce_lethal_harm",
             "benefit.survival.expert"
           ]
         },
         "b6": {
-          "status": "MANUAL_RESOLUTION",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G07",
+          "note": "Master: 3 dice — the only Master Survival rule (W2-G03)",
           "records": [
             "action.survival.reduce_lethal_harm",
             "benefit.survival.master"
-          ],
-          "note": "the only Master Survival rule (W2-G03)"
+          ]
         }
       }
     },
@@ -482,38 +553,71 @@
       ]
     },
     "s415": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G04",
       "records": [
         "benefit.survival.expert"
-      ]
+      ],
+      "note": "b1 +5 HP (total +10)",
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G06",
+          "note": "Resistance 1 to another Damage Type",
+          "records": [
+            "benefit.survival.expert"
+          ]
+        },
+        "b3": {
+          "status": "TABLE_JUDGMENT",
+          "note": "immunity to moderate environmental hazards — hazards are GM-run (Mission hazard tables, B5)",
+          "records": [
+            "benefit.survival.expert"
+          ]
+        },
+        "b4": {
+          "status": "TABLE_JUDGMENT",
+          "note": "sustaining yourself for the Mission by consuming your own Mana — no amount stated, no tracking; the GM adjudicates",
+          "records": [
+            "benefit.survival.expert"
+          ]
+        }
+      }
     },
     "s417": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Adaptive Save (Improved) — substitutions not applied",
       "records": [
         "action.survival.adaptive_save",
         "benefit.survival.expert"
       ]
     },
     "s418": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Brace for Impact (Improved) — Advantage not applied",
       "records": [
         "action.survival.brace_for_impact",
         "benefit.survival.expert"
       ]
     },
     "s419": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G09",
+      "note": "Fall Damage halved",
       "records": [
         "benefit.survival.expert"
       ]
     },
     "s420": {
-      "status": "MANUAL_RESOLUTION",
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G07",
+      "note": "Second Wind Survival: once per Mission, remain at 1 HP and gain Resistance 2 — no use tracking or HP floor in play",
       "records": [
         "action.survival.second_wind",
         "benefit.survival.expert"
-      ],
-      "note": "once per Mission — written, resolved at the table"
+      ]
     }
   }
 }

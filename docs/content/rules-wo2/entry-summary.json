@@ -6,23 +6,27 @@
     "resolved": [
       "POPULATED",
       "RULED",
-      "MANUAL_RESOLUTION",
+      "TABLE_JUDGMENT",
       "REFERENCE_ONLY",
       "DUPLICATE"
     ],
     "unresolved": [
+      "APPLICATION_GAP",
       "UNRESOLVED_CANON",
       "UNIMPLEMENTED",
-      "UNIMPLEMENTED_LATER_BATCH"
+      "UNIMPLEMENTED_LATER_BATCH",
+      "PROVISIONAL_REFERENCE_ONLY",
+      "PROVISIONAL_DUPLICATE"
     ]
   },
   "sectionStatuses": [
     "COMPLETE",
-    "COMPLETE_WITH_MANUAL",
     "PARTIAL",
+    "APPLICATION_GAP",
     "UNRESOLVED_CANON",
     "UNIMPLEMENTED",
     "LATER_BATCH",
+    "PROVISIONAL",
     "STRUCTURAL"
   ],
   "byBatch": {
@@ -32,24 +36,28 @@
       "entryStatus": {
         "POPULATED": 197,
         "RULED": 12,
-        "MANUAL_RESOLUTION": 2,
-        "REFERENCE_ONLY": 359,
-        "DUPLICATE": 18,
+        "TABLE_JUDGMENT": 0,
+        "REFERENCE_ONLY": 354,
+        "DUPLICATE": 23,
+        "APPLICATION_GAP": 2,
         "UNRESOLVED_CANON": 5,
         "UNIMPLEMENTED": 9,
-        "UNIMPLEMENTED_LATER_BATCH": 79
+        "UNIMPLEMENTED_LATER_BATCH": 79,
+        "PROVISIONAL_REFERENCE_ONLY": 0,
+        "PROVISIONAL_DUPLICATE": 0
       },
-      "resolved": 588,
-      "unresolved": 93,
-      "reviewedEntries": 523,
+      "resolved": 586,
+      "unresolved": 95,
+      "reviewedEntries": 681,
       "sections": 117,
       "sectionStatus": {
         "COMPLETE": 95,
-        "COMPLETE_WITH_MANUAL": 2,
-        "PARTIAL": 7,
+        "PARTIAL": 9,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 2,
         "UNIMPLEMENTED": 1,
         "LATER_BATCH": 10,
+        "PROVISIONAL": 0,
         "STRUCTURAL": 0
       }
     },
@@ -59,24 +67,28 @@
       "entryStatus": {
         "POPULATED": 20,
         "RULED": 2,
-        "MANUAL_RESOLUTION": 61,
-        "REFERENCE_ONLY": 238,
-        "DUPLICATE": 28,
+        "TABLE_JUDGMENT": 4,
+        "REFERENCE_ONLY": 114,
+        "DUPLICATE": 21,
+        "APPLICATION_GAP": 57,
         "UNRESOLVED_CANON": 3,
         "UNIMPLEMENTED": 1282,
-        "UNIMPLEMENTED_LATER_BATCH": 0
+        "UNIMPLEMENTED_LATER_BATCH": 0,
+        "PROVISIONAL_REFERENCE_ONLY": 124,
+        "PROVISIONAL_DUPLICATE": 7
       },
-      "resolved": 349,
-      "unresolved": 1285,
-      "reviewedEntries": 190,
+      "resolved": 161,
+      "unresolved": 1473,
+      "reviewedEntries": 226,
       "sections": 362,
       "sectionStatus": {
-        "COMPLETE": 37,
-        "COMPLETE_WITH_MANUAL": 18,
-        "PARTIAL": 12,
+        "COMPLETE": 19,
+        "PARTIAL": 17,
+        "APPLICATION_GAP": 13,
         "UNRESOLVED_CANON": 2,
         "UNIMPLEMENTED": 242,
         "LATER_BATCH": 0,
+        "PROVISIONAL": 18,
         "STRUCTURAL": 51
       }
     },
@@ -86,24 +98,28 @@
       "entryStatus": {
         "POPULATED": 0,
         "RULED": 0,
-        "MANUAL_RESOLUTION": 0,
-        "REFERENCE_ONLY": 241,
-        "DUPLICATE": 169,
+        "TABLE_JUDGMENT": 0,
+        "REFERENCE_ONLY": 0,
+        "DUPLICATE": 0,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 84,
         "UNIMPLEMENTED": 4702,
-        "UNIMPLEMENTED_LATER_BATCH": 0
+        "UNIMPLEMENTED_LATER_BATCH": 0,
+        "PROVISIONAL_REFERENCE_ONLY": 241,
+        "PROVISIONAL_DUPLICATE": 169
       },
-      "resolved": 410,
-      "unresolved": 4786,
+      "resolved": 0,
+      "unresolved": 5196,
       "reviewedEntries": 0,
       "sections": 639,
       "sectionStatus": {
-        "COMPLETE": 49,
-        "COMPLETE_WITH_MANUAL": 0,
+        "COMPLETE": 0,
         "PARTIAL": 0,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 8,
         "UNIMPLEMENTED": 533,
         "LATER_BATCH": 0,
+        "PROVISIONAL": 49,
         "STRUCTURAL": 49
       }
     },
@@ -113,24 +129,28 @@
       "entryStatus": {
         "POPULATED": 0,
         "RULED": 0,
-        "MANUAL_RESOLUTION": 0,
-        "REFERENCE_ONLY": 264,
-        "DUPLICATE": 94,
+        "TABLE_JUDGMENT": 0,
+        "REFERENCE_ONLY": 0,
+        "DUPLICATE": 0,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 0,
         "UNIMPLEMENTED": 4514,
-        "UNIMPLEMENTED_LATER_BATCH": 0
+        "UNIMPLEMENTED_LATER_BATCH": 0,
+        "PROVISIONAL_REFERENCE_ONLY": 264,
+        "PROVISIONAL_DUPLICATE": 94
       },
-      "resolved": 358,
-      "unresolved": 4514,
+      "resolved": 0,
+      "unresolved": 4872,
       "reviewedEntries": 0,
       "sections": 851,
       "sectionStatus": {
-        "COMPLETE": 39,
-        "COMPLETE_WITH_MANUAL": 0,
+        "COMPLETE": 0,
         "PARTIAL": 0,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 0,
         "UNIMPLEMENTED": 725,
         "LATER_BATCH": 0,
+        "PROVISIONAL": 39,
         "STRUCTURAL": 87
       }
     },
@@ -140,24 +160,28 @@
       "entryStatus": {
         "POPULATED": 0,
         "RULED": 0,
-        "MANUAL_RESOLUTION": 0,
-        "REFERENCE_ONLY": 361,
-        "DUPLICATE": 113,
+        "TABLE_JUDGMENT": 0,
+        "REFERENCE_ONLY": 0,
+        "DUPLICATE": 0,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 0,
         "UNIMPLEMENTED": 3272,
-        "UNIMPLEMENTED_LATER_BATCH": 0
+        "UNIMPLEMENTED_LATER_BATCH": 0,
+        "PROVISIONAL_REFERENCE_ONLY": 361,
+        "PROVISIONAL_DUPLICATE": 113
       },
-      "resolved": 474,
-      "unresolved": 3272,
+      "resolved": 0,
+      "unresolved": 3746,
       "reviewedEntries": 0,
       "sections": 518,
       "sectionStatus": {
-        "COMPLETE": 65,
-        "COMPLETE_WITH_MANUAL": 0,
+        "COMPLETE": 0,
         "PARTIAL": 0,
+        "APPLICATION_GAP": 0,
         "UNRESOLVED_CANON": 0,
         "UNIMPLEMENTED": 442,
         "LATER_BATCH": 0,
+        "PROVISIONAL": 65,
         "STRUCTURAL": 11
       }
     }
@@ -167,105 +191,105 @@
       "record": "skill.arcana",
       "status": "PARTIAL",
       "entries": 26,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 26
     },
     {
       "record": "skill.animal_handling",
       "status": "PARTIAL",
       "entries": 62,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 60
     },
     {
       "record": "skill.athletics",
       "status": "PARTIAL",
       "entries": 35,
-      "manual": 27,
-      "unresolved": 1
+      "applicationGaps": 27,
+      "unresolved": 28
     },
     {
       "record": "skill.awareness",
       "status": "PARTIAL",
       "entries": 94,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 90
     },
     {
       "record": "skill.burglary",
       "status": "PARTIAL",
       "entries": 172,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 154
     },
     {
       "record": "skill.crafting",
       "status": "PARTIAL",
       "entries": 18,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 14
     },
     {
       "record": "skill.influence",
       "status": "PARTIAL",
       "entries": 73,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 73
     },
     {
       "record": "skill.insight",
       "status": "PARTIAL",
       "entries": 75,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 60
     },
     {
       "record": "skill.lore",
       "status": "PARTIAL",
       "entries": 64,
-      "manual": 0,
-      "unresolved": 47
+      "applicationGaps": 0,
+      "unresolved": 60
     },
     {
       "record": "skill.martial",
       "status": "PARTIAL",
       "entries": 48,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 45
     },
     {
       "record": "skill.medicine",
       "status": "PARTIAL",
       "entries": 49,
-      "manual": 0,
-      "unresolved": 41
+      "applicationGaps": 0,
+      "unresolved": 46
     },
     {
       "record": "skill.pilot",
       "status": "PARTIAL",
       "entries": 63,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 40
     },
     {
       "record": "skill.survival",
       "status": "PARTIAL",
       "entries": 52,
-      "manual": 34,
-      "unresolved": 2
+      "applicationGaps": 30,
+      "unresolved": 32
     },
     {
       "record": "skill.engineering",
       "status": "IDENTITY_ONLY",
       "entries": 0,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 0
     },
     {
       "record": "skill.stealth",
       "status": "IDENTITY_ONLY",
       "entries": 0,
-      "manual": 0,
+      "applicationGaps": 0,
       "unresolved": 0
     }
   ]

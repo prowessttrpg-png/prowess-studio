@@ -2,14 +2,15 @@
   "$comment": "RULES-WO2 entry-level review of batch B1 (foundations and Characters). Keys are ledger section keys; entry ids are b<n> (n-th non-heading block of the section) and t<n>r<m> (row m of the section's n-th table). A section's status applies to every entry not overridden. Read by scripts/content/rules-wo2-entries.mjs. No rule text is stored.",
   "batch": "B1",
   "statuses": {
-    "POPULATED": "an executable or structured record in the candidate carries this entry",
-    "MANUAL_RESOLUTION": "the record's written rules text carries it and says the app does not apply it — resolved at the table",
+    "POPULATED": "a structured record in the candidate carries this entry and the app applies it",
     "RULED": "the entry's wording is superseded by a recorded designer ruling; the named record carries the ruling",
-    "REFERENCE_ONLY": "prose, example, guidance or a list of uses — no rule of its own",
-    "DUPLICATE": "restates an entry owned elsewhere (named)",
-    "UNIMPLEMENTED_LATER_BATCH": "a rule owned by a later batch (named); no record yet",
-    "UNRESOLVED_CANON": "a rule waiting on an open owner decision (named); excluded from the candidate",
-    "UNIMPLEMENTED": "a rule of this batch with no record yet"
+    "TABLE_JUDGMENT": "the rule itself leaves the outcome to the GM or the table (no mechanic to apply); carried in the record's written text",
+    "REFERENCE_ONLY": "prose, example, guidance or a list of uses — no rule of its own (reviewed)",
+    "DUPLICATE": "restates an entry owned elsewhere (named) (reviewed)",
+    "APPLICATION_GAP": "an established mechanic written in a record that the app does not apply yet; the named gap records the contract change it needs",
+    "UNRESOLVED_CANON": "a rule waiting on an open owner decision (named); not applied",
+    "UNIMPLEMENTED": "a rule of this batch with no record yet",
+    "UNIMPLEMENTED_LATER_BATCH": "a rule owned by a later batch (named); no record yet"
   },
   "sections": {
     "s9": {
@@ -24,6 +25,10 @@
       "status": "UNIMPLEMENTED_LATER_BATCH",
       "batch": "B5",
       "note": "GM guidance on when to roll — written gameplay reference"
+    },
+    "s12": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s13": {
       "status": "POPULATED",
@@ -65,6 +70,14 @@
         "core.resolution.core_roll",
         "core.character_die.progression"
       ]
+    },
+    "s18": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s19": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s20": {
       "status": "POPULATED",
@@ -266,12 +279,34 @@
         "core.resolution.skill_automatic_success"
       ]
     },
+    "s32": {
+      "status": "REFERENCE_ONLY",
+      "note": "example",
+      "entries": {
+        "b5-b9": {
+          "status": "DUPLICATE",
+          "of": "s37",
+          "records": [
+            "core.resolution.skill_check"
+          ],
+          "note": "restates the Skill Check roll and how the Stat is chosen"
+        }
+      }
+    },
+    "s33": {
+      "status": "REFERENCE_ONLY",
+      "note": "examples of what Skills represent (each SKILL record carries its description)"
+    },
     "s34": {
       "status": "POPULATED",
       "records": [
         "core.resolution.skill_check"
       ],
       "note": "the Stat is chosen per situation (CHOSEN_STAT)"
+    },
+    "s35": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s36": {
       "status": "POPULATED",
@@ -313,6 +348,14 @@
         "core.resolution.saving_throw"
       ],
       "note": "the Stat is chosen (CHOSEN_STAT)"
+    },
+    "s41": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s42": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s43": {
       "status": "POPULATED",
@@ -361,6 +404,10 @@
         }
       }
     },
+    "s46": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s47": {
       "status": "POPULATED",
       "records": [
@@ -396,12 +443,24 @@
         "core.derived.dodge"
       ]
     },
+    "s58": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s59": {
       "status": "POPULATED",
       "records": [
         "core.resolution.attack_roll"
       ],
       "note": "critical on the die's maximum; maximum damage dice"
+    },
+    "s60": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s61": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s62": {
       "status": "UNIMPLEMENTED_LATER_BATCH",
@@ -428,6 +487,10 @@
         }
       }
     },
+    "s64": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s65": {
       "status": "UNIMPLEMENTED_LATER_BATCH",
       "batch": "B5",
@@ -443,9 +506,17 @@
       "batch": "B5",
       "note": "Damage Threshold — combat reference"
     },
+    "s68": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s91": {
       "status": "REFERENCE_ONLY",
       "note": "chapter introduction"
+    },
+    "s92": {
+      "status": "REFERENCE_ONLY",
+      "note": "overview of the creation steps (each step is its own section)"
     },
     "s93": {
       "status": "POPULATED",
@@ -470,6 +541,10 @@
           "status": "REFERENCE_ONLY"
         }
       }
+    },
+    "s95": {
+      "status": "REFERENCE_ONLY",
+      "note": "example (HP 12 = 8 + CON 4, MP 9 = 6 + RES 3 — matches the Human record)"
     },
     "s96": {
       "status": "POPULATED",
@@ -512,6 +587,14 @@
       "records": [
         "character.creation_rule"
       ]
+    },
+    "s99": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s100": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s101": {
       "status": "REFERENCE_ONLY"
@@ -672,6 +755,10 @@
       ],
       "note": "Character creation refuses a duplicate Skill"
     },
+    "s117": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s118": {
       "status": "POPULATED",
       "records": [
@@ -694,6 +781,10 @@
       "status": "REFERENCE_ONLY",
       "note": "what Affinity affects (owned by B2 Affinity and B3 ability construction)"
     },
+    "s120": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s121": {
       "status": "POPULATED",
       "records": [
@@ -704,6 +795,10 @@
           "status": "REFERENCE_ONLY"
         }
       }
+    },
+    "s122": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
     },
     "s123": {
       "status": "POPULATED",
@@ -735,6 +830,10 @@
     "s150": {
       "status": "REFERENCE_ONLY",
       "note": "character sheet checklist (the digital sheet shows each field)"
+    },
+    "s151": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example introduction"
     },
     "s152": {
       "status": "REFERENCE_ONLY",
@@ -804,6 +903,14 @@
         "core.resolution.stat_mastery"
       ]
     },
+    "s163": {
+      "status": "DUPLICATE",
+      "of": "s93–s123",
+      "records": [
+        "character.creation_rule"
+      ],
+      "note": "summary table of the creation steps"
+    },
     "s164": {
       "status": "REFERENCE_ONLY",
       "note": "setting"
@@ -838,11 +945,12 @@
       ],
       "entries": {
         "b2": {
-          "status": "MANUAL_RESOLUTION",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G07",
+          "note": "Lucky Creature: once per Mission, reroll a failed roll by spending the Counter Action — established mechanic; play has no reroll or once-per-Mission use tracking",
           "records": [
             "ancestry.human"
-          ],
-          "note": "Lucky Creature: once per Mission reroll — written rule, resolved manually (W2-G02)"
+          ]
         }
       }
     },
@@ -863,11 +971,12 @@
       ],
       "entries": {
         "b2": {
-          "status": "MANUAL_RESOLUTION",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G07",
+          "note": "Studious Observer: once per Mission reroll after a failed Awareness Check or PER save — established mechanic; no application support",
           "records": [
             "ancestry.elf"
-          ],
-          "note": "Studious Observer: once per Mission reroll — written rule, resolved manually (W2-G02)"
+          ]
         }
       }
     },

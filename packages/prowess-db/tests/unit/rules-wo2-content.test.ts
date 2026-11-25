@@ -221,11 +221,18 @@ describe("RULES-WO2 B2 — Survival (s406–s420): Trained, Expert and Master", 
 
 describe("RULES-WO2 entry ledger — section coverage is kept apart from individual-rule completion", () => {
   const DOCS = "docs/content/rules-wo2";
+  /** RFC 4180 rows (the generated CSVs quote cells holding commas, quotes or newlines). */
   const csvRows = (f: string) => {
-    const [head, ...body] = readFileSync(path.join(ROOT, DOCS, f), "utf8").trim().split("\n");
-    const cols = head!.split(",");
-    // The generated CSVs quote only cells holding commas or quotes; the columns read here never do.
-    return body.map((line) => Object.fromEntries(line.split(",").slice(0, cols.length).map((v, i) => [cols[i]!, v])));
+    const text = readFileSync(path.join(ROOT, DOCS, f), "utf8");
+    const rows: string[][] = [];
+    let row: string[] = []; let cell = ""; let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i]!;
+      if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+      else if (c === '"') quoted = true; else if (c === ",") { row.push(cell); cell = ""; } else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; } else cell += c;
+    }
+    const [head, ...body] = rows;
+    return body.map((r) => Object.fromEntries(head!.map((h, k) => [h, r[k]!])));
   };
   const entries = csvRows("entry-ledger.csv");
   const summary = read(`${DOCS}/entry-summary.json`) as { entries: number; byBatch: Record<string, { entries: number; entryStatus: Record<string, number> }> };
@@ -248,7 +255,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     const s = summary as unknown as { byBatch: Record<string, { entries: number; ledgerBlocksPlusTableRows: number; entryStatus: Record<string, number>; sections: number; sectionStatus: Record<string, number> }> };
     let all = 0;
     for (const [batch, b] of Object.entries(s.byBatch)) {
-      expect(Object.keys(b.entryStatus), batch).toEqual(["POPULATED", "RULED", "MANUAL_RESOLUTION", "REFERENCE_ONLY", "DUPLICATE", "UNRESOLVED_CANON", "UNIMPLEMENTED", "UNIMPLEMENTED_LATER_BATCH"]);
+      expect(Object.keys(b.entryStatus), batch).toEqual(["POPULATED", "RULED", "TABLE_JUDGMENT", "REFERENCE_ONLY", "DUPLICATE", "APPLICATION_GAP", "UNRESOLVED_CANON", "UNIMPLEMENTED", "UNIMPLEMENTED_LATER_BATCH", "PROVISIONAL_REFERENCE_ONLY", "PROVISIONAL_DUPLICATE"]);
       expect(Object.values(b.entryStatus).reduce((a, x) => a + x, 0), batch).toBe(b.entries);
       expect(b.entries, batch).toBe(b.ledgerBlocksPlusTableRows);
       expect(entries.filter((e) => e.batch === batch).length, batch).toBe(b.entries);
@@ -272,24 +279,43 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     expect([status.s166, status.s167]).toEqual(["UNRESOLVED_CANON", "UNRESOLVED_CANON"]);
     expect(status.s176).toBe("COMPLETE"); // Stone Build is applied, not prose-only
     expect(entries.find((e) => e.entryId === "s176.b2")).toMatchObject({ status: "POPULATED", records: "ancestry.dwarf" });
-    expect(entries.find((e) => e.entryId === "s170.b2")).toMatchObject({ status: "MANUAL_RESOLUTION" }); // Lucky Creature
-    expect(entries.find((e) => e.entryId === "s173.b2")).toMatchObject({ status: "MANUAL_RESOLUTION" }); // Studious Observer
+    // Once-per-Mission rerolls are established mechanics the app does not apply: application gaps, not complete.
+    expect(entries.find((e) => e.entryId === "s170.b2")).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G07" }); // Lucky Creature
+    expect(entries.find((e) => e.entryId === "s173.b2")).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G07" }); // Studious Observer
+    expect([status.s170, status.s173]).toEqual(["PARTIAL", "PARTIAL"]);
+  });
+
+  it("table judgment and application gaps are kept apart; HP, Movement and Initiative bonuses are gaps until applied (W2-G04)", () => {
+    const byId = (id: string) => entries.find((e) => e.entryId === id)!;
+    for (const id of ["s226.b1", "s226.b2", "s226.b3", "s232.b1", "s232.b2", "s232.b3", "s408.b1", "s415.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G04" });
+    for (const id of ["s408.b3", "s408.b4", "s415.b3", "s415.b4"]) expect(byId(id).status, id).toBe("TABLE_JUDGMENT");
+    // Every application gap names a gap the decision register describes, with the contract change it needs.
+    const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
+    for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
+  });
+
+  it("an unreviewed section is never complete: heading-based reference / duplicate roles stay provisional", () => {
+    const sections = csvRows("section-status.csv");
+    for (const r of sections.filter((x) => x.reviewed === "no")) expect(r.status, r.key).not.toBe("COMPLETE");
+    for (const e of entries.filter((x) => x.review === "HEADING_ROLE")) expect(e.status, e.entryId).toMatch(/^PROVISIONAL_/);
+    expect(sections.find((r) => r.key === "s1766")!.status).toBe("PROVISIONAL"); // "WHAT IS FUSION?" (B4) — a heading role, not a review
   });
 
   it("Skill headers are partially populated: identity from the SKILL record, rank benefits still pending", () => {
     const skills = csvRows("skill-coverage.csv");
     expect(skills.map((s) => s.record).sort()).toEqual(B1.filter((d) => d.definitionKind === "SKILL").map((d) => d.canonicalKey).sort());
-    // Athletics is the first Skill reviewed in full: one entry waits on a decision (W2-C02), most are resolved manually.
+    // Athletics is reviewed in full: one entry waits on a decision (W2-C02); the mechanics the app does not apply yet are
+    // application gaps, so the Skill is PARTIAL — never complete on written text alone.
     const athletics = skills.find((s) => s.record === "skill.athletics")!;
-    expect([athletics.status, athletics.pending, Number(athletics.manual) > 0]).toEqual(["PARTIAL", "1", true]);
+    expect(athletics.status).toBe("PARTIAL");
+    expect(Number(athletics.applicationGaps)).toBeGreaterThan(0);
     expect(entries.find((e) => e.entryId === "s232.b4")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C02" });
     expect(entries.find((e) => e.entryId === "s226.b4")).toMatchObject({ status: "POPULATED" }); // Throw Distance +5 ft per STR
-    expect(entries.find((e) => e.entryId === "s234.b6")).toMatchObject({ status: "MANUAL_RESOLUTION", records: "action.athletics.air_step_sustain benefit.athletics.master" });
+    expect(entries.find((e) => e.entryId === "s234.b6")).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G08", records: "action.athletics.air_step_sustain benefit.athletics.master" });
     for (const s of skills.filter((x) => x.record !== "skill.athletics")) expect(["PARTIAL", "IDENTITY_ONLY"], s.record).toContain(s.status);
     const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
     expect(status.s223).toBe("PARTIAL");
     for (const header of ["s201", "s239", "s263", "s299", "s320", "s336", "s353", "s374", "s387", "s403"]) expect(status[header], header).toBe("PARTIAL");
-    expect(status.s176).toBe("COMPLETE"); // Stone Build is applied by the app, not resolved manually
-    expect(status.s170).toBe("COMPLETE_WITH_MANUAL"); // Lucky Creature
+    expect(status.s176).toBe("COMPLETE"); // Stone Build is applied by the app
   });
 });
