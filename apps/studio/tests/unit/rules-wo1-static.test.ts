@@ -75,7 +75,8 @@ describe("RULES-WO1 gate — the approved M5 change is additive and exact", () =
     const families = read(G + "vocabulary/families.ts");
     for (const line of [
       'CALCULATED_VALUE: active("CHARACTER"),',
-      'SKILL_BENEFIT: active("SKILL"),',
+      // RULES-WO2 (registered, pinned by rules-wo2-static) gives SKILL_BENEFIT a version 2 beside version 1.
+      'SKILL_BENEFIT: { ...active("SKILL"), schemaVersions: [1, 2] },',
       'CONCENTRATION_RULE: active("ABILITY"),',
       'METAMAGIC: active("SPELL"),',
       'JOB_TEMPLATE: active("CHARACTER"),',
@@ -90,7 +91,8 @@ describe("RULES-WO1 gate — the approved M5 change is additive and exact", () =
       expect(families).toContain(line);
     for (const k of ["CALCULATED_VALUE", "SKILL_BENEFIT", "CONCENTRATION_RULE", "METAMAGIC", "JOB_TEMPLATE", "ARMOR", "SUMMON_TYPE", "SUMMON_TRAIT", "STATUS_CONDITION", "MISSION_RULE", "REFERENCE_RULE"]) expect(read(G + "compilation/compile.ts")).toContain(`  ${k}: null,`);
     expect(read(G + "definition/payload.ts")).toContain("else if (isRulesReferencePayloadKind(kind)) payload = readRulesReferencePayload(kind, value, at, p);");
-    expect(read(G + "definition/payload.ts")).toContain("else if (isRulesAuthoringPayloadKind(kind)) payload = readRulesAuthoringPayload(kind, value, at, p);");
+    // RULES-WO2 passes the schema version through (SKILL_BENEFIT version 2); the dispatch is otherwise the same.
+    expect(read(G + "definition/payload.ts")).toMatch(/else if \(isRulesAuthoringPayloadKind\(kind\)\) payload = readRulesAuthoringPayload\(kind, value, at, p(?:, schemaVersion)?\);/);
   });
 
   it("registers four read-only / preview routes, the Keyword presentation edit and its usage read, and no schema or migration change", () => {
@@ -122,9 +124,10 @@ describe("RULES-WO1 gate — authored rules are M4-evaluated and read only by th
 
   it("only the payload reader, the index, the evaluator, the preview and the sheet read the new contracts", () => {
     const readers = (needle: string) => GAME_CODE.filter((f) => strip(read(f)).includes(needle)).sort();
-    expect(readers("rules-authoring-payload")).toEqual([G + "ability/concentration-preview.ts", G + "character/calculated-values.ts", G + "character/skill-benefits.ts", G + "definition/payload.ts", G + "definition/rules-reference-payload.ts", G + "index.ts", G + "reference/preview.ts"]);
+    // RULES-WO2 (W2-G04) adds the profile, which reads the version-2 Skill-benefit bonuses (type) and their GRANTED status.
+    expect(readers("rules-authoring-payload")).toEqual([G + "ability/concentration-preview.ts", G + "character/advancement.ts", G + "character/calculated-values.ts", G + "character/skill-benefits.ts", G + "definition/payload.ts", G + "definition/rules-reference-payload.ts", G + "index.ts", G + "reference/preview.ts"]);
     // Phase D: Skill-benefit evaluation is read by the value evaluator, the sheet and the Action Directory card only.
-    expect(readers("skill-benefits")).toEqual([G + "card/action.ts", G + "character/calculated-values.ts", G + "character/sheet.ts", G + "index.ts"]);
+    expect(readers("skill-benefits")).toEqual([G + "card/action.ts", G + "character/advancement.ts", G + "character/calculated-values.ts", G + "character/sheet.ts", G + "index.ts"]);
     expect(readers("rules-reference-payload")).toEqual([G + "definition/mage-art-payload.ts", G + "definition/payload.ts", G + "index.ts"]);
     expect(readers("reference/preview")).toEqual([G + "index.ts"]);
     expect(readers("concentration-preview")).toEqual([G + "index.ts"]);

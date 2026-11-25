@@ -18,6 +18,8 @@ import { getCharacterCreationCapability, validateCharacterCreation, type Charact
 import { numericCompare, requirementMet } from "./requirements.js";
 import { accessChanges, type AccessChanges } from "./eligibility.js";
 import type { ExplicitBonus } from "../core/character.js";
+import type { SkillBenefitPayload } from "../definition/rules-authoring-payload.js";
+import { skillBenefitsForCharacter } from "./skill-benefits.js";
 import type { EquippedModifier } from "../definition/equipment-payload.js";
 import type { WeaponHand } from "../vocabulary/equipment.js";
 
@@ -187,6 +189,9 @@ export interface CharacterMechanicalProfile {
    * byte-identical to the profile before RULES-WO2.
    */
   readonly armor?: ProfileArmor;
+  /** RULES-WO2 (W2-G04): flat bonuses from GRANTED version-2 Skill benefits (Maximum HP, Movement, Initiative …), already
+   *  included in the derived statistics; procedures (Initiative) read them as explicit bonuses. Absent when there are none. */
+  readonly skillBenefitBonuses?: readonly ExplicitBonus[];
 }
 
 export interface ProfileArmor {
@@ -683,7 +688,42 @@ function equipmentBonuses(equipment: ProfileEquipmentContext | null): ExplicitBo
   );
 }
 
+/**
+ * RULES-WO2 (W2-G04): the flat bonuses of every version-2 Skill benefit this Character is GRANTED (rank held, further
+ * prerequisites met), as explicit bonuses with the benefit's provenance. Version-1 benefits carry none, so a Release
+ * without version-2 benefits yields [] and the profile is computed exactly as before.
+ */
+function grantedSkillBenefitBonuses(bundle: ProwessDefinitionBundle, profile: CharacterMechanicalProfile, add: IssueSink): ExplicitBonus[] | null {
+  const versioned = bundle.definitions.filter((d) => d.definitionKind === "SKILL_BENEFIT" && ((d.payload as unknown as SkillBenefitPayload).bonuses ?? []).length > 0);
+  if (versioned.length === 0) return [];
+  const granted = new Set(skillBenefitsForCharacter({ bundle, profile }).filter((s) => s.status === "GRANTED").map((s) => s.benefit.entityVersionId));
+  const out: ExplicitBonus[] = [];
+  for (const d of versioned) {
+    if (!granted.has(d.entityVersionId)) continue;
+    const payload = d.payload as unknown as SkillBenefitPayload;
+    for (const b of payload.bonuses ?? []) {
+      const bonusKey = `${payload.benefitKey.toLowerCase()}_${b.bonusKey}`;
+      if (!/^[a-z][a-z0-9_]{0,63}$/.test(bonusKey) || out.some((x) => x.bonusKey === bonusKey && x.appliesTo === b.appliesTo)) {
+        add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `the Skill benefit bonus ${bonusKey} is not a unique bonus key`, definitionRefOf(d));
+        return null;
+      }
+      out.push({ bonusKey, appliesTo: b.appliesTo, value: b.amount, category: "SKILL_BENEFIT", sourceKey: d.canonicalKey });
+    }
+  }
+  return out;
+}
+
 function profileOf(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c: AdvancementContent, state: ProgressionState, add: IssueSink, equipment: ProfileEquipmentContext | null = null): CharacterMechanicalProfile | null {
+  const first = profileWith(bundle, ruleset, c, state, add, equipment, []);
+  if (first === null) return null;
+  // Benefit prerequisites read Level, Stats and Skill / Affinity ranks — none of which a bonus changes — so the granted
+  // set from the first pass is final; a second pass evaluates the derived statistics with those bonuses.
+  const skillBonuses = grantedSkillBenefitBonuses(bundle, first, add);
+  if (skillBonuses === null) return null;
+  return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);
+}
+
+function profileWith(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c: AdvancementContent, state: ProgressionState, add: IssueSink, equipment: ProfileEquipmentContext | null, skillBonuses: readonly ExplicitBonus[]): CharacterMechanicalProfile | null {
   const die = resolveCharacterDie(c.core.progression.payload, state.level);
   if (die === null) {
     add(E.INCOHERENT_PROGRESSION, "ERROR", "", `no Character Die is declared for Level ${state.level}`, c.core.progression.ref);
@@ -731,7 +771,7 @@ function profileOf(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c: 
   const skillRanks = state.skills.map((s) => ({ skillKey: s.skill.canonicalKey, rankKey: s.rankKey }));
   const statScores = Object.fromEntries(stats.map((s) => [s.stat, s.final])) as Partial<Record<ProwessStat, number>>;
   const explicitBonuses = equipmentBonuses(equipment);
-  const character = { level: state.level, characterDie: { dieKey: die.dieKey }, stats: statScores, baseHp: state.baseHp, baseMp: state.baseMp, skillRanks, explicitBonuses };
+  const character = { level: state.level, characterDie: { dieKey: die.dieKey }, stats: statScores, baseHp: state.baseHp, baseMp: state.baseMp, skillRanks, explicitBonuses: [...explicitBonuses, ...skillBonuses] };
   const plan = compileCoreResolution({ contractVersion: PROWESS_COMPILATION_CONTRACT_VERSION, subject: { kind: "DERIVED_STATISTICS", subjectKey: "character-profile" }, definitions: bundle, ruleset, character });
   const contexts = plan.ok ? buildCoreResolutionContexts({ definitions: bundle, character, plan: plan.value }) : null;
   const response = plan.ok && contexts !== null && contexts.ok ? orchestrateRulesEvaluation({ evaluationKey: "m6-wo4.character-profile", contexts: { ruleset, actor: contexts.value.actor, runtime: contexts.value.runtime }, plan: plan.value.evaluationPlan }) : null;
@@ -806,6 +846,7 @@ function profileOf(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c: 
     provenance: { rulesetId: bundle.rulesetProvenance.rulesetId, manifestId: bundle.rulesetProvenance.manifestId, advancementRule: c.rule.ref, characterDieProgression: c.core.progression.ref, skillLadder: c.ladder.ref, affinityProgression: c.progression.ref },
     ...(profileEquipment === null ? {} : { equipment: profileEquipment }),
     ...(profileArmor === null ? {} : { armor: profileArmor }),
+    ...(skillBonuses.length === 0 ? {} : { skillBenefitBonuses: skillBonuses }),
   });
 }
 

@@ -222,16 +222,16 @@ s219,B2,Pack Tactics,1,0,0,0,1,UNIMPLEMENTED,no,
 s220,B2,Scaling: If Prowess ≥ 6,1,0,0,0,1,UNIMPLEMENTED,no,
 s221,B2,Confident Partner,5,0,0,0,5,UNIMPLEMENTED,no,
 s222,B2,Scaling: If Resolve ≥ 8,1,0,0,0,1,UNIMPLEMENTED,no,
-s223,B2,ATHLETICS,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.athletics); 28 of 35 entries in its span unresolved (27 application gaps)
+s223,B2,ATHLETICS,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.athletics); 22 of 35 entries in its span unresolved (21 application gaps)
 s224,B2,◈ TRAINED ATHLETICS,0,0,0,0,0,STRUCTURAL,no,
 s225,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"+1 to a chosen STR, CON or AGI Save"
-s226,B2,Stat / Resource Bonuses,4,1,0,3,3,PARTIAL,yes,"+5 HP (b1), +5 ft Base Movement (b2), +1 Initiative (b3)"
+s226,B2,Stat / Resource Bonuses,4,4,0,0,0,COMPLETE,yes,"+5 HP (b1), +5 ft Movement (b2), +1 Initiative (b3) — Skill benefit version 2 bonuses (W2-G04, closed)"
 s227,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
 s228,B2,Sprint (Movement Action — 3 AP),1,1,0,0,0,COMPLETE,yes,"the core Sprint Action, granted again by Trained Athletics"
 s229,B2,Leap (Movement Action — 2 AP),4,1,0,3,3,PARTIAL,yes,Leap's 2 AP is applied; its distances are not
 s230,B2,◈ EXPERT ATHLETICS,0,0,0,0,0,STRUCTURAL,no,
 s231,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"another +1 to a chosen STR, CON or AGI Save"
-s232,B2,Stat / Resource Bonuses,4,0,0,3,4,PARTIAL,yes,"+5 HP (b1), +5 ft Base Movement (b2), +1 Initiative (b3)"
+s232,B2,Stat / Resource Bonuses,4,3,0,0,1,PARTIAL,yes,"+5 HP, +5 ft Movement, +1 Initiative (totals +10 / +10 ft / +2 with Trained) — W2-G04, closed"
 s233,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
 s234,B2,Leap (Expert Upgrade),6,1,0,5,5,PARTIAL,yes,Air Step's 2 AP is applied; stepping on air and the fall are not
 s235,B2,Surface Walk (Movement Action Upgrade),6,0,0,6,6,APPLICATION_GAP,yes,"Surface Walk: surfaces, continuous movement, 1 AP + 3 MP per Round upkeep — no record applies it"
@@ -402,19 +402,19 @@ s399,B2,Advanced Maneuver (2 AP),6,0,0,0,6,UNIMPLEMENTED,no,
 s400,B2,Save Substitution (Counter Action),5,0,0,0,5,UNIMPLEMENTED,no,
 s401,B2,Damage Transfer (Counter Action),4,0,0,0,4,UNIMPLEMENTED,no,
 s402,B2,Pursuit Control (1 AP),3,0,0,0,3,UNIMPLEMENTED,no,
-s403,B2,SURVIVAL (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.survival); 32 of 52 entries in its span unresolved (30 application gaps)
+s403,B2,SURVIVAL (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.survival); 30 of 52 entries in its span unresolved (28 application gaps)
 s404,B2,CORE DESIGN PRINCIPLES,5,5,0,0,0,COMPLETE,yes,design principles
 s405,B2,MECHANICAL OVERVIEW,8,8,0,0,0,COMPLETE,yes,mechanical overview (each item is its own entry)
 s406,B2,TRAINED SURVIVAL,0,0,0,0,0,STRUCTURAL,no,
 s407,B2,Saving Throw Bonus,1,0,0,0,1,UNRESOLVED_CANON,yes,which save is chosen; the size of the bonus is not stated
-s408,B2,PASSIVE BENEFITS (TRAINED),4,2,2,2,2,PARTIAL,yes,b1 +5 HP
+s408,B2,PASSIVE BENEFITS (TRAINED),4,3,2,1,1,PARTIAL,yes,"b1 +5 HP — Skill benefit version 2 bonus (W2-G04, closed)"
 s409,B2,SKILL ACTIONS & COUNTERS (TRAINED),0,0,0,0,0,STRUCTURAL,no,
 s410,B2,Adaptive Save: Agility → Constitution (Counter Action),6,0,0,6,6,APPLICATION_GAP,yes,Adaptive Save: the Counter Action is spent; the save substitution is not applied
 s411,B2,Brace for Impact (Counter Action),3,0,0,3,3,APPLICATION_GAP,yes,Brace for Impact: the Counter Action is spent; Advantage on the save is not applied
 s412,B2,Reduce Lethal Harm (Once per Scene),7,0,0,7,7,APPLICATION_GAP,yes,once per Scene damage reduction (Character Dice × Survival Rank) — no use tracking or damage reduction in play
 s413,B2,🔸 EXPERT SURVIVAL,0,0,0,0,0,STRUCTURAL,no,
 s414,B2,Saving Throw Bonus,1,0,0,0,1,UNRESOLVED_CANON,yes,
-s415,B2,PASSIVE BENEFITS (EXPERT),4,2,2,2,2,PARTIAL,yes,b1 +5 HP (total +10)
+s415,B2,PASSIVE BENEFITS (EXPERT),4,3,2,1,1,PARTIAL,yes,"b1 +5 HP (total +10) — W2-G04, closed"
 s416,B2,SKILL ACTIONS & COUNTERS (EXPERT),0,0,0,0,0,STRUCTURAL,no,
 s417,B2,Adaptive Save (Improved),3,0,0,3,3,APPLICATION_GAP,yes,Adaptive Save (Improved) — substitutions not applied
 s418,B2,Brace for Impact (Improved),3,0,0,3,3,APPLICATION_GAP,yes,Brace for Impact (Improved) — Advantage not applied

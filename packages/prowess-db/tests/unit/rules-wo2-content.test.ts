@@ -189,6 +189,26 @@ describe("RULES-WO2 B2 — Athletics (s224–s238): Trained, Expert and Master",
   });
 });
 
+describe("RULES-WO2 W2-G04 — the stated HP, Movement and Initiative bonuses are structured (Skill benefit version 2)", () => {
+  const bonuses = (defs: Def[], k: string) => { const d = defs.find((x) => x.canonicalKey === k)!; return [d.schemaVersion, (d.payload as { bonuses?: unknown }).bonuses]; };
+  it("Athletics Trained and Expert: +5 HP, +5 ft Movement, +1 Initiative each (s226, s232); Survival Trained and Expert: +5 HP each (s408, s415); Master: none", () => {
+    const athletic = [{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "movement", appliesTo: "MOVEMENT", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }];
+    expect(bonuses(ATHLETICS, "benefit.athletics.trained")).toEqual([2, athletic]);
+    expect(bonuses(ATHLETICS, "benefit.athletics.expert")).toEqual([2, athletic]);
+    expect(bonuses(SURVIVAL, "benefit.survival.trained")).toEqual([2, [{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }]]);
+    expect(bonuses(SURVIVAL, "benefit.survival.expert")).toEqual([2, [{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }]]);
+    for (const [defs, k] of [[ATHLETICS, "benefit.athletics.master"], [SURVIVAL, "benefit.survival.master"]] as const) expect(bonuses(defs, k)).toEqual([1, undefined]);
+  });
+  it("the candidate revises Maximum HP to Base HP + CON + bonuses, and nothing else of the shipped Definition", () => {
+    const shipped = (read("packages/prowess-game/src/content/core-playtest-v0.1/core-resolution.json").definitions as Def[]).find((d) => d.canonicalKey === "core.derived.maximum_hp")!.payload as { formula: { expression: string; variables: unknown[] }; bonusTarget: unknown; statistic: string };
+    const revised = (read("content/core-playtest/b2-core-revisions.json").definitions as Def[]).find((d) => d.canonicalKey === "core.derived.maximum_hp")!.payload as typeof shipped;
+    expect([shipped.formula.expression, revised.formula.expression]).toEqual(["base_hp + con", "base_hp + con + bonuses"]);
+    expect(revised.formula.variables).toEqual([...shipped.formula.variables, { variable: "bonuses", source: { kind: "EXPLICIT_BONUSES" } }]);
+    expect([revised.statistic, revised.bonusTarget]).toEqual(["MAXIMUM_HP", "MAXIMUM_HP"]);
+    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/) });
+  });
+});
+
 describe("RULES-WO2 B2 — Survival (s406–s420): Trained, Expert and Master", () => {
   const def = (k: string) => SURVIVAL.find((d) => d.canonicalKey === k)!;
   const text = (k: string) => (def(k) as unknown as { rulesText: string }).rulesText;
@@ -285,9 +305,10 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     expect([status.s170, status.s173]).toEqual(["PARTIAL", "PARTIAL"]);
   });
 
-  it("table judgment and application gaps are kept apart; HP, Movement and Initiative bonuses are gaps until applied (W2-G04)", () => {
+  it("table judgment and application gaps are kept apart; the HP, Movement and Initiative bonuses are populated now that W2-G04 applies them", () => {
     const byId = (id: string) => entries.find((e) => e.entryId === id)!;
-    for (const id of ["s226.b1", "s226.b2", "s226.b3", "s232.b1", "s232.b2", "s232.b3", "s408.b1", "s415.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G04" });
+    for (const id of ["s226.b1", "s226.b2", "s226.b3", "s232.b1", "s232.b2", "s232.b3", "s408.b1", "s415.b1"]) expect(byId(id).status, id).toBe("POPULATED");
+    for (const id of ["s225.b1", "s231.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G05" }); // chosen save bonus
     for (const id of ["s408.b3", "s408.b4", "s415.b3", "s415.b4"]) expect(byId(id).status, id).toBe("TABLE_JUDGMENT");
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");

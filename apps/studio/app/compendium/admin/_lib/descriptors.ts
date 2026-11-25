@@ -1224,6 +1224,20 @@ const MAGE_ART_V1 = REMAINING_KIND_DESCRIPTORS[MAGE_ART_KIND] ?? null;
  * Character sheet adds to its Armor total. Version-1 Ancestries keep the version-1 editor.
  */
 const ANCESTRY_BASE = CHARACTER_KIND_DESCRIPTORS.ANCESTRY as ContractDescriptor;
+/**
+ * RULES-WO2 (W2-G04): SKILL_BENEFIT version 2 — version 1's fields plus flat bonuses ("+5 HP", "+5 ft Movement", "+1
+ * Initiative") that apply while the benefit is granted. Version-1 benefits keep the version-1 editor.
+ */
+const SKILL_BENEFIT_BASE = RULES_AUTHORING_DESCRIPTORS.SKILL_BENEFIT as ContractDescriptor;
+const SKILL_BENEFIT_V2: ContractDescriptor = {
+  ...SKILL_BENEFIT_BASE,
+  purpose: `${SKILL_BENEFIT_BASE.purpose} Version 2 adds flat bonuses (for example +5 HP or +1 Initiative) applied while the benefit is granted.`,
+  fields: [
+    ...SKILL_BENEFIT_BASE.fields.slice(0, -1),
+    { key: "bonuses", label: "Flat bonuses", group: "Benefit", input: "list", itemLabel: "Bonus", required: true, item: [tok("bonusKey", "Bonus name", "In plain words, for example hp or initiative."), sel("appliesTo", "Adds to", "bonusTargets"), { key: "amount", label: "Amount", group: "", input: "integer", required: true }], help: "Added to the Character's explicit bonuses while the benefit is granted. Maximum HP takes them only when the Release's Maximum HP formula has a bonuses term." },
+    ...SKILL_BENEFIT_BASE.fields.slice(-1),
+  ],
+};
 const ANCESTRY_V2: ContractDescriptor = {
   ...ANCESTRY_BASE,
   purpose: `${ANCESTRY_BASE.purpose} Version 2 adds permanent Armor grants the Character sheet adds to its Armor.`,
@@ -1274,6 +1288,7 @@ export function descriptorFor(kind: { definitionKind: string; sharedContract: st
   }
   if (schemaVersion === 1 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
   if (schemaVersion === 2 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] === ANCESTRY_BASE) return ANCESTRY_V2;
+  if (schemaVersion === 2 && RULES_AUTHORING_DESCRIPTORS[kind.definitionKind] === SKILL_BENEFIT_BASE) return SKILL_BENEFIT_V2;
   if (schemaVersion === 1 && CORE_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return CORE_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
   if (schemaVersion === 1 && EQUIPMENT_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return EQUIPMENT_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
   if (schemaVersion === 1 && REMAINING_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return REMAINING_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;

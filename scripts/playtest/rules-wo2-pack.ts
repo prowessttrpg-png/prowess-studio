@@ -95,7 +95,11 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
   const armor = (sheet.mechanics as unknown as { combat: { armor: { value: number } } }).combat.armor.value;
   const skillBenefits = ((sheet.mechanics as unknown as { skillBenefits?: Array<{ benefitKey: string; status: string }> }).skillBenefits ?? []).map((x) => [x.benefitKey, x.status]);
   const throwDistance = ((sheet.mechanics as unknown as { calculatedValues?: Array<{ valueKey: string; baseStated: boolean; base: number | null; total: number | null }> }).calculatedValues ?? []).find((v) => v.valueKey === "THROW_DISTANCE") ?? null;
-  return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits, throwDistance };
+  const stat = (k: string) => sheet.mechanics.stats.find((s) => s.stat === k)!.total;
+  const mech = sheet.mechanics as unknown as { resources: Array<{ resourceKey: string; maximum: number | null }>; combat: { movement: { value: number }; initiative: { value: number | null } } };
+  const maximumHp = mech.resources.find((r) => r.resourceKey === "HP")?.maximum ?? null;
+  const movementValue = mech.combat.movement.value;
+  return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits, throwDistance, con: stat("CON"), agi: stat("AGI"), maximumHp, movement: movementValue, initiative: mech.combat.initiative };
 }
 
 async function receiver() {
@@ -149,8 +153,8 @@ async function receiver() {
   assert.equal(kinds.SKILL_BENEFIT, 6); // Athletics and Survival: Trained, Expert, Master
   assert.equal(kinds.CALCULATED_VALUE, 1); // Throw Distance (no base)
 
-  const human = await coreCharacter(coreId, "ancestry.human");
-  const dwarf = await coreCharacter(coreId, "ancestry.dwarf");
+  const human = { ...(await coreCharacter(coreId, "ancestry.human")), baseHp: 8 };
+  const dwarf = { ...(await coreCharacter(coreId, "ancestry.dwarf")), baseHp: 9 };
   assert.equal(human.armor, human.strengthArmor, "a Human's sheet Armor is Strength Armor");
   assert.equal(dwarf.armor, dwarf.strengthArmor + 2, "a Dwarf's sheet Armor is Strength Armor + 2 (Stone Build)");
   // Both are Trained in Athletics: the Trained benefit is granted, the Expert benefit is not.
@@ -158,6 +162,9 @@ async function receiver() {
     assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("ATHLETICS_")).sort(), [["ATHLETICS_EXPERT", "RANK_NOT_REACHED"], ["ATHLETICS_MASTER", "RANK_NOT_REACHED"], ["ATHLETICS_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
     // Both are Trained in Survival (a free Skill): the Trained benefit is granted, Expert and Master are not.
     assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("SURVIVAL_")).sort(), [["SURVIVAL_EXPERT", "RANK_NOT_REACHED"], ["SURVIVAL_MASTER", "RANK_NOT_REACHED"], ["SURVIVAL_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
+    // W2-G04: Athletics Trained (+5 HP, +5 ft) and Survival Trained (+5 HP) are applied: Maximum HP = Base HP + CON + 10,
+    // Movement = 5 ft × AGI + 5 (Medium).
+    assert.deepEqual([c.maximumHp, c.movement], [c.baseHp + c.con + 10, 5 * c.agi + 5], `HP / Movement with Skill benefit bonuses: ${JSON.stringify(c)}`);
     // Throw Distance: the stated Trained bonus only (+5 ft per STR); the base is not stated, so none is shown or assumed.
     assert.deepEqual(c.throwDistance && { baseStated: c.throwDistance.baseStated, base: c.throwDistance.base, total: c.throwDistance.total }, { baseStated: false, base: null, total: 5 * c.str });
   }
@@ -172,7 +179,7 @@ async function receiver() {
     snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor }, olderUnchanged: true }));
 }
 
 async function resume() {

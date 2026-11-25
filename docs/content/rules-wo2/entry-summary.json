@@ -65,25 +65,25 @@
       "entries": 1634,
       "ledgerBlocksPlusTableRows": 1634,
       "entryStatus": {
-        "POPULATED": 20,
+        "POPULATED": 28,
         "RULED": 2,
         "TABLE_JUDGMENT": 4,
         "REFERENCE_ONLY": 114,
         "DUPLICATE": 21,
-        "APPLICATION_GAP": 57,
+        "APPLICATION_GAP": 49,
         "UNRESOLVED_CANON": 3,
         "UNIMPLEMENTED": 1282,
         "UNIMPLEMENTED_LATER_BATCH": 0,
         "PROVISIONAL_REFERENCE_ONLY": 124,
         "PROVISIONAL_DUPLICATE": 7
       },
-      "resolved": 161,
-      "unresolved": 1473,
+      "resolved": 169,
+      "unresolved": 1465,
       "reviewedEntries": 226,
       "sections": 362,
       "sectionStatus": {
-        "COMPLETE": 19,
-        "PARTIAL": 17,
+        "COMPLETE": 20,
+        "PARTIAL": 16,
         "APPLICATION_GAP": 13,
         "UNRESOLVED_CANON": 2,
         "UNIMPLEMENTED": 242,
@@ -205,8 +205,8 @@
       "record": "skill.athletics",
       "status": "PARTIAL",
       "entries": 35,
-      "applicationGaps": 27,
-      "unresolved": 28
+      "applicationGaps": 21,
+      "unresolved": 22
     },
     {
       "record": "skill.awareness",
@@ -275,8 +275,8 @@
       "record": "skill.survival",
       "status": "PARTIAL",
       "entries": 52,
-      "applicationGaps": 30,
-      "unresolved": 32
+      "applicationGaps": 28,
+      "unresolved": 30
     },
     {
       "record": "skill.engineering",

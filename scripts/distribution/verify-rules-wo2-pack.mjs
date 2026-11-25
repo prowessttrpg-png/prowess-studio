@@ -87,7 +87,11 @@ try {
   // governed revision (a ChangeSet and Release 2) that leaves Release 1 exactly as it was.
   const full = JSON.parse(await readFile(path.join(root, "content/core-playtest/candidate.json"), "utf8"));
   const earlierFile = path.join(output, "candidate-earlier.json");
-  await writeFile(earlierFile, JSON.stringify({ ...full, sources: full.sources.slice(0, -1) }));
+  // The earlier candidate drops the last curated source; overrides that source provided go with it.
+  const dropped = full.sources.at(-1).curated;
+  const droppedKeys = new Set(JSON.parse(await readFile(path.join(root, "content/core-playtest", dropped), "utf8")).definitions.map((d) => d.canonicalKey));
+  const overrides = Object.fromEntries(Object.entries(full.overrides ?? {}).filter(([k]) => !droppedKeys.has(k)));
+  await writeFile(earlierFile, JSON.stringify({ ...full, sources: full.sources.slice(0, -1), overrides }));
   const earlier = await prepare(0, earlierFile);
   assert.equal(earlier.release.releaseNumber, 1);
   const release1 = await withDb(urls.source, async (c) => (await c.query('SELECT * FROM ruleset_releases WHERE id = $1', [earlier.release.releaseId])).rows[0]);

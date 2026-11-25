@@ -42,7 +42,7 @@ export function characterCoreOf(profile: CharacterMechanicalProfile) {
     baseHp: profile.baseHp,
     baseMp: profile.baseMp,
     skillRanks: profile.constructionContext.skillRanks,
-    explicitBonuses: profile.equipment?.explicitBonuses ?? [],
+    explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],
   });
 }
 

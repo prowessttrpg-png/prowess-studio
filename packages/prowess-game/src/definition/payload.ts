@@ -397,7 +397,7 @@ export function readDefinitionPayload(kind: ProwessDefinitionKind, contract: Abi
   else if (kind === "MAGE_ART" && schemaVersion === 2) payload = readMageArtV2Payload(value, at, p);
   else if (kind === "MAGE_ART") payload = readMageArtPayload(value, at, p);
   else if (isRulesReferencePayloadKind(kind)) payload = readRulesReferencePayload(kind, value, at, p);
-  else if (isRulesAuthoringPayloadKind(kind)) payload = readRulesAuthoringPayload(kind, value, at, p);
+  else if (isRulesAuthoringPayloadKind(kind)) payload = readRulesAuthoringPayload(kind, value, at, p, schemaVersion);
   else if (kind === "AFFINITY" && schemaVersion === 2) {
     // M5-WO4: the full Affinity rule content. Legacy terminology was already refused above (M5-I115).
     const affinity = readAffinityDefinitionPayload(value, at, p);

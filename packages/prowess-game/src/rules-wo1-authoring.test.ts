@@ -88,7 +88,8 @@ export const CONCENTRATION: ConcentrationRulePayload = {
 describe("RULES-WO1 registry: three additive kinds, nothing else changed", () => {
   it("CALCULATED_VALUE (CHARACTER), SKILL_BENEFIT (SKILL), CONCENTRATION_RULE (ABILITY) at version 1", () => {
     expect(PROWESS_DEFINITION_KINDS.CALCULATED_VALUE).toEqual({ family: "CHARACTER", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1] });
-    expect(PROWESS_DEFINITION_KINDS.SKILL_BENEFIT).toEqual({ family: "SKILL", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1] });
+    // RULES-WO2 (W2-G04, registered) adds SKILL_BENEFIT version 2 (structured bonuses); version 1 is unchanged.
+    expect(PROWESS_DEFINITION_KINDS.SKILL_BENEFIT).toEqual({ family: "SKILL", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1, 2] });
     expect(PROWESS_DEFINITION_KINDS.CONCENTRATION_RULE).toEqual({ family: "ABILITY", branch: null, contract: null, entityTypes: ["GENERIC_RULE"], schemaVersions: [1] });
   });
 });

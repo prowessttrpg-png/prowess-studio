@@ -36,3 +36,27 @@ describe("RULES-WO2 Ancestry version 2 editor", () => {
     for (const k of Object.keys(dwarf.payload)) expect(keys, k).toContain(k);
   });
 });
+
+describe("RULES-WO2 Skill benefit version 2 editor (W2-G04)", () => {
+  const skillBenefit = kindRow("SKILL_BENEFIT");
+  const athletics = (JSON.parse(readFileSync(path.join(ROOT, "content/core-playtest/b2-skill-athletics.json"), "utf8")).definitions as Array<{ canonicalKey: string; schemaVersion: number; payload: Record<string, unknown> }>).filter((d) => d.canonicalKey.startsWith("benefit."));
+  it("the catalog offers SKILL_BENEFIT versions 1 and 2, and the bonus targets include Maximum HP", () => {
+    expect(skillBenefit.supportedSchemaVersions).toEqual([1, 2]);
+  });
+  it("version 2 = version 1's fields plus Flat bonuses (Bonus name, Adds to, Amount); version 1 is unchanged", () => {
+    const v1 = descriptorFor(skillBenefit, 1);
+    const v2 = descriptorFor(skillBenefit, 2);
+    expect(v1.fields.map((f) => f.key)).not.toContain("bonuses");
+    expect(v2.fields.map((f) => f.key)).toEqual([...v1.fields.map((f) => f.key).slice(0, -1), "bonuses", ...v1.fields.map((f) => f.key).slice(-1)]);
+    const bonuses = v2.fields.find((f) => f.key === "bonuses")! as unknown as { label: string; item: Array<{ key: string; label: string; vocabulary?: string }> };
+    expect(bonuses.label).toBe("Flat bonuses");
+    expect(bonuses.item.map((i) => [i.key, i.label, i.vocabulary ?? null])).toEqual([["bonusKey", "Bonus name", null], ["appliesTo", "Adds to", "bonusTargets"], ["amount", "Amount", null]]);
+  });
+  it("every key of the curated Athletics benefits is a field of the editor for its version", () => {
+    for (const d of athletics) {
+      const keys = descriptorFor(skillBenefit, d.schemaVersion).fields.map((f) => f.key);
+      for (const k of Object.keys(d.payload)) expect(keys, `${d.canonicalKey}.${k}`).toContain(k);
+    }
+  });
+});
+

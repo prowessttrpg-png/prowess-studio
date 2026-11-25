@@ -110,7 +110,8 @@ export const DEFERRED_STATISTICS = deepFreeze([] as const satisfies readonly str
  * Where an explicit, named bonus applies. A bonus is never folded into a Stat or a base value; it is its own named
  * Formula term on the roll or statistic it targets.
  */
-export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT"] as const);
+// RULES-WO2 (W2-G04): MAXIMUM_HP — a Release may give its Maximum HP Formula a bonuses term (e.g. Athletics "+5 HP").
+export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT", "MAXIMUM_HP"] as const);
 export type BonusTarget = (typeof BONUS_TARGETS)[number];
 /** ActorContext `properties` key segment of each bonus target (`bonus.<segment>.<bonusKey>`). */
 export const BONUS_CONTEXT_SEGMENTS = deepFreeze({
@@ -122,6 +123,7 @@ export const BONUS_CONTEXT_SEGMENTS = deepFreeze({
   CHARACTER_DC: "character_dc",
   INITIATIVE: "initiative",
   MOVEMENT: "movement",
+  MAXIMUM_HP: "maximum_hp",
 } as const satisfies Record<BonusTarget, string>);
 
 /** Variable sources a DERIVED_STAT or CORE_RESOLUTION Formula may declare. Every Formula variable names exactly one. */

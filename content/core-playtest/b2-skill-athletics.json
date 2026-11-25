@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B2 — Athletics rank benefits, Skill Actions and Counter Actions (s224–s238; Master: s234 only), the first Skill reviewed at entry level. Every benefit keeps its full written effect. What the app applies: the Skill rank gate, each granted Action's AP / Counter Action cost and timing, and the Trained Throw Distance bonus (+5 ft per STR) as a structured contribution to Throw Distance, whose base the rulebook does not state (shown as 'base not stated', Q-06). What it does not apply yet (no structured home): chosen Saving Throw bonuses, additions to HP, Base Movement and Initiative, the Expert Throw Distance bonus (W2-C02), leap and surface distances and passives — each says 'Manual resolution'. Nothing is invented: no base, no default, no extra value.",
+ "$comment": "RULES-WO2 B2 — Athletics rank benefits, Skill Actions and Counter Actions (s224–s238; Master: s234 only), the first Skill reviewed at entry level. Every benefit keeps its full written effect. What the app applies: the Skill rank gate, each granted Action's AP / Counter Action cost and timing, and the Trained Throw Distance bonus (+5 ft per STR) as a structured contribution to Throw Distance, whose base the rulebook does not state (shown as 'base not stated', Q-06). The +5 HP, +5 ft Movement and +1 Initiative of Trained and Expert are applied (Skill benefit version 2, W2-G04). What it does not apply yet (application gaps W2-G05 / G08 / G09): chosen Saving Throw bonuses, the Expert Throw Distance bonus (W2-C02), leap and surface distances and passives — each says 'Manual resolution'. Nothing is invented: no base, no default, no extra value.",
  "definitions": [
   {
    "canonicalKey": "value.throw_distance",
@@ -146,10 +146,10 @@
   {
    "canonicalKey": "benefit.athletics.trained",
    "definitionKind": "SKILL_BENEFIT",
-   "schemaVersion": 1,
+   "schemaVersion": 2,
    "displayName": "Athletics — Trained",
    "shortDescription": "Trained Athletics: save bonus, HP, Base Movement, Initiative, Throw Distance; Sprint and Leap.",
-   "rulesText": "Saving Throw Bonus: choose +1 to Strength, Constitution, or Agility Saves.\nStat / Resource Bonuses: +5 HP; +5 ft to Base Movement; +1 to Initiative; increase Throw Distance by 5 ft per STR.\nSkill Actions: Sprint (Movement Action — 3 AP): move 4 × your Base Movement (the core Sprint Action). Leap (Movement Action — 2 AP).\nApplied: Throw Distance +5 ft per STR (shown as a bonus; the base Throw Distance is not stated, Q-06).\nManual resolution: the app does not yet add the save bonus, HP, Base Movement or Initiative — apply them at the table.",
+   "rulesText": "Saving Throw Bonus: choose +1 to Strength, Constitution, or Agility Saves.\nStat / Resource Bonuses: +5 HP; +5 ft to Base Movement; +1 to Initiative; increase Throw Distance by 5 ft per STR.\nSkill Actions: Sprint (Movement Action — 3 AP): move 4 × your Base Movement (the core Sprint Action). Leap (Movement Action — 2 AP).\nApplied: Throw Distance +5 ft per STR (shown as a bonus; the base Throw Distance is not stated, Q-06).\nApplied: +5 HP (Maximum HP), +5 ft Movement, +1 Initiative.\nManual resolution: the app does not yet add the chosen save bonus (W2-G05) — apply it at the table.",
    "payload": {
     "benefitKey": "ATHLETICS_TRAINED",
     "skill": {
@@ -197,16 +197,33 @@
       "s229"
      ],
      "conflicts": []
-    }
+    },
+    "bonuses": [
+     {
+      "bonusKey": "hp",
+      "appliesTo": "MAXIMUM_HP",
+      "amount": 5
+     },
+     {
+      "bonusKey": "movement",
+      "appliesTo": "MOVEMENT",
+      "amount": 5
+     },
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
    }
   },
   {
    "canonicalKey": "benefit.athletics.expert",
    "definitionKind": "SKILL_BENEFIT",
-   "schemaVersion": 1,
+   "schemaVersion": 2,
    "displayName": "Athletics — Expert",
    "shortDescription": "Expert Athletics: another save bonus, more HP, Base Movement, Initiative and Throw Distance; Leap upgrade, Air Step, Surface Walk; Athletic Escape and Save Conversion; passives.",
-   "rulesText": "Saving Throw Bonus: choose an additional +1 to Strength, Constitution, or Agility Saves.\nStat / Resource Bonuses: +5 HP; +5 ft to Base Movement (total +10 at Expert); +1 to Initiative (total +2); +5 to Base Throw Distance (total +10 at Expert).\nLeap (Expert Upgrade): double the distance of the Leap vertically and horizontally per Skill Rank.\nAir Step (2 AP) (Movement Action).\nSurface Walk (Movement Action Upgrade): you may move along walls, water and other surfaces that do not deal direct damage. You may spend 1 AP and 3 MP per Round to maintain your position on the surface; you can maintain this, or choose to end it. Once ended you fall as normal. Movement must be continuous; once the action ends, you fall.\nCounter Actions: Athletic Escape; Save Conversion.\nPassives: Fall Damage is reduced by half. Climb Speed and Swim Speed equal your Base Movement Speed.\nManual resolution: the app spends the AP and Counter Actions of Air Step, Athletic Escape and Save Conversion; it does not yet apply the save bonus, HP, Base Movement, Initiative, the Expert Throw Distance bonus (whether \"+5\" is per STR is unresolved, W2-C02), the Leap upgrade, Surface Walk's upkeep or the passives — apply them at the table.",
+   "rulesText": "Saving Throw Bonus: choose an additional +1 to Strength, Constitution, or Agility Saves.\nStat / Resource Bonuses: +5 HP; +5 ft to Base Movement (total +10 at Expert); +1 to Initiative (total +2); +5 to Base Throw Distance (total +10 at Expert).\nLeap (Expert Upgrade): double the distance of the Leap vertically and horizontally per Skill Rank.\nAir Step (2 AP) (Movement Action).\nSurface Walk (Movement Action Upgrade): you may move along walls, water and other surfaces that do not deal direct damage. You may spend 1 AP and 3 MP per Round to maintain your position on the surface; you can maintain this, or choose to end it. Once ended you fall as normal. Movement must be continuous; once the action ends, you fall.\nCounter Actions: Athletic Escape; Save Conversion.\nPassives: Fall Damage is reduced by half. Climb Speed and Swim Speed equal your Base Movement Speed.\nManual resolution: the app spends the AP and Counter Actions of Air Step, Athletic Escape and Save Conversion; it adds the +5 HP, +5 ft Movement and +1 Initiative; it does not yet apply the chosen save bonus (W2-G05), the Expert Throw Distance bonus (whether \"+5\" is per STR is unresolved, W2-C02), the Leap upgrade, Surface Walk's upkeep or the passives — apply them at the table.",
    "payload": {
     "benefitKey": "ATHLETICS_EXPERT",
     "skill": {
@@ -238,7 +255,24 @@
       "s238"
      ],
      "conflicts": []
-    }
+    },
+    "bonuses": [
+     {
+      "bonusKey": "hp",
+      "appliesTo": "MAXIMUM_HP",
+      "amount": 5
+     },
+     {
+      "bonusKey": "movement",
+      "appliesTo": "MOVEMENT",
+      "amount": 5
+     },
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
    }
   },
   {

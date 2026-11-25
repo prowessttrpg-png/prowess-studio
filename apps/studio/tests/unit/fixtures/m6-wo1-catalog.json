@@ -516,9 +516,10 @@
         "GENERIC_RULE"
       ],
       "supportedSchemaVersions": [
-        1
+        1,
+        2
       ],
-      "authoringSchemaVersion": 1,
+      "authoringSchemaVersion": 2,
       "authorable": true
     },
     {
@@ -958,7 +959,8 @@
       "DODGE",
       "CHARACTER_DC",
       "INITIATIVE",
-      "MOVEMENT"
+      "MOVEMENT",
+      "MAXIMUM_HP"
     ],
     "formulaSourceKinds": [
       "STAT",

@@ -3,7 +3,8 @@
  * from the source (01), version 1 of ANCESTRY staying unchanged (02), the sheet applying the Ancestry Armor (03), older
  * Releases staying byte-identical (04), M4-only Armor arithmetic (05), Orcani held out (06), Cone held out (07), the
  * manual-resolution notice on once-per-Mission racial features (08), the exact registered M5 change (09) and the guided
- * version-2 Ancestry editor (10), no invented Throw Distance base (11) and the application version Stone Build needs (12). */
+ * version-2 Ancestry editor (10), no invented Throw Distance base (11), the application version Stone Build needs (12),
+ * the granted Skill-benefit bonuses (13) and the candidate's Maximum HP bonuses term (14) — W2-G04. */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -13,6 +14,7 @@ const options = { timeout: 600_000, ciEnv: false };
 const gate = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-static.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const editor = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-descriptors.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const game = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-ancestry.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const bonuses = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-skill-bonuses.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -37,6 +39,8 @@ const rows = [
   ["10 the version-2 Ancestry editor is not offered", DESCRIPTORS, [["  if (schemaVersion === 2 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] === ANCESTRY_BASE) return ANCESTRY_V2;\n", ""]], editor, /plus Armor grants/],
   ["11 a base Throw Distance is invented", ATHLETICS, [['    "base": null,', '    "base": { "expression": "10", "rounding": "NONE", "minimum": null, "maximum": null, "unit": "ft", "variables": [] },']], content, /none is invented/],
   ["12 the application stays at the released version", "apps/studio/package.json", [['"version": "0.1.4"', '"version": "0.1.3"']], gate, /the candidate is application 0\.1\.4/],
+  ["13 a granted Skill-benefit bonus is ignored", PROFILE, [["  return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);", "  return first;"]], bonuses, /a GRANTED benefit adds/],
+  ["14 the candidate's Maximum HP loses its bonuses term", "content/core-playtest/b2-core-revisions.json", [['"expression": "base_hp + con + bonuses"', '"expression": "base_hp + con"']], content, /revises Maximum HP/],
 ];
 
 runControls({

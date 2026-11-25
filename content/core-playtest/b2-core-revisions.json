@@ -1,0 +1,55 @@
+{
+ "$comment": "RULES-WO2 — governed revisions of shipped core-playtest-v0.1 Definitions that a settled rule needs (candidate.json 'overrides'). Each keeps the shipped Definition's identity and adds only what the named rule requires.",
+ "definitions": [
+  {
+   "canonicalKey": "core.derived.maximum_hp",
+   "definitionKind": "DERIVED_STAT",
+   "payload": {
+    "statistic": "MAXIMUM_HP",
+    "formula": {
+     "expression": "base_hp + con + bonuses",
+     "rounding": "NONE",
+     "variables": [
+      {
+       "variable": "base_hp",
+       "source": {
+        "kind": "CHARACTER",
+        "field": "BASE_HP"
+       }
+      },
+      {
+       "variable": "con",
+       "source": {
+        "kind": "STAT",
+        "stat": "CON"
+       }
+      },
+      {
+       "variable": "bonuses",
+       "source": {
+        "kind": "EXPLICIT_BONUSES"
+       }
+      }
+     ]
+    },
+    "bonusTarget": "MAXIMUM_HP",
+    "source": {
+     "locators": [
+      "s94",
+      "s102",
+      "s163",
+      "s226",
+      "s232",
+      "s408",
+      "s415"
+     ],
+     "conflicts": [
+      "M5-SC-003"
+     ]
+    }
+   },
+   "displayName": "Maximum HP",
+   "rulesText": "Maximum HP = Base HP + CON (Race's Base HP; M5-SC-003), plus flat HP bonuses the rules grant (for example Athletics Trained / Expert and Survival Trained / Expert: +5 HP each)."
+  }
+ ]
+}

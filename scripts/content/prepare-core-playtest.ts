@@ -49,7 +49,10 @@ const sha = (v: unknown) => createHash("sha256").update(JSON.stringify(canonical
 const candidate = read(candidateFile) as unknown as {
   ruleset: { canonicalKey: string; name: string; channel: string; description: string };
   canonPolicy: string; sources: Array<{ module?: string; curated?: string }>; exclude: Record<string, string>;
+  /** Keys a LATER curated source deliberately revises (a new revision of a shipped Definition), with the reason. */
+  overrides?: Record<string, string>;
 };
+const overridden = new Set<string>();
 const names = (read(path.join(CONTENT, "presentation.json")).displayNames ?? {}) as Record<string, string>;
 const rows = new Map<string, Row>();
 const keywordCategories: Array<{ canonicalKey: string; name: string; description: string | null }> = [];
@@ -62,13 +65,20 @@ for (const s of candidate.sources) {
   for (const d of data.definitions) {
     const key = d.canonicalKey as string;
     if (candidate.exclude[key]) continue;
-    assert(!rows.has(key), `${key} is defined twice in the candidate sources`);
+    if (rows.has(key)) {
+      assert(candidate.overrides?.[key] && s.curated, `${key} is defined twice in the candidate sources`);
+      assert(!overridden.has(key), `${key} is overridden twice`);
+      overridden.add(key);
+      rows.delete(key);
+    }
     const displayName = (d.displayName as string | undefined) ?? names[key];
     assert(displayName, `${key} has no readable name (content/core-playtest/presentation.json)`);
     rows.set(key, { canonicalKey: key, definitionKind: d.definitionKind as string, schemaVersion: (d.schemaVersion as number | undefined) ?? 1, displayName,
       shortDescription: (d.shortDescription as string | undefined) ?? null, rulesText: (d.rulesText as string | undefined) ?? null, payload: d.payload, origin: s.module ?? s.curated! });
   }
 }
+
+for (const key of Object.keys(candidate.overrides ?? {})) assert(overridden.has(key), `override ${key} names no Definition a later curated source revises`);
 
 // Dependency order: a row after every row its payload references.
 const refsOf = (v: Json, out = new Set<string>()): Set<string> => {

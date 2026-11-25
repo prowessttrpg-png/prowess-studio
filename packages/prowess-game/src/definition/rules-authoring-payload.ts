@@ -2,7 +2,7 @@ import { validateFormulaProgram } from "@prowess/rules";
 import type { JsonObject } from "@prowess/model";
 import { deepFreeze, isPlainObject, type PathSegment } from "../internal/plain-data.js";
 import { Problems, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
-import { DERIVED_STATISTICS, PROWESS_STATS, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
+import { BONUS_TARGETS, DERIVED_STATISTICS, PROWESS_STATS, type BonusTarget, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
 import { DEFINITION_ERROR_CODES as C } from "./codes.js";
 import { readSource, type CoreDefinitionSource } from "./core-payload.js";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
@@ -102,6 +102,14 @@ export interface SkillBenefitPayload {
   readonly prerequisiteGroups: readonly SkillBenefitPrerequisiteGroup[];
   readonly writtenBenefit: string;
   readonly source: CoreDefinitionSource;
+  /** Version 2 (RULES-WO2, W2-G04): flat additions to the Character's explicit bonuses while the benefit is GRANTED. */
+  readonly bonuses?: readonly SkillBenefitBonus[];
+}
+/** One flat bonus a version-2 Skill benefit adds (Maximum HP, Movement, Initiative … — the core bonus targets). */
+export interface SkillBenefitBonus {
+  readonly bonusKey: string;
+  readonly appliesTo: BonusTarget;
+  readonly amount: number;
 }
 
 export interface ConcentrationAllocation {
@@ -277,8 +285,8 @@ export function readPrerequisiteGroups(rawG: unknown, at: readonly PathSegment[]
   return prerequisiteGroups;
 }
 
-function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problems): SkillBenefitPayload | null {
-  const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source"];
+function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): SkillBenefitPayload | null {
+  const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];
   const r = readRecord(value, at, p, C.INVALID_PAYLOAD, FIELDS, FIELDS);
   if (r === null) return null;
   const before = p.count;
@@ -326,8 +334,25 @@ function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problem
   const prerequisiteGroups = readPrerequisiteGroups(own(r, "prerequisiteGroups"), [...at, "prerequisiteGroups"], p, "prerequisiteGroups is an array (empty = only the rank)");
   const writtenBenefit = readText(own(r, "writtenBenefit"), [...at, "writtenBenefit"], p, "writtenBenefit", false);
   const source = readSource(own(r, "source"), [...at, "source"], p);
+  const bonuses: SkillBenefitBonus[] = [];
+  if (schemaVersion === 2) {
+    const rawB = own(r, "bonuses");
+    if (!Array.isArray(rawB)) p.add(C.INVALID_PAYLOAD, [...at, "bonuses"], "bonuses is an array of { bonusKey, appliesTo, amount } (empty = none)");
+    else
+      rawB.forEach((x: unknown, i: number) => {
+        const bat = [...at, "bonuses", i];
+        const b = readRecord(x, bat, p, C.INVALID_PAYLOAD, ["bonusKey", "appliesTo", "amount"], ["bonusKey", "appliesTo", "amount"]);
+        if (b === null) return;
+        const bonusKey = own(b, "bonusKey");
+        if (typeof bonusKey !== "string" || !/^[a-z][a-z0-9_]{0,40}$/.test(bonusKey) || bonuses.some((y) => y.bonusKey === bonusKey)) p.add(C.INVALID_PAYLOAD, [...bat, "bonusKey"], "bonusKey is a unique lower_snake token (at most 41 characters)");
+        const appliesTo = readEnum(own(b, "appliesTo"), BONUS_TARGETS, [...bat, "appliesTo"], p, C.INVALID_PAYLOAD, "bonus target");
+        const amount = own(b, "amount");
+        if (typeof amount !== "number" || !Number.isInteger(amount) || amount === 0) p.add(C.INVALID_PAYLOAD, [...bat, "amount"], "amount is a non-zero integer");
+        if (typeof bonusKey === "string" && appliesTo !== null && typeof amount === "number" && Number.isInteger(amount) && amount !== 0) bonuses.push({ bonusKey, appliesTo, amount });
+      });
+  }
   if (p.count > before || skill === null || writtenBenefit === null || source === null) return null;
-  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source };
+  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}) };
 }
 
 function readConcentrationRule(value: unknown, at: readonly PathSegment[], p: Problems): ConcentrationRulePayload | null {
@@ -370,8 +395,8 @@ function readConcentrationRule(value: unknown, at: readonly PathSegment[], p: Pr
   return { ruleKey: ruleKey as string, canonStatus: canon.canonStatus, capacity, sustainedSpellUpkeepAp: upkeep, allocation, openQuestions, note: canon.note, source: canon.source };
 }
 
-/** Validates `value` as the version-1 payload of a RULES-WO1 kind (the caller checked the version). */
-export function readRulesAuthoringPayload(kind: RulesAuthoringPayloadKind, value: unknown, at: readonly PathSegment[], p: Problems): JsonObject | null {
-  const out = kind === "CALCULATED_VALUE" ? readCalculatedValue(value, at, p) : kind === "SKILL_BENEFIT" ? readSkillBenefit(value, at, p) : readConcentrationRule(value, at, p);
+/** Validates `value` as the payload of a RULES-WO1 kind at `schemaVersion` (the caller checked the version; SKILL_BENEFIT has 1 and 2). */
+export function readRulesAuthoringPayload(kind: RulesAuthoringPayloadKind, value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): JsonObject | null {
+  const out = kind === "CALCULATED_VALUE" ? readCalculatedValue(value, at, p) : kind === "SKILL_BENEFIT" ? readSkillBenefit(value, at, p, schemaVersion) : readConcentrationRule(value, at, p);
   return out as unknown as JsonObject | null;
 }

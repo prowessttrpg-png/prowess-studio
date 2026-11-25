@@ -8,8 +8,12 @@
     { "module": "affinity.json" },
     { "curated": "b1-characters.json" },
     { "curated": "b2-skill-athletics.json" },
-    { "curated": "b2-skill-survival.json" }
+    { "curated": "b2-skill-survival.json" },
+    { "curated": "b2-core-revisions.json" }
   ],
+  "overrides": {
+    "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)"
+  },
   "exclude": {
     "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner's approval (decision register D)",
     "ancestry.orcani": "Held: racial Skill count unresolved (decision register W2-C01)"

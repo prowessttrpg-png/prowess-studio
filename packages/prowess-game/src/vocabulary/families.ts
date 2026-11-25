@@ -176,7 +176,7 @@ const DEFINITION_KIND_TABLE = {
   /** An authored game value (Carry Capacity, Throw Distance …): an M4 Formula over named inputs, with a canon status. */
   CALCULATED_VALUE: active("CHARACTER"),
   /** One benefit a Skill grants from a rank onward: value contributions, granted Actions and the written benefit. */
-  SKILL_BENEFIT: active("SKILL"),
+  SKILL_BENEFIT: { ...active("SKILL"), schemaVersions: [1, 2] }, // RULES-WO2 (W2-G04): version 2 adds structured bonuses
   /** The Concentration capacity / sustained-Spell upkeep / allocation rule (owner override). Reference and preview only. */
   CONCENTRATION_RULE: active("ABILITY"),
   /** RULES-WO1 Phase C: a Metamagic option or trait (reference). */

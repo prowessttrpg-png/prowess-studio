@@ -123,7 +123,7 @@ function characterOf(profile: CharacterMechanicalProfile) {
     baseMp: profile.baseMp,
     skillRanks: profile.constructionContext.skillRanks,
     // M6-WO6: equipped Weapons' derived bonuses travel with the profile (absent when nothing is equipped).
-    explicitBonuses: profile.equipment?.explicitBonuses ?? [],
+    explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],
   };
 }
 

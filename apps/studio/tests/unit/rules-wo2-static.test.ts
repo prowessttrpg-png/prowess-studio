@@ -18,29 +18,37 @@ const G = "packages/prowess-game/src/";
 describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => {
   const entry = (JSON.parse(read("docs/architecture/m6-approved-m5-changes.json")) as Record<string, { changedFiles: Record<string, string>; addedFiles: Record<string, string> }>)["RULES-WO2"]!;
 
-  it("registers exactly the ANCESTRY v2 reader, the profile / sheet Armor total and the characterizing tests — at exact hashes", () => {
+  it("registers exactly the ANCESTRY v2 and SKILL_BENEFIT v2 readers, the profile / sheet / play wiring and the characterizing tests — at exact hashes", () => {
     expect(Object.keys(entry.changedFiles).sort()).toEqual(
       [
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
-        "character/advancement.ts", // the exact Ancestry's Armor grants → optional profile armor total
-        "character/sheet.ts", // the sheet's Armor shows that total when present
+        "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
+        "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses
         "core-contracts.test.ts",
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
-        "definition/payload.ts", // passes the schema version to the character reader
+        "definition/payload.ts", // passes the schema version to the character and rules-authoring readers
+        "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses (version 1 unchanged)
         "m6-wo3-registry.test.ts",
         "m6-wo4-registry.test.ts",
         "m6-wo6-registry.test.ts",
         "m6-wo9-registry.test.ts",
-        "vocabulary/families.ts", // ANCESTRY schemaVersions [1] → [1, 2]
+        "play/engine.ts", // play reads skillBenefitBonuses with the equipment bonuses
+        "rules-wo1-authoring.test.ts", // SKILL_BENEFIT is version [1, 2]
+        "vocabulary/core.ts", // bonus targets gain MAXIMUM_HP
+        "vocabulary/families.ts", // ANCESTRY and SKILL_BENEFIT schemaVersions [1] → [1, 2]
       ].map((f) => G + f),
     );
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "rules-wo2-ancestry.test.ts"]);
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-skill-bonuses.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
-  it("only ANCESTRY gains a version, and version 1's fields are unchanged", () => {
+  it("only ANCESTRY and SKILL_BENEFIT gain a version (version 1 unchanged); the bonus targets gain only MAXIMUM_HP", () => {
     const families = read(G + "vocabulary/families.ts");
     expect(families).toContain('ANCESTRY: { ...active("ANCESTRY"), schemaVersions: [1, 2] },');
+    expect(families).toContain('SKILL_BENEFIT: { ...active("SKILL"), schemaVersions: [1, 2] }, // RULES-WO2 (W2-G04): version 2 adds structured bonuses');
+    expect(read(G + "vocabulary/core.ts")).toContain('export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT", "MAXIMUM_HP"] as const);');
+    const authoring = read(G + "definition/rules-authoring-payload.ts");
+    expect(authoring).toContain('const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];');
     const payload = read(G + "definition/character-payload.ts");
     expect(payload).toContain('ANCESTRY: ["baseHp", "baseMp", "statGrants", "skillGrants", "source"],');
     expect(payload).toContain('const ANCESTRY_V2_FIELDS = ["baseHp", "baseMp", "statGrants", "skillGrants", "armorGrants", "source"];');
@@ -52,6 +60,10 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     const advancement = read(G + "character/advancement.ts");
     expect(advancement).toContain("if (state.armorGrants.length > 0) {");
     expect(advancement).toContain("...(profileArmor === null ? {} : { armor: profileArmor }),");
+    // W2-G04: the second evaluation happens ONLY when a GRANTED version-2 benefit carries bonuses.
+    expect(advancement).toContain("return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);");
+    expect(advancement).toContain("...(skillBonuses.length === 0 ? {} : { skillBenefitBonuses: skillBonuses }),");
+    for (const f of ["character/sheet.ts", "play/engine.ts"]) expect(read(G + f), f).toContain("explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],");
     expect(advancement).toContain('const total = totals([{ key: "armor", base: strengthArmor.value }], contributions.map(');
     expect(advancement).toContain('profileArmor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };');
   });

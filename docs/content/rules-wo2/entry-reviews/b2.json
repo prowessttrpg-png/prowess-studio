@@ -233,12 +233,12 @@
       ]
     },
     "s226": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G04",
+      "status": "POPULATED",
       "records": [
-        "benefit.athletics.trained"
+        "benefit.athletics.trained",
+        "core.derived.maximum_hp"
       ],
-      "note": "+5 HP (b1), +5 ft Base Movement (b2), +1 Initiative (b3)",
+      "note": "+5 HP (b1), +5 ft Movement (b2), +1 Initiative (b3) — Skill benefit version 2 bonuses (W2-G04, closed)",
       "entries": {
         "b4": {
           "status": "POPULATED",
@@ -282,12 +282,12 @@
       ]
     },
     "s232": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G04",
+      "status": "POPULATED",
       "records": [
-        "benefit.athletics.expert"
+        "benefit.athletics.expert",
+        "core.derived.maximum_hp"
       ],
-      "note": "+5 HP (b1), +5 ft Base Movement (b2), +1 Initiative (b3)",
+      "note": "+5 HP, +5 ft Movement, +1 Initiative (totals +10 / +10 ft / +2 with Trained) — W2-G04, closed",
       "entries": {
         "b4": {
           "status": "UNRESOLVED_CANON",
@@ -467,12 +467,12 @@
       "note": "which save is chosen; the size of the bonus is not stated"
     },
     "s408": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G04",
+      "status": "POPULATED",
       "records": [
-        "benefit.survival.trained"
+        "benefit.survival.trained",
+        "core.derived.maximum_hp"
       ],
-      "note": "b1 +5 HP",
+      "note": "b1 +5 HP — Skill benefit version 2 bonus (W2-G04, closed)",
       "entries": {
         "b2": {
           "status": "APPLICATION_GAP",
@@ -553,12 +553,12 @@
       ]
     },
     "s415": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G04",
+      "status": "POPULATED",
       "records": [
-        "benefit.survival.expert"
+        "benefit.survival.expert",
+        "core.derived.maximum_hp"
       ],
-      "note": "b1 +5 HP (total +10)",
+      "note": "b1 +5 HP (total +10) — W2-G04, closed",
       "entries": {
         "b2": {
           "status": "APPLICATION_GAP",
