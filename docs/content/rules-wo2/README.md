@@ -378,6 +378,6 @@ rerolls (W2-G07) and the rules owned by later batches.
 - Not yet reviewed in B2: the general weapon rules (s512–s538: families, categories, versatile, Power, movesets, ammo,
   reload, fire modes, dual wielding) and the remaining Skills.
 
-**Pack.** 350 Definitions (application 0.1.4 only). Proofs: unchanged replay, independent install with an older Release,
+**Pack.** 341 Definitions (application 0.1.4 only). Proofs: unchanged replay, independent install with an older Release,
 restart and backup restore; the released 0.1.3 refuses the pack and writes nothing; after the upgrade the candidate
 installs it and every earlier Release, Character, play state and encounter is unchanged.
