@@ -2,102 +2,163 @@
   "generator": "scripts/content/rules-wo2-entries.mjs",
   "parser": "prowess-docx-structure@1.0.0",
   "entries": 16129,
-  "resolvedStatuses": [
-    "POPULATED",
-    "MANUAL",
-    "RULED",
-    "REFERENCE_ONLY",
-    "DUPLICATE"
+  "statuses": {
+    "resolved": [
+      "POPULATED",
+      "RULED",
+      "MANUAL_RESOLUTION",
+      "REFERENCE_ONLY",
+      "DUPLICATE"
+    ],
+    "unresolved": [
+      "UNRESOLVED_CANON",
+      "UNIMPLEMENTED",
+      "UNIMPLEMENTED_LATER_BATCH"
+    ]
+  },
+  "sectionStatuses": [
+    "COMPLETE",
+    "COMPLETE_WITH_MANUAL",
+    "PARTIAL",
+    "UNRESOLVED_CANON",
+    "UNIMPLEMENTED",
+    "LATER_BATCH",
+    "STRUCTURAL"
   ],
   "byBatch": {
     "B1": {
       "entries": 681,
+      "ledgerBlocksPlusTableRows": 681,
       "entryStatus": {
-        "REFERENCE_ONLY": 359,
-        "DEFERRED": 79,
         "POPULATED": 197,
-        "PENDING": 9,
         "RULED": 12,
+        "MANUAL_RESOLUTION": 2,
+        "REFERENCE_ONLY": 359,
         "DUPLICATE": 18,
-        "HELD": 5,
-        "MANUAL": 2
+        "UNRESOLVED_CANON": 5,
+        "UNIMPLEMENTED": 9,
+        "UNIMPLEMENTED_LATER_BATCH": 79
       },
+      "resolved": 588,
+      "unresolved": 93,
       "reviewedEntries": 523,
       "sections": 117,
       "sectionStatus": {
         "COMPLETE": 95,
-        "DEFERRED": 10,
-        "PENDING": 1,
+        "COMPLETE_WITH_MANUAL": 2,
         "PARTIAL": 7,
-        "HELD": 2,
-        "COMPLETE_WITH_MANUAL": 2
+        "UNRESOLVED_CANON": 2,
+        "UNIMPLEMENTED": 1,
+        "LATER_BATCH": 10,
+        "STRUCTURAL": 0
       }
     },
     "B2": {
       "entries": 1634,
+      "ledgerBlocksPlusTableRows": 1634,
       "entryStatus": {
+        "POPULATED": 20,
+        "RULED": 2,
+        "MANUAL_RESOLUTION": 61,
         "REFERENCE_ONLY": 238,
         "DUPLICATE": 28,
-        "POPULATED": 19,
-        "PENDING": 1318,
-        "MANUAL": 29,
-        "RULED": 2
+        "UNRESOLVED_CANON": 3,
+        "UNIMPLEMENTED": 1282,
+        "UNIMPLEMENTED_LATER_BATCH": 0
       },
-      "reviewedEntries": 154,
+      "resolved": 349,
+      "unresolved": 1285,
+      "reviewedEntries": 190,
       "sections": 362,
       "sectionStatus": {
         "COMPLETE": 37,
-        "STRUCTURAL": 51,
-        "PENDING": 253,
-        "PARTIAL": 10,
-        "COMPLETE_WITH_MANUAL": 11
+        "COMPLETE_WITH_MANUAL": 18,
+        "PARTIAL": 12,
+        "UNRESOLVED_CANON": 2,
+        "UNIMPLEMENTED": 242,
+        "LATER_BATCH": 0,
+        "STRUCTURAL": 51
       }
     },
     "B3": {
       "entries": 5196,
+      "ledgerBlocksPlusTableRows": 5196,
       "entryStatus": {
-        "PENDING": 4702,
+        "POPULATED": 0,
+        "RULED": 0,
+        "MANUAL_RESOLUTION": 0,
         "REFERENCE_ONLY": 241,
         "DUPLICATE": 169,
-        "HELD": 84
+        "UNRESOLVED_CANON": 84,
+        "UNIMPLEMENTED": 4702,
+        "UNIMPLEMENTED_LATER_BATCH": 0
       },
+      "resolved": 410,
+      "unresolved": 4786,
       "reviewedEntries": 0,
       "sections": 639,
       "sectionStatus": {
-        "PENDING": 533,
         "COMPLETE": 49,
-        "HELD": 8,
+        "COMPLETE_WITH_MANUAL": 0,
+        "PARTIAL": 0,
+        "UNRESOLVED_CANON": 8,
+        "UNIMPLEMENTED": 533,
+        "LATER_BATCH": 0,
         "STRUCTURAL": 49
       }
     },
     "B4": {
       "entries": 4872,
+      "ledgerBlocksPlusTableRows": 4872,
       "entryStatus": {
-        "PENDING": 4514,
+        "POPULATED": 0,
+        "RULED": 0,
+        "MANUAL_RESOLUTION": 0,
         "REFERENCE_ONLY": 264,
-        "DUPLICATE": 94
+        "DUPLICATE": 94,
+        "UNRESOLVED_CANON": 0,
+        "UNIMPLEMENTED": 4514,
+        "UNIMPLEMENTED_LATER_BATCH": 0
       },
+      "resolved": 358,
+      "unresolved": 4514,
       "reviewedEntries": 0,
       "sections": 851,
       "sectionStatus": {
-        "PENDING": 725,
         "COMPLETE": 39,
+        "COMPLETE_WITH_MANUAL": 0,
+        "PARTIAL": 0,
+        "UNRESOLVED_CANON": 0,
+        "UNIMPLEMENTED": 725,
+        "LATER_BATCH": 0,
         "STRUCTURAL": 87
       }
     },
     "B5": {
       "entries": 3746,
+      "ledgerBlocksPlusTableRows": 3746,
       "entryStatus": {
+        "POPULATED": 0,
+        "RULED": 0,
+        "MANUAL_RESOLUTION": 0,
         "REFERENCE_ONLY": 361,
-        "PENDING": 3272,
-        "DUPLICATE": 113
+        "DUPLICATE": 113,
+        "UNRESOLVED_CANON": 0,
+        "UNIMPLEMENTED": 3272,
+        "UNIMPLEMENTED_LATER_BATCH": 0
       },
+      "resolved": 474,
+      "unresolved": 3272,
       "reviewedEntries": 0,
       "sections": 518,
       "sectionStatus": {
-        "STRUCTURAL": 11,
         "COMPLETE": 65,
-        "PENDING": 442
+        "COMPLETE_WITH_MANUAL": 0,
+        "PARTIAL": 0,
+        "UNRESOLVED_CANON": 0,
+        "UNIMPLEMENTED": 442,
+        "LATER_BATCH": 0,
+        "STRUCTURAL": 11
       }
     }
   },
@@ -107,105 +168,105 @@
       "status": "PARTIAL",
       "entries": 26,
       "manual": 0,
-      "pending": 26
+      "unresolved": 26
     },
     {
       "record": "skill.animal_handling",
       "status": "PARTIAL",
       "entries": 62,
       "manual": 0,
-      "pending": 60
+      "unresolved": 60
     },
     {
       "record": "skill.athletics",
-      "status": "COMPLETE_WITH_MANUAL",
+      "status": "PARTIAL",
       "entries": 35,
-      "manual": 29,
-      "pending": 0
+      "manual": 27,
+      "unresolved": 1
     },
     {
       "record": "skill.awareness",
       "status": "PARTIAL",
       "entries": 94,
       "manual": 0,
-      "pending": 90
+      "unresolved": 90
     },
     {
       "record": "skill.burglary",
       "status": "PARTIAL",
       "entries": 172,
       "manual": 0,
-      "pending": 154
+      "unresolved": 154
     },
     {
       "record": "skill.crafting",
       "status": "PARTIAL",
       "entries": 18,
       "manual": 0,
-      "pending": 14
+      "unresolved": 14
     },
     {
       "record": "skill.influence",
       "status": "PARTIAL",
       "entries": 73,
       "manual": 0,
-      "pending": 73
+      "unresolved": 73
     },
     {
       "record": "skill.insight",
       "status": "PARTIAL",
       "entries": 75,
       "manual": 0,
-      "pending": 60
+      "unresolved": 60
     },
     {
       "record": "skill.lore",
       "status": "PARTIAL",
       "entries": 64,
       "manual": 0,
-      "pending": 47
+      "unresolved": 47
     },
     {
       "record": "skill.martial",
       "status": "PARTIAL",
       "entries": 48,
       "manual": 0,
-      "pending": 45
+      "unresolved": 45
     },
     {
       "record": "skill.medicine",
       "status": "PARTIAL",
       "entries": 49,
       "manual": 0,
-      "pending": 41
+      "unresolved": 41
     },
     {
       "record": "skill.pilot",
       "status": "PARTIAL",
       "entries": 63,
       "manual": 0,
-      "pending": 40
+      "unresolved": 40
     },
     {
       "record": "skill.survival",
       "status": "PARTIAL",
       "entries": 52,
-      "manual": 0,
-      "pending": 36
+      "manual": 34,
+      "unresolved": 2
     },
     {
       "record": "skill.engineering",
       "status": "IDENTITY_ONLY",
       "entries": 0,
       "manual": 0,
-      "pending": 0
+      "unresolved": 0
     },
     {
       "record": "skill.stealth",
       "status": "IDENTITY_ONLY",
       "entries": 0,
       "manual": 0,
-      "pending": 0
+      "unresolved": 0
     }
   ]
 }

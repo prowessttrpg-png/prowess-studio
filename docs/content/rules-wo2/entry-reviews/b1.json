@@ -3,128 +3,890 @@
   "batch": "B1",
   "statuses": {
     "POPULATED": "an executable or structured record in the candidate carries this entry",
-    "MANUAL": "the record's written rules text carries it; the app does not apply it — resolved at the table",
+    "MANUAL_RESOLUTION": "the record's written rules text carries it and says the app does not apply it — resolved at the table",
     "RULED": "the entry's wording is superseded by a recorded designer ruling; the named record carries the ruling",
     "REFERENCE_ONLY": "prose, example, guidance or a list of uses — no rule of its own",
     "DUPLICATE": "restates an entry owned elsewhere (named)",
-    "DEFERRED": "a rule owned by a later batch (named); not yet populated",
-    "HELD": "a rule waiting on an open decision (named); excluded from the candidate",
-    "PENDING": "a rule of this batch not yet populated"
+    "UNIMPLEMENTED_LATER_BATCH": "a rule owned by a later batch (named); no record yet",
+    "UNRESOLVED_CANON": "a rule waiting on an open owner decision (named); excluded from the candidate",
+    "UNIMPLEMENTED": "a rule of this batch with no record yet"
   },
   "sections": {
-    "s9": { "status": "REFERENCE_ONLY", "note": "chapter introduction" },
-    "s10": { "status": "REFERENCE_ONLY", "note": "play loop narrative; b9 restates the core roll (s13)" },
-    "s11": { "status": "DEFERRED", "batch": "B5", "note": "GM guidance on when to roll — written gameplay reference" },
-    "s13": { "status": "POPULATED", "records": ["core.resolution.core_roll"] },
-    "s14": { "status": "POPULATED", "records": ["core.resolution.core_roll"], "entries": { "b4-b12": { "status": "REFERENCE_ONLY", "note": "example" } } },
-    "s15": { "status": "PENDING", "note": "DC guideline table (Simple 3 … Extreme 18+): no record yet; GM-set DCs are an input to every check, so this is a written reference, not an executable value" },
-    "s16": { "status": "POPULATED", "records": ["core.character_die.progression"], "entries": { "b2-b9": { "status": "REFERENCE_ONLY", "note": "list of uses" } } },
-    "s17": { "status": "POPULATED", "records": ["core.resolution.core_roll", "core.character_die.progression"] },
-    "s20": { "status": "POPULATED", "records": ["core.stat.str", "core.stat.agi", "core.stat.con", "core.stat.per", "core.stat.res", "core.stat.pro"], "entries": { "b2": { "status": "REFERENCE_ONLY" } } },
-    "s21": { "status": "POPULATED", "records": ["core.stat.str", "core.stat.agi", "core.stat.con", "core.stat.per", "core.stat.res", "core.stat.pro"] },
-    "s22": { "status": "REFERENCE_ONLY", "entries": { "b3": { "status": "POPULATED", "records": ["core.derived.strength_armor"] }, "b4": { "status": "DEFERRED", "batch": "B2", "note": "weapon damage dice from STR" } } },
-    "s23": { "status": "REFERENCE_ONLY", "entries": {
-      "b1": { "status": "DEFERRED", "batch": "B2", "note": "Weapon Power scaling" },
-      "b5": { "status": "POPULATED", "records": ["core.derived.ap_agility_bonus", "core.derived.base_ap_capacity"] },
-      "b6-b7": { "status": "RULED", "ruling": "M5-SC-006", "records": ["core.derived.movement", "core.derived.base_movement"] },
-      "b8-b9": { "status": "RULED", "ruling": "M5-SC-005", "records": ["core.derived.dodge"] } } },
-    "s24": { "status": "REFERENCE_ONLY", "entries": {
-      "b3-b4": { "status": "RULED", "ruling": "M5-SC-003", "records": ["core.derived.maximum_hp"] },
-      "b5-b6": { "status": "DEFERRED", "batch": "B4", "note": "Active Effects capacity (ruled 1 per 2 CON, M5-SC-038) — no record yet" } } },
-    "s25": { "status": "REFERENCE_ONLY", "entries": {
-      "b3-b4": { "status": "POPULATED", "records": ["core.resolution.attack_roll"] },
-      "b5": { "status": "RULED", "ruling": "M5-SC-005", "records": ["core.derived.dodge_perception_bonus"] },
-      "b6-b7": { "status": "POPULATED", "records": ["core.derived.base_range"] },
-      "b8-b9": { "status": "DEFERRED", "batch": "B2", "note": "weapon range scaling" } } },
-    "s26": { "status": "REFERENCE_ONLY", "entries": {
-      "b3-b4": { "status": "RULED", "ruling": "M5-SC-003", "records": ["core.derived.maximum_mp"] },
-      "b5-b6": { "status": "DEFERRED", "batch": "B4", "note": "Mage Art scaling" },
-      "b7": { "status": "RULED", "ruling": "M5-SC-008", "records": ["core.derived.character_dc_resolve_bonus"] },
-      "b9-b10": { "status": "DEFERRED", "batch": "B4", "note": "Concentration (M5-SC-007, owner override)" } } },
-    "s27": { "status": "REFERENCE_ONLY", "entries": {
-      "b3-b4": { "status": "POPULATED", "records": ["core.derived.base_mana_efficiency"] },
-      "b5-b6": { "status": "DEFERRED", "batch": "B3", "note": "Spell AP cost" },
-      "b7-b8": { "status": "POPULATED", "records": ["core.derived.signature_ability_slots"] },
-      "b9": { "status": "RULED", "ruling": "M5-SC-009", "records": ["core.derived.accuracy"] } } },
-    "s28": { "status": "REFERENCE_ONLY" },
-    "s29": { "status": "POPULATED", "records": ["core.skill_rank.bonuses"] },
-    "s30": { "status": "POPULATED", "records": ["core.skill_rank.bonuses"] },
-    "s31": { "status": "POPULATED", "records": ["core.resolution.skill_automatic_success"] },
-    "s34": { "status": "POPULATED", "records": ["core.resolution.skill_check"], "note": "the Stat is chosen per situation (CHOSEN_STAT)" },
-    "s36": { "status": "POPULATED", "records": ["core.resolution.skill_automatic_success"], "entries": { "b2": { "status": "REFERENCE_ONLY" } } },
-    "s37": { "status": "POPULATED", "records": ["core.resolution.skill_check"], "entries": { "b6-b11": { "status": "REFERENCE_ONLY", "note": "example" } } },
-    "s38": { "status": "POPULATED", "records": ["core.resolution.saving_throw"] },
-    "s39": { "status": "DEFERRED", "batch": "B5", "note": "typical uses of each save — written reference" },
-    "s40": { "status": "POPULATED", "records": ["core.resolution.saving_throw"], "note": "the Stat is chosen (CHOSEN_STAT)" },
-    "s43": { "status": "POPULATED", "records": ["core.derived.character_dc"], "entries": {
-      "b3-b8": { "status": "REFERENCE_ONLY", "note": "list of uses" },
-      "b9-b13": { "status": "POPULATED", "records": ["core.derived.base_ap_capacity", "resource.ap"] } } },
-    "s44": { "status": "POPULATED", "records": ["action.move", "action.attack.light", "action.attack.balanced", "action.attack.heavy", "action.cast_spell", "action.use_skill", "action.sprint", "action.block", "action.grapple", "action.interact", "action.dodge"] },
-    "s45": { "status": "POPULATED", "records": ["resource.ap"], "entries": { "b2-b7": { "status": "REFERENCE_ONLY", "note": "examples" } } },
-    "s47": { "status": "POPULATED", "records": ["core.derived.counter_action_capacity", "resource.counter_action"] },
-    "s48": { "status": "REFERENCE_ONLY", "note": "uses of a Counter Action", "entries": { "b9-b10": { "status": "POPULATED", "records": ["resource.counter_action"] }, "b11-b15": { "status": "REFERENCE_ONLY", "note": "example" } } },
-    "s56": { "status": "POPULATED", "records": ["core.resolution.attack_roll"] },
-    "s57": { "status": "POPULATED", "records": ["core.derived.dodge"] },
-    "s59": { "status": "POPULATED", "records": ["core.resolution.attack_roll"], "note": "critical on the die's maximum; maximum damage dice" },
-    "s62": { "status": "DEFERRED", "batch": "B5", "note": "damage order (roll, critical, Armor, Resistance, HP) — combat reference" },
-    "s63": { "status": "DEFERRED", "batch": "B5", "note": "Armor sources and timing — combat reference", "entries": { "b4": { "status": "POPULATED", "records": ["core.derived.strength_armor"] }, "b6": { "status": "POPULATED", "records": ["ancestry.dwarf"], "note": "Race Armor: Stone Build (ANCESTRY version 2)" } } },
-    "s65": { "status": "DEFERRED", "batch": "B5", "note": "Damage Reduction — combat reference" },
-    "s66": { "status": "DEFERRED", "batch": "B5", "note": "Resistance — combat reference" },
-    "s67": { "status": "DEFERRED", "batch": "B5", "note": "Damage Threshold — combat reference" },
-    "s91": { "status": "REFERENCE_ONLY", "note": "chapter introduction" },
-    "s93": { "status": "POPULATED", "records": ["character.creation_rule"], "entries": { "b2-b9": { "status": "REFERENCE_ONLY", "note": "what a Race provides (each Race's record carries it)" } } },
-    "s94": { "status": "POPULATED", "records": ["core.derived.maximum_hp", "core.derived.maximum_mp"], "entries": { "b1-b2": { "status": "REFERENCE_ONLY" } } },
-    "s96": { "status": "POPULATED", "records": ["ancestry.human", "ancestry.elf", "ancestry.dwarf"], "note": "2 Trained Skills per Race; Orcani held (W2-C01)", "entries": { "b3": { "status": "POPULATED", "records": ["character.creation_rule"], "note": "duplicate grants are refused by Character creation" } } },
-    "s97": { "status": "POPULATED", "records": ["character.creation_rule", "core.stat.str", "core.stat.agi", "core.stat.con", "core.stat.per", "core.stat.res", "core.stat.pro"], "entries": { "t1": { "status": "DUPLICATE", "of": "s20" } } },
-    "s98": { "status": "POPULATED", "records": ["character.creation_rule"] },
-    "s101": { "status": "REFERENCE_ONLY" },
-    "s102": { "status": "POPULATED", "records": ["core.derived.maximum_hp"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s103": { "status": "POPULATED", "records": ["core.derived.maximum_mp"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s104": { "status": "RULED", "ruling": "M5-SC-006", "records": ["core.derived.movement", "core.derived.base_movement"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s105": { "status": "POPULATED", "records": ["core.derived.dodge", "core.derived.half_character_die"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s106": { "status": "POPULATED", "records": ["core.derived.base_range"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s107": { "status": "POPULATED", "records": ["core.derived.base_mana_efficiency"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s108": { "status": "POPULATED", "records": ["core.derived.signature_ability_slots"] },
-    "s109": { "status": "POPULATED", "records": ["core.derived.strength_armor"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s110": { "status": "POPULATED", "records": ["core.derived.base_ap_capacity", "core.derived.ap_agility_bonus"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s111": { "status": "POPULATED", "records": ["core.derived.counter_action_capacity", "resource.counter_action"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s112": { "status": "POPULATED", "records": ["character.creation_rule", "core.character_die.progression"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s113": { "status": "POPULATED", "records": ["character.creation_rule"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s114": { "status": "POPULATED", "records": ["core.skill_rank.bonuses", "core.resolution.skill_check"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s115": { "status": "REFERENCE_ONLY", "note": "suggested Skills by concept" },
-    "s116": { "status": "POPULATED", "records": ["character.creation_rule"], "note": "Character creation refuses a duplicate Skill" },
-    "s118": { "status": "POPULATED", "records": ["character.creation_rule", "affinity.evocation", "affinity.transmutation", "affinity.manipulation", "affinity.conjuration", "affinity.enhancement", "affinity.divination", "affinity.standard_progression"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s119": { "status": "REFERENCE_ONLY", "note": "what Affinity affects (owned by B2 Affinity and B3 ability construction)" },
-    "s121": { "status": "POPULATED", "records": ["core.derived.signature_ability_slots"], "entries": { "b1-b6": { "status": "REFERENCE_ONLY" } } },
-    "s123": { "status": "POPULATED", "records": ["core.derived.signature_ability_slots"], "note": "slots are capacity; requirements decide what fills them" },
-    "s124": { "status": "DEFERRED", "batch": "B2", "note": "starting gear guidance (equipment)" },
-    "s125": { "status": "DEFERRED", "batch": "B2", "note": "weapon categories and AP cost" },
-    "s126": { "status": "DEFERRED", "batch": "B2", "note": "armor categories" },
-    "s127": { "status": "DEFERRED", "batch": "B2", "note": "tools and gear" },
-    "s150": { "status": "REFERENCE_ONLY", "note": "character sheet checklist (the digital sheet shows each field)" },
-    "s152": { "status": "REFERENCE_ONLY", "note": "worked example (draft; see W2-C01 for the Orcani Skill question)" },
-    "s153": { "status": "REFERENCE_ONLY", "note": "worked example" },
-    "s154": { "status": "REFERENCE_ONLY", "note": "worked example; b7–b8 describe a GM allowance, not a rule (W2-C01)" },
-    "s155": { "status": "REFERENCE_ONLY", "note": "worked example" },
-    "s156": { "status": "REFERENCE_ONLY", "note": "worked example; b4 uses a 10 × AGI movement wording (superseded by M5-SC-006)" },
-    "s157": { "status": "REFERENCE_ONLY", "note": "worked example" },
-    "s158": { "status": "POPULATED", "records": ["character.advancement_rule"] },
-    "s159": { "status": "POPULATED", "records": ["character.advancement_rule", "core.character_die.progression", "affinity.standard_progression"], "entries": { "t1r0": { "status": "REFERENCE_ONLY", "note": "table header" } } },
-    "s160": { "status": "POPULATED", "records": ["character.advancement_rule", "core.rank_ladder.skill"] },
-    "s161": { "status": "POPULATED", "records": ["affinity.standard_progression"], "entries": { "b1": { "status": "REFERENCE_ONLY" } } },
-    "s162": { "status": "POPULATED", "records": ["core.resolution.stat_mastery"] },
-    "s164": { "status": "REFERENCE_ONLY", "note": "setting" },
-    "s165": { "status": "REFERENCE_ONLY", "note": "setting" },
-    "s166": { "status": "HELD", "decision": "W2-C01", "note": "Orcani held out until its racial Skill count is decided" },
-    "s167": { "status": "HELD", "decision": "W2-C01" },
-    "s168": { "status": "REFERENCE_ONLY", "note": "setting" },
-    "s169": { "status": "POPULATED", "records": ["ancestry.human"] },
-    "s170": { "status": "POPULATED", "records": ["ancestry.human"], "entries": { "b2": { "status": "MANUAL", "records": ["ancestry.human"], "note": "Lucky Creature: once per Mission reroll — written rule, resolved manually (W2-G02)" } } },
-    "s171": { "status": "REFERENCE_ONLY", "note": "setting" },
-    "s172": { "status": "POPULATED", "records": ["ancestry.elf"] },
-    "s173": { "status": "POPULATED", "records": ["ancestry.elf"], "entries": { "b2": { "status": "MANUAL", "records": ["ancestry.elf"], "note": "Studious Observer: once per Mission reroll — written rule, resolved manually (W2-G02)" } } },
-    "s174": { "status": "REFERENCE_ONLY", "note": "setting" },
-    "s175": { "status": "POPULATED", "records": ["ancestry.dwarf"] },
-    "s176": { "status": "POPULATED", "records": ["ancestry.dwarf"], "note": "b2 Stone Build: +2 Armor applied to the sheet (ANCESTRY version 2, W2-G01)" }
+    "s9": {
+      "status": "REFERENCE_ONLY",
+      "note": "chapter introduction"
+    },
+    "s10": {
+      "status": "REFERENCE_ONLY",
+      "note": "play loop narrative; b9 restates the core roll (s13)"
+    },
+    "s11": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "GM guidance on when to roll — written gameplay reference"
+    },
+    "s13": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.core_roll"
+      ]
+    },
+    "s14": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.core_roll"
+      ],
+      "entries": {
+        "b4-b12": {
+          "status": "REFERENCE_ONLY",
+          "note": "example"
+        }
+      }
+    },
+    "s15": {
+      "status": "UNIMPLEMENTED",
+      "note": "DC guideline table (Simple 3 … Extreme 18+): no record yet; GM-set DCs are an input to every check, so this is a written reference, not an executable value"
+    },
+    "s16": {
+      "status": "POPULATED",
+      "records": [
+        "core.character_die.progression"
+      ],
+      "entries": {
+        "b2-b9": {
+          "status": "REFERENCE_ONLY",
+          "note": "list of uses"
+        }
+      }
+    },
+    "s17": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.core_roll",
+        "core.character_die.progression"
+      ]
+    },
+    "s20": {
+      "status": "POPULATED",
+      "records": [
+        "core.stat.str",
+        "core.stat.agi",
+        "core.stat.con",
+        "core.stat.per",
+        "core.stat.res",
+        "core.stat.pro"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s21": {
+      "status": "POPULATED",
+      "records": [
+        "core.stat.str",
+        "core.stat.agi",
+        "core.stat.con",
+        "core.stat.per",
+        "core.stat.res",
+        "core.stat.pro"
+      ]
+    },
+    "s22": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.strength_armor"
+          ]
+        },
+        "b4": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B2",
+          "note": "weapon damage dice from STR"
+        }
+      }
+    },
+    "s23": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b1": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B2",
+          "note": "Weapon Power scaling"
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.ap_agility_bonus",
+            "core.derived.base_ap_capacity"
+          ]
+        },
+        "b6-b7": {
+          "status": "RULED",
+          "ruling": "M5-SC-006",
+          "records": [
+            "core.derived.movement",
+            "core.derived.base_movement"
+          ]
+        },
+        "b8-b9": {
+          "status": "RULED",
+          "ruling": "M5-SC-005",
+          "records": [
+            "core.derived.dodge"
+          ]
+        }
+      }
+    },
+    "s24": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b3-b4": {
+          "status": "RULED",
+          "ruling": "M5-SC-003",
+          "records": [
+            "core.derived.maximum_hp"
+          ]
+        },
+        "b5-b6": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B4",
+          "note": "Active Effects capacity (ruled 1 per 2 CON, M5-SC-038) — no record yet"
+        }
+      }
+    },
+    "s25": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b3-b4": {
+          "status": "POPULATED",
+          "records": [
+            "core.resolution.attack_roll"
+          ]
+        },
+        "b5": {
+          "status": "RULED",
+          "ruling": "M5-SC-005",
+          "records": [
+            "core.derived.dodge_perception_bonus"
+          ]
+        },
+        "b6-b7": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.base_range"
+          ]
+        },
+        "b8-b9": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B2",
+          "note": "weapon range scaling"
+        }
+      }
+    },
+    "s26": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b3-b4": {
+          "status": "RULED",
+          "ruling": "M5-SC-003",
+          "records": [
+            "core.derived.maximum_mp"
+          ]
+        },
+        "b5-b6": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B4",
+          "note": "Mage Art scaling"
+        },
+        "b7": {
+          "status": "RULED",
+          "ruling": "M5-SC-008",
+          "records": [
+            "core.derived.character_dc_resolve_bonus"
+          ]
+        },
+        "b9-b10": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B4",
+          "note": "Concentration (M5-SC-007, owner override)"
+        }
+      }
+    },
+    "s27": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b3-b4": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.base_mana_efficiency"
+          ]
+        },
+        "b5-b6": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "Spell AP cost"
+        },
+        "b7-b8": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.signature_ability_slots"
+          ]
+        },
+        "b9": {
+          "status": "RULED",
+          "ruling": "M5-SC-009",
+          "records": [
+            "core.derived.accuracy"
+          ]
+        }
+      }
+    },
+    "s28": {
+      "status": "REFERENCE_ONLY"
+    },
+    "s29": {
+      "status": "POPULATED",
+      "records": [
+        "core.skill_rank.bonuses"
+      ]
+    },
+    "s30": {
+      "status": "POPULATED",
+      "records": [
+        "core.skill_rank.bonuses"
+      ]
+    },
+    "s31": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.skill_automatic_success"
+      ]
+    },
+    "s34": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.skill_check"
+      ],
+      "note": "the Stat is chosen per situation (CHOSEN_STAT)"
+    },
+    "s36": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.skill_automatic_success"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s37": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.skill_check"
+      ],
+      "entries": {
+        "b6-b11": {
+          "status": "REFERENCE_ONLY",
+          "note": "example"
+        }
+      }
+    },
+    "s38": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.saving_throw"
+      ]
+    },
+    "s39": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "typical uses of each save — written reference"
+    },
+    "s40": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.saving_throw"
+      ],
+      "note": "the Stat is chosen (CHOSEN_STAT)"
+    },
+    "s43": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.character_dc"
+      ],
+      "entries": {
+        "b3-b8": {
+          "status": "REFERENCE_ONLY",
+          "note": "list of uses"
+        },
+        "b9-b13": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.base_ap_capacity",
+            "resource.ap"
+          ]
+        }
+      }
+    },
+    "s44": {
+      "status": "POPULATED",
+      "records": [
+        "action.move",
+        "action.attack.light",
+        "action.attack.balanced",
+        "action.attack.heavy",
+        "action.cast_spell",
+        "action.use_skill",
+        "action.sprint",
+        "action.block",
+        "action.grapple",
+        "action.interact",
+        "action.dodge"
+      ]
+    },
+    "s45": {
+      "status": "POPULATED",
+      "records": [
+        "resource.ap"
+      ],
+      "entries": {
+        "b2-b7": {
+          "status": "REFERENCE_ONLY",
+          "note": "examples"
+        }
+      }
+    },
+    "s47": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.counter_action_capacity",
+        "resource.counter_action"
+      ]
+    },
+    "s48": {
+      "status": "REFERENCE_ONLY",
+      "note": "uses of a Counter Action",
+      "entries": {
+        "b9-b10": {
+          "status": "POPULATED",
+          "records": [
+            "resource.counter_action"
+          ]
+        },
+        "b11-b15": {
+          "status": "REFERENCE_ONLY",
+          "note": "example"
+        }
+      }
+    },
+    "s56": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.attack_roll"
+      ]
+    },
+    "s57": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.dodge"
+      ]
+    },
+    "s59": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.attack_roll"
+      ],
+      "note": "critical on the die's maximum; maximum damage dice"
+    },
+    "s62": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "damage order (roll, critical, Armor, Resistance, HP) — combat reference"
+    },
+    "s63": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "Armor sources and timing — combat reference",
+      "entries": {
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "core.derived.strength_armor"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "ancestry.dwarf"
+          ],
+          "note": "Race Armor: Stone Build (ANCESTRY version 2)"
+        }
+      }
+    },
+    "s65": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "Damage Reduction — combat reference"
+    },
+    "s66": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "Resistance — combat reference"
+    },
+    "s67": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B5",
+      "note": "Damage Threshold — combat reference"
+    },
+    "s91": {
+      "status": "REFERENCE_ONLY",
+      "note": "chapter introduction"
+    },
+    "s93": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule"
+      ],
+      "entries": {
+        "b2-b9": {
+          "status": "REFERENCE_ONLY",
+          "note": "what a Race provides (each Race's record carries it)"
+        }
+      }
+    },
+    "s94": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.maximum_hp",
+        "core.derived.maximum_mp"
+      ],
+      "entries": {
+        "b1-b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s96": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.human",
+        "ancestry.elf",
+        "ancestry.dwarf"
+      ],
+      "note": "2 Trained Skills per Race; Orcani held (W2-C01)",
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "character.creation_rule"
+          ],
+          "note": "duplicate grants are refused by Character creation"
+        }
+      }
+    },
+    "s97": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule",
+        "core.stat.str",
+        "core.stat.agi",
+        "core.stat.con",
+        "core.stat.per",
+        "core.stat.res",
+        "core.stat.pro"
+      ],
+      "entries": {
+        "t1": {
+          "status": "DUPLICATE",
+          "of": "s20"
+        }
+      }
+    },
+    "s98": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule"
+      ]
+    },
+    "s101": {
+      "status": "REFERENCE_ONLY"
+    },
+    "s102": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.maximum_hp"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s103": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.maximum_mp"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s104": {
+      "status": "RULED",
+      "ruling": "M5-SC-006",
+      "records": [
+        "core.derived.movement",
+        "core.derived.base_movement"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s105": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.dodge",
+        "core.derived.half_character_die"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s106": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.base_range"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s107": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.base_mana_efficiency"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s108": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.signature_ability_slots"
+      ]
+    },
+    "s109": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.strength_armor"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s110": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.base_ap_capacity",
+        "core.derived.ap_agility_bonus"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s111": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.counter_action_capacity",
+        "resource.counter_action"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s112": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule",
+        "core.character_die.progression"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s113": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s114": {
+      "status": "POPULATED",
+      "records": [
+        "core.skill_rank.bonuses",
+        "core.resolution.skill_check"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s115": {
+      "status": "REFERENCE_ONLY",
+      "note": "suggested Skills by concept"
+    },
+    "s116": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule"
+      ],
+      "note": "Character creation refuses a duplicate Skill"
+    },
+    "s118": {
+      "status": "POPULATED",
+      "records": [
+        "character.creation_rule",
+        "affinity.evocation",
+        "affinity.transmutation",
+        "affinity.manipulation",
+        "affinity.conjuration",
+        "affinity.enhancement",
+        "affinity.divination",
+        "affinity.standard_progression"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s119": {
+      "status": "REFERENCE_ONLY",
+      "note": "what Affinity affects (owned by B2 Affinity and B3 ability construction)"
+    },
+    "s121": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.signature_ability_slots"
+      ],
+      "entries": {
+        "b1-b6": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s123": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.signature_ability_slots"
+      ],
+      "note": "slots are capacity; requirements decide what fills them"
+    },
+    "s124": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B2",
+      "note": "starting gear guidance (equipment)"
+    },
+    "s125": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B2",
+      "note": "weapon categories and AP cost"
+    },
+    "s126": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B2",
+      "note": "armor categories"
+    },
+    "s127": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B2",
+      "note": "tools and gear"
+    },
+    "s150": {
+      "status": "REFERENCE_ONLY",
+      "note": "character sheet checklist (the digital sheet shows each field)"
+    },
+    "s152": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example (draft; see W2-C01 for the Orcani Skill question)"
+    },
+    "s153": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example"
+    },
+    "s154": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example; b7–b8 describe a GM allowance, not a rule (W2-C01)"
+    },
+    "s155": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example"
+    },
+    "s156": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example; b4 uses a 10 × AGI movement wording (superseded by M5-SC-006)"
+    },
+    "s157": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked example"
+    },
+    "s158": {
+      "status": "POPULATED",
+      "records": [
+        "character.advancement_rule"
+      ]
+    },
+    "s159": {
+      "status": "POPULATED",
+      "records": [
+        "character.advancement_rule",
+        "core.character_die.progression",
+        "affinity.standard_progression"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s160": {
+      "status": "POPULATED",
+      "records": [
+        "character.advancement_rule",
+        "core.rank_ladder.skill"
+      ]
+    },
+    "s161": {
+      "status": "POPULATED",
+      "records": [
+        "affinity.standard_progression"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s162": {
+      "status": "POPULATED",
+      "records": [
+        "core.resolution.stat_mastery"
+      ]
+    },
+    "s164": {
+      "status": "REFERENCE_ONLY",
+      "note": "setting"
+    },
+    "s165": {
+      "status": "REFERENCE_ONLY",
+      "note": "setting"
+    },
+    "s166": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C01",
+      "note": "Orcani held out until its racial Skill count is decided"
+    },
+    "s167": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C01"
+    },
+    "s168": {
+      "status": "REFERENCE_ONLY",
+      "note": "setting"
+    },
+    "s169": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.human"
+      ]
+    },
+    "s170": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.human"
+      ],
+      "entries": {
+        "b2": {
+          "status": "MANUAL_RESOLUTION",
+          "records": [
+            "ancestry.human"
+          ],
+          "note": "Lucky Creature: once per Mission reroll — written rule, resolved manually (W2-G02)"
+        }
+      }
+    },
+    "s171": {
+      "status": "REFERENCE_ONLY",
+      "note": "setting"
+    },
+    "s172": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.elf"
+      ]
+    },
+    "s173": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.elf"
+      ],
+      "entries": {
+        "b2": {
+          "status": "MANUAL_RESOLUTION",
+          "records": [
+            "ancestry.elf"
+          ],
+          "note": "Studious Observer: once per Mission reroll — written rule, resolved manually (W2-G02)"
+        }
+      }
+    },
+    "s174": {
+      "status": "REFERENCE_ONLY",
+      "note": "setting"
+    },
+    "s175": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.dwarf"
+      ]
+    },
+    "s176": {
+      "status": "POPULATED",
+      "records": [
+        "ancestry.dwarf"
+      ],
+      "note": "b2 Stone Build: +2 Armor applied to the sheet (ANCESTRY version 2, W2-G01)"
+    }
   }
 }

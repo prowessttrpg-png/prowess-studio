@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect as baseExpect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import "./m6-wo8-fixture-loader";
@@ -20,6 +20,7 @@ import "./m6-wo11-fixture-loader";
  *       lists the value; a Release 1 Character's sheet and row are unchanged.
  */
 type Db = typeof import("@prowess/db");
+const STUDIO_VERSION = (JSON.parse(readFileSync(path.join(process.cwd(), "package.json"), "utf8")) as { version: string }).version;
 interface World {
   readonly runId: string;
   readonly rulesetId: string;
@@ -141,13 +142,14 @@ test("RULES-WO1 a new value from STR: guided create, preview, publish R2; the sh
 
   // ---- V01 — About this build. ----
   await page.goto("/about");
-  await expect(page.getByTestId("about-version")).toHaveText("0.1.3");
+  // The version this checkout builds (RULES-WO1 released 0.1.3; RULES-WO2 is 0.1.4).
+  await expect(page.getByTestId("about-version")).toHaveText(STUDIO_VERSION);
   await expect(page.getByTestId("about-editor-counts")).toContainText("guided editor");
   await page.getByTestId("about-editors").locator("summary").click();
   await expect(page.getByTestId("about-guided-kind").filter({ hasText: /^STAT$/ })).toHaveCount(1);
   await expect(page.getByTestId("about-guided-kind").filter({ hasText: /^CALCULATED_VALUE$/ })).toHaveCount(1);
   await shot("v01-about");
-  pass("V01", "About this build shows the version and the guided editors", { version: "0.1.3" });
+  pass("V01", "About this build shows the version and the guided editors", { version: STUDIO_VERSION });
 
   // A Release 1 Character before any change.
   const c1 = await createCharacter(page, w, w.release1.id, `Packer ${runId}`);

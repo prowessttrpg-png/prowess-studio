@@ -56,3 +56,22 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     expect(advancement).toContain('profileArmor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };');
   });
 });
+
+describe("RULES-WO2 gate — the application update that Stone Build requires", () => {
+  it("the candidate is application 0.1.4: the released 0.1.3 reads ANCESTRY version 1 only and refuses a pack with a version-2 Ancestry", () => {
+    expect((JSON.parse(read("apps/studio/package.json")) as { version: string }).version).toBe("0.1.4");
+  });
+  it("the installed-upgrade baseline is the released build (main 46ec828, app 0.1.3, CI #288), and CI installs the candidate pack after the upgrade", () => {
+    const baseline = JSON.parse(read("scripts/distribution/upgrade-baseline.json")) as { commit: string; tree: string; appVersion: string; artifact: { name: string; runId: number } };
+    expect(baseline).toMatchObject({ commit: "46ec828b582ff08c408be47c287b9ac978635224", tree: "4221902995ca67b631f1f873bae7ce3bfbb41bcd", appVersion: "0.1.3", artifact: { name: "prowess-windows-x64-46ec828b582ff08c408be47c287b9ac978635224", runId: 45341311312 } });
+    const ci = read(".github/workflows/ci.yml");
+    const job = ci.slice(ci.indexOf("\n  windows-upgrade:"), ci.indexOf("\n  # ---- Tier summaries"));
+    expect(job).toContain("needs: [windows-package, db-api]");
+    expect(job).toContain("name: rules-wo2-pack-evidence");
+    expect(job).toContain("-ContentPack (Join-Path $env:RUNNER_TEMP 'rules-wo2-pack\\prowess-core-candidate.prowesspack')");
+    const proof = read("scripts/distribution/desktop/installed-upgrade.mjs");
+    expect(proof).toContain('await api("/api/content-packs/preview", packRequest(bytes), 422);'); // the released build refuses
+    expect(proof).toContain('"the Dwarf\'s sheet Armor is Strength Armor + 2 (Stone Build)"');
+  });
+});
+

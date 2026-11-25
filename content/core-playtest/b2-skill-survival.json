@@ -1,0 +1,222 @@
+{
+ "$comment": "RULES-WO2 B2 — Survival rank benefits, Skill Actions and Counter Actions (s406–s420; Master: s412 only). Every benefit keeps its full written effect. The app applies the Skill rank gate and each granted Action's Counter Action cost and timing; everything else is written and marked 'Manual resolution'. The size of the 'choose ANY ONE Saving Throw' bonus is not stated (W2-C03) and is not invented.",
+ "definitions": [
+  {
+   "canonicalKey": "action.survival.adaptive_save",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Adaptive Save",
+   "shortDescription": "Survival (Trained) Counter Action: make a Constitution Save instead of an Agility Save (Expert: also Resolve ↔ Constitution, both ways).",
+   "rulesText": "Adaptive Save: Agility → Constitution (Counter Action). Trigger: you are prompted to make an Agility Saving Throw. You may instead make a Constitution Saving Throw. This substitution must be declared before rolling, cannot be reversed, and cannot replace Constitution with another Save.\nExpert Survival (Improved): you may now freely substitute between Agility ↔ Constitution and Resolve ↔ Constitution.\nManual resolution: the app spends the Counter Action; roll the substituted save at the table.",
+   "payload": {
+    "actionKey": "SURVIVAL_ADAPTIVE_SAVE",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s410",
+      "s417"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.survival.brace_for_impact",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Brace for Impact",
+   "shortDescription": "Survival (Trained) Counter Action: Advantage on a Save against a Minor Condition (Expert: Moderate).",
+   "rulesText": "Brace for Impact (Counter Action). Trigger: you are prompted to make a Save against a Minor Condition. Spend your Counter Action: gain Advantage on the Saving Throw.\nExpert Survival (Improved): Trigger: you are prompted to make a Save against a Moderate Condition. Spend your Counter Action: gain Advantage on the Saving Throw.\nManual resolution: the app spends the Counter Action; apply Advantage to the save at the table.",
+   "payload": {
+    "actionKey": "SURVIVAL_BRACE_FOR_IMPACT",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s411",
+      "s418"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.survival.reduce_lethal_harm",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Reduce Lethal Harm",
+   "shortDescription": "Survival (Trained), once per Scene: when damage would reduce you to 0 HP, reduce it by Character Dice × Survival Rank.",
+   "rulesText": "Reduce Lethal Harm (Once per Scene). Trigger: you would take damage that would reduce you to 0 HP. Reduce the damage by Character Dice × Survival Rank — Trained: roll 1 die; Expert: roll 2 dice; Master: roll 3 dice. If this prevents you from reaching 0 HP, you remain conscious.\nManual resolution: the app does not apply the reduction or count the once-per-Scene use — resolve it at the table.",
+   "payload": {
+    "actionKey": "SURVIVAL_REDUCE_LETHAL_HARM",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s412"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.survival.second_wind",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Second Wind Survival",
+   "shortDescription": "Survival (Expert), once per Mission: when reduced to 0 HP, remain at 1 HP and gain Resistance 2 to all damage until the start of your next turn.",
+   "rulesText": "Second Wind Survival (Once per Mission). When reduced to 0 HP: you instead remain at 1 HP, and gain Resistance 2 to all damage until the start of your next turn.\nManual resolution: the app does not apply this or count the once-per-Mission use — resolve it at the table.",
+   "payload": {
+    "actionKey": "SURVIVAL_SECOND_WIND",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s420"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.survival.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Survival — Trained",
+   "shortDescription": "Trained Survival: a save bonus, +5 HP, Resistance 1 to a chosen damage type, environmental endurance; Adaptive Save, Brace for Impact, Reduce Lethal Harm.",
+   "rulesText": "Saving Throw Bonus: choose ANY ONE Saving Throw. (The size of the bonus is not stated — decision register W2-C03.)\nPassive Benefits: gain +5 HP; gain Resistance 1 to one Damage Type of your choice; ignore penalties from basic natural environments (rain, heat, cold, snow, wind, sand, humidity); you may survive twice as long without food or water.\nSkill Actions & Counters: Adaptive Save (Agility → Constitution, Counter Action); Brace for Impact (Counter Action); Reduce Lethal Harm (once per Scene).\nManual resolution: the app spends the Counter Actions; it does not apply the save bonus, HP, Resistance, environmental benefits or Reduce Lethal Harm — resolve them at the table.",
+   "payload": {
+    "benefitKey": "SURVIVAL_TRAINED",
+    "skill": {
+     "$ref": "skill.survival"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.survival.adaptive_save"
+     },
+     {
+      "$ref": "action.survival.brace_for_impact"
+     },
+     {
+      "$ref": "action.survival.reduce_lethal_harm"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose ANY ONE Saving Throw (bonus size not stated). +5 HP. Resistance 1 to one Damage Type of your choice. Ignore penalties from basic natural environments. Survive twice as long without food or water. Adaptive Save; Brace for Impact; Reduce Lethal Harm (once per Scene).",
+    "source": {
+     "locators": [
+      "s407",
+      "s408",
+      "s410",
+      "s411",
+      "s412"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.survival.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Survival — Expert",
+   "shortDescription": "Expert Survival: another save bonus, more HP and Resistance, hazard immunity, Mana sustenance; improved Adaptive Save and Brace for Impact; Fall Hardening; Second Wind Survival.",
+   "rulesText": "Saving Throw Bonus: choose ANY ONE Saving Throw (may be the same or different from Trained). (The size of the bonus is not stated — W2-C03.)\nPassive Benefits: gain +5 HP (total +10); gain Resistance 1 to another Damage Type (may stack or diversify); immune to moderate environmental hazards (blizzards, severe heat, thin air, sandstorms); Environmental Endurance: you may sustain yourself without food or water for the entire Mission by consuming your own Mana.\nAdaptive Save (Improved): freely substitute between Agility ↔ Constitution and Resolve ↔ Constitution.\nBrace for Impact (Improved): against a Moderate Condition.\nFall Hardening (Passive): reduce all Fall Damage by half.\nSecond Wind Survival (once per Mission).\nReduce Lethal Harm rolls 2 dice at Expert.\nManual resolution: the app spends the Counter Actions; it does not apply the save bonus, HP, Resistance, hazard immunity, Mana sustenance, Fall Hardening, Second Wind or the larger Reduce Lethal Harm — resolve them at the table.",
+   "payload": {
+    "benefitKey": "SURVIVAL_EXPERT",
+    "skill": {
+     "$ref": "skill.survival"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.survival.second_wind"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose ANY ONE Saving Throw (bonus size not stated). +5 HP (total +10). Resistance 1 to another Damage Type. Immune to moderate environmental hazards. Sustain yourself without food or water for the Mission with your own Mana. Adaptive Save and Brace for Impact improved. Fall Damage halved. Second Wind Survival (once per Mission).",
+    "source": {
+     "locators": [
+      "s412",
+      "s414",
+      "s415",
+      "s417",
+      "s418",
+      "s419",
+      "s420"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.survival.master",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Survival — Master",
+   "shortDescription": "Master Survival: Reduce Lethal Harm rolls 3 dice. The rulebook gives no other Master Survival benefit.",
+   "rulesText": "Reduce Lethal Harm (Master): roll 3 dice.\nThe rulebook has no Master Survival section; this is the only Master-rank Survival rule it states (decision register W2-G03).\nManual resolution: resolve Reduce Lethal Harm at the table.",
+   "payload": {
+    "benefitKey": "SURVIVAL_MASTER",
+    "skill": {
+     "$ref": "skill.survival"
+    },
+    "minimumRankKey": "MASTER",
+    "contributions": [],
+    "grantedActions": [],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Reduce Lethal Harm: roll 3 dice.",
+    "source": {
+     "locators": [
+      "s412"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

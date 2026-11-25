@@ -18,6 +18,11 @@ import path from "node:path";
  *              then play continues: another Move is committed in the same turn and the encounter takes a new command.
  *   restart  — after the candidate is restarted: the preserved state and the two continued actions are all still there.
  *
+ * With a content pack (PROWESS_UPGRADE_PACK, RULES-WO2): prepare also proves the PREVIOUS application refuses a pack it
+ * cannot read (nothing written); verify installs it with the candidate (preview, install, an unchanged replay), creates
+ * a Character of the pack's Dwarf Ancestry and checks its sheet Armor (Strength Armor + 2, Stone Build); restart reads
+ * the installed Release and that sheet identically.
+ *
  * The comparisons are by recorded fields and by recorded columns, so a later version may ADD fields and columns, but
  * may not lose or change what the previous version stored. Nothing here restores a backup: the backup / restore proof
  * stays a separate test in the installed smoke.
@@ -215,6 +220,55 @@ export async function verifyAfterRestart(api, record, { continued, rowsAfterCont
   return { restarted: true, preservedRows: rows };
 }
 
+// ---- RULES-WO2: a content pack across the upgrade ---------------------------------------------------------------------
+
+const packRequest = (bytes, headers = {}) => ({ method: "POST", headers, body: bytes });
+
+/** The previous application refuses the pack (it cannot read a newer Definition version) and writes nothing. */
+export async function previousRefusesPack(api, bytes, { snapshot }) {
+  const before = await snapshot();
+  // The previous build's reader refuses a Definition version it does not know: the pack is unreadable there (422).
+  const response = await api("/api/content-packs/preview", packRequest(bytes), 422);
+  const body = await response.json().catch(() => ({}));
+  assert.deepEqual(await snapshot(), before, "the refused pack wrote nothing");
+  return { status: response.status, state: body.state ?? null, message: String(body.error ?? body.message ?? "").slice(0, 300) };
+}
+
+/** The candidate installs the pack (preview, install, unchanged replay) and a Dwarf's sheet carries Stone Build. */
+export async function candidateInstallsPack(api, bytes, { snapshot }) {
+  const preview = await (await api("/api/content-packs/preview", packRequest(bytes))).json();
+  assert.equal(preview.state, "Ready", JSON.stringify(preview).slice(0, 400));
+  const installed = await (await api("/api/content-packs/install", packRequest(bytes, { "x-prowess-pack-preview": preview.previewFingerprint }))).json();
+  assert.equal(installed.state, "Installed");
+  const rows = await snapshot();
+  const again = await (await api("/api/content-packs/preview", packRequest(bytes))).json();
+  assert.equal(again.state, "Already installed");
+  assert.equal((await (await api("/api/content-packs/install", packRequest(bytes, { "x-prowess-pack-preview": again.previewFingerprint }))).json()).state, "Already installed");
+  assertRowsPreserved(rows, await snapshot());
+  const releaseId = preview.manifest.release.releaseId;
+  assert(releaseId, "the install names the installed Release");
+  const post = async (route, body, status = 201) => data(await api(route, { method: "POST", headers: json, body: JSON.stringify(body) }, status));
+  const created = await post("/api/characters", { name: "Upgrade proof Dwarf", concept: null, rulesetReleaseId: releaseId });
+  const context = await data(await api(`/api/characters/${created.id}/creation-context`));
+  const pick = (options, key) => { const o = options.find((x) => x.ref.canonicalKey === key); assert(o, `the pack offers ${key}`); return { entityId: o.ref.entityId, entityVersionId: o.ref.entityVersionId }; };
+  const saved = await data(await api(`/api/characters/${created.id}/creation`, { method: "PUT", headers: json, body: JSON.stringify({ expectedLockVersion: created.lockVersion, candidate: {
+    ancestry: pick(context.ancestries, "ancestry.dwarf"), ancestryStatChoices: [], statAllocations: { STR: 3, AGI: 3, CON: 4, PER: 2, RES: 2, PRO: 1 },
+    skills: [
+      { skill: pick(context.skills, "skill.crafting"), sourceKind: "ANCESTRY", sourceGrantKey: "dwarf_master_artisans_choice" },
+      { skill: pick(context.skills, "skill.athletics"), sourceKind: "ANCESTRY", sourceGrantKey: "dwarf_master_artisans" },
+      { skill: pick(context.skills, "skill.martial"), sourceKind: "FREE", sourceGrantKey: null },
+      { skill: pick(context.skills, "skill.survival"), sourceKind: "FREE", sourceGrantKey: null },
+    ],
+    primaryAffinity: pick(context.affinities, "affinity.enhancement"),
+  } }) }));
+  const dwarf = (await post(`/api/characters/${created.id}/finalize`, { expectedLockVersion: saved.lockVersion }, 200)).id;
+  const sheet = await data(await api(`/api/characters/${dwarf}/sheet`));
+  const mechanics = sheet.mechanics ?? sheet;
+  const str = mechanics.stats.find((x) => x.stat === "STR").total;
+  assert.equal(mechanics.combat.armor.value, Math.floor(str / 3) + 2, "the Dwarf's sheet Armor is Strength Armor + 2 (Stone Build)");
+  return { releaseId, dwarf, armor: mechanics.combat.armor.value, str, sheet };
+}
+
 // ---- Installed application (the desktop gateway) ----------------------------------------------------------------------
 
 const prefix = "/__prowess_desktop";
@@ -236,6 +290,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   const { gateway, api, waitFor } = await installed(root);
   const snapshot = () => backupTables(api);
+  const packFile = process.env.PROWESS_UPGRADE_PACK ? path.resolve(process.env.PROWESS_UPGRADE_PACK) : null;
+  const packBytes = packFile ? readFileSync(packFile) : null;
   if (phase === "prepare") {
     await waitFor(async () => (await (await api(prefix + "/status")).json()).firstRun, "the previous build's first-run choices");
     await (await api(prefix + "/setup", { method: "POST", body: "demo" })).text();
@@ -245,6 +301,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
     assert.equal(diagnostics.tree, manifest.build.tree);
     const record = await prepareUpgradeState(api, { sampleReleaseId: manifest.demo.release, snapshot });
     record.previous = { appVersion: manifest.appVersion, build: manifest.build, packageSha256: manifest.packageSha256, migrations: manifest.migrations.length, workspace: workspaceState(root) };
+    if (packBytes) {
+      record.pack = { sha256: createHash("sha256").update(packBytes).digest("hex"), refusedByPrevious: await previousRefusesPack(api, packBytes, { snapshot }) };
+      record.rows = await snapshot();
+    }
     writeFileSync(report, JSON.stringify(record, null, 2) + "\n", { flag: "wx" });
   } else if (phase === "verify") {
     const record = JSON.parse(readFileSync(report, "utf8"));
@@ -260,12 +320,25 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.met
     const diagnostics = await (await api(prefix + "/diagnostics")).json();
     assert.equal(diagnostics.commit, manifest.build.commit);
     const outcome = await verifyUpgradedState(api, record, { snapshot });
-    writeFileSync(result, JSON.stringify({ format: 1, from: record.previous.build, to: manifest.build, appVersions: [record.previous.appVersion, manifest.appVersion], recoveryBackups: recovery.length, ...outcome }, null, 2) + "\n", { flag: "wx" });
+    let pack = null;
+    if (packBytes) {
+      assert(record.pack, "the previous application was shown the same pack");
+      const done = await candidateInstallsPack(api, packBytes, { snapshot });
+      pack = { sha256: record.pack.sha256, refusedByPrevious: record.pack.refusedByPrevious, installedRelease: done.releaseId, dwarf: done.dwarf, armor: done.armor, str: done.str, sheet: done.sheet };
+      outcome.rowsAfterContinuing = await snapshot();
+    }
+    writeFileSync(result, JSON.stringify({ format: 1, from: record.previous.build, to: manifest.build, appVersions: [record.previous.appVersion, manifest.appVersion], recoveryBackups: recovery.length, ...outcome, pack }, null, 2) + "\n", { flag: "wx" });
   } else if (phase === "restart") {
     const record = JSON.parse(readFileSync(report, "utf8"));
     const outcome = JSON.parse(readFileSync(result, "utf8"));
     await waitFor(async () => (await (await api(prefix + "/status")).json()).ready, "the restarted upgraded workspace");
     await verifyAfterRestart(api, record, outcome, { snapshot });
+    if (outcome.pack) {
+      const sheet = await data(await api(`/api/characters/${outcome.pack.dwarf}/sheet`));
+      assertPreserved(outcome.pack.sheet, sheet, "the installed pack's Dwarf sheet after a restart");
+      const verified = await data(await api(`/api/ruleset-releases/${outcome.pack.installedRelease}/verify-manifest-hash`));
+      assert.equal(verified.valid, true, "the installed Release's manifest hash verifies after a restart");
+    }
   } else {
     throw new Error("Use prepare, verify or restart for the installed upgrade proof.");
   }

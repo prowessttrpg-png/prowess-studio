@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238) is fully reviewed: every entry is carried by a Skill benefit or granted Action, with manual resolution marked where the app does not apply it. The other Skills' rank benefits, Skill Actions and Counter Actions are not yet populated, so they are PARTIAL. Sections not listed here are unreviewed. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238) and Survival (s403–s420) are fully reviewed: every entry is carried by a Skill benefit or granted Action, with manual resolution marked where the app does not apply it. The other Skills' rank benefits, Skill Actions and Counter Actions are not yet populated, so they are PARTIAL. Sections not listed here are unreviewed. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B2",
   "skills": [
     {
@@ -217,18 +217,28 @@
       "note": "Skill quote and scope (identity: skill.athletics)"
     },
     "s225": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "benefit.athletics.trained"
       ],
       "note": "chosen +1 save (STR / CON / AGI) — written; no structured chosen save bonus yet"
     },
     "s226": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "benefit.athletics.trained"
       ],
-      "note": "+5 HP, +5 ft Base Movement, +1 Initiative, Throw Distance +5 ft per STR — written; Skill benefits cannot add to derived statistics yet, and the base Throw Distance is not stated (Q-06)"
+      "note": "+5 HP, +5 ft Base Movement, +1 Initiative — written (Skill benefits cannot add to derived statistics yet); b4 Throw Distance is structured",
+      "entries": {
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "value.throw_distance",
+            "benefit.athletics.trained"
+          ],
+          "note": "Throw Distance +5 ft per STR — structured contribution; the base is not stated (Q-06), shown as 'base not stated'"
+        }
+      }
     },
     "s228": {
       "status": "DUPLICATE",
@@ -240,7 +250,7 @@
       "note": "the core Sprint Action, granted again by Trained Athletics"
     },
     "s229": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "action.athletics.leap",
         "benefit.athletics.trained"
@@ -253,27 +263,37 @@
       }
     },
     "s231": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "benefit.athletics.expert"
       ]
     },
     "s232": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "benefit.athletics.expert"
       ],
-      "note": "Expert additions and stated totals — written"
+      "note": "Expert additions and stated totals — written",
+      "entries": {
+        "b4": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C02",
+          "records": [
+            "benefit.athletics.expert"
+          ],
+          "note": "'+5 to Base Throw Distance (total +10 at Expert)' — +5 ft, or +5 ft per STR like Trained? Written, not applied"
+        }
+      }
     },
     "s234": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "action.athletics.air_step",
         "benefit.athletics.expert"
       ],
       "entries": {
         "b1": {
-          "status": "MANUAL",
+          "status": "MANUAL_RESOLUTION",
           "records": [
             "action.athletics.leap",
             "benefit.athletics.expert"
@@ -282,18 +302,26 @@
         },
         "b5": {
           "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "MANUAL_RESOLUTION",
+          "records": [
+            "action.athletics.air_step_sustain",
+            "benefit.athletics.master"
+          ],
+          "note": "Master rank: sustain position in the air (1 AP) — the only Master Athletics rule stated (W2-G03)"
         }
       }
     },
     "s235": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "benefit.athletics.expert"
       ],
       "note": "Surface Walk (1 AP and 3 MP per Round upkeep) — written"
     },
     "s236": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "action.athletics.athletic_escape",
         "benefit.athletics.expert"
@@ -301,7 +329,7 @@
       "note": "Counter Action cost applied; the escape resolved at the table"
     },
     "s237": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "action.athletics.save_conversion",
         "benefit.athletics.expert"
@@ -309,7 +337,7 @@
       "note": "Counter Action cost applied; the replacement save rolled at the table"
     },
     "s238": {
-      "status": "MANUAL",
+      "status": "MANUAL_RESOLUTION",
       "records": [
         "benefit.athletics.expert"
       ],
@@ -328,7 +356,7 @@
       "note": "\"Player Dice\" is the Character Die; the Awareness Check is a Skill Check"
     },
     "s241": {
-      "status": "PENDING",
+      "status": "UNIMPLEMENTED",
       "note": "Awareness Range = 15 ft × PER + rank bonus (+5 / +10 / +15 ft): no calculated value yet"
     },
     "s263": {
@@ -391,6 +419,101 @@
     "s403": {
       "status": "REFERENCE_ONLY",
       "note": "Skill scope (identity: skill.survival)"
+    },
+    "s407": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C03",
+      "records": [
+        "benefit.survival.trained"
+      ],
+      "note": "which save is chosen; the size of the bonus is not stated"
+    },
+    "s408": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "benefit.survival.trained"
+      ],
+      "note": "+5 HP, Resistance 1 (chosen type), environment, food and water — written"
+    },
+    "s410": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "action.survival.adaptive_save",
+        "benefit.survival.trained"
+      ],
+      "note": "Counter Action cost applied; the substituted save rolled at the table"
+    },
+    "s411": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "action.survival.brace_for_impact",
+        "benefit.survival.trained"
+      ]
+    },
+    "s412": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "action.survival.reduce_lethal_harm",
+        "benefit.survival.trained"
+      ],
+      "entries": {
+        "b5": {
+          "status": "MANUAL_RESOLUTION",
+          "records": [
+            "action.survival.reduce_lethal_harm",
+            "benefit.survival.expert"
+          ]
+        },
+        "b6": {
+          "status": "MANUAL_RESOLUTION",
+          "records": [
+            "action.survival.reduce_lethal_harm",
+            "benefit.survival.master"
+          ],
+          "note": "the only Master Survival rule (W2-G03)"
+        }
+      }
+    },
+    "s414": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C03",
+      "records": [
+        "benefit.survival.expert"
+      ]
+    },
+    "s415": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "benefit.survival.expert"
+      ]
+    },
+    "s417": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "action.survival.adaptive_save",
+        "benefit.survival.expert"
+      ]
+    },
+    "s418": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "action.survival.brace_for_impact",
+        "benefit.survival.expert"
+      ]
+    },
+    "s419": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "benefit.survival.expert"
+      ]
+    },
+    "s420": {
+      "status": "MANUAL_RESOLUTION",
+      "records": [
+        "action.survival.second_wind",
+        "benefit.survival.expert"
+      ],
+      "note": "once per Mission — written, resolved at the table"
     }
   }
 }

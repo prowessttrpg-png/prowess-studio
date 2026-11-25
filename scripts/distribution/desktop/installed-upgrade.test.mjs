@@ -42,7 +42,9 @@ test("the upgrade baseline is an identified earlier build, and CI runs the insta
 
   const ci = read(".github/workflows/ci.yml");
   const job = ci.slice(ci.indexOf("\n  windows-upgrade:"), ci.indexOf("\n  # ---- Tier summaries"));
-  assert.match(job, /needs: windows-package/);
+  // RULES-WO2: the job also needs db-api, which builds the candidate content pack installed after the upgrade.
+  assert.match(job, /needs: (?:windows-package|\[windows-package, db-api\])/);
+  assert.match(job, /-ContentPack /, "the candidate pack is installed after the upgrade");
   assert.match(job, /upgrade-baseline\.json/);
   assert.match(job, /run-id: \$\{\{ steps\.base\.outputs\.run \}\}/);
   assert.match(job, /if: steps\.download\.outcome != 'success'/, "an expired baseline artifact is rebuilt from its recorded source");

@@ -218,6 +218,8 @@ blocks + 5,155 table rows) — each with a text hash, never text. Reviews live i
 entry is resolved (COMPLETE_WITH_MANUAL when any entry is resolved manually at the table); DEFERRED (owned by a later batch),
 HELD and PENDING entries are counted, never folded into coverage.
 
+_Checkpoint-2 figures, superseded by the reconciled tables in §10._
+
 | Batch | Entries | Populated | Manual | Ruled | Reference / duplicate | Deferred | Held | Pending | Sections complete |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | B1 | 681 | 197 | 2 | 12 | 377 | 79 | 5 | 9 | 97 of 117 (2 with manual entries) |
@@ -256,3 +258,76 @@ app refuses it (it reads ANCESTRY version 1 only). Delivery to the owner's insta
 
 **Gate.** `RULES-WO2` audit gate (static, descriptor, game and content suites) with 10 mutation controls, all caught and
 restored; the pack proof runs in the db-api job and uploads the pack and evidence.
+
+## 10. Checkpoint 3 — reconciled ledger, Athletics and Survival complete to the source, application 0.1.4
+
+**Reconciled categories.** Every entry has exactly one of eight statuses, and every batch reconciles: the eight columns add
+up to its entries, which equal its blocks plus table rows in the first-pass ledger; section statuses add up to its sections.
+`rules-wo2-entries.mjs` fails if either does not hold, and `rules-wo2-content.test.ts` checks the committed outputs.
+Resolved: populated, ruled (wording superseded by a recorded ruling), manual resolution, reference-only, duplicate.
+Unresolved: unresolved canon (an open owner decision), unimplemented (this batch, no record yet), unimplemented (owned by a
+later batch).
+
+| Batch | Populated | Ruled | Manual resolution | Reference-only | Duplicate | Unresolved canon | Unimplemented (this batch) | Unimplemented (later batch) | **Total entries** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B1 | 197 | 12 | 2 | 359 | 18 | 5 | 9 | 79 | **681** |
+| B2 | 20 | 2 | 61 | 238 | 28 | 3 | 1,282 | 0 | **1,634** |
+| B3 | 0 | 0 | 0 | 241 | 169 | 84 | 4,702 | 0 | **5,196** |
+| B4 | 0 | 0 | 0 | 264 | 94 | 0 | 4,514 | 0 | **4,872** |
+| B5 | 0 | 0 | 0 | 361 | 113 | 0 | 3,272 | 0 | **3,746** |
+| All | 217 | 14 | 63 | 1,463 | 422 | 92 | 13,779 | 79 | **16,129** |
+
+| Batch | Complete | Complete with manual | Partial | Unresolved canon | Unimplemented | Later batch | Structural (heading only) | **Total sections** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B1 | 95 | 2 | 7 | 2 | 1 | 10 | 0 | **117** |
+| B2 | 37 | 18 | 12 | 2 | 242 | 0 | 51 | **362** |
+| B3 | 49 | 0 | 0 | 8 | 533 | 0 | 49 | **639** |
+| B4 | 39 | 0 | 0 | 0 | 725 | 0 | 87 | **851** |
+| B5 | 65 | 0 | 0 | 0 | 442 | 0 | 11 | **518** |
+
+B1 and B2 are reviewed entry by entry where listed in `entry-reviews/`; B3–B5 are **not reviewed yet** — their
+reference-only, duplicate and unresolved-canon counts come from heading roles and the conflict register, and everything
+else is counted as unimplemented.
+
+**Athletics — Trained, Expert and Master.** The packet has no Master Athletics section; its one Master-rank rule (Air Step:
+spend 1 AP to sustain your position in the air, s234) is the Master benefit, granting "Air Step — Sustain Position" (1 AP).
+**Throw Distance** is now a calculated value with **no base** (Q-06): the Trained bonus (+5 ft per STR, s226) is a
+structured contribution, so a Trained Character's sheet and the Compendium preview show "+N ft from bonuses (base not stated
+in the rulebook)" — e.g. STR 5 → +25 ft. The Expert "+5 to Base Throw Distance (total +10 at Expert)" is written but not
+applied: whether it is +5 ft or +5 ft per STR is open (**W2-C02**). Athletics: 35 entries — 27 manual resolution, 1
+unresolved canon (W2-C02), the rest populated, reference or duplicate.
+
+**Survival — Trained, Expert and Master** (`content/core-playtest/b2-skill-survival.json`, s406–s420): three benefits and four
+Actions (Adaptive Save and Brace for Impact, 1 Counter Action each; Reduce Lethal Harm, once per Scene; Second Wind Survival,
+once per Mission). The Master benefit carries the one Master rule stated (Reduce Lethal Harm rolls 3 dice, W2-G03). "Choose
+ANY ONE Saving Throw" does not state the bonus size, so it is written and not applied (**W2-C03**). Survival: 52 entries —
+34 manual resolution, 2 unresolved canon.
+
+**Stone Build needs application 0.1.4.** The released 0.1.3 reads ANCESTRY version 1 only; its pack check refuses the
+candidate ("Unsupported Definition schema: ANCESTRY/ANCESTRY@2") and writes nothing. The application version is now
+**0.1.4** (pinned by the RULES-WO2 gate). The installed-upgrade baseline moved to the released build (main `46ec828`, app
+0.1.3, CI #288, artifact `prowess-windows-x64-46ec828…`). The Windows `windows-upgrade` job now also takes the candidate
+pack built by `db-api`: the released app must refuse it and write nothing; after the upgrade the candidate must install
+it, replay it unchanged, and show a Dwarf's sheet Armor as Strength Armor + 2; a restart must keep it. That job has not run
+yet (no push access).
+
+**Local upgrade proof** — `scripts/distribution/verify-rules-wo2-upgrade.mjs` (a checkout of the released build + this
+build, one disposable database):
+
+| Step | Result |
+| --- | --- |
+| Released build (46ec828, 0.1.3): older Release, completed Character, play state, encounter | prepared |
+| Released build previews the candidate pack | **refused**: "Unsupported Definition schema: ANCESTRY/ANCESTRY@2"; nothing written |
+| Upgrade: this build's migrations on the same database | 0 to apply (RULES-WO2 adds no migration) |
+| Candidate (0.1.4) reads everything the released build recorded | identical (Release, Character rows, play state, sheet, encounter) |
+| Candidate installs the pack; unchanged replay | Installed; replay writes nothing |
+| Dwarf on the installed Release | STR 5 → Armor 3 (1 + Stone Build 2) |
+| After the install, and after a restart | the older state and the installed Release read identically |
+
+**Pack proof (this content).** 104 Definitions (15 Skills, 3 Races, 6 Skill benefits, 22 Actions, Throw Distance; no
+Orcani, no Cone correction). The earlier candidate (B1 + Athletics) is Release 1; the full candidate arrives as a governed
+change set (Release 2) leaving Release 1 unchanged; an unchanged replay creates nothing. Human and Dwarf (both Trained in
+Athletics and Survival): Trained benefits GRANTED, Expert and Master RANK_NOT_REACHED; Throw Distance +25 ft from bonuses at
+STR 5, no base.
+
+**Gate.** RULES-WO2 now has 12 mutation controls (adds: an invented Throw Distance base; the application left at 0.1.3).

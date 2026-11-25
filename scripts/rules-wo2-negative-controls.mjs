@@ -3,7 +3,7 @@
  * from the source (01), version 1 of ANCESTRY staying unchanged (02), the sheet applying the Ancestry Armor (03), older
  * Releases staying byte-identical (04), M4-only Armor arithmetic (05), Orcani held out (06), Cone held out (07), the
  * manual-resolution notice on once-per-Mission racial features (08), the exact registered M5 change (09) and the guided
- * version-2 Ancestry editor (10). */
+ * version-2 Ancestry editor (10), no invented Throw Distance base (11) and the application version Stone Build needs (12). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -22,6 +22,7 @@ const SHEET = "packages/prowess-game/src/character/sheet.ts";
 const PROFILE = "packages/prowess-game/src/character/advancement.ts";
 const FAMILIES = "packages/prowess-game/src/vocabulary/families.ts";
 const DESCRIPTORS = "apps/studio/app/compendium/admin/_lib/descriptors.ts";
+const ATHLETICS = "content/core-playtest/b2-skill-athletics.json";
 
 const rows = [
   ["01 Stone Build drifts from the source's +2 Armor", B1, [['      "grantKey": "stone_build",\n      "amount": 2', '      "grantKey": "stone_build",\n      "amount": 3']], content, /Stone Build \(s176\)/],
@@ -34,6 +35,8 @@ const rows = [
   ["08 a once-per-Mission racial feature no longer says it is resolved manually", B1, [["a failed roll by spending your Counter Action. Manual resolution", "a failed roll by spending your Counter Action. Resolution"]], content, /resolved manually/],
   ["09 a registered M5 file changes after review", FAMILIES, [["RULES-WO2: ANCESTRY version 2 adds structured", "RULES-WO2: ANCESTRY version 2 adds"]], gate, /at exact hashes/],
   ["10 the version-2 Ancestry editor is not offered", DESCRIPTORS, [["  if (schemaVersion === 2 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] === ANCESTRY_BASE) return ANCESTRY_V2;\n", ""]], editor, /plus Armor grants/],
+  ["11 a base Throw Distance is invented", ATHLETICS, [['    "base": null,', '    "base": { "expression": "10", "rounding": "NONE", "minimum": null, "maximum": null, "unit": "ft", "variables": [] },']], content, /none is invented/],
+  ["12 the application stays at the released version", "apps/studio/package.json", [['"version": "0.1.4"', '"version": "0.1.3"']], gate, /the candidate is application 0\.1\.4/],
 ];
 
 runControls({

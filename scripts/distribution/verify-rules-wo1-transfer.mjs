@@ -85,7 +85,7 @@ try {
   const bytes = await withDb(urls.receiver, (c) => makeBackup(c, { ...spec, setup: null }));
   // Version-tag compatibility only (this build's code writes the backup; the tag says 0.1.2). See the header.
   const studioVersion = JSON.parse(await readFile(path.join(root, "apps/studio/package.json"), "utf8")).version;
-  assert.equal(studioVersion, "0.1.3");
+  assert(["0.1.3", "0.1.4"].includes(studioVersion), `unexpected application version ${studioVersion}`); // RULES-WO2: 0.1.4
   const { entries } = inspectBackup(bytes, { ...spec, appVersion: studioVersion });
   await withDb(urls.restored, (c) => loadBackup(c, entries, spec.tables));
   records.push({ stage: "backup-version-tag", writtenBy: "this build (tag 0.1.2)", bytes: bytes.length, tables: spec.tables.length });

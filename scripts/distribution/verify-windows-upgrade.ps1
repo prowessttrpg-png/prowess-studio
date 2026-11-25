@@ -6,6 +6,7 @@ param(
     [string] $BaselineOrigin = 'supplied directory',
     [Parameter(Mandatory)] [string] $EvidenceDirectory,
     [string] $ExpectedCommit,
+    [string] $ContentPack,
     [switch] $BuildRunner
 )
 
@@ -15,6 +16,8 @@ param(
 # then run over that installation — the supported upgrade — and the candidate, started from its new shortcut, must keep
 # every Release pin, Character, encounter membership, resource, the active turn and every play event, continue play,
 # and keep it all after a restart. The backup / restore proof stays separate (verify-windows-installer.ps1).
+# With -ContentPack (RULES-WO2): the previous application refuses the pack and writes nothing; the upgraded candidate
+# installs it (preview, install, unchanged replay) and a Dwarf Character's sheet carries Stone Build; a restart keeps it.
 
 $ErrorActionPreference = 'Stop'
 $evidence = [IO.Path]::GetFullPath($EvidenceDirectory)
@@ -121,6 +124,12 @@ try {
     foreach ($command in @('node.exe', 'git.exe', 'pnpm.cmd', 'postgres.exe')) {
         if (Get-Command $command -ErrorAction SilentlyContinue) { throw "$command is visible to the test through PATH." }
     }
+    if ($ContentPack) {
+        $packPath = [IO.Path]::GetFullPath($ContentPack)
+        if (-not (Test-Path -LiteralPath $packPath -PathType Leaf)) { throw "Content pack $packPath is missing." }
+        $env:PROWESS_UPGRADE_PACK = $packPath
+        $status.contentPack = [ordered]@{ file = (Split-Path -Leaf $packPath); sha256 = (Get-FileHash -LiteralPath $packPath -Algorithm SHA256).Hash.ToLowerInvariant() }
+    }
     Push-Location $candidate.Folder
     try {
         # 1. The identified previous build, installed and used as a player would.
@@ -128,6 +137,7 @@ try {
         $status.tests += "baseline $($baseline.Manifest.appVersion) ($($baseline.Identity.source.commit)) installed with verified identity"
         Invoke-Phase $previous @('prepare', $data, $previous.Manifest, $record) 'The baseline application could not prepare the representative workspace.'
         $status.tests += 'baseline prepares sample and authored Releases, Characters, an encounter and a mid-turn play state'
+        if ($ContentPack) { $status.tests += "baseline $($baseline.Manifest.appVersion) refuses the content pack and writes nothing" }
 
         # 2. The candidate installer over that installation (the supported upgrade), then the candidate from its shortcut.
         $current = Install-Package $candidate
@@ -135,6 +145,7 @@ try {
         $status.tests += "candidate $($candidate.Manifest.appVersion) installed over the baseline; the shortcut starts the candidate"
         Invoke-Phase $current @('verify', $data, $current.Manifest, $record, $result) 'The upgraded workspace did not keep the baseline state or could not continue play.'
         $status.tests += 'upgrade keeps Release pins, Characters, encounter membership, resources, the active turn and play events; play continues'
+        if ($ContentPack) { $status.tests += "candidate $($candidate.Manifest.appVersion) installs the content pack, replays it unchanged, and a Dwarf's sheet Armor includes Stone Build +2" }
 
         # 3. A restart of the upgraded application.
         Invoke-Phase $current @('restart', $data, $current.Manifest, $record, $result) 'The upgraded workspace did not survive a restart.'
@@ -145,12 +156,14 @@ try {
     $status.preservedRows = $outcome.preservedRows
     $status.continued = $outcome.continued
     $status.recoveryBackups = $outcome.recoveryBackups
+    if ($outcome.pack) { $status.contentPack.installedRelease = $outcome.pack.installedRelease; $status.contentPack.dwarfArmor = $outcome.pack.armor; $status.contentPack.refusedByPrevious = $outcome.pack.refusedByPrevious }
     $status.result = 'passed'
 } catch {
     $status.error = $_.Exception.Message
     throw
 } finally {
     $env:Path = $beforePath
+    Remove-Item Env:PROWESS_UPGRADE_PACK -ErrorAction SilentlyContinue
     $status | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $summary -Encoding UTF8
     if ($launch -and -not $launch.HasExited -and $launcher -and (Test-Path -LiteralPath $launcher)) {
         Start-Process -FilePath $launcher -ArgumentList '--quit' -WorkingDirectory $package -Wait

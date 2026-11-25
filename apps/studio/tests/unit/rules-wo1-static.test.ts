@@ -190,7 +190,8 @@ describe("RULES-WO1 gate — build identity reaches Studio", () => {
     expect(controller).toContain("PROWESS_APP_VERSION: manifest.appVersion, PROWESS_BUILD_COMMIT: manifest.build.commit, PROWESS_BUILD_TREE: manifest.build.tree,");
     expect(controller).toContain("PROWESS_PACKAGE_SHA256: manifest.packageSha256,");
     expect(read("apps/studio/app/about/page.tsx")).toContain("buildIdentity(process.env, studioPackage.version)");
-    expect((JSON.parse(read("apps/studio/package.json")) as { version: string }).version).toBe("0.1.3");
+    // RULES-WO1 released 0.1.3; RULES-WO2 moves the application to 0.1.4 (pinned by rules-wo2-static).
+    expect(["0.1.3", "0.1.4"]).toContain((JSON.parse(read("apps/studio/package.json")) as { version: string }).version);
   });
 });
 

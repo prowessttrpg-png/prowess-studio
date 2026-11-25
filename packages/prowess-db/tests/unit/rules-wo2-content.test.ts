@@ -17,7 +17,8 @@ const CANDIDATE = read("content/core-playtest/candidate.json") as { sources: Arr
 const byKey = (k: string) => B1.find((d) => d.canonicalKey === k)!;
 const ATHLETICS = (read("content/core-playtest/b2-skill-athletics.json").definitions as Def[]);
 const RUNTIME = (read("packages/prowess-game/src/content/core-playtest-v0.1/runtime-resources.json").definitions as Def[]);
-const ALL = [...B1, ...ATHLETICS, ...RUNTIME];
+const SURVIVAL = (read("content/core-playtest/b2-skill-survival.json").definitions as Def[]);
+const ALL = [...B1, ...ATHLETICS, ...SURVIVAL, ...RUNTIME];
 
 /** Resolves {"$ref": key} to a well-formed exact reference (ids derived from the key) so the M5 reader can check it. */
 const fakeId = (key: string, salt: number) => {
@@ -143,7 +144,7 @@ describe("RULES-WO2 B1 — shipped foundations verified against the source", () 
   });
 });
 
-describe("RULES-WO2 B2 — Athletics (s224–s238)", () => {
+describe("RULES-WO2 B2 — Athletics (s224–s238): Trained, Expert and Master", () => {
   const def = (k: string) => ATHLETICS.find((d) => d.canonicalKey === k)!;
   const text = (k: string) => (def(k) as unknown as { rulesText: string }).rulesText;
   it("every Athletics Definition is accepted by the real M5 reader", () => {
@@ -159,14 +160,23 @@ describe("RULES-WO2 B2 — Athletics (s224–s238)", () => {
     expect([cost("action.athletics.air_step").timing, cost("action.athletics.air_step").actionPointCost]).toEqual(["OWN_TURN", { model: "FIXED", amount: 2 }]);
     for (const k of ["action.athletics.athletic_escape", "action.athletics.save_conversion"]) expect([cost(k).timing, cost(k).actionPointCost.model, cost(k).otherCosts], k).toEqual(["OUTSIDE_OWN_TURN", "NONE", [{ costKey: "COUNTER_ACTION", policy: "COUNTER_ACTION_COST", amount: 1 }]]);
   });
-  it("Trained grants Sprint and Leap; Expert grants Air Step, Athletic Escape and Save Conversion — and no numeric contribution is invented", () => {
-    const benefit = (k: string) => def(k).payload as { minimumRankKey: string; contributions: unknown[]; grantedActions: Array<{ $ref: string }>; skill: { $ref: string } };
+  it("Trained grants Sprint and Leap; Expert grants Air Step, Athletic Escape and Save Conversion; Master grants the Air Step sustain (s234) — the only Master rule the source states", () => {
+    const benefit = (k: string) => def(k).payload as { minimumRankKey: string; contributions: Array<{ contributionKey: string; valueKey: string; amount: { expression: string; variables: unknown[] } }>; grantedActions: Array<{ $ref: string }>; skill: { $ref: string } };
     expect([benefit("benefit.athletics.trained").minimumRankKey, benefit("benefit.athletics.trained").grantedActions.map((a) => a.$ref)]).toEqual(["TRAINED", ["action.sprint", "action.athletics.leap"]]);
     expect([benefit("benefit.athletics.expert").minimumRankKey, benefit("benefit.athletics.expert").grantedActions.map((a) => a.$ref)]).toEqual(["EXPERT", ["action.athletics.air_step", "action.athletics.athletic_escape", "action.athletics.save_conversion"]]);
-    for (const k of ["benefit.athletics.trained", "benefit.athletics.expert"]) {
-      expect(benefit(k).skill.$ref).toBe("skill.athletics");
-      expect(benefit(k).contributions, k).toEqual([]); // Throw Distance has no stated base (Q-06); HP / Movement / Initiative have no structured home yet
-    }
+    expect([benefit("benefit.athletics.master").minimumRankKey, benefit("benefit.athletics.master").grantedActions.map((a) => a.$ref)]).toEqual(["MASTER", ["action.athletics.air_step_sustain"]]);
+    expect((def("action.athletics.air_step_sustain").payload as { actionPointCost: unknown }).actionPointCost).toEqual({ model: "FIXED", amount: 1 });
+    for (const k of ["benefit.athletics.trained", "benefit.athletics.expert", "benefit.athletics.master"]) expect(benefit(k).skill.$ref).toBe("skill.athletics");
+    expect(ATHLETICS.filter((d) => d.definitionKind === "SKILL_BENEFIT").map((d) => (d.payload as { minimumRankKey: string }).minimumRankKey)).toEqual(["TRAINED", "EXPERT", "MASTER"]);
+  });
+  it("Throw Distance: the Trained bonus (+5 ft per STR, s226) is structured; the base is not stated (Q-06), so none is invented; the Expert '+5' stays written until W2-C02 is decided", () => {
+    const value = def("value.throw_distance").payload as { valueKey: string; unit: string; base: unknown; canonStatus: string; placement: string };
+    expect(value).toMatchObject({ valueKey: "THROW_DISTANCE", unit: "ft", base: null, canonStatus: "CANONICAL", placement: "ADDITIONAL_VALUES" });
+    const trained = def("benefit.athletics.trained").payload as { contributions: Array<{ contributionKey: string; valueKey: string; amount: { expression: string; variables: unknown[] }; condition: unknown }> };
+    expect(trained.contributions).toEqual([{ contributionKey: "PER_STR", valueKey: "THROW_DISTANCE", amount: expect.objectContaining({ expression: "5 * str", variables: [{ variable: "str", source: { kind: "STAT", stat: "STR" } }] }), condition: null }]);
+    expect((def("benefit.athletics.expert").payload as { contributions: unknown[] }).contributions).toEqual([]);
+    expect((def("benefit.athletics.master").payload as { contributions: unknown[] }).contributions).toEqual([]);
+    expect(text("benefit.athletics.expert")).toMatch(/W2-C02/);
   });
   it("the written benefits keep the stated values and say what is resolved manually (s225, s226, s231, s232, s238)", () => {
     expect(text("benefit.athletics.trained")).toContain("choose +1 to Strength, Constitution, or Agility Saves");
@@ -174,7 +184,38 @@ describe("RULES-WO2 B2 — Athletics (s224–s238)", () => {
     expect(text("benefit.athletics.expert")).toContain("+5 ft to Base Movement (total +10 at Expert); +1 to Initiative (total +2); +5 to Base Throw Distance (total +10 at Expert)");
     expect(text("benefit.athletics.expert")).toContain("spend 1 AP and 3 MP per Round");
     expect(text("benefit.athletics.expert")).toContain("Fall Damage is reduced by half");
-    for (const d of ATHLETICS) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
+    for (const d of ATHLETICS.filter((x) => x.definitionKind !== "CALCULATED_VALUE")) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
+    expect(text("value.throw_distance")).toMatch(/does not state a base Throw Distance/);
+  });
+});
+
+describe("RULES-WO2 B2 — Survival (s406–s420): Trained, Expert and Master", () => {
+  const def = (k: string) => SURVIVAL.find((d) => d.canonicalKey === k)!;
+  const text = (k: string) => (def(k) as unknown as { rulesText: string }).rulesText;
+  it("every Survival Definition is accepted by the real M5 reader", () => {
+    for (const d of SURVIVAL) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolve(d.payload) } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+    }
+  });
+  it("Adaptive Save and Brace for Impact cost 1 Counter Action (s410, s411); Reduce Lethal Harm and Second Wind are triggered with no cost stated (s412, s420)", () => {
+    const p = (k: string) => def(k).payload as { timing: string; actionPointCost: { model: string }; otherCosts: unknown[]; requiresTrigger: boolean };
+    for (const k of ["action.survival.adaptive_save", "action.survival.brace_for_impact"]) expect([p(k).timing, p(k).otherCosts, p(k).requiresTrigger], k).toEqual(["OUTSIDE_OWN_TURN", [{ costKey: "COUNTER_ACTION", policy: "COUNTER_ACTION_COST", amount: 1 }], true]);
+    for (const k of ["action.survival.reduce_lethal_harm", "action.survival.second_wind"]) expect([p(k).actionPointCost, p(k).otherCosts, p(k).requiresTrigger], k).toEqual([{ model: "NONE" }, [], true]);
+    expect(text("action.survival.reduce_lethal_harm")).toContain("Trained: roll 1 die; Expert: roll 2 dice; Master: roll 3 dice");
+    expect(text("action.survival.second_wind")).toContain("remain at 1 HP, and gain Resistance 2 to all damage until the start of your next turn");
+  });
+  it("Trained, Expert and Master benefits; no numeric contribution and no save-bonus size is invented (W2-C03)", () => {
+    const b = (k: string) => def(k).payload as { minimumRankKey: string; contributions: unknown[]; grantedActions: Array<{ $ref: string }> };
+    expect(SURVIVAL.filter((d) => d.definitionKind === "SKILL_BENEFIT").map((d) => b(d.canonicalKey).minimumRankKey)).toEqual(["TRAINED", "EXPERT", "MASTER"]);
+    expect(b("benefit.survival.trained").grantedActions.map((a) => a.$ref)).toEqual(["action.survival.adaptive_save", "action.survival.brace_for_impact", "action.survival.reduce_lethal_harm"]);
+    expect(b("benefit.survival.expert").grantedActions.map((a) => a.$ref)).toEqual(["action.survival.second_wind"]);
+    for (const d of SURVIVAL.filter((x) => x.definitionKind === "SKILL_BENEFIT")) expect(b(d.canonicalKey).contributions, d.canonicalKey).toEqual([]);
+    expect(text("benefit.survival.trained")).toMatch(/choose ANY ONE Saving Throw\. \(The size of the bonus is not stated — decision register W2-C03\.\)/);
+    expect(text("benefit.survival.trained")).toContain("gain +5 HP; gain Resistance 1 to one Damage Type of your choice");
+    expect(text("benefit.survival.expert")).toContain("gain +5 HP (total +10)");
+    for (const d of SURVIVAL) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
   });
 });
 
@@ -202,32 +243,51 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     for (const e of entries) expect(e.textSha256, e.entryId).toMatch(/^[0-9a-f]{16}$/);
   });
 
+  it("each batch reconciles: its eight entry categories add up to its entries (= blocks + table rows), its section categories to its sections", () => {
+    const sections = csvRows("section-status.csv");
+    const s = summary as unknown as { byBatch: Record<string, { entries: number; ledgerBlocksPlusTableRows: number; entryStatus: Record<string, number>; sections: number; sectionStatus: Record<string, number> }> };
+    let all = 0;
+    for (const [batch, b] of Object.entries(s.byBatch)) {
+      expect(Object.keys(b.entryStatus), batch).toEqual(["POPULATED", "RULED", "MANUAL_RESOLUTION", "REFERENCE_ONLY", "DUPLICATE", "UNRESOLVED_CANON", "UNIMPLEMENTED", "UNIMPLEMENTED_LATER_BATCH"]);
+      expect(Object.values(b.entryStatus).reduce((a, x) => a + x, 0), batch).toBe(b.entries);
+      expect(b.entries, batch).toBe(b.ledgerBlocksPlusTableRows);
+      expect(entries.filter((e) => e.batch === batch).length, batch).toBe(b.entries);
+      expect(Object.values(b.sectionStatus).reduce((a, x) => a + x, 0), batch).toBe(b.sections);
+      expect(sections.filter((r) => r.batch === batch).length, batch).toBe(b.sections);
+      all += b.entries;
+    }
+    expect(all).toBe(16129);
+  });
+
   it("every record a review names is in the candidate Release (or held out by name)", () => {
     for (const e of entries.filter((x) => x.records)) for (const k of e.records!.split(" ")) expect(candidateKeys.has(k), `${e.entryId} → ${k}`).toBe(true);
   });
 
   it("B1 is not marked complete: deferred, held and pending entries are counted, never folded into a section's coverage", () => {
     const b1 = summary.byBatch.B1!.entryStatus;
-    expect(b1.HELD).toBeGreaterThan(0); // Orcani (W2-C01)
-    expect(b1.PENDING).toBeGreaterThan(0);
-    expect(b1.DEFERRED).toBeGreaterThan(0);
+    expect(b1.UNRESOLVED_CANON).toBeGreaterThan(0); // Orcani (W2-C01)
+    expect(b1.UNIMPLEMENTED).toBeGreaterThan(0);
+    expect(b1.UNIMPLEMENTED_LATER_BATCH).toBeGreaterThan(0);
     const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
-    expect([status.s166, status.s167]).toEqual(["HELD", "HELD"]);
+    expect([status.s166, status.s167]).toEqual(["UNRESOLVED_CANON", "UNRESOLVED_CANON"]);
     expect(status.s176).toBe("COMPLETE"); // Stone Build is applied, not prose-only
     expect(entries.find((e) => e.entryId === "s176.b2")).toMatchObject({ status: "POPULATED", records: "ancestry.dwarf" });
-    expect(entries.find((e) => e.entryId === "s170.b2")).toMatchObject({ status: "MANUAL" }); // Lucky Creature
-    expect(entries.find((e) => e.entryId === "s173.b2")).toMatchObject({ status: "MANUAL" }); // Studious Observer
+    expect(entries.find((e) => e.entryId === "s170.b2")).toMatchObject({ status: "MANUAL_RESOLUTION" }); // Lucky Creature
+    expect(entries.find((e) => e.entryId === "s173.b2")).toMatchObject({ status: "MANUAL_RESOLUTION" }); // Studious Observer
   });
 
   it("Skill headers are partially populated: identity from the SKILL record, rank benefits still pending", () => {
     const skills = csvRows("skill-coverage.csv");
     expect(skills.map((s) => s.record).sort()).toEqual(B1.filter((d) => d.definitionKind === "SKILL").map((d) => d.canonicalKey).sort());
-    // Athletics is the first Skill reviewed in full; it resolves every entry but most of them manually, and says so.
+    // Athletics is the first Skill reviewed in full: one entry waits on a decision (W2-C02), most are resolved manually.
     const athletics = skills.find((s) => s.record === "skill.athletics")!;
-    expect([athletics.status, athletics.pending, Number(athletics.manual) > 0]).toEqual(["COMPLETE_WITH_MANUAL", "0", true]);
+    expect([athletics.status, athletics.pending, Number(athletics.manual) > 0]).toEqual(["PARTIAL", "1", true]);
+    expect(entries.find((e) => e.entryId === "s232.b4")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C02" });
+    expect(entries.find((e) => e.entryId === "s226.b4")).toMatchObject({ status: "POPULATED" }); // Throw Distance +5 ft per STR
+    expect(entries.find((e) => e.entryId === "s234.b6")).toMatchObject({ status: "MANUAL_RESOLUTION", records: "action.athletics.air_step_sustain benefit.athletics.master" });
     for (const s of skills.filter((x) => x.record !== "skill.athletics")) expect(["PARTIAL", "IDENTITY_ONLY"], s.record).toContain(s.status);
     const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
-    expect(status.s223).toBe("COMPLETE_WITH_MANUAL");
+    expect(status.s223).toBe("PARTIAL");
     for (const header of ["s201", "s239", "s263", "s299", "s320", "s336", "s353", "s374", "s387", "s403"]) expect(status[header], header).toBe("PARTIAL");
     expect(status.s176).toBe("COMPLETE"); // Stone Build is applied by the app, not resolved manually
     expect(status.s170).toBe("COMPLETE_WITH_MANUAL"); // Lucky Creature
