@@ -1,0 +1,177 @@
+# RULES-WO2 — Content Population and Rule Reconciliation: Phase A report and plan
+
+**Status: Phase A complete; Phase B in progress.** Branch `rules-wo2-content-population` from `main`
+`46ec828b582ff08c408be47c287b9ac978635224` (tree `4221902995ca67b631f1f873bae7ce3bfbb41bcd`). Not merged. RULES-WO3 and
+M7-WO2 are not started.
+
+## 1. Baseline and authorization (W2-01)
+
+| Record | Value | Checked |
+| --- | --- | --- |
+| Repository | `prowessttrpg-png/prowess-studio` | git remote |
+| RULES-WO1 | PR #79, merged as `46ec828b582ff08c408be47c287b9ac978635224` (tree `4221902995ca67b631f1f873bae7ce3bfbb41bcd`, parents `23f3c03` and `e22efb7`) | `git fetch origin` on 24 Nov 2026: `main` has not advanced |
+| Merged-main CI | Run #288 (id 45341311312), push on that commit, all 19 jobs succeeded, including `windows-package`, `windows-installed`, `windows-upgrade` and Tier 2 | GitHub REST API |
+| Owner acceptance to proceed | The owner confirmed the WO1 application works and authorized RULES-WO2 ("Okay, it is working, i'm ready to move onto wo2"; "Okay, lets move onto Wo2"; and in this session: "I have confirmed that the WO1 application works and accept proceeding"). Recorded as acceptance to proceed from WO1. Individual T1–T32 results were not supplied and are not recorded. | owner messages |
+| Still deferred | The DIST-WO1 standard-user Windows 11 lifecycle check (`verify-windows-lifecycle.ps1`) — not performed, not claimed | — |
+
+## 2. Source authority
+
+| Record | Value |
+| --- | --- |
+| Designated source | The Core Playtest packet (identity in `docs/import-reports/m3-wo9-core-playtest-v0.1.md`, per M3-I19), read from the owner's linked `prowess-studio` folder |
+| Bytes / SHA-256 | 98,897,516 / prefix `21fa6771…` — **byte-identical** to the identity recorded in that report |
+| Parser / structure | `prowess-docx-structure@1.0.0`, re-run on 24 Nov 2026: structure hash `3d9a429c8a52c493141f4c5a8971a098d7e84e65262aeb88f461fef18d9bf1e7` (**reproduces**); 2,487 sections (759 H1 / 1,394 H2 / 320 H3 / 14 H4), 14,269 nodes (13,461 blocks, 772 tables, 36 asset placements) |
+| Precedence | Explicit owner overrides in their stated scope (OV-01–OV-04, `rules-wo1-complete-game-authoring.md` §2) → designer rulings recorded in `m5-core-playtest-source-conflicts.md` → the designated packet. Old assistant suggestions, fixture values and remembered conversation are not canon. |
+| Concentration override | Capacity `1 + floor(RES / 3)`; Sustained Spell AP upkeep `max(1, floor(casting AP / 2))`; each point covers 1 AP and can be split or stacked; RES 6 → 3 points; a 5 AP cast → 2 AP upkeep. MP upkeep and Mana Lock are not waived. Lifecycle questions Q-01–Q-04 stay open (decision register). |
+| Not committed | The DOCX, illustrations and extracted text. The parse is regenerated locally from the owner's file. |
+
+## 3. Content lineage
+
+- **Production content module:** `packages/prowess-game/src/content/core-playtest-v0.1/` — **367 Definitions**
+  (`scripts/content/rules-wo2-existing.ts`): 6 STAT, 17 DERIVED_STAT, 7 CORE_RESOLUTION, 1 CHARACTER_DIE_PROGRESSION,
+  1 RANK_LADDER, 1 SKILL_RANK, 6 AFFINITY + 3 Affinity rules, 6 RESOURCE, 13 ACTION, 5 CREATURE_SIZE, 2 TERRAIN,
+  1 ABILITY_CONSTRUCTION_RULE, 12 SPELL_TARGETING, 9 MANEUVER_TARGETING, 10 SPELL_EFFECT, 8 MANEUVER_EFFECT,
+  8 SPELL_DURATION, 3 MANEUVER_DURATION, 11 SPELL_CASTING_CONDITION, 11 MANEUVER_CONDITION, 47 WEAPON, 141 ATTACK,
+  38 EQUIPMENT_TRAIT. Its own header calls the effect set "representative … the full library is intentionally deferred".
+  It has **no ANCESTRY, SKILL, CHARACTER_CREATION_RULE or CHARACTER_ADVANCEMENT_RULE**, so no production Release can
+  create a Character today.
+- **No production Release or content pack exists.** Nothing builds a governed Release from the module; it is read by
+  game tests and by test worlds.
+- **Demo / test lineage (not canon):** the installed app's demo pack is the M6-WO12 isolated test Release (`manifest.demo`
+  provenance "M6-WO12 isolated test Release, demo sample rules"; namespaced `test.m6wo12.…` keys, `test.m6wo3.…`
+  Ancestry and Skills). WO1's "Carry Capacity = STR lb" exists only in test fixtures and stays test-only.
+- **Owner's workspace:** not inspected; no claim is made about its Rulesets, Characters or the Cone Attack Conversion
+  revision in it.
+
+**Delivery plan.** A new governed Ruleset, **Prowess Core Playtest**, built by a reproducible preparation script through
+the supported services (entities, versions, review transitions, manifest, canon policy, change sets, Release), exported
+as a real `.prowesspack`. Installing it adds a new Ruleset beside the demo; it changes no existing Release, Character,
+encounter or play state, and no Character is moved to it.
+
+## 4. Source-to-content ledger (W2-02, first pass)
+
+`docs/content/rules-wo2/source-ledger.csv` — one row per packet section (2,487), with chapter, batch, family, intended
+Definition kinds, block / table / table-row counts, disposition and reason. `source-ledger-summary.json` has the totals.
+Generated by `scripts/content/rules-wo2-ledger.mjs` (deterministic: a re-run is byte-identical).
+
+Every row is **PROVISIONAL**: the batch and destination come from chapter ranges, the disposition from the conflict
+register, existing locators and the heading's role. Entry-level review — each rule, table row and list item in a
+section — happens in the batch checklists, which split a section into entries and replace a provisional disposition with
+a reviewed one. A section is never counted as complete while any entry in it is unaccounted for.
+
+Dispositions: **existing, unverified** (shipped content cites the section — verification pending), **partial** (the
+family has shipped content without per-section locators), **missing**, **unresolved canon**, **reference-only**
+(examples, design notes, templates, workflow prose), **duplicate** (summaries and restatements of a rule owned elsewhere),
+**heading-only** (content lives in subsections). "Contract gap" and "outside scope" are assigned at entry level.
+
+### By batch
+
+| Batch | Sections | Tables (rows) | Existing, unverified | Partial | Missing | Unresolved | Reference-only | Duplicate | Heading-only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B1 | 117 | 17 (105) | 45 | 0 | 49 | 0 | 22 | 1 | 0 |
+| B2 | 362 | 101 (394) | 13 | 61 | 213 | 0 | 23 | 1 | 51 |
+| B3 | 639 | 324 (1857) | 26 | 58 | 450 | 8 | 43 | 20 | 34 |
+| B4 | 851 | 169 (1075) | 4 | 0 | 721 | 0 | 51 | 6 | 69 |
+| B5 | 518 | 161 (1724) | 17 | 0 | 425 | 0 | 61 | 11 | 4 |
+
+### By family
+
+| Batch | Family | Sections | Tables (rows) | Existing, unverified | Partial | Missing | Unresolved | Reference-only | Duplicate | Heading-only |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B1 | ANCESTRY | 13 | 0 (0) | 0 | 0 | 13 | 0 | 0 | 0 | 0 |
+| B1 | CHARACTER_CREATION | 51 | 10 (61) | 16 | 0 | 26 | 0 | 8 | 1 | 0 |
+| B1 | CORE_RESOLUTION | 53 | 7 (44) | 29 | 0 | 10 | 0 | 14 | 0 | 0 |
+| B2 | AFFINITY | 11 | 5 (26) | 7 | 0 | 3 | 0 | 0 | 1 | 0 |
+| B2 | ARMOR | 22 | 12 (42) | 0 | 0 | 13 | 0 | 9 | 0 | 0 |
+| B2 | SHIELD | 17 | 7 (21) | 0 | 0 | 15 | 0 | 2 | 0 | 0 |
+| B2 | SKILL | 244 | 4 (17) | 4 | 0 | 182 | 0 | 8 | 0 | 50 |
+| B2 | WEAPON | 68 | 73 (288) | 2 | 61 | 0 | 0 | 4 | 0 | 1 |
+| B3 | MANEUVER_CONDITION | 26 | 23 (184) | 0 | 22 | 0 | 1 | 2 | 0 | 1 |
+| B3 | MANEUVER_CONSTRUCTION | 45 | 24 (173) | 3 | 0 | 35 | 3 | 2 | 1 | 1 |
+| B3 | MANEUVER_EFFECT | 71 | 27 (188) | 0 | 0 | 67 | 0 | 4 | 0 | 0 |
+| B3 | METAMAGIC | 3 | 2 (12) | 0 | 0 | 3 | 0 | 0 | 0 | 0 |
+| B3 | SPELL_CASTING_CONDITION | 8 | 3 (17) | 2 | 4 | 0 | 2 | 0 | 0 | 0 |
+| B3 | SPELL_CONSTRUCTION | 67 | 25 (148) | 21 | 0 | 38 | 0 | 6 | 1 | 1 |
+| B3 | SPELL_DURATION | 7 | 1 (9) | 0 | 5 | 0 | 2 | 0 | 0 | 0 |
+| B3 | SPELL_EFFECT | 314 | 182 (862) | 0 | 0 | 261 | 0 | 7 | 15 | 31 |
+| B3 | SPELL_TARGETING | 45 | 20 (141) | 0 | 27 | 0 | 0 | 15 | 3 | 0 |
+| B3 | SPELL_TRAIT | 53 | 17 (123) | 0 | 0 | 46 | 0 | 7 | 0 | 0 |
+| B4 | BOUND_SUMMON | 132 | 19 (117) | 0 | 0 | 110 | 0 | 9 | 0 | 13 |
+| B4 | CONCENTRATION | 6 | 1 (6) | 0 | 0 | 6 | 0 | 0 | 0 | 0 |
+| B4 | EQUIPMENT_SUMMONING | 97 | 14 (123) | 0 | 0 | 78 | 0 | 5 | 2 | 12 |
+| B4 | FUSION | 44 | 12 (89) | 0 | 0 | 38 | 0 | 3 | 0 | 3 |
+| B4 | MAGE_ART | 73 | 8 (48) | 0 | 0 | 68 | 0 | 1 | 1 | 3 |
+| B4 | MANIFESTED_ENTITY | 90 | 16 (127) | 0 | 0 | 76 | 0 | 3 | 0 | 11 |
+| B4 | PERSISTENT_CONSTRUCT | 123 | 35 (167) | 0 | 0 | 104 | 0 | 5 | 1 | 13 |
+| B4 | SPELL_RESOURCES | 13 | 2 (15) | 4 | 0 | 5 | 0 | 4 | 0 | 0 |
+| B4 | SUMMON | 52 | 7 (77) | 0 | 0 | 44 | 0 | 4 | 2 | 2 |
+| B4 | SUMMON_ENTITY | 125 | 34 (192) | 0 | 0 | 111 | 0 | 11 | 0 | 3 |
+| B4 | TOTEM | 96 | 21 (114) | 0 | 0 | 81 | 0 | 6 | 0 | 9 |
+| B5 | COMBAT | 98 | 12 (81) | 15 | 0 | 63 | 0 | 14 | 6 | 0 |
+| B5 | COMBAT_MOVEMENT | 16 | 0 (0) | 2 | 0 | 11 | 0 | 3 | 0 | 0 |
+| B5 | EXAMPLE | 6 | 1 (9) | 0 | 0 | 3 | 0 | 2 | 1 | 0 |
+| B5 | JOB_TEMPLATE | 22 | 5 (10) | 0 | 0 | 22 | 0 | 0 | 0 | 0 |
+| B5 | MISSION | 367 | 143 (1624) | 0 | 0 | 326 | 0 | 33 | 4 | 4 |
+| B5 | SETTING | 9 | 0 (0) | 0 | 0 | 0 | 0 | 9 | 0 | 0 |
+| **All** | | **2487** | **772 (5155)** | **105** | **119** | **1858** | **8** | **200** | **39** | **158** |
+
+**Reading the totals.** 1,858 sections (75%) have no governed content citing them. The 772 tables hold 5,155 rows
+(headers included); in the large catalogues (Spell traits, Summon traits, Mission tables, the weapon tables) one row is one
+entry, so the entry count will be well above the section count. The shipped module covers the foundations (Stats,
+derived values, resolution, resources, Actions, sizes), the weapon library and a representative slice of ability
+construction. It covers none of: Races, Skills and rank benefits, character creation and advancement rules, Armor and
+Shields, the Spell branch catalogues (Damage, Healing, Cleanse, Debuff, Buff, Control, Interference), Spell traits, the
+seven Summon engines, Mage Arts, the Maneuver Effect catalogue, Metamagic, Job classes, combat reference procedures and
+the Mission system.
+
+## 5. Unresolved decisions (W2-06)
+
+`docs/content/rules-wo2/decision-register.md`. **16 open canon questions from the M5 register (M5-SC-042 … 053, with
+M5-SC-044 split into its five subjects) and 9 WO1 questions**, plus one approval:
+
+1. **Cone Attack Conversion** — approve the corrected revision (`5 * martialRankValue`) for the candidate Release? It is
+   excluded until you approve it.
+2. **Maneuver Conditions** (B3): Cannot Move This Turn −1 or −2 AP (s2020 vs s2099); Once per Mission −5 AP vs the 3 AP
+   cap; Environmental Lock severity fixed or chosen in play.
+3. **Casting Conditions** (B3): Material's benefit; Risk beyond −10% MP; whether Focus may carry a fixed authored value.
+4. **Permanent Duration** (B3): access requirement and cost.
+5. **Spell costs** (B3): Multi-Target additional-target pricing; Signature Spell MP discount authority; Elemental Damage
+   Conversion cost.
+6. **B4 lifecycle**: Mana Lock amount; Channel-completion MP; Concentration Q-01–Q-04; Mage Art D1–D3.
+7. **B1**: Carry Capacity (no formula in the packet) and Throw Distance base — kept out of executable canon.
+
+**Reconciled:** Massive Base Movement is settled (M5-SC-036: 40 ft × AGI) and shipped; WO1's listing and the CREATURE_SIZE
+capability note are stale (a WO2 correction item). Projectile cost and Line width were ruled in M5-WO7 and ship in the
+WO7 targeting amendments.
+
+## 6. Batch checklists
+
+Each batch: (1) split its provisional sections into entries; (2) author each settled entry through the guided contracts,
+with source locators and an independent source-backed test; (3) mark not-applicable fields; (4) record conflicts here,
+never default them; (5) validate with the M5 readers; (6) prepare into the isolated workspace and checkpoint.
+
+| Batch | First targets (highest consumer impact) |
+| --- | --- |
+| B1 | Races → ANCESTRY; creation steps 1–8 and levelling → CHARACTER_CREATION_RULE / CHARACTER_ADVANCEMENT_RULE; verify the 45 cited foundation sections; Character creation must work on the candidate Release |
+| B2 | the 13 Skills, their ranks and Trained / Expert / Master benefits (SKILL, SKILL_BENEFIT, granted Actions / Counter Actions); Armor and Shields; verify the 47 weapons and 141 attacks against s578–s611 |
+| B3 | Spell branch Effects and Traits catalogues; Metamagic; Maneuver Effect catalogue; Maneuver Conditions (settled ones) |
+| B4 | the seven Summon engines (SUMMON_TYPE / SUMMON_TRAIT); Mage Arts (MAGE_ART v2); Sustain / Concentration (CONCENTRATION_RULE with OV-01–OV-03) |
+| B5 | Combat reference procedures (cover, grappling, flanking, high ground) as REFERENCE_RULE / ACTION; Job classes; Mission grades, types, tables, rewards, complications, Threat Clocks, Intel Tokens |
+
+## 7. Initial WO3 integration inventory
+
+From the capability registry (`packages/prowess-db/src/compendium-rules/capabilities.ts`): content in these kinds is
+reference-only or partial in the application today, so populating it does not make it run:
+
+| Kind | What is not live |
+| --- | --- |
+| CONCENTRATION_RULE | Combat and Active Magic still use the earlier Concentration policy |
+| CALCULATED_VALUE, SKILL_BENEFIT | Combat / play do not read calculated values; granted Actions are shown, not used in play |
+| JOB_TEMPLATE | Character creation does not offer Job templates |
+| METAMAGIC | The Spell builder does not offer Metamagic |
+| MAGE_ART | Nothing plays a Mage Art |
+| ARMOR, AMMUNITION, WEAPON_MODIFICATION | Not equipped / counted / fitted |
+| STATUS_CONDITION | Play does not apply Conditions |
+| SUMMON_TYPE, SUMMON_TRAIT | No Summon is created or played |
+| MISSION_RULE, REFERENCE_RULE | Nothing generates or runs Missions; reference only |
+| TERRAIN, CREATURE_SIZE | Hazards not applied (CREATURE_SIZE note is stale — see §5) |

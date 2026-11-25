@@ -1,0 +1,125 @@
+{
+  "generator": "scripts/content/rules-wo2-ledger.mjs",
+  "source": {
+    "identity": "docs/import-reports/m3-wo9-core-playtest-v0.1.md (M3-I19)",
+    "sha256Prefix": "21fa6771",
+    "bytes": 98897516,
+    "parser": "prowess-docx-structure@1.0.0"
+  },
+  "sections": 2487,
+  "tables": 772,
+  "tableRows": 5155,
+  "byDisposition": {
+    "REFERENCE_ONLY": 200,
+    "MISSING": 1858,
+    "EXISTING_UNVERIFIED": 105,
+    "DUPLICATE": 39,
+    "STRUCTURAL": 158,
+    "PARTIAL_EXISTING": 119,
+    "UNRESOLVED_CANON": 8
+  },
+  "byBatch": {
+    "B5": {
+      "sections": 518,
+      "tables": 161,
+      "tableRows": 1724,
+      "dispositions": {
+        "REFERENCE_ONLY": 61,
+        "MISSING": 425,
+        "EXISTING_UNVERIFIED": 17,
+        "DUPLICATE": 11,
+        "STRUCTURAL": 4
+      }
+    },
+    "B1": {
+      "sections": 117,
+      "tables": 17,
+      "tableRows": 105,
+      "dispositions": {
+        "MISSING": 49,
+        "REFERENCE_ONLY": 22,
+        "EXISTING_UNVERIFIED": 45,
+        "DUPLICATE": 1
+      }
+    },
+    "B2": {
+      "sections": 362,
+      "tables": 101,
+      "tableRows": 394,
+      "dispositions": {
+        "MISSING": 213,
+        "REFERENCE_ONLY": 23,
+        "EXISTING_UNVERIFIED": 13,
+        "STRUCTURAL": 51,
+        "PARTIAL_EXISTING": 61,
+        "DUPLICATE": 1
+      }
+    },
+    "B3": {
+      "sections": 639,
+      "tables": 324,
+      "tableRows": 1857,
+      "dispositions": {
+        "MISSING": 450,
+        "REFERENCE_ONLY": 43,
+        "EXISTING_UNVERIFIED": 26,
+        "DUPLICATE": 20,
+        "PARTIAL_EXISTING": 58,
+        "UNRESOLVED_CANON": 8,
+        "STRUCTURAL": 34
+      }
+    },
+    "B4": {
+      "sections": 851,
+      "tables": 169,
+      "tableRows": 1075,
+      "dispositions": {
+        "EXISTING_UNVERIFIED": 4,
+        "MISSING": 721,
+        "REFERENCE_ONLY": 51,
+        "STRUCTURAL": 69,
+        "DUPLICATE": 6
+      }
+    }
+  },
+  "existingDefinitions": {
+    "total": 367,
+    "byKind": {
+      "ABILITY_CONSTRUCTION_RULE": 1,
+      "AFFINITY": 6,
+      "AFFINITY_RANK_RULE": 1,
+      "AFFINITY_WEAKNESS_SEVERITY": 1,
+      "AFFINITY_PROGRESSION": 1,
+      "STAT": 6,
+      "CHARACTER_DIE_PROGRESSION": 1,
+      "RANK_LADDER": 1,
+      "SKILL_RANK": 1,
+      "DERIVED_STAT": 17,
+      "CORE_RESOLUTION": 7,
+      "SPELL_DURATION": 8,
+      "MANEUVER_DURATION": 3,
+      "SPELL_CASTING_CONDITION": 11,
+      "MANEUVER_CONDITION": 11,
+      "SPELL_EFFECT": 10,
+      "MANEUVER_EFFECT": 8,
+      "RESOURCE": 6,
+      "ACTION": 13,
+      "CREATURE_SIZE": 5,
+      "TERRAIN": 2,
+      "SPELL_TARGETING": 12,
+      "MANEUVER_TARGETING": 9,
+      "EQUIPMENT_TRAIT": 38,
+      "ATTACK": 141,
+      "WEAPON": 47
+    }
+  },
+  "dispositions": [
+    "EXISTING_UNVERIFIED",
+    "PARTIAL_EXISTING",
+    "MISSING",
+    "UNRESOLVED_CANON",
+    "REFERENCE_ONLY",
+    "DUPLICATE",
+    "STRUCTURAL"
+  ]
+}

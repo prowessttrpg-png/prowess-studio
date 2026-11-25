@@ -1,0 +1,59 @@
+# RULES-WO2 — unresolved decision register
+
+Status key: **OPEN** (needs the owner's ruling; nothing executable is defaulted) · **RECONCILED** (an older register
+listed it, but an existing ruling settles it — evidence given) · **APPROVAL** (a prepared change that needs the owner's
+publication approval).
+
+Source locators are the approved parser's section keys for the designated packet (structure hash `3d9a429c…f1e7`).
+Wording is quoted only as far as needed to identify the rule.
+
+## A. Open canon decisions (affect executable content)
+
+| ID | Batch | Question | Source | Affected content | Current handling |
+| --- | --- | --- | --- | --- | --- |
+| M5-SC-043 | B3 | **Cannot Move This Turn**: −1 AP or −2 AP? | s2020 (Common Conditions) lists −1 AP; s2099 (Movement Conditions) lists −2 AP | MANEUVER_CONDITION "Cannot Move This Turn" | Not authored as executable; written reference names both values |
+| M5-SC-044 | B3 | **Once per Mission** −5 AP vs the 3 AP total Maneuver-Condition cap (s2094 / s2095 / s2097; M5-SC-025 ruled the cap stands) — capped at −3, or an exception? | s2020 | MANEUVER_CONDITION "Once per Mission" | Not executable |
+| M5-SC-044 | B3 | **Environmental Lock** "−1 to −3 AP": fixed per authored Condition by severity, or chosen in play? | s2020 / s2105 | MANEUVER_CONDITION "Environmental Lock" | Not executable |
+| M5-SC-044 | B3 | **Material** casting component: what benefit does a Material give? | s674 | SPELL_CASTING_CONDITION "Material" | Written only |
+| M5-SC-044 | B3 | **Risk**: what earns more than −10% MP? | s675 | SPELL_CASTING_CONDITION "Risk" | −10% exact instance only |
+| M5-SC-044 | B3 | **Focus**: "GM-set reduction" — may the ruleset fix a value per authored Focus Condition (within the rank cap)? | s675 | SPELL_CASTING_CONDITION "Focus" | GM-delegated; no fixed value |
+| M5-SC-045 | B3 | **Permanent Duration**: which requirement grants it and what it costs | s657, s662 | SPELL_DURATION "Permanent" | Not offered |
+| M5-SC-046 | B3 | **Multi-Target** additional-target pricing has no authored base count | s628, s631 | SPELL_TARGETING Multi-Target cost | Base cost only |
+| M5-SC-047 | B3/B4 | Signature Spell MP discount: which structured authority applies | s645 | ABILITY_CONSTRUCTION_RULE | Not applied |
+| M5-SC-048 | B3 | Elemental Damage Conversion MP cost and its relevant-Affinity reduction are not exactly structured | s2012, s2017 | MANEUVER_EFFECT Elemental Damage Conversion | Written; cost not executable |
+| M5-SC-042 | B2/B3 | Additional Affinity Trait capacity has no authored grant | (register) | Trait capacity | Not granted |
+| M5-SC-049 | B3 | Trait TRIGGER modifications have no executable Effect-chain semantics | (register) | Trigger traits | Written / contract gap |
+| M5-SC-050 | B3 | Save profiles without an executable runtime selection | (register) | Effects with save profiles | Preview only |
+| M5-SC-051 | B3 | Maneuver Effect resolution combinations without authored routing | (register) | MANEUVER_EFFECT | Preview only |
+| M5-SC-052 | B4 | Generic Mana Lock amount has no exact formula | s648 | Mana Lock | Not executable |
+| M5-SC-053 | B4 | Standard Spell MP payment timing during Channeling | s652 | Channeling | Unresolved in runtime |
+
+## B. Open questions carried from RULES-WO1
+
+| ID | Batch | Question | Source | Current handling |
+| --- | --- | --- | --- | --- |
+| Q-05 | B1 | **Carry Capacity** has no canonical formula | none: no section of the packet states a carry formula (searched) | WO1's "Carry Capacity = STR lb" is a **test-only** demonstration and is not shipped |
+| Q-06 | B1/B2 | **Throw Distance** base is not stated (Athletics: Trained +5 ft per STR; Expert +5) | s226, s232 (Athletics) | Benefits authored as additions; base "not stated" |
+| Q-01 | B4 | Concentration point **reassignment** cost/timing while Effects are active | s663–s668 | Lifecycle not executed |
+| Q-02 | B4 | Does a Concentration **Save** policy exist under OV-03? | s663–s668 | Not applied |
+| Q-03 | B4 | Do Sustained **Summons** and **Mage Arts** use OV-03 point allocation? | s1159, s1911, s1974 | Shown as undecided per engine |
+| Q-04 | B2/B4 | **Expert Arcana "+1 Concentration"** under OV-01 | Arcana benefits | Kept, labelled unconfirmed |
+| Q-07 | B4 | **Mage Art D1–D3** (cost shape, structured effects, activation / Signature investment) | s1905–s1977 | Reference + previews only |
+| H-01 | B5 | **Terrain hazard** effects in combat: the movement / terrain rules (s69–s84) state none; the Mission chapter's Environmental Hazard Tables (s2398) are GM tables | s69–s84, s2398 | Terrain movement cost only; hazard tables as reference |
+| A-01 | B2 | **Ammunition capacity** (magazine / quiver size) is not stated anywhere (searched); weapons state Loading and Reload | s526, s529 | Loading / Reload only |
+
+## C. Reconciled (no decision needed)
+
+| Item | Older listing | Evidence |
+| --- | --- | --- |
+| Massive Base Movement | WO1 acceptance §3 and the capability registry's CREATURE_SIZE note still say "pending canon" | M5-SC-036 `RESOLVED_BY_DESIGNER`: Huge 20 ft, Massive 40 ft (× AGI); shipped `runtime-resources.json` authors both. The stale capability note is a WO2 correction item. |
+| Projectile base cost; Line width | `targeting.json` `deferred` | M5-SC-039 / M5-SC-040 ruled in M5-WO7 (Projectile 3 MP; Line 10 ft × PRO long, 5 ft × ceil(PRO / 2) wide); shipped in `targeting-wo7-amendments.ts`. |
+| M5-SC-001 … M5-SC-041, M5-SC-054 | — | `RESOLVED_BY_DESIGNER` in `docs/architecture/m5-core-playtest-source-conflicts.md`; applied as recorded there. |
+
+## D. Approval needed
+
+| Item | Status |
+| --- | --- |
+| **Cone Attack Conversion** correction (`5 * martial_rank` → `5 * martialRankValue`; Martial Expert prerequisite and all other mechanics unchanged) | Prepared as a governed correction and shown in the content review. **Excluded from any published candidate Release until you approve its inclusion.** |
+
+New conflicts found during entry-level batch review are appended here with exact locators; none is defaulted.
