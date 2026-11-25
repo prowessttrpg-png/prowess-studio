@@ -335,3 +335,49 @@ STR 5, no base.
 **Verification.** Recorded per commit in `docs/reports/rules-wo2-checkpoint-3-verification.md`: the checkpoint-2 Studio
 rerun (3,987 passed on `2b92634`), every local suite on `fcf4877`, and the control fix `4628b34` with all 13 affected
 control scripts re-run. Hosted CI and the Windows jobs have not run.
+
+## 11. Checkpoint 4 — corrected accounting, W2-G04 applied, B1 records complete, B2 weapons / shields / armor
+
+**Accounting corrected.** "Manual resolution" is split in two. `TABLE_JUDGMENT` — the rule itself leaves the outcome to
+the GM (environmental penalties, food and water, GM-run hazards, the DC guideline table, shield Cover) — is a resolution.
+`APPLICATION_GAP` — settled mechanics written in their record that the app does not apply — is **not**, and each names a
+gap (W2-G04 … W2-G11, decision register §B3) with the contract change it needs. Unreviewed sections stay provisional:
+heading roles only suggest `PROVISIONAL_REFERENCE_ONLY` / `PROVISIONAL_DUPLICATE`, which count as unresolved, and an
+unreviewed section is never COMPLETE.
+
+| Batch | Populated | Ruled | Table judgment | Reference-only | Duplicate | Application gap | Unresolved canon | Unimplemented | Later batch | Provisional ref. | Provisional dup. | **Total** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B1 | 197 | 12 | 9 | 354 | 23 | 2 | 5 | 0 | 79 | 0 | 0 | **681** |
+| B2 | 221 | 2 | 12 | 289 | 28 | 146 | 4 | 852 | 19 | 54 | 7 | **1,634** |
+
+Sections — B1: 96 complete, 9 partial, 2 unresolved canon, 10 later batch (117). B2: 75 complete, 30 partial, 21
+application gap, 2 unresolved canon, 174 unimplemented, 2 later batch, 7 provisional, 51 structural (362).
+
+**W2-G04 closed — Skill benefit version 2.** SKILL_BENEFIT gains version 2 with structured flat bonuses; the bonus targets
+gain MAXIMUM_HP; the profile adds the bonuses of GRANTED version-2 benefits (a second derived evaluation only when any
+exist; a Release without them is byte-identical). The candidate revises the shipped Maximum HP Definition (a governed
+override: Base HP + CON + bonuses). Athletics Trained / Expert now give +5 HP, +5 ft Movement and +1 Initiative each;
+Survival Trained / Expert +5 HP each. A Human Trained in both: HP 24 (8 + CON 6 + 10), Movement 25 ft (5 × AGI 4 + 5).
+Registered in the RULES-WO2 approved-M5-change entry; RULES-WO2 controls 13–14.
+
+**B1 records complete.** Every B1 rule has a record: the DC guideline table (s15) is a written reference rule
+(`reference.difficulty_classes`, table judgment). B1 is still not complete: Orcani (W2-C01), the once-per-Mission
+rerolls (W2-G07) and the rules owned by later batches.
+
+**B2 weapons, shields and armor.**
+- `scripts/content/rules-wo2-weapons.mjs` reconciles the shipped weapons with every packet family table
+  (`b2-weapon-reconciliation.json`): 33 families (26 weapon families, 3 shields, 4 Unarmed ranks) and 86 moves — **all
+  match** (category, Power, handedness, AP, damage dice and type, range). 14 shipped families have no packet section; they
+  are the owner's approved M6-WO6 catalog (§106–§137). The generic Shield Slam of s576 matches no shipped shield move
+  (**W2-C04**, held).
+- The candidate now includes the weapon catalog (47 weapons, 141 attacks, 38 properties) and the ability construction
+  rule (the Martial-rank binding weapon requirements read). A Dwarf with a Long Blade and a Light Shield: Armor 4
+  (Strength 1 + Stone Build 2 + shield 1), Dodge +1.
+- The nine packet armors are ARMOR records with their category rules; worn armor is **W2-G10** (the sheet does not equip it).
+  Shield features (Deflect Shot, Brace Wall, Full Guard) and reference-only properties are W2-G08 / W2-G11.
+- Not yet reviewed in B2: the general weapon rules (s512–s538: families, categories, versatile, Power, movesets, ammo,
+  reload, fire modes, dual wielding) and the remaining Skills.
+
+**Pack.** 350 Definitions (application 0.1.4 only). Proofs: unchanged replay, independent install with an older Release,
+restart and backup restore; the released 0.1.3 refuses the pack and writes nothing; after the upgrade the candidate
+installs it and every earlier Release, Character, play state and encounter is unchanged.

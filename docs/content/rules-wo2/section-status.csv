@@ -14,7 +14,7 @@ s11,B1,When to Roll,13,0,0,0,13,LATER_BATCH,yes,GM guidance on when to roll — 
 s12,B1,Example: When a Roll Is Needed,4,4,0,0,0,COMPLETE,yes,example
 s13,B1,THE CORE ROLL,3,3,0,0,0,COMPLETE,yes,
 s14,B1,What Each Part Means,12,12,0,0,0,COMPLETE,yes,
-s15,B1,DIFFICULTY CLASSES,9,0,0,0,9,UNIMPLEMENTED,yes,"DC guideline table (Simple 3 … Extreme 18+): no record yet; GM-set DCs are an input to every check, so this is a written reference, not an executable value"
+s15,B1,DIFFICULTY CLASSES,9,9,9,0,0,COMPLETE,yes,the GM sets the DC; the guideline table is a written reference rule (REFERENCE_RULE)
 s16,B1,CHARACTER DICE,16,16,0,0,0,COMPLETE,yes,
 s17,B1,Using Character Dice,2,2,0,0,0,COMPLETE,yes,
 s18,B1,Example: Character Die in a Roll,5,5,0,0,0,COMPLETE,yes,example
@@ -538,86 +538,86 @@ s535,B2,DUAL WIELDING,4,0,0,0,4,UNIMPLEMENTED,no,
 s536,B2,Dual Wield Requirements,6,0,0,0,6,UNIMPLEMENTED,no,
 s537,B2,Dual Wield Example,12,0,0,0,12,PROVISIONAL,no,
 s538,B2,WEAPON USE EXAMPLE,11,0,0,0,11,PROVISIONAL,no,
-s539,B2,ARMOR,9,0,0,0,9,UNIMPLEMENTED,no,
-s540,B2,WEARING ARMOR,5,0,0,0,5,UNIMPLEMENTED,no,
-s541,B2,STRENGTH REQUIREMENT,7,0,0,0,7,UNIMPLEMENTED,no,
-s542,B2,ARMOR VALUE,3,0,0,0,3,UNIMPLEMENTED,no,
-s543,B2,Damage Reduction Example,5,0,0,0,5,PROVISIONAL,no,
-s544,B2,LIGHT ARMOR,5,0,0,0,5,UNIMPLEMENTED,no,
-s545,B2,Example Light Armor,4,0,0,0,4,PROVISIONAL,no,
-s546,B2,MEDIUM ARMOR,6,0,0,0,6,UNIMPLEMENTED,no,
-s547,B2,Medium Armor Dodge Example,10,0,0,0,10,PROVISIONAL,no,
-s548,B2,Example Medium Armor,4,0,0,0,4,PROVISIONAL,no,
-s549,B2,HEAVY ARMOR,10,0,0,0,10,UNIMPLEMENTED,no,
-s550,B2,Heavy Armor Dodge Example,8,0,0,0,8,PROVISIONAL,no,
-s551,B2,Heavy Armor Movement Example,7,0,0,0,7,PROVISIONAL,no,
-s552,B2,Example Heavy Armor,4,0,0,0,4,PROVISIONAL,no,
-s553,B2,DODGE CAPS FROM ARMOR,6,0,0,0,6,UNIMPLEMENTED,no,
-s554,B2,Dodge Cap Rule,5,0,0,0,5,UNIMPLEMENTED,no,
-s555,B2,ARMOR AND STEALTH,6,0,0,0,6,UNIMPLEMENTED,no,
-s556,B2,ARMOR AND MOVEMENT,6,0,0,0,6,UNIMPLEMENTED,no,
-s557,B2,ARMOR AND STRENGTH SCALING,3,0,0,0,3,UNIMPLEMENTED,no,
-s558,B2,Example: Strength Armor and Equipment Armor,9,0,0,0,9,PROVISIONAL,no,
-s559,B2,ARMOR IN PLAY,6,0,0,0,6,UNIMPLEMENTED,no,
-s560,B2,Example: Heavy Armor in Combat,8,0,0,0,8,PROVISIONAL,no,
-s561,B2,SHIELDS,3,0,0,0,3,UNIMPLEMENTED,no,
-s562,B2,WIELDING A SHIELD,4,0,0,0,4,UNIMPLEMENTED,no,
-s563,B2,Occupied Hands and Somatic Components,10,0,0,0,10,UNIMPLEMENTED,no,
-s564,B2,Example: Shield and Spellcasting,8,0,0,0,8,PROVISIONAL,no,
-s565,B2,SHIELD CATEGORIES,5,0,0,0,5,UNIMPLEMENTED,no,
-s566,B2,SHIELD TABLE,5,0,0,0,5,UNIMPLEMENTED,no,
-s567,B2,LIGHT SHIELD,5,0,0,0,5,UNIMPLEMENTED,no,
-s568,B2,Deflect Shot,5,0,0,0,5,UNIMPLEMENTED,no,
-s569,B2,BALANCED SHIELD,5,0,0,0,5,UNIMPLEMENTED,no,
-s570,B2,Brace Wall,6,0,0,0,6,UNIMPLEMENTED,no,
-s571,B2,HEAVY SHIELD,6,0,0,0,6,UNIMPLEMENTED,no,
-s572,B2,Full Guard,5,0,0,0,5,UNIMPLEMENTED,no,
-s573,B2,SHIELDS AND COVER,7,0,0,0,7,UNIMPLEMENTED,no,
-s574,B2,Shield Cover Example,3,0,0,0,3,PROVISIONAL,no,
-s575,B2,SHIELDS AND DUAL WIELDING,3,0,0,0,3,UNIMPLEMENTED,no,
-s576,B2,SHIELD BASHES,7,0,0,0,7,UNIMPLEMENTED,no,
-s577,B2,SHIELDS AND SPELLCASTING,8,0,0,0,8,UNIMPLEMENTED,no,
-s578,B2,MELEE WEAPON FAMILIES,1,0,0,0,1,UNIMPLEMENTED,no,
-s579,B2,Short Blade,8,0,0,0,8,UNIMPLEMENTED,no,
-s580,B2,Short Sword,8,0,0,0,8,UNIMPLEMENTED,no,
-s581,B2,Light Axe,8,0,0,0,8,UNIMPLEMENTED,no,
-s582,B2,Long Blade,8,0,0,0,8,UNIMPLEMENTED,no,
-s583,B2,Blunt Weapon,8,0,0,0,8,UNIMPLEMENTED,no,
-s584,B2,Battle Axe,8,0,0,0,8,UNIMPLEMENTED,no,
-s585,B2,Spear,8,0,0,0,8,UNIMPLEMENTED,no,
-s586,B2,Polearm,9,0,0,0,9,UNIMPLEMENTED,no,
-s587,B2,Heavy Axe,8,0,0,0,8,UNIMPLEMENTED,no,
-s588,B2,Heavy Blade,8,0,0,0,8,UNIMPLEMENTED,no,
-s589,B2,Heavy Blunt Weapon,9,0,0,0,9,UNIMPLEMENTED,no,
-s590,B2,UNARMED WEAPONS,3,0,0,0,3,UNIMPLEMENTED,no,
-s591,B2,Unarmed Progression,5,0,0,0,5,UNIMPLEMENTED,no,
-s592,B2,Unarmed Moves,13,0,0,0,13,UNIMPLEMENTED,no,
-s593,B2,MARTIAL RANGED WEAPONS,2,0,0,0,2,UNIMPLEMENTED,no,
-s594,B2,Thrown Blade,6,0,0,0,6,UNIMPLEMENTED,no,
-s595,B2,Thrown Axe,6,0,0,0,6,UNIMPLEMENTED,no,
-s596,B2,Javelin,6,0,0,0,6,UNIMPLEMENTED,no,
-s597,B2,BOWS,2,0,0,0,2,UNIMPLEMENTED,no,
-s598,B2,Light Bow,7,0,0,0,7,UNIMPLEMENTED,no,
-s599,B2,Balanced Bow,8,0,0,0,8,UNIMPLEMENTED,no,
-s600,B2,Heavy Bow,8,0,0,0,8,UNIMPLEMENTED,no,
+s539,B2,ARMOR,9,4,0,5,5,PARTIAL,yes,armor overview
+s540,B2,WEARING ARMOR,5,0,0,5,5,APPLICATION_GAP,yes,"category rules: STR requirement, Armor granted, Dodge AGI cap, Movement penalty, Stealth — in every ARMOR record; the sheet does not equip worn Armor"
+s541,B2,STRENGTH REQUIREMENT,7,1,1,6,6,PARTIAL,yes,Strength Requirement by category
+s542,B2,ARMOR VALUE,3,0,0,3,3,APPLICATION_GAP,yes,Armor value ranges by category; each armor's value is in its record
+s543,B2,Damage Reduction Example,5,5,0,0,0,COMPLETE,yes,example
+s544,B2,LIGHT ARMOR,5,3,0,2,2,PARTIAL,yes,category description
+s545,B2,Example Light Armor,4,1,0,3,3,PARTIAL,yes,"armor table (section titled 'Example', the packet's only named armors)"
+s546,B2,MEDIUM ARMOR,6,2,0,4,4,PARTIAL,yes,category description
+s547,B2,Medium Armor Dodge Example,10,10,0,0,0,COMPLETE,yes,example
+s548,B2,Example Medium Armor,4,1,0,3,3,PARTIAL,yes,"armor table (section titled 'Example', the packet's only named armors)"
+s549,B2,HEAVY ARMOR,10,3,0,7,7,PARTIAL,yes,category description
+s550,B2,Heavy Armor Dodge Example,8,8,0,0,0,COMPLETE,yes,example
+s551,B2,Heavy Armor Movement Example,7,7,0,0,0,COMPLETE,yes,example
+s552,B2,Example Heavy Armor,4,1,0,3,3,PARTIAL,yes,"armor table (section titled 'Example', the packet's only named armors)"
+s553,B2,DODGE CAPS FROM ARMOR,6,0,0,6,6,APPLICATION_GAP,yes,Dodge caps from armor
+s554,B2,Dodge Cap Rule,5,0,0,5,5,APPLICATION_GAP,yes,Dodge = half Character Die + the lower of AGI and the armor's cap
+s555,B2,ARMOR AND STEALTH,6,1,0,5,5,PARTIAL,yes,Heavy Armor: Disadvantage on Stealth
+s556,B2,ARMOR AND MOVEMENT,6,0,0,6,6,APPLICATION_GAP,yes,"Heavy Armor –5 ft Movement, applied after Movement from Agility"
+s557,B2,ARMOR AND STRENGTH SCALING,3,1,0,2,2,PARTIAL,yes,equipment Armor stacks with Strength Armor (applied for shields and Stone Build; worn armor not equipped)
+s558,B2,Example: Strength Armor and Equipment Armor,9,9,0,0,0,COMPLETE,yes,example
+s559,B2,ARMOR IN PLAY,6,6,0,0,0,COMPLETE,yes,the damage order (B5 owns it)
+s560,B2,Example: Heavy Armor in Combat,8,8,0,0,0,COMPLETE,yes,example
+s561,B2,SHIELDS,3,3,0,0,0,COMPLETE,yes,shields overview
+s562,B2,WIELDING A SHIELD,4,3,0,0,1,PARTIAL,yes,a shield occupies one hand; shield + One-Handed weapon is a legal loadout
+s563,B2,Occupied Hands and Somatic Components,10,0,0,0,10,LATER_BATCH,yes,Somatic Components need a free hand (casting conditions)
+s564,B2,Example: Shield and Spellcasting,8,8,0,0,0,COMPLETE,yes,example
+s565,B2,SHIELD CATEGORIES,5,5,0,0,0,COMPLETE,yes,three shield categories
+s566,B2,SHIELD TABLE,5,5,0,0,0,COMPLETE,yes,"Armor / Dodge (Evasion, M5-SC-005) modifiers, requirements, handedness — reconciled, all match; the stacking rule is applied by the Armor total"
+s567,B2,LIGHT SHIELD,5,5,0,0,0,COMPLETE,yes,shield description
+s568,B2,Deflect Shot,5,0,0,5,5,APPLICATION_GAP,yes,Deflect Shot: the shield's granted feature is reference-only; its cost and effect are not applied
+s569,B2,BALANCED SHIELD,5,5,0,0,0,COMPLETE,yes,shield description
+s570,B2,Brace Wall,6,0,0,6,6,APPLICATION_GAP,yes,Brace Wall: the shield's granted feature is reference-only; its cost and effect are not applied
+s571,B2,HEAVY SHIELD,6,6,0,0,0,COMPLETE,yes,shield description
+s572,B2,Full Guard,5,0,0,5,5,APPLICATION_GAP,yes,Full Guard: the shield's granted feature is reference-only; its cost and effect are not applied
+s573,B2,SHIELDS AND COVER,7,7,7,0,0,COMPLETE,yes,the GM decides whether a shield gives Cover (Cover is B5 combat)
+s574,B2,Shield Cover Example,3,3,0,0,0,COMPLETE,yes,example
+s575,B2,SHIELDS AND DUAL WIELDING,3,3,0,0,0,COMPLETE,yes,a shield is not part of dual wielding (loadout rule)
+s576,B2,SHIELD BASHES,7,6,0,0,1,PARTIAL,yes,
+s577,B2,SHIELDS AND SPELLCASTING,8,0,0,0,8,LATER_BATCH,yes,shields and spellcasting (Somatic Components)
+s578,B2,MELEE WEAPON FAMILIES,1,1,0,0,0,COMPLETE,yes,chapter introduction
+s579,B2,Short Blade,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s580,B2,Short Sword,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s581,B2,Light Axe,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s582,B2,Long Blade,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s583,B2,Blunt Weapon,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s584,B2,Battle Axe,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s585,B2,Spear,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s586,B2,Polearm,9,9,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s587,B2,Heavy Axe,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s588,B2,Heavy Blade,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s589,B2,Heavy Blunt Weapon,9,9,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s590,B2,UNARMED WEAPONS,3,3,0,0,0,COMPLETE,yes,Unarmed is a Martial weapon family; anyone may make a basic Unarmed Strike
+s591,B2,Unarmed Progression,5,5,0,0,0,COMPLETE,yes,Power by Martial rank 8 / 7 / 6 / 5 — match
+s592,B2,Unarmed Moves,13,12,0,1,1,PARTIAL,yes,
+s593,B2,MARTIAL RANGED WEAPONS,2,2,0,0,0,COMPLETE,yes,martial ranged: Power scaling; Effective Range = factor × STR
+s594,B2,Thrown Blade,6,6,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s595,B2,Thrown Axe,6,6,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s596,B2,Javelin,6,6,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s597,B2,BOWS,2,2,0,0,0,COMPLETE,yes,bows need ammunition and scale with Power
+s598,B2,Light Bow,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s599,B2,Balanced Bow,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s600,B2,Heavy Bow,8,8,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
 s601,B2,FIREARMS,0,0,0,0,0,STRUCTURAL,no,
-s602,B2,Handgun,7,0,0,0,7,UNIMPLEMENTED,no,
-s603,B2,SMG,7,0,0,0,7,UNIMPLEMENTED,no,
-s604,B2,Rifle,7,0,0,0,7,UNIMPLEMENTED,no,
-s605,B2,Shotgun,7,0,0,0,7,UNIMPLEMENTED,no,
-s606,B2,Sniper Rifle,7,0,0,0,7,UNIMPLEMENTED,no,
-s607,B2,Heavy Machine Gun,7,0,0,0,7,UNIMPLEMENTED,no,
-s608,B2,HYBRID AND MAGITECH WEAPONS,3,0,0,0,3,UNIMPLEMENTED,no,
-s609,B2,Arc Bow,6,0,0,0,6,UNIMPLEMENTED,no,
-s610,B2,Mana Chakram,6,0,0,0,6,UNIMPLEMENTED,no,
-s611,B2,Pulse Cannon,6,0,0,0,6,UNIMPLEMENTED,no,
-s612,B2,WEAPON PROPERTIES AND MOVE PROPERTIES,2,0,0,0,2,UNIMPLEMENTED,no,
-s613,B2,Weapon Properties,5,0,0,0,5,UNIMPLEMENTED,no,
-s614,B2,Move Properties,9,0,0,0,9,UNIMPLEMENTED,no,
-s615,B2,COMMON WEAPON PROPERTIES,26,0,0,0,26,UNIMPLEMENTED,no,
-s616,B2,CONTROL PROPERTIES,1,0,0,0,1,UNIMPLEMENTED,no,
-s617,B2,Sweep,3,0,0,0,3,UNIMPLEMENTED,no,
-s618,B2,Hook,3,0,0,0,3,UNIMPLEMENTED,no,
+s602,B2,Handgun,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s603,B2,SMG,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s604,B2,Rifle,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s605,B2,Shotgun,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s606,B2,Sniper Rifle,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s607,B2,Heavy Machine Gun,7,7,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s608,B2,HYBRID AND MAGITECH WEAPONS,3,3,0,0,0,COMPLETE,yes,hybrid / magitech overview
+s609,B2,Arc Bow,6,6,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s610,B2,Mana Chakram,6,6,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s611,B2,Pulse Cannon,6,6,0,0,0,COMPLETE,yes,possible forms and description (flavour; the WEAPON exampleForms list is left empty)
+s612,B2,WEAPON PROPERTIES AND MOVE PROPERTIES,2,2,0,0,0,COMPLETE,yes,properties overview
+s613,B2,Weapon Properties,5,5,0,0,0,COMPLETE,yes,example
+s614,B2,Move Properties,9,9,0,0,0,COMPLETE,yes,example
+s615,B2,COMMON WEAPON PROPERTIES,26,11,0,15,15,PARTIAL,yes,
+s616,B2,CONTROL PROPERTIES,1,1,0,0,0,COMPLETE,yes,control properties introduction
+s617,B2,Sweep,3,3,0,0,0,COMPLETE,yes,Sweep: post-hit STR / PRO / AGI save vs the attacker's Character DC; Tripped on a failure
+s618,B2,Hook,3,3,0,0,0,COMPLETE,yes,Hook: post-hit save; pull 5 ft on a failure
 s619,B3,SPELLCASTING,18,0,0,0,18,UNIMPLEMENTED,no,
 s620,B3,WHAT IS A SPELL?,15,0,0,0,15,PROVISIONAL,no,
 s621,B3,SPELL EFFECTS ARE BUILDING BLOCKS,23,0,0,0,23,UNIMPLEMENTED,no,

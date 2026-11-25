@@ -618,6 +618,2004 @@
         "action.survival.second_wind",
         "benefit.survival.expert"
       ]
+    },
+    "s539": {
+      "status": "REFERENCE_ONLY",
+      "note": "armor overview",
+      "entries": {
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "three armor categories",
+          "records": [
+            "armor.reinforced_coat",
+            "armor.tactical_mesh",
+            "armor.mana_weave_jacket",
+            "armor.tactical_plating",
+            "armor.reinforced_breastplate",
+            "armor.armored_pac_uniform",
+            "armor.heavy_tactical_plate",
+            "armor.radiant_plate",
+            "armor.dwarven_stoneplate"
+          ]
+        },
+        "t1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "armor categories and roles",
+          "records": [
+            "armor.reinforced_coat",
+            "armor.tactical_mesh",
+            "armor.mana_weave_jacket",
+            "armor.tactical_plating",
+            "armor.reinforced_breastplate",
+            "armor.armored_pac_uniform",
+            "armor.heavy_tactical_plate",
+            "armor.radiant_plate",
+            "armor.dwarven_stoneplate"
+          ]
+        }
+      }
+    },
+    "s540": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "category rules: STR requirement, Armor granted, Dodge AGI cap, Movement penalty, Stealth — in every ARMOR record; the sheet does not equip worn Armor",
+      "records": [
+        "armor.reinforced_coat",
+        "armor.tactical_mesh",
+        "armor.mana_weave_jacket",
+        "armor.tactical_plating",
+        "armor.reinforced_breastplate",
+        "armor.armored_pac_uniform",
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ]
+    },
+    "s541": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "Strength Requirement by category",
+      "records": [
+        "armor.reinforced_coat",
+        "armor.tactical_mesh",
+        "armor.mana_weave_jacket",
+        "armor.tactical_plating",
+        "armor.reinforced_breastplate",
+        "armor.armored_pac_uniform",
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ],
+      "entries": {
+        "b3": {
+          "status": "TABLE_JUDGMENT",
+          "note": "the GM rules on armor worn without its Strength Requirement"
+        }
+      }
+    },
+    "s542": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "Armor value ranges by category; each armor's value is in its record",
+      "records": [
+        "armor.reinforced_coat",
+        "armor.tactical_mesh",
+        "armor.mana_weave_jacket",
+        "armor.tactical_plating",
+        "armor.reinforced_breastplate",
+        "armor.armored_pac_uniform",
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ]
+    },
+    "s543": {
+      "status": "REFERENCE_ONLY",
+      "note": "example",
+      "entries": {
+        "b5": {
+          "status": "DUPLICATE",
+          "of": "s65",
+          "note": "damage is never reduced below 0 (B5 damage rules)"
+        }
+      }
+    },
+    "s544": {
+      "status": "REFERENCE_ONLY",
+      "note": "category description",
+      "entries": {
+        "t1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Light Armor category values",
+          "records": [
+            "armor.reinforced_coat",
+            "armor.tactical_mesh",
+            "armor.mana_weave_jacket"
+          ]
+        }
+      }
+    },
+    "s545": {
+      "status": "REFERENCE_ONLY",
+      "note": "armor table (section titled 'Example', the packet's only named armors)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Reinforced Coat: 1 Armor (in its ARMOR record)",
+          "records": [
+            "armor.reinforced_coat"
+          ]
+        },
+        "t1r2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Tactical Mesh: 2 Armor (in its ARMOR record)",
+          "records": [
+            "armor.tactical_mesh"
+          ]
+        },
+        "t1r3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Mana-Weave Jacket: 2 Armor (in its ARMOR record)",
+          "records": [
+            "armor.mana_weave_jacket"
+          ]
+        }
+      }
+    },
+    "s546": {
+      "status": "REFERENCE_ONLY",
+      "note": "category description",
+      "entries": {
+        "t1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Medium Armor category values",
+          "records": [
+            "armor.tactical_plating",
+            "armor.reinforced_breastplate",
+            "armor.armored_pac_uniform"
+          ]
+        },
+        "b3-b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Medium Armor caps AGI contribution to Dodge at 7",
+          "records": [
+            "armor.tactical_plating",
+            "armor.reinforced_breastplate",
+            "armor.armored_pac_uniform"
+          ]
+        }
+      }
+    },
+    "s547": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s548": {
+      "status": "REFERENCE_ONLY",
+      "note": "armor table (section titled 'Example', the packet's only named armors)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Tactical Plating: 3 Armor (in its ARMOR record)",
+          "records": [
+            "armor.tactical_plating"
+          ]
+        },
+        "t1r2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Reinforced Breastplate: 4 Armor (in its ARMOR record)",
+          "records": [
+            "armor.reinforced_breastplate"
+          ]
+        },
+        "t1r3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Armored PAC Uniform: 4 Armor (in its ARMOR record)",
+          "records": [
+            "armor.armored_pac_uniform"
+          ]
+        }
+      }
+    },
+    "s549": {
+      "status": "REFERENCE_ONLY",
+      "note": "category description",
+      "entries": {
+        "t1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Heavy Armor category values",
+          "records": [
+            "armor.heavy_tactical_plate",
+            "armor.radiant_plate",
+            "armor.dwarven_stoneplate"
+          ]
+        },
+        "b3-b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Heavy Armor: STR 5, Dodge AGI cap 5, –5 ft Movement, Stealth Disadvantage",
+          "records": [
+            "armor.heavy_tactical_plate",
+            "armor.radiant_plate",
+            "armor.dwarven_stoneplate"
+          ]
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s550": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s551": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s552": {
+      "status": "REFERENCE_ONLY",
+      "note": "armor table (section titled 'Example', the packet's only named armors)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Heavy Tactical Plate: 5 Armor (in its ARMOR record)",
+          "records": [
+            "armor.heavy_tactical_plate"
+          ]
+        },
+        "t1r2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Radiant Plate: 6 Armor (in its ARMOR record)",
+          "records": [
+            "armor.radiant_plate"
+          ]
+        },
+        "t1r3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G10",
+          "note": "Dwarven Stoneplate: 6 Armor (in its ARMOR record)",
+          "records": [
+            "armor.dwarven_stoneplate"
+          ]
+        }
+      }
+    },
+    "s553": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "Dodge caps from armor",
+      "records": [
+        "armor.tactical_plating",
+        "armor.reinforced_breastplate",
+        "armor.armored_pac_uniform",
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ]
+    },
+    "s554": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "Dodge = half Character Die + the lower of AGI and the armor's cap",
+      "records": [
+        "armor.tactical_plating",
+        "armor.reinforced_breastplate",
+        "armor.armored_pac_uniform",
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ]
+    },
+    "s555": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "Heavy Armor: Disadvantage on Stealth",
+      "records": [
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s556": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "Heavy Armor –5 ft Movement, applied after Movement from Agility",
+      "records": [
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ]
+    },
+    "s557": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G10",
+      "note": "equipment Armor stacks with Strength Armor (applied for shields and Stone Build; worn armor not equipped)",
+      "records": [
+        "armor.reinforced_coat",
+        "armor.tactical_mesh",
+        "armor.mana_weave_jacket",
+        "armor.tactical_plating",
+        "armor.reinforced_breastplate",
+        "armor.armored_pac_uniform",
+        "armor.heavy_tactical_plate",
+        "armor.radiant_plate",
+        "armor.dwarven_stoneplate"
+      ],
+      "entries": {
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s558": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s559": {
+      "status": "DUPLICATE",
+      "of": "s62",
+      "note": "the damage order (B5 owns it)"
+    },
+    "s560": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s561": {
+      "status": "REFERENCE_ONLY",
+      "note": "shields overview"
+    },
+    "s562": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.light_shield",
+        "weapon.balanced_shield",
+        "weapon.heavy_shield"
+      ],
+      "note": "a shield occupies one hand; shield + One-Handed weapon is a legal loadout",
+      "entries": {
+        "b4": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "Somatic Components (casting conditions)"
+        }
+      }
+    },
+    "s563": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B3",
+      "note": "Somatic Components need a free hand (casting conditions)"
+    },
+    "s564": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s565": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.light_shield",
+        "weapon.balanced_shield",
+        "weapon.heavy_shield"
+      ],
+      "note": "three shield categories"
+    },
+    "s566": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.light_shield",
+        "weapon.balanced_shield",
+        "weapon.heavy_shield"
+      ],
+      "note": "Armor / Dodge (Evasion, M5-SC-005) modifiers, requirements, handedness — reconciled, all match; the stacking rule is applied by the Armor total",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s567": {
+      "status": "REFERENCE_ONLY",
+      "note": "shield description",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_shield"
+          ],
+          "note": "bonus, requirement, special action — reconciled"
+        }
+      }
+    },
+    "s568": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Deflect Shot: the shield's granted feature is reference-only; its cost and effect are not applied",
+      "records": [
+        "weapon.light_shield"
+      ]
+    },
+    "s569": {
+      "status": "REFERENCE_ONLY",
+      "note": "shield description",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.balanced_shield"
+          ],
+          "note": "bonus, requirement, special action — reconciled"
+        }
+      }
+    },
+    "s570": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Brace Wall: the shield's granted feature is reference-only; its cost and effect are not applied",
+      "records": [
+        "weapon.balanced_shield"
+      ]
+    },
+    "s571": {
+      "status": "REFERENCE_ONLY",
+      "note": "shield description",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_shield"
+          ],
+          "note": "bonus, requirement, special action — reconciled"
+        }
+      }
+    },
+    "s572": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Full Guard: the shield's granted feature is reference-only; its cost and effect are not applied",
+      "records": [
+        "weapon.heavy_shield"
+      ]
+    },
+    "s573": {
+      "status": "TABLE_JUDGMENT",
+      "note": "the GM decides whether a shield gives Cover (Cover is B5 combat)"
+    },
+    "s574": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s575": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.light_shield",
+        "weapon.balanced_shield",
+        "weapon.heavy_shield"
+      ],
+      "note": "a shield is not part of dual wielding (loadout rule)"
+    },
+    "s576": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.light_shield",
+        "attack.light_shield.shield_bash"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C04",
+          "records": [
+            "weapon.balanced_shield",
+            "weapon.heavy_shield"
+          ],
+          "note": "generic Shield Slam (2 AP, 1d6, Push or Stagger) matches no shipped shield move"
+        }
+      }
+    },
+    "s577": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B3",
+      "note": "shields and spellcasting (Somatic Components)"
+    },
+    "s578": {
+      "status": "REFERENCE_ONLY",
+      "note": "chapter introduction"
+    },
+    "s579": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_blade"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_blade",
+            "attack.short_blade.stab"
+          ],
+          "note": "STAB — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_blade",
+            "attack.short_blade.slash"
+          ],
+          "note": "SLASH — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_blade",
+            "attack.short_blade.throw"
+          ],
+          "note": "THROW — reconciled, match"
+        }
+      }
+    },
+    "s580": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_sword"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_sword",
+            "attack.short_sword.slash"
+          ],
+          "note": "SLASH — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_sword",
+            "attack.short_sword.stab"
+          ],
+          "note": "STAB — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_sword",
+            "attack.short_sword.guard_bash"
+          ],
+          "note": "GUARD_BASH — reconciled, match"
+        }
+      }
+    },
+    "s581": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_axe"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_axe",
+            "attack.light_axe.chop"
+          ],
+          "note": "CHOP — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_axe",
+            "attack.light_axe.throw"
+          ],
+          "note": "THROW — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_axe",
+            "attack.light_axe.hook"
+          ],
+          "note": "HOOK — reconciled, match"
+        }
+      }
+    },
+    "s582": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.long_blade"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.long_blade",
+            "attack.long_blade.slash"
+          ],
+          "note": "SLASH — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.long_blade",
+            "attack.long_blade.stab"
+          ],
+          "note": "STAB — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.long_blade",
+            "attack.long_blade.bash"
+          ],
+          "note": "BASH — reconciled, match"
+        }
+      }
+    },
+    "s583": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.blunt_weapon"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.blunt_weapon",
+            "attack.blunt_weapon.bash"
+          ],
+          "note": "BASH — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.blunt_weapon",
+            "attack.blunt_weapon.crush"
+          ],
+          "note": "CRUSH — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.blunt_weapon",
+            "attack.blunt_weapon.quick_strike"
+          ],
+          "note": "QUICK_STRIKE — reconciled, match"
+        }
+      }
+    },
+    "s584": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.battle_axe"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.battle_axe",
+            "attack.battle_axe.chop"
+          ],
+          "note": "CHOP — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.battle_axe",
+            "attack.battle_axe.cleave"
+          ],
+          "note": "CLEAVE — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.battle_axe",
+            "attack.battle_axe.hook"
+          ],
+          "note": "HOOK — reconciled, match"
+        }
+      }
+    },
+    "s585": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.spear"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.spear",
+            "attack.spear.thrust"
+          ],
+          "note": "THRUST — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.spear",
+            "attack.spear.sweep"
+          ],
+          "note": "SWEEP — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.spear",
+            "attack.spear.butt_strike"
+          ],
+          "note": "BUTT_STRIKE — reconciled, match"
+        }
+      }
+    },
+    "s586": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.polearm"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.polearm",
+            "attack.polearm.slash"
+          ],
+          "note": "SLASH — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.polearm",
+            "attack.polearm.thrust"
+          ],
+          "note": "THRUST — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.polearm",
+            "attack.polearm.hook"
+          ],
+          "note": "HOOK — reconciled, match"
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.polearm",
+            "attack.polearm.haft_bash"
+          ],
+          "note": "HAFT_BASH — reconciled, match"
+        }
+      }
+    },
+    "s587": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_axe"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_axe",
+            "attack.heavy_axe.chop"
+          ],
+          "note": "CHOP — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_axe",
+            "attack.heavy_axe.cleave"
+          ],
+          "note": "CLEAVE — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_axe",
+            "attack.heavy_axe.bash"
+          ],
+          "note": "BASH — reconciled, match"
+        }
+      }
+    },
+    "s588": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blade"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blade",
+            "attack.heavy_blade.slash"
+          ],
+          "note": "SLASH — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blade",
+            "attack.heavy_blade.stab"
+          ],
+          "note": "STAB — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blade",
+            "attack.heavy_blade.bash"
+          ],
+          "note": "BASH — reconciled, match"
+        }
+      }
+    },
+    "s589": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blunt_weapon"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blunt_weapon",
+            "attack.heavy_blunt_weapon.smash"
+          ],
+          "note": "SMASH — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blunt_weapon",
+            "attack.heavy_blunt_weapon.crush"
+          ],
+          "note": "CRUSH — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blunt_weapon",
+            "attack.heavy_blunt_weapon.bash"
+          ],
+          "note": "BASH — reconciled, match"
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_blunt_weapon",
+            "attack.heavy_blunt_weapon.shockwave_slam"
+          ],
+          "note": "SHOCKWAVE_SLAM — reconciled, match"
+        }
+      }
+    },
+    "s590": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.unarmed_untrained",
+        "weapon.unarmed_trained",
+        "weapon.unarmed_expert",
+        "weapon.unarmed_master"
+      ],
+      "note": "Unarmed is a Martial weapon family; anyone may make a basic Unarmed Strike"
+    },
+    "s591": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.unarmed_untrained",
+        "weapon.unarmed_trained",
+        "weapon.unarmed_expert",
+        "weapon.unarmed_master"
+      ],
+      "note": "Power by Martial rank 8 / 7 / 6 / 5 — match",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s592": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.unarmed_untrained",
+        "weapon.unarmed_trained",
+        "weapon.unarmed_expert",
+        "weapon.unarmed_master"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G08",
+          "note": "Expert: Counter Action Grapple after a successful Unarmed Strike — reference text, not applied",
+          "records": [
+            "weapon.unarmed_expert"
+          ]
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_master"
+          ],
+          "note": "Master Unarmed moves carry Reinforced"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_untrained",
+            "attack.unarmed_untrained.basic_strike"
+          ],
+          "note": "UNTRAINED BASIC_STRIKE — match"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_trained",
+            "attack.unarmed_trained.light_strike"
+          ],
+          "note": "TRAINED LIGHT_STRIKE — match"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_trained",
+            "attack.unarmed_trained.heavy_strike"
+          ],
+          "note": "TRAINED HEAVY_STRIKE — match"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_trained",
+            "attack.unarmed_trained.slam"
+          ],
+          "note": "TRAINED SLAM — match"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_expert",
+            "attack.unarmed_expert.light_strike"
+          ],
+          "note": "EXPERT LIGHT_STRIKE — match"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_expert",
+            "attack.unarmed_expert.heavy_strike"
+          ],
+          "note": "EXPERT HEAVY_STRIKE — match"
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_expert",
+            "attack.unarmed_expert.slam"
+          ],
+          "note": "EXPERT SLAM — match"
+        },
+        "t1r8": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_master",
+            "attack.unarmed_master.light_strike"
+          ],
+          "note": "MASTER LIGHT_STRIKE — match"
+        },
+        "t1r9": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_master",
+            "attack.unarmed_master.heavy_strike"
+          ],
+          "note": "MASTER HEAVY_STRIKE — match"
+        },
+        "t1r10": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.unarmed_master",
+            "attack.unarmed_master.slam"
+          ],
+          "note": "MASTER SLAM — match"
+        }
+      }
+    },
+    "s593": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.thrown_blade",
+        "weapon.thrown_axe",
+        "weapon.javelin"
+      ],
+      "note": "martial ranged: Power scaling; Effective Range = factor × STR"
+    },
+    "s594": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.thrown_blade"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.thrown_blade",
+            "attack.thrown_blade.throw"
+          ],
+          "note": "THROW — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.thrown_blade",
+            "attack.thrown_blade.trick_throw"
+          ],
+          "note": "TRICK_THROW — reconciled, match"
+        }
+      }
+    },
+    "s595": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.thrown_axe"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.thrown_axe",
+            "attack.thrown_axe.throw"
+          ],
+          "note": "THROW — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.thrown_axe",
+            "attack.thrown_axe.hook_throw"
+          ],
+          "note": "HOOK_THROW — reconciled, match"
+        }
+      }
+    },
+    "s596": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.javelin"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.javelin",
+            "attack.javelin.throw"
+          ],
+          "note": "THROW — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.javelin",
+            "attack.javelin.impale"
+          ],
+          "note": "IMPALE — reconciled, match"
+        }
+      }
+    },
+    "s597": {
+      "status": "POPULATED",
+      "records": [
+        "weapon.light_bow",
+        "weapon.balanced_bow",
+        "weapon.heavy_bow"
+      ],
+      "note": "bows need ammunition and scale with Power",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s598": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_bow"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_bow",
+            "attack.light_bow.quick_shot"
+          ],
+          "note": "QUICK_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.light_bow",
+            "attack.light_bow.draw_shot"
+          ],
+          "note": "DRAW_SHOT — reconciled, match"
+        }
+      }
+    },
+    "s599": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.balanced_bow"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.balanced_bow",
+            "attack.balanced_bow.quick_shot"
+          ],
+          "note": "QUICK_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.balanced_bow",
+            "attack.balanced_bow.full_draw"
+          ],
+          "note": "FULL_DRAW — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.balanced_bow",
+            "attack.balanced_bow.charged_draw"
+          ],
+          "note": "CHARGED_DRAW — reconciled, match"
+        }
+      }
+    },
+    "s600": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_bow"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_bow",
+            "attack.heavy_bow.heavy_shot"
+          ],
+          "note": "HEAVY_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_bow",
+            "attack.heavy_bow.full_draw"
+          ],
+          "note": "FULL_DRAW — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_bow",
+            "attack.heavy_bow.braced_shot"
+          ],
+          "note": "BRACED_SHOT — reconciled, match"
+        }
+      }
+    },
+    "s602": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.handgun"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.handgun",
+            "attack.handgun.single_shot"
+          ],
+          "note": "SINGLE_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.handgun",
+            "attack.handgun.close_shot"
+          ],
+          "note": "CLOSE_SHOT — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.handgun",
+            "attack.handgun.burst_fire"
+          ],
+          "note": "BURST_FIRE — reconciled, match"
+        }
+      }
+    },
+    "s603": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.smg"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.smg",
+            "attack.smg.single_shot"
+          ],
+          "note": "SINGLE_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.smg",
+            "attack.smg.burst"
+          ],
+          "note": "BURST — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.smg",
+            "attack.smg.suppress"
+          ],
+          "note": "SUPPRESS — reconciled, match"
+        }
+      }
+    },
+    "s604": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.rifle"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.rifle",
+            "attack.rifle.single_shot"
+          ],
+          "note": "SINGLE_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.rifle",
+            "attack.rifle.burst"
+          ],
+          "note": "BURST — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.rifle",
+            "attack.rifle.auto_fire"
+          ],
+          "note": "AUTO_FIRE — reconciled, match"
+        }
+      }
+    },
+    "s605": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.shotgun"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.shotgun",
+            "attack.shotgun.blast_shot"
+          ],
+          "note": "BLAST_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.shotgun",
+            "attack.shotgun.breach_shot"
+          ],
+          "note": "BREACH_SHOT — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.shotgun",
+            "attack.shotgun.scatter_cone"
+          ],
+          "note": "SCATTER_CONE — reconciled, match"
+        }
+      }
+    },
+    "s606": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.sniper_rifle"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.sniper_rifle",
+            "attack.sniper_rifle.body_shot"
+          ],
+          "note": "BODY_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.sniper_rifle",
+            "attack.sniper_rifle.aimed_shot"
+          ],
+          "note": "AIMED_SHOT — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.sniper_rifle",
+            "attack.sniper_rifle.braced_shot"
+          ],
+          "note": "BRACED_SHOT — reconciled, match"
+        }
+      }
+    },
+    "s607": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_machine_gun"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_machine_gun",
+            "attack.heavy_machine_gun.heavy_burst"
+          ],
+          "note": "HEAVY_BURST — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_machine_gun",
+            "attack.heavy_machine_gun.suppressive_fire"
+          ],
+          "note": "SUPPRESSIVE_FIRE — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.heavy_machine_gun",
+            "attack.heavy_machine_gun.braced_fire"
+          ],
+          "note": "BRACED_FIRE — reconciled, match"
+        }
+      }
+    },
+    "s608": {
+      "status": "REFERENCE_ONLY",
+      "note": "hybrid / magitech overview"
+    },
+    "s609": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.arc_bow"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.arc_bow",
+            "attack.arc_bow.mana_arrow"
+          ],
+          "note": "MANA_ARROW — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.arc_bow",
+            "attack.arc_bow.overdraw"
+          ],
+          "note": "OVERDRAW — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.arc_bow",
+            "attack.arc_bow.arc_shot"
+          ],
+          "note": "ARC_SHOT — reconciled, match"
+        }
+      }
+    },
+    "s610": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.mana_chakram"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.mana_chakram",
+            "attack.mana_chakram.throw"
+          ],
+          "note": "THROW — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.mana_chakram",
+            "attack.mana_chakram.curving_cut"
+          ],
+          "note": "CURVING_CUT — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.mana_chakram",
+            "attack.mana_chakram.infused_throw"
+          ],
+          "note": "INFUSED_THROW — reconciled, match"
+        }
+      }
+    },
+    "s611": {
+      "status": "REFERENCE_ONLY",
+      "note": "possible forms and description (flavour; the WEAPON exampleForms list is left empty)",
+      "entries": {
+        "t1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.pulse_cannon"
+          ],
+          "note": "category, Power, properties — reconciled, match"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.pulse_cannon",
+            "attack.pulse_cannon.pulse_shot"
+          ],
+          "note": "PULSE_SHOT — reconciled, match"
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.pulse_cannon",
+            "attack.pulse_cannon.overcharge"
+          ],
+          "note": "OVERCHARGE — reconciled, match"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.pulse_cannon",
+            "attack.pulse_cannon.shock_burst"
+          ],
+          "note": "SHOCK_BURST — reconciled, match"
+        }
+      }
+    },
+    "s612": {
+      "status": "REFERENCE_ONLY",
+      "note": "properties overview"
+    },
+    "s613": {
+      "status": "REFERENCE_ONLY",
+      "note": "example",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.short_blade"
+          ],
+          "note": "weapon properties apply to the whole weapon (WEAPON weaponProperties)"
+        }
+      }
+    },
+    "s614": {
+      "status": "REFERENCE_ONLY",
+      "note": "example",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.pierce"
+          ],
+          "note": "move properties apply to one move (moveProperties)"
+        }
+      }
+    },
+    "s615": {
+      "status": "POPULATED",
+      "records": [],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.long_blade"
+          ],
+          "note": "One-Handed: the WEAPON handedness field"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "weapon.long_blade"
+          ],
+          "note": "Two-Handed: the WEAPON handedness field"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.versatile"
+          ],
+          "note": "Versatile: executable trait"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.close"
+          ],
+          "note": "Close: executable trait"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.reach"
+          ],
+          "note": "Reach: executable trait"
+        },
+        "t1r6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Brace: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.brace"
+          ]
+        },
+        "t1r7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Reinforced: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.reinforced"
+          ]
+        },
+        "t1r8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Concealable: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.concealable"
+          ]
+        },
+        "t1r9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Silent: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.silent"
+          ]
+        },
+        "t1r10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Thrown: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.thrown"
+          ]
+        },
+        "t1r11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Throwing: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.thrown"
+          ]
+        },
+        "t1r12": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Cleave: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.cleave"
+          ]
+        },
+        "t1r13": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.pierce"
+          ],
+          "note": "Pierce / PEN: executable trait"
+        },
+        "t1r14": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.sweep"
+          ],
+          "note": "Sweep: executable trait"
+        },
+        "t1r15": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.hook"
+          ],
+          "note": "Hook: executable trait"
+        },
+        "t1r16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Stagger: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.stagger"
+          ]
+        },
+        "t1r17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Shockwave: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.shockwave"
+          ]
+        },
+        "t1r18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Ammo: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.ammo"
+          ]
+        },
+        "t1r19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Loading (X): trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.loading"
+          ]
+        },
+        "t1r20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Reload X AP: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.reload"
+          ]
+        },
+        "t1r21": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Loud (X ft): trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.loud"
+          ]
+        },
+        "t1r22": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Recoil: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.recoil"
+          ]
+        },
+        "t1r23": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Precision: trait is reference-only (M6-WO6)",
+          "records": [
+            "equipment.trait.precision"
+          ]
+        },
+        "t1r24": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.burst"
+          ],
+          "note": "Burst: executable trait"
+        },
+        "t1r25": {
+          "status": "POPULATED",
+          "records": [
+            "equipment.trait.auto"
+          ],
+          "note": "Auto: executable trait"
+        }
+      }
+    },
+    "s616": {
+      "status": "REFERENCE_ONLY",
+      "note": "control properties introduction"
+    },
+    "s617": {
+      "status": "POPULATED",
+      "records": [
+        "equipment.trait.sweep"
+      ],
+      "note": "Sweep: post-hit STR / PRO / AGI save vs the attacker's Character DC; Tripped on a failure"
+    },
+    "s618": {
+      "status": "POPULATED",
+      "records": [
+        "equipment.trait.hook"
+      ],
+      "note": "Hook: post-hit save; pull 5 ft on a failure"
     }
   }
 }

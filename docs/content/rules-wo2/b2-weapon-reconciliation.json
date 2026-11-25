@@ -1,0 +1,1053 @@
+{
+  "summary": {
+    "generator": "scripts/content/rules-wo2-weapons.mjs",
+    "families": 33,
+    "byStatus": {
+      "MATCH": 33
+    },
+    "moves": {
+      "MATCH": 86
+    },
+    "shieldMoves": [
+      [
+        "SHIELD_BASH",
+        "MATCH"
+      ],
+      [
+        "SHIELD_SLAM",
+        "NO_SHIPPED_MATCH"
+      ]
+    ],
+    "shippedWithoutPacketSection": 14
+  },
+  "families": [
+    {
+      "section": "s579",
+      "familyKey": "SHORT_BLADE",
+      "weapon": "weapon.short_blade",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "STAB",
+          "attack": "attack.short_blade.stab",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SLASH",
+          "attack": "attack.short_blade.slash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "THROW",
+          "attack": "attack.short_blade.throw",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s580",
+      "familyKey": "SHORT_SWORD",
+      "weapon": "weapon.short_sword",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SLASH",
+          "attack": "attack.short_sword.slash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "STAB",
+          "attack": "attack.short_sword.stab",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "GUARD_BASH",
+          "attack": "attack.short_sword.guard_bash",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s581",
+      "familyKey": "LIGHT_AXE",
+      "weapon": "weapon.light_axe",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "CHOP",
+          "attack": "attack.light_axe.chop",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "THROW",
+          "attack": "attack.light_axe.throw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HOOK",
+          "attack": "attack.light_axe.hook",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s582",
+      "familyKey": "LONG_BLADE",
+      "weapon": "weapon.long_blade",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SLASH",
+          "attack": "attack.long_blade.slash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "STAB",
+          "attack": "attack.long_blade.stab",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BASH",
+          "attack": "attack.long_blade.bash",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s583",
+      "familyKey": "BLUNT_WEAPON",
+      "weapon": "weapon.blunt_weapon",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "BASH",
+          "attack": "attack.blunt_weapon.bash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CRUSH",
+          "attack": "attack.blunt_weapon.crush",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "QUICK_STRIKE",
+          "attack": "attack.blunt_weapon.quick_strike",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s584",
+      "familyKey": "BATTLE_AXE",
+      "weapon": "weapon.battle_axe",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "CHOP",
+          "attack": "attack.battle_axe.chop",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CLEAVE",
+          "attack": "attack.battle_axe.cleave",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HOOK",
+          "attack": "attack.battle_axe.hook",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s585",
+      "familyKey": "SPEAR",
+      "weapon": "weapon.spear",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "THRUST",
+          "attack": "attack.spear.thrust",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SWEEP",
+          "attack": "attack.spear.sweep",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BUTT_STRIKE",
+          "attack": "attack.spear.butt_strike",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s586",
+      "familyKey": "POLEARM",
+      "weapon": "weapon.polearm",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SLASH",
+          "attack": "attack.polearm.slash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "THRUST",
+          "attack": "attack.polearm.thrust",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HOOK",
+          "attack": "attack.polearm.hook",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HAFT_BASH",
+          "attack": "attack.polearm.haft_bash",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s587",
+      "familyKey": "HEAVY_AXE",
+      "weapon": "weapon.heavy_axe",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "CHOP",
+          "attack": "attack.heavy_axe.chop",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CLEAVE",
+          "attack": "attack.heavy_axe.cleave",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BASH",
+          "attack": "attack.heavy_axe.bash",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s588",
+      "familyKey": "HEAVY_BLADE",
+      "weapon": "weapon.heavy_blade",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SLASH",
+          "attack": "attack.heavy_blade.slash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "STAB",
+          "attack": "attack.heavy_blade.stab",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BASH",
+          "attack": "attack.heavy_blade.bash",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s589",
+      "familyKey": "HEAVY_BLUNT_WEAPON",
+      "weapon": "weapon.heavy_blunt_weapon",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SMASH",
+          "attack": "attack.heavy_blunt_weapon.smash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CRUSH",
+          "attack": "attack.heavy_blunt_weapon.crush",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BASH",
+          "attack": "attack.heavy_blunt_weapon.bash",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SHOCKWAVE_SLAM",
+          "attack": "attack.heavy_blunt_weapon.shockwave_slam",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s594",
+      "familyKey": "THROWN_BLADE",
+      "weapon": "weapon.thrown_blade",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "THROW",
+          "attack": "attack.thrown_blade.throw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "TRICK_THROW",
+          "attack": "attack.thrown_blade.trick_throw",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s595",
+      "familyKey": "THROWN_AXE",
+      "weapon": "weapon.thrown_axe",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "THROW",
+          "attack": "attack.thrown_axe.throw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HOOK_THROW",
+          "attack": "attack.thrown_axe.hook_throw",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s596",
+      "familyKey": "JAVELIN",
+      "weapon": "weapon.javelin",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "THROW",
+          "attack": "attack.javelin.throw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "IMPALE",
+          "attack": "attack.javelin.impale",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s598",
+      "familyKey": "LIGHT_BOW",
+      "weapon": "weapon.light_bow",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "QUICK_SHOT",
+          "attack": "attack.light_bow.quick_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "DRAW_SHOT",
+          "attack": "attack.light_bow.draw_shot",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s599",
+      "familyKey": "BALANCED_BOW",
+      "weapon": "weapon.balanced_bow",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "QUICK_SHOT",
+          "attack": "attack.balanced_bow.quick_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "FULL_DRAW",
+          "attack": "attack.balanced_bow.full_draw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CHARGED_DRAW",
+          "attack": "attack.balanced_bow.charged_draw",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s600",
+      "familyKey": "HEAVY_BOW",
+      "weapon": "weapon.heavy_bow",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "HEAVY_SHOT",
+          "attack": "attack.heavy_bow.heavy_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "FULL_DRAW",
+          "attack": "attack.heavy_bow.full_draw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BRACED_SHOT",
+          "attack": "attack.heavy_bow.braced_shot",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s602",
+      "familyKey": "HANDGUN",
+      "weapon": "weapon.handgun",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SINGLE_SHOT",
+          "attack": "attack.handgun.single_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CLOSE_SHOT",
+          "attack": "attack.handgun.close_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BURST_FIRE",
+          "attack": "attack.handgun.burst_fire",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s603",
+      "familyKey": "SMG",
+      "weapon": "weapon.smg",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SINGLE_SHOT",
+          "attack": "attack.smg.single_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BURST",
+          "attack": "attack.smg.burst",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SUPPRESS",
+          "attack": "attack.smg.suppress",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s604",
+      "familyKey": "RIFLE",
+      "weapon": "weapon.rifle",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "SINGLE_SHOT",
+          "attack": "attack.rifle.single_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BURST",
+          "attack": "attack.rifle.burst",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "AUTO_FIRE",
+          "attack": "attack.rifle.auto_fire",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s605",
+      "familyKey": "SHOTGUN",
+      "weapon": "weapon.shotgun",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "BLAST_SHOT",
+          "attack": "attack.shotgun.blast_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BREACH_SHOT",
+          "attack": "attack.shotgun.breach_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SCATTER_CONE",
+          "attack": "attack.shotgun.scatter_cone",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s606",
+      "familyKey": "SNIPER_RIFLE",
+      "weapon": "weapon.sniper_rifle",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "BODY_SHOT",
+          "attack": "attack.sniper_rifle.body_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "AIMED_SHOT",
+          "attack": "attack.sniper_rifle.aimed_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BRACED_SHOT",
+          "attack": "attack.sniper_rifle.braced_shot",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s607",
+      "familyKey": "HEAVY_MACHINE_GUN",
+      "weapon": "weapon.heavy_machine_gun",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "HEAVY_BURST",
+          "attack": "attack.heavy_machine_gun.heavy_burst",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SUPPRESSIVE_FIRE",
+          "attack": "attack.heavy_machine_gun.suppressive_fire",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "BRACED_FIRE",
+          "attack": "attack.heavy_machine_gun.braced_fire",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s609",
+      "familyKey": "ARC_BOW",
+      "weapon": "weapon.arc_bow",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "MANA_ARROW",
+          "attack": "attack.arc_bow.mana_arrow",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "OVERDRAW",
+          "attack": "attack.arc_bow.overdraw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "ARC_SHOT",
+          "attack": "attack.arc_bow.arc_shot",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s610",
+      "familyKey": "MANA_CHAKRAM",
+      "weapon": "weapon.mana_chakram",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "THROW",
+          "attack": "attack.mana_chakram.throw",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "CURVING_CUT",
+          "attack": "attack.mana_chakram.curving_cut",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "INFUSED_THROW",
+          "attack": "attack.mana_chakram.infused_throw",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s611",
+      "familyKey": "PULSE_CANNON",
+      "weapon": "weapon.pulse_cannon",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "PULSE_SHOT",
+          "attack": "attack.pulse_cannon.pulse_shot",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "OVERCHARGE",
+          "attack": "attack.pulse_cannon.overcharge",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SHOCK_BURST",
+          "attack": "attack.pulse_cannon.shock_burst",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ],
+      "shippedOnlyMoves": []
+    },
+    {
+      "section": "s566",
+      "familyKey": "LIGHT_SHIELD",
+      "weapon": "weapon.light_shield",
+      "status": "MATCH",
+      "diffs": [],
+      "note": "Evasion is Dodge (M5-SC-005); the Heavy Shield's '-5 Move' (s571) is its MOVEMENT modifier",
+      "shippedModifiers": {
+        "ARMOR": 1,
+        "DODGE": 1
+      }
+    },
+    {
+      "section": "s566",
+      "familyKey": "BALANCED_SHIELD",
+      "weapon": "weapon.balanced_shield",
+      "status": "MATCH",
+      "diffs": [],
+      "note": "Evasion is Dodge (M5-SC-005); the Heavy Shield's '-5 Move' (s571) is its MOVEMENT modifier",
+      "shippedModifiers": {
+        "ARMOR": 2
+      }
+    },
+    {
+      "section": "s566",
+      "familyKey": "HEAVY_SHIELD",
+      "weapon": "weapon.heavy_shield",
+      "status": "MATCH",
+      "diffs": [],
+      "note": "Evasion is Dodge (M5-SC-005); the Heavy Shield's '-5 Move' (s571) is its MOVEMENT modifier",
+      "shippedModifiers": {
+        "ARMOR": 3,
+        "DODGE": -1,
+        "MOVEMENT": -5
+      }
+    },
+    {
+      "section": "s592",
+      "familyKey": "UNARMED_UNTRAINED",
+      "weapon": "weapon.unarmed_untrained",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "BASIC_STRIKE",
+          "attack": "attack.unarmed_untrained.basic_strike",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ]
+    },
+    {
+      "section": "s592",
+      "familyKey": "UNARMED_TRAINED",
+      "weapon": "weapon.unarmed_trained",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "LIGHT_STRIKE",
+          "attack": "attack.unarmed_trained.light_strike",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HEAVY_STRIKE",
+          "attack": "attack.unarmed_trained.heavy_strike",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SLAM",
+          "attack": "attack.unarmed_trained.slam",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ]
+    },
+    {
+      "section": "s592",
+      "familyKey": "UNARMED_EXPERT",
+      "weapon": "weapon.unarmed_expert",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "LIGHT_STRIKE",
+          "attack": "attack.unarmed_expert.light_strike",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HEAVY_STRIKE",
+          "attack": "attack.unarmed_expert.heavy_strike",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SLAM",
+          "attack": "attack.unarmed_expert.slam",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ]
+    },
+    {
+      "section": "s592",
+      "familyKey": "UNARMED_MASTER",
+      "weapon": "weapon.unarmed_master",
+      "status": "MATCH",
+      "diffs": [],
+      "moves": [
+        {
+          "move": "LIGHT_STRIKE",
+          "attack": "attack.unarmed_master.light_strike",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "HEAVY_STRIKE",
+          "attack": "attack.unarmed_master.heavy_strike",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "move": "SLAM",
+          "attack": "attack.unarmed_master.slam",
+          "status": "MATCH",
+          "diffs": []
+        }
+      ]
+    }
+  ],
+  "shieldMoves": [
+    {
+      "section": "s576",
+      "move": "SHIELD_BASH",
+      "matches": [
+        "weapon.light_shield"
+      ],
+      "status": "MATCH",
+      "shipped": [
+        {
+          "weapon": "weapon.light_shield",
+          "status": "MATCH",
+          "diffs": []
+        },
+        {
+          "weapon": "weapon.balanced_shield",
+          "status": "DIFFERS",
+          "diffs": [
+            {
+              "field": "apCost",
+              "source": 1,
+              "shipped": 2
+            },
+            {
+              "field": "damage",
+              "source": {
+                "count": 1,
+                "sides": 4,
+                "damageType": "BLUDGEONING"
+              },
+              "shipped": {
+                "count": 1,
+                "sides": 6,
+                "damageType": "BLUDGEONING"
+              }
+            }
+          ]
+        },
+        {
+          "weapon": "weapon.heavy_shield",
+          "status": "MISSING_IN_SHIPPED"
+        }
+      ]
+    },
+    {
+      "section": "s576",
+      "move": "SHIELD_SLAM",
+      "matches": [],
+      "status": "NO_SHIPPED_MATCH",
+      "shipped": [
+        {
+          "weapon": "weapon.light_shield",
+          "status": "MISSING_IN_SHIPPED"
+        },
+        {
+          "weapon": "weapon.balanced_shield",
+          "status": "DIFFERS",
+          "diffs": [
+            {
+              "field": "damage",
+              "source": {
+                "count": 1,
+                "sides": 6,
+                "damageType": "BLUDGEONING"
+              },
+              "shipped": {
+                "count": 1,
+                "sides": 8,
+                "damageType": "BLUDGEONING"
+              }
+            }
+          ]
+        },
+        {
+          "weapon": "weapon.heavy_shield",
+          "status": "MISSING_IN_SHIPPED"
+        }
+      ]
+    }
+  ],
+  "shippedWithoutPacketSection": [
+    {
+      "weapon": "weapon.staff",
+      "familyKey": "STAFF",
+      "authority": [
+        "M6-WO6 §106"
+      ]
+    },
+    {
+      "weapon": "weapon.flexible_weapon",
+      "familyKey": "FLEXIBLE_WEAPON",
+      "authority": [
+        "M6-WO6 §107"
+      ]
+    },
+    {
+      "weapon": "weapon.flail",
+      "familyKey": "FLAIL",
+      "authority": [
+        "M6-WO6 §108"
+      ]
+    },
+    {
+      "weapon": "weapon.thrown_disc",
+      "familyKey": "THROWN_DISC",
+      "authority": [
+        "M6-WO6 §117"
+      ]
+    },
+    {
+      "weapon": "weapon.sling",
+      "familyKey": "SLING",
+      "authority": [
+        "M6-WO6 §118"
+      ]
+    },
+    {
+      "weapon": "weapon.heavy_thrown_weapon",
+      "familyKey": "HEAVY_THROWN_WEAPON",
+      "authority": [
+        "M6-WO6 §119"
+      ]
+    },
+    {
+      "weapon": "weapon.light_crossbow",
+      "familyKey": "LIGHT_CROSSBOW",
+      "authority": [
+        "M6-WO6 §129"
+      ]
+    },
+    {
+      "weapon": "weapon.heavy_crossbow",
+      "familyKey": "HEAVY_CROSSBOW",
+      "authority": [
+        "M6-WO6 §130"
+      ]
+    },
+    {
+      "weapon": "weapon.launcher",
+      "familyKey": "LAUNCHER",
+      "authority": [
+        "M6-WO6 §131"
+      ]
+    },
+    {
+      "weapon": "weapon.heavy_explosive_weapon",
+      "familyKey": "HEAVY_EXPLOSIVE_WEAPON",
+      "authority": [
+        "M6-WO6 §132"
+      ]
+    },
+    {
+      "weapon": "weapon.energy_melee_weapon",
+      "familyKey": "ENERGY_MELEE_WEAPON",
+      "authority": [
+        "M6-WO6 §136"
+      ]
+    },
+    {
+      "weapon": "weapon.improvised_light",
+      "familyKey": "IMPROVISED_LIGHT",
+      "authority": [
+        "M6-WO6 §137"
+      ]
+    },
+    {
+      "weapon": "weapon.improvised_balanced",
+      "familyKey": "IMPROVISED_BALANCED",
+      "authority": [
+        "M6-WO6 §137"
+      ]
+    },
+    {
+      "weapon": "weapon.improvised_heavy",
+      "familyKey": "IMPROVISED_HEAVY",
+      "authority": [
+        "M6-WO6 §137"
+      ]
+    }
+  ]
+}

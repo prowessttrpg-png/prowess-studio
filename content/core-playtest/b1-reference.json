@@ -1,0 +1,35 @@
+{
+ "$comment": "RULES-WO2 B1 — written reference rules of the foundations chapter (REFERENCE_RULE: shown in the Compendium; the app never reads them).",
+ "definitions": [
+  {
+   "canonicalKey": "reference.difficulty_classes",
+   "definitionKind": "REFERENCE_RULE",
+   "schemaVersion": 1,
+   "displayName": "Difficulty Classes",
+   "shortDescription": "The DC a roll must meet or exceed; the GM sets it from these guidelines.",
+   "rulesText": "A Difficulty Class (DC) is the number a roll must meet or exceed to succeed. The GM sets the DC by how difficult the task is: Simple 3, Standard 6, Difficult 10, Severe 14, Extreme 18+. These are guidelines; the GM may adjust them for the situation.",
+   "payload": {
+    "ruleKey": "DIFFICULTY_CLASSES",
+    "shape": "POINTS",
+    "rollTable": null,
+    "clock": null,
+    "intel": null,
+    "points": [
+     "Simple — DC 3",
+     "Standard — DC 6",
+     "Difficult — DC 10",
+     "Severe — DC 14",
+     "Extreme — DC 18+",
+     "The GM sets the DC from these guidelines and may adjust it for the situation."
+    ],
+    "relatedRules": [],
+    "source": {
+     "locators": [
+      "s15"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

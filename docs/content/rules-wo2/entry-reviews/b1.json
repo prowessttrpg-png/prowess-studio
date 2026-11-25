@@ -49,8 +49,11 @@
       }
     },
     "s15": {
-      "status": "UNIMPLEMENTED",
-      "note": "DC guideline table (Simple 3 … Extreme 18+): no record yet; GM-set DCs are an input to every check, so this is a written reference, not an executable value"
+      "status": "TABLE_JUDGMENT",
+      "records": [
+        "reference.difficulty_classes"
+      ],
+      "note": "the GM sets the DC; the guideline table is a written reference rule (REFERENCE_RULE)"
     },
     "s16": {
       "status": "POPULATED",

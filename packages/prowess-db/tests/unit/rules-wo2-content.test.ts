@@ -239,6 +239,44 @@ describe("RULES-WO2 B2 — Survival (s406–s420): Trained, Expert and Master", 
   });
 });
 
+describe("RULES-WO2 B2 — weapons, shields and armor", () => {
+  const ARMOR = (read("content/core-playtest/b2-armor.json").definitions as Def[]);
+  const REFS = (read("content/core-playtest/b1-reference.json").definitions as Def[]);
+  const accept = (d: Def) => {
+    const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+    return validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: d.payload } } });
+  };
+  it("the nine packet armors (s545, s548, s552) with their category rules (s540): value, STR requirement, Dodge AGI cap, Movement penalty, Stealth", () => {
+    for (const d of [...ARMOR, ...REFS]) expect(accept(d).ok, d.canonicalKey).toBe(true);
+    const row = (k: string) => { const p = ARMOR.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>; return [p.category, p.armorValue, p.strengthRequirement, p.maxAgiForDodge, p.movementPenaltyFeet, p.stealth]; };
+    expect(row("armor.reinforced_coat")).toEqual(["LIGHT", 1, null, null, 0, "NORMAL"]);
+    expect(row("armor.tactical_mesh")).toEqual(["LIGHT", 2, null, null, 0, "NORMAL"]);
+    expect(row("armor.mana_weave_jacket")).toEqual(["LIGHT", 2, null, null, 0, "NORMAL"]);
+    expect(row("armor.tactical_plating")).toEqual(["MEDIUM", 3, 3, 7, 0, "NORMAL"]);
+    expect(row("armor.reinforced_breastplate")).toEqual(["MEDIUM", 4, 3, 7, 0, "NORMAL"]);
+    expect(row("armor.armored_pac_uniform")).toEqual(["MEDIUM", 4, 3, 7, 0, "NORMAL"]);
+    expect(row("armor.heavy_tactical_plate")).toEqual(["HEAVY", 5, 5, 5, 5, "DISADVANTAGE"]);
+    expect(row("armor.radiant_plate")).toEqual(["HEAVY", 6, 5, 5, 5, "DISADVANTAGE"]);
+    expect(row("armor.dwarven_stoneplate")).toEqual(["HEAVY", 6, 5, 5, 5, "DISADVANTAGE"]);
+    // Worn armor is not applied yet: each record says so (application gap W2-G10).
+    for (const d of ARMOR) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/W2-G10/);
+  });
+  it("the DC guideline table (s15) is a written reference rule: Simple 3, Standard 6, Difficult 10, Severe 14, Extreme 18+", () => {
+    expect((REFS[0]!.payload as { points: string[] }).points.slice(0, 5)).toEqual(["Simple — DC 3", "Standard — DC 6", "Difficult — DC 10", "Severe — DC 14", "Extreme — DC 18+"]);
+  });
+  it("the shipped weapons, shields and unarmed profiles reconcile with every packet family table; the generic Shield Slam is held (W2-C04)", () => {
+    const rec = read("docs/content/rules-wo2/b2-weapon-reconciliation.json") as { summary: { families: number; byStatus: Record<string, number>; moves: Record<string, number>; shieldMoves: string[][]; shippedWithoutPacketSection: number }; shippedWithoutPacketSection: Array<{ authority: string[] }> };
+    expect(rec.summary.families).toBe(33);
+    expect(rec.summary.byStatus).toEqual({ MATCH: 33 });
+    expect(rec.summary.moves).toEqual({ MATCH: 86 });
+    expect(rec.summary.shieldMoves).toEqual([["SHIELD_BASH", "MATCH"], ["SHIELD_SLAM", "NO_SHIPPED_MATCH"]]);
+    // The 14 families without a packet section are the owner's approved M6-WO6 catalog.
+    expect(rec.summary.shippedWithoutPacketSection).toBe(14);
+    for (const w of rec.shippedWithoutPacketSection) expect(w.authority.join(" ")).toMatch(/^M6-WO6 §\d+/);
+    expect(CANDIDATE.sources.map((s) => s.module ?? s.curated)).toEqual(expect.arrayContaining(["weapons.json", "ability-construction.json", "b2-armor.json", "b1-reference.json"]));
+  });
+});
+
 describe("RULES-WO2 entry ledger — section coverage is kept apart from individual-rule completion", () => {
   const DOCS = "docs/content/rules-wo2";
   /** RFC 4180 rows (the generated CSVs quote cells holding commas, quotes or newlines). */
@@ -293,7 +331,8 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
   it("B1 is not marked complete: deferred, held and pending entries are counted, never folded into a section's coverage", () => {
     const b1 = summary.byBatch.B1!.entryStatus;
     expect(b1.UNRESOLVED_CANON).toBeGreaterThan(0); // Orcani (W2-C01)
-    expect(b1.UNIMPLEMENTED).toBeGreaterThan(0);
+    expect(b1.UNIMPLEMENTED).toBe(0); // every B1 rule now has a record (the DC table is a written reference rule)
+    expect(b1.APPLICATION_GAP).toBeGreaterThan(0); // the once-per-Mission racial rerolls (W2-G07)
     expect(b1.UNIMPLEMENTED_LATER_BATCH).toBeGreaterThan(0);
     const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
     expect([status.s166, status.s167]).toEqual(["UNRESOLVED_CANON", "UNRESOLVED_CANON"]);

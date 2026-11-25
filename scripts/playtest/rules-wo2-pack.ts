@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
-  getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
+  getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
   saveCharacterCreation,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
@@ -157,6 +157,16 @@ async function receiver() {
   const dwarf = { ...(await coreCharacter(coreId, "ancestry.dwarf")), baseHp: 9 };
   assert.equal(human.armor, human.strengthArmor, "a Human's sheet Armor is Strength Armor");
   assert.equal(dwarf.armor, dwarf.strengthArmor + 2, "a Dwarf's sheet Armor is Strength Armor + 2 (Stone Build)");
+  // B2 weapons and shields: the Dwarf (Martial Trained) equips a Long Blade one-handed and a Light Shield (s566: +1 Armor,
+  // +1 Evasion = Dodge, Martial Trained); the sheet's Armor adds the shield to Strength Armor + Stone Build.
+  const weaponsView = await getCharacterWeapons(dwarf.id);
+  const pick = (key: string) => { const o = weaponsView.options.find((w) => w.weapon.canonicalKey === key); assert(o, `${key} is offered`); assert(o.equippable, `${key} is equippable: ${o.reasons.join("; ")}`); return { entityId: o.weapon.entityId, entityVersionId: o.weapon.entityVersionId }; };
+  const dodgeBefore = ((await getCharacterSheet(dwarf.id)).mechanics as unknown as { combat: { dodge: { value: number } } }).combat.dodge.value;
+  await updateCharacterWeaponLoadout(dwarf.id, { expectedVersion: weaponsView.loadout.version, mainHand: pick("weapon.long_blade"), mainHandGrip: "ONE_HANDED", offHand: pick("weapon.light_shield") });
+  const equipped = (await getCharacterSheet(dwarf.id)).mechanics as unknown as { combat: { armor: { value: number }; dodge: { value: number } } };
+  assert.deepEqual([equipped.combat.armor.value, equipped.combat.dodge.value], [dwarf.strengthArmor + 2 + 1, dodgeBefore + 1], "Light Shield: +1 Armor and +1 Dodge on top of Strength Armor and Stone Build");
+  const shielded = { armor: equipped.combat.armor.value, dodge: equipped.combat.dodge.value, dodgeBefore };
+
   // Both are Trained in Athletics: the Trained benefit is granted, the Expert benefit is not.
   for (const c of [human, dwarf]) {
     assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("ATHLETICS_")).sort(), [["ATHLETICS_EXPERT", "RANK_NOT_REACHED"], ["ATHLETICS_MASTER", "RANK_NOT_REACHED"], ["ATHLETICS_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
@@ -179,7 +189,7 @@ async function receiver() {
     snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded }, olderUnchanged: true }));
 }
 
 async function resume() {

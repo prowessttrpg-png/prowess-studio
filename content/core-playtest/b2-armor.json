@@ -1,0 +1,257 @@
+{
+ "$comment": "RULES-WO2 B2 — the packet's armors (s544–s552) with the category rules of s540 / s553–s556. ARMOR is a reference kind: the Compendium shows them, the Character sheet does not equip worn Armor yet (application gap W2-G10).",
+ "definitions": [
+  {
+   "canonicalKey": "armor.reinforced_coat",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Reinforced Coat",
+   "shortDescription": "Light Armor granting 1 Armor.",
+   "rulesText": "Reinforced Coat: 1 Armor. Light Armor: no Strength Requirement, no Dodge cap, no Movement penalty, normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "REINFORCED_COAT",
+    "category": "LIGHT",
+    "armorValue": 1,
+    "strengthRequirement": null,
+    "maxAgiForDodge": null,
+    "movementPenaltyFeet": 0,
+    "stealth": "NORMAL",
+    "notes": [
+     "Concealable, flexible."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s544",
+      "s545"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.tactical_mesh",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Tactical Mesh",
+   "shortDescription": "Light Armor granting 2 Armor.",
+   "rulesText": "Tactical Mesh: 2 Armor. Light Armor: no Strength Requirement, no Dodge cap, no Movement penalty, normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "TACTICAL_MESH",
+    "category": "LIGHT",
+    "armorValue": 2,
+    "strengthRequirement": null,
+    "maxAgiForDodge": null,
+    "movementPenaltyFeet": 0,
+    "stealth": "NORMAL",
+    "notes": [
+     "Light combat protection."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s544",
+      "s545"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.mana_weave_jacket",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Mana-Weave Jacket",
+   "shortDescription": "Light Armor granting 2 Armor.",
+   "rulesText": "Mana-Weave Jacket: 2 Armor. Light Armor: no Strength Requirement, no Dodge cap, no Movement penalty, normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "MANA_WEAVE_JACKET",
+    "category": "LIGHT",
+    "armorValue": 2,
+    "strengthRequirement": null,
+    "maxAgiForDodge": null,
+    "movementPenaltyFeet": 0,
+    "stealth": "NORMAL",
+    "notes": [
+     "May support magical upgrades."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s544",
+      "s545"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.tactical_plating",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Tactical Plating",
+   "shortDescription": "Medium Armor granting 3 Armor.",
+   "rulesText": "Tactical Plating: 3 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "TACTICAL_PLATING",
+    "category": "MEDIUM",
+    "armorValue": 3,
+    "strengthRequirement": 3,
+    "maxAgiForDodge": 7,
+    "movementPenaltyFeet": 0,
+    "stealth": "NORMAL",
+    "notes": [
+     "Common combat armor."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s546",
+      "s548"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.reinforced_breastplate",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Reinforced Breastplate",
+   "shortDescription": "Medium Armor granting 4 Armor.",
+   "rulesText": "Reinforced Breastplate: 4 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "REINFORCED_BREASTPLATE",
+    "category": "MEDIUM",
+    "armorValue": 4,
+    "strengthRequirement": 3,
+    "maxAgiForDodge": 7,
+    "movementPenaltyFeet": 0,
+    "stealth": "NORMAL",
+    "notes": [
+     "Stronger physical protection."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s546",
+      "s548"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.armored_pac_uniform",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Armored PAC Uniform",
+   "shortDescription": "Medium Armor granting 4 Armor.",
+   "rulesText": "Armored PAC Uniform: 4 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "ARMORED_PAC_UNIFORM",
+    "category": "MEDIUM",
+    "armorValue": 4,
+    "strengthRequirement": 3,
+    "maxAgiForDodge": 7,
+    "movementPenaltyFeet": 0,
+    "stealth": "NORMAL",
+    "notes": [
+     "Corporate-grade combat gear."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s546",
+      "s548"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.heavy_tactical_plate",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Heavy Tactical Plate",
+   "shortDescription": "Heavy Armor granting 5 Armor.",
+   "rulesText": "Heavy Tactical Plate: 5 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "HEAVY_TACTICAL_PLATE",
+    "category": "HEAVY",
+    "armorValue": 5,
+    "strengthRequirement": 5,
+    "maxAgiForDodge": 5,
+    "movementPenaltyFeet": 5,
+    "stealth": "DISADVANTAGE",
+    "notes": [
+     "Standard heavy protection."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s549",
+      "s552"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.radiant_plate",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Radiant Plate",
+   "shortDescription": "Heavy Armor granting 6 Armor.",
+   "rulesText": "Radiant Plate: 6 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "RADIANT_PLATE",
+    "category": "HEAVY",
+    "armorValue": 6,
+    "strengthRequirement": 5,
+    "maxAgiForDodge": 5,
+    "movementPenaltyFeet": 5,
+    "stealth": "DISADVANTAGE",
+    "notes": [
+     "Advanced magitech armor."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s549",
+      "s552"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "armor.dwarven_stoneplate",
+   "definitionKind": "ARMOR",
+   "schemaVersion": 1,
+   "displayName": "Dwarven Stoneplate",
+   "shortDescription": "Heavy Armor granting 6 Armor.",
+   "rulesText": "Dwarven Stoneplate: 6 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nNot yet applied: the Character sheet does not equip worn Armor (decision register W2-G10) — apply it at the table.",
+   "payload": {
+    "armorKey": "DWARVEN_STONEPLATE",
+    "category": "HEAVY",
+    "armorValue": 6,
+    "strengthRequirement": 5,
+    "maxAgiForDodge": 5,
+    "movementPenaltyFeet": 5,
+    "stealth": "DISADVANTAGE",
+    "notes": [
+     "Dense, durable, difficult to move in."
+    ],
+    "source": {
+     "locators": [
+      "s540",
+      "s549",
+      "s552"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}
