@@ -77,7 +77,8 @@ const controls = [
   // 22 · M6-I021: the Release may change after creation (database guard removed).
   ["Character Release changeable after creation", MIGRATION, replace("    RAISE EXCEPTION 'CHARACTER_RELEASE_IMMUTABLE: a Character''s Release cannot change after creation' USING ERRCODE = 'check_violation';", "    NULL;"), studio],
   // 23 · §84: an unsupported Ancestry schema version becomes readable.
-  ["unsupported Ancestry schema version accepted", FAMILIES, replace('  ANCESTRY: active("ANCESTRY"),', '  ANCESTRY: { ...active("ANCESTRY"), schemaVersions: [1, 2] },'), game],
+  // RULES-WO2 registers ANCESTRY version 2 (Armor grants); an unregistered version (3) must still be refused.
+  ["unsupported Ancestry schema version accepted", FAMILIES, replace('  ANCESTRY: { ...active("ANCESTRY"), schemaVersions: [1, 2] },', '  ANCESTRY: { ...active("ANCESTRY"), schemaVersions: [1, 2, 3] },'), game],
   // 24 · §84: another existing Definition kind changes while the registry is extended.
   ["another Definition kind changed with the activation", FAMILIES, replace('  RANK_LADDER: active("SKILL"),', '  RANK_LADDER: active("CHARACTER"),'), game],
   // 25 · Layering: the Character frontend imports the database package.
