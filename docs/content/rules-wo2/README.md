@@ -331,3 +331,7 @@ Athletics and Survival): Trained benefits GRANTED, Expert and Master RANK_NOT_RE
 STR 5, no base.
 
 **Gate.** RULES-WO2 now has 12 mutation controls (adds: an invented Throw Distance base; the application left at 0.1.3).
+
+**Verification.** Recorded per commit in `docs/reports/rules-wo2-checkpoint-3-verification.md`: the checkpoint-2 Studio
+rerun (3,987 passed on `2b92634`), every local suite on `fcf4877`, and the control fix `4628b34` with all 13 affected
+control scripts re-run. Hosted CI and the Windows jobs have not run.
