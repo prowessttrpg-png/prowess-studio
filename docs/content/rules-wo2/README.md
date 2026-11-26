@@ -414,3 +414,27 @@ rerolls (W2-G07) and the rules owned by later batches.
 of the ten remaining Skills). Proofs: unchanged replay, independent install with an older Release,
 restart and backup restore; the released 0.1.3 refuses the pack and writes nothing; after the upgrade the candidate
 installs it and every earlier Release, Character, play state and encounter is unchanged.
+
+## 12. Checkpoint 8 — B3 begins: Spell and Maneuver Targeting, construction policies
+
+B2 stays **not complete** (`b2-capability-gaps.md`); its in-scope items are listed there and are not moved to RULES-WO3.
+
+- **Targeting in the candidate.** The shipped M5-WO6 Targeting catalog (10 Spell, 9 Maneuver Targeting Types) enters the
+  candidate with the two M5-WO7 current-canon amendments as governed revisions (`b3-targeting-amendments.json`):
+  Projectile Base MP 3 (M5-SC-039) and Line 10 ft × PRO by 5 ft × ceil(PRO / 2) (M5-SC-040). The WO6 module stays the
+  immutable historical fixture. Display names are in `presentation.json`.
+- **W2-G19 — construction policies.** The candidate's Ability Construction Rule was the M5-WO5 version, without the
+  Condition (WO9), Maneuver cost (WO11) and Effect Chain (WO12) policies, so Durations, Conditions, Maneuver costs and
+  chains would fail closed. `b3-construction-revision.json` adds exactly those shipped policies; every WO5 field is
+  unchanged. **Not added:** the WO13 active-magic policy (its Concentration capacity and Sustained upkeep are replaced
+  by OV-01–OV-03, which it cannot express — B4) and the M6-WO8-A extension (W2-C15). Partly applied: it closes when a
+  built Spell and Maneuver finalize from the installed candidate, which needs the Effect and Duration records.
+- **Entry review** (`entry-reviews/b3.json`): s628–s632 and s750–s778 (Spell Targeting), s2001–s2004 and s2006 (Maneuver
+  Targeting geometry). New: W2-G20 (targeting adjudication in play: area reach, Line of Sight / Effect, cover, willing
+  targets, Zone triggers, Aura movement — RULES-WO3, touching M7-WO2), W2-C14 (Trigger / Glyph add-on cost and contract),
+  W2-C15 (the M6-WO8-A extension without a Performance Skill).
+- **Pack.** 444 Definitions (19 Targeting records; the construction rule and the two amendments are revisions).
+
+**Next in B3:** the Spell Effect library (s734–s749, s832–s1145) from the packet, with Durations (s656–s662), Casting
+Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then the Maneuver Effects and Conditions
+(s1978–s2119). The shipped representative Effects (`effects.ts`) are not packet content and are not copied.

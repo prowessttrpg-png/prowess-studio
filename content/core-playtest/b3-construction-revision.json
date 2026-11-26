@@ -1,0 +1,306 @@
+{
+ "$comment": "RULES-WO2 B3 (W2-G19) — governed revision of the shipped M5-WO5 ABILITY_CONSTRUCTION_RULE (ability-construction.json, the immutable historical module). It adds exactly the later M5 policies the Spell and Maneuver builders and play require, copied from the shipped modules: conditionPolicy (M5-WO9, duration-conditions.ts), maneuverCostPolicy (M5-WO11, maneuver-cost.ts; M5-SC-025) and effectExecutionPolicy (M5-WO12, effect-execution.ts; M5-SC-014). Every WO5 field is unchanged. NOT added: activeMagicPolicy (M5-WO13) — its Concentration capacity and Sustained upkeep are replaced by the owner's Concentration override (OV-01–OV-03), which this policy cannot yet express (B4, Q-01–Q-04); and the M6-WO8 Amendment A extension, which needs an approved Performance Skill the packet does not define.",
+ "definitions": [
+  {
+   "canonicalKey": "construction.ability_rules",
+   "definitionKind": "ABILITY_CONSTRUCTION_RULE",
+   "displayName": "Ability Construction Rules",
+   "rulesText": "Spell and Maneuver construction: rank ladder, capacities and Signature rules (M5-WO5), plus Casting / Maneuver Condition limits (M5-WO9), the Maneuver cost rule (M5-WO11) and Effect Chain routing (M5-WO12). Active-magic lifecycle waits on the Concentration override (B4).",
+   "payload": {
+    "rankLadder": "SKILL",
+    "formulas": {
+     "remainingEffects": {
+      "expression": "base_effects - trades * effect_slots_per_exchange",
+      "rounding": "NONE",
+      "variables": [
+       "base_effects",
+       "trades",
+       "effect_slots_per_exchange"
+      ]
+     },
+     "effectiveTraits": {
+      "expression": "base_traits + trades * trait_slots_per_exchange",
+      "rounding": "NONE",
+      "variables": [
+       "base_traits",
+       "trades",
+       "trait_slots_per_exchange"
+      ]
+     },
+     "maximumTrades": {
+      "expression": "floor((base_effects - minimum_effects_remaining) / effect_slots_per_exchange)",
+      "rounding": "NONE",
+      "minimum": 0,
+      "variables": [
+       "base_effects",
+       "minimum_effects_remaining",
+       "effect_slots_per_exchange"
+      ]
+     },
+     "signatureProjected": {
+      "expression": "used_slots + candidate_slots",
+      "rounding": "NONE",
+      "variables": [
+       "used_slots",
+       "candidate_slots"
+      ]
+     },
+     "signatureAvailable": {
+      "expression": "capacity - projected",
+      "rounding": "NONE",
+      "variables": [
+       "capacity",
+       "projected"
+      ]
+     }
+    },
+    "spell": {
+     "arcaneAuthority": {
+      "skillKey": "skill.arcana",
+      "minimumRank": "TRAINED",
+      "ranks": [
+       {
+        "rankKey": "UNTRAINED",
+        "effectCapacity": 0,
+        "traitCapacity": 0
+       },
+       {
+        "rankKey": "TRAINED",
+        "effectCapacity": 1,
+        "traitCapacity": 1
+       },
+       {
+        "rankKey": "EXPERT",
+        "effectCapacity": 2,
+        "traitCapacity": 2
+       },
+       {
+        "rankKey": "MASTER",
+        "effectCapacity": 3,
+        "traitCapacity": 3
+       }
+      ]
+     },
+     "affinityAuthority": {
+      "capacitySource": "AFFINITY_RANK_RULE"
+     },
+     "castingConditions": {
+      "capacitySource": "ARCANE_RANK",
+      "ranks": [
+       {
+        "rankKey": "UNTRAINED",
+        "capacity": 0
+       },
+       {
+        "rankKey": "TRAINED",
+        "capacity": 1
+       },
+       {
+        "rankKey": "EXPERT",
+        "capacity": 2
+       },
+       {
+        "rankKey": "MASTER",
+        "capacity": 3
+       }
+      ]
+     },
+     "minimumEffects": 1,
+     "traitExchange": {
+      "effectSlotsPerExchange": 1,
+      "traitSlotsPerExchange": 1,
+      "minimumEffectsRemaining": 1
+     }
+    },
+    "maneuver": {
+     "martial": {
+      "skillKey": "skill.martial",
+      "minimumRank": "TRAINED",
+      "ranks": [
+       {
+        "rankKey": "UNTRAINED",
+        "martialRankValue": 0,
+        "effectCapacity": 0,
+        "traitCapacity": 0,
+        "conditionCapacity": 0
+       },
+       {
+        "rankKey": "TRAINED",
+        "martialRankValue": 1,
+        "effectCapacity": 1,
+        "traitCapacity": 1,
+        "conditionCapacity": 1
+       },
+       {
+        "rankKey": "EXPERT",
+        "martialRankValue": 2,
+        "effectCapacity": 2,
+        "traitCapacity": 2,
+        "conditionCapacity": 2
+       },
+       {
+        "rankKey": "MASTER",
+        "martialRankValue": 3,
+        "effectCapacity": 3,
+        "traitCapacity": 3,
+        "conditionCapacity": 3
+       }
+      ]
+     },
+     "minimumEffects": 1,
+     "foundationRequired": true,
+     "traitExchange": null
+    },
+    "signature": {
+     "capacityStatistic": "SIGNATURE_ABILITY_SLOTS",
+     "defaultSlotCost": 1,
+     "exemptSlotCost": 0,
+     "exemptions": []
+    },
+    "source": {
+     "locators": [
+      "s121",
+      "s122",
+      "s123",
+      "s185",
+      "s190",
+      "s198",
+      "s624",
+      "s626",
+      "s627",
+      "s669",
+      "s676",
+      "s680",
+      "s681",
+      "s682",
+      "s683",
+      "s1980",
+      "s1982",
+      "s1983",
+      "s2018",
+      "s2020"
+     ],
+     "conflicts": [
+      "M5-SC-011",
+      "M5-SC-015",
+      "M5-SC-017",
+      "M5-SC-021",
+      "M5-SC-022",
+      "M5-SC-025"
+     ]
+    },
+    "conditionPolicy": {
+     "spellMpPercentMaximum": 30,
+     "maneuverApMaximum": 3,
+     "formulas": {
+      "scale": {
+       "expression": "units * rate",
+       "variables": [
+        "units",
+        "rate"
+       ]
+      },
+      "sum": {
+       "expression": "left + right",
+       "variables": [
+        "left",
+        "right"
+       ]
+      },
+      "cap": {
+       "expression": "min(listed, maximum)",
+       "variables": [
+        "listed",
+        "maximum"
+       ]
+      },
+      "excess": {
+       "expression": "listed - effective",
+       "variables": [
+        "listed",
+        "effective"
+       ]
+      },
+      "increment": {
+       "expression": "value - minimum - floor((value - minimum) / increment) * increment",
+       "variables": [
+        "value",
+        "minimum",
+        "increment"
+       ]
+      }
+     }
+    },
+    "maneuverCostPolicy": {
+     "signatureApReduction": 1,
+     "minimumAp": 1,
+     "minimumMp": 0,
+     "unresolvedComponentCosts": [
+      {
+       "canonicalKey": "maneuver.effect.elemental_damage_conversion",
+       "conflictKey": "M5-SC-048"
+      }
+     ],
+     "inherentRestrictionKeys": [
+      "WEAPON_LOCK"
+     ],
+     "formulas": {
+      "contribution": {
+       "expression": "max(0, units - included) * rate",
+       "variables": [
+        "units",
+        "included",
+        "rate"
+       ]
+      },
+      "affinityAdjusted": {
+       "expression": "max(minimum, amount - reduction)",
+       "variables": [
+        "minimum",
+        "amount",
+        "reduction"
+       ]
+      },
+      "conditionReduced": {
+       "expression": "base - reduction",
+       "variables": [
+        "base",
+        "reduction"
+       ]
+      },
+      "attackFloor": {
+       "expression": "max(minimum, attacks)",
+       "variables": [
+        "minimum",
+        "attacks"
+       ]
+      }
+     },
+     "authority": [
+      "M5-SC-025",
+      "s2020",
+      "s2094",
+      "s21729",
+      "s22270"
+     ]
+    },
+    "effectExecutionPolicy": {
+     "defaultChainBehavior": "SUCCESS_ONLY",
+     "martialSkillKey": "skill.martial",
+     "martialSaveControl": {
+      "TRAINED": "DEFENDER_CHOOSES",
+      "EXPERT": "ATTACKER_REMOVES_ONE",
+      "MASTER": "ATTACKER_CHOOSES"
+     },
+     "authority": [
+      "M5-SC-014",
+      "s639",
+      "s640",
+      "s642",
+      "Maneuvers §5 Save Restriction by Martial Rank"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -69,6 +69,25 @@
   "resource.movement_allowance": "Movement Allowance",
   "resource.mp": "Mana Points (MP)",
   "terrain.difficult": "Difficult Terrain",
-  "terrain.normal": "Normal Terrain"
+  "terrain.normal": "Normal Terrain",
+  "spell.targeting.self": "Self (Spell)",
+  "spell.targeting.touch": "Touch (Spell)",
+  "spell.targeting.single_target": "Single Target (Spell)",
+  "spell.targeting.multi_target": "Multi-Target (Spell)",
+  "spell.targeting.projectile": "Projectile (Spell)",
+  "spell.targeting.line": "Line (Spell)",
+  "spell.targeting.cone": "Cone (Spell)",
+  "spell.targeting.radius": "Radius (Spell)",
+  "spell.targeting.zone": "Zone (Spell)",
+  "spell.targeting.aura": "Aura (Spell)",
+  "maneuver.targeting.self": "Self (Maneuver)",
+  "maneuver.targeting.touch": "Touch (Maneuver)",
+  "maneuver.targeting.single_target": "Single Target (Maneuver)",
+  "maneuver.targeting.multi_target": "Multi-Target (Maneuver)",
+  "maneuver.targeting.line": "Line (Maneuver)",
+  "maneuver.targeting.cone": "Cone (Maneuver)",
+  "maneuver.targeting.radius": "Radius (Maneuver)",
+  "maneuver.targeting.chain": "Chain (Maneuver)",
+  "maneuver.targeting.zone": "Zone (Maneuver)"
  }
 }

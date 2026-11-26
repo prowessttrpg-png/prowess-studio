@@ -208,7 +208,7 @@ describe("RULES-WO2 W2-G04 — the stated HP, Movement and Initiative bonuses ar
     expect([shipped.formula.expression, revised.formula.expression]).toEqual(["base_hp + con", "base_hp + con + bonuses"]);
     expect(revised.formula.variables).toEqual([...shipped.formula.variables, { variable: "bonuses", source: { kind: "EXPLICIT_BONUSES" } }]);
     expect([revised.statistic, revised.bonusTarget]).toEqual(["MAXIMUM_HP", "MAXIMUM_HP"]);
-    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/), "core.derived.maximum_mp": expect.stringMatching(/W2-G15/), "core.derived.base_mana_efficiency": expect.stringMatching(/W2-G15/) });
+    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/), "core.derived.maximum_mp": expect.stringMatching(/W2-G15/), "core.derived.base_mana_efficiency": expect.stringMatching(/W2-G15/), "spell.targeting.projectile": expect.stringMatching(/M5-SC-039/), "spell.targeting.line": expect.stringMatching(/M5-SC-040/), "construction.ability_rules": expect.stringMatching(/W2-G19/) });
     // W2-G15: Maximum MP and Base Mana Efficiency gain only a bonuses term (Base MP + RES and PRO unchanged).
     const revisions = read("content/core-playtest/b2-core-revisions.json").definitions as Array<{ canonicalKey: string; payload: { statistic: string; bonusTarget: string; formula: { expression: string } } }>;
     expect(revisions.filter((d) => d.canonicalKey !== "core.derived.maximum_hp").map((d) => [d.payload.statistic, d.payload.formula.expression, d.payload.bonusTarget])).toEqual([["MAXIMUM_MP", "base_mp + res + bonuses", "MAXIMUM_MP"], ["BASE_MANA_EFFICIENCY", "pro + bonuses", "MANA_EFFICIENCY"]]);
@@ -355,6 +355,61 @@ describe("RULES-WO2 B2 — weapons, shields and armor", () => {
     expect(rec.summary.shippedWithoutPacketSection).toBe(14);
     for (const w of rec.shippedWithoutPacketSection) expect(w.authority.join(" ")).toMatch(/^M6-WO6 §\d+/);
     expect(CANDIDATE.sources.map((s) => s.module ?? s.curated)).toEqual(expect.arrayContaining(["weapons.json", "ability-construction.json", "b2-armor.json", "b1-reference.json"]));
+  });
+});
+
+describe("RULES-WO2 B3 — Spell and Maneuver Targeting (s628–s632, s750–s778) and the construction policies (W2-G19)", () => {
+  const MODULE = "packages/prowess-game/src/content/core-playtest-v0.1";
+  const TARGETING = read(`${MODULE}/targeting.json`).definitions as Def[];
+  const AMENDED = read("content/core-playtest/b3-targeting-amendments.json").definitions as Def[];
+  const WO5 = (read(`${MODULE}/ability-construction.json`).definitions as Def[])[0]!;
+  const REVISED = (read("content/core-playtest/b3-construction-revision.json").definitions as Def[])[0]!;
+  const current = (k: string) => AMENDED.find((d) => d.canonicalKey === k) ?? TARGETING.find((d) => d.canonicalKey === k)!;
+  const valid = (d: Def) => {
+    const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+    return validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion ?? 1, systemFamily: kind.family, definitionKind: d.definitionKind, payload: d.payload } } });
+  };
+  type Cost = { contributionKey: string; data: { kind: string; amount?: number; parameter?: string; step?: { size: number } } };
+  const costs = (k: string) => (current(k).payload.costContributions as Cost[]);
+  const base = (k: string) => costs(k).find((c) => c.contributionKey === "targeting.base")!.data.amount;
+
+  it("the candidate includes the shipped Targeting catalog and the two current-canon amendments; every record passes the real M5 reader", () => {
+    expect(CANDIDATE.sources).toEqual(expect.arrayContaining([{ module: "targeting.json" }, { curated: "b3-targeting-amendments.json" }, { curated: "b3-construction-revision.json" }]));
+    expect(TARGETING.filter((d) => d.definitionKind === "SPELL_TARGETING")).toHaveLength(10);
+    expect(TARGETING.filter((d) => d.definitionKind === "MANEUVER_TARGETING")).toHaveLength(9);
+    for (const d of [...TARGETING, ...AMENDED, REVISED]) { const o = valid(d); expect(o.ok, `${d.canonicalKey}: ${JSON.stringify(o.ok ? null : o.problems)}`).toBe(true); }
+    expect(AMENDED.map((d) => d.canonicalKey)).toEqual(["spell.targeting.projectile", "spell.targeting.line"]);
+  });
+  it("Base MP per Targeting Type (s628): Self 0, Touch 1, Single 3, Multi 5, Line 5, Cone 5, Radius 6, Zone 8, Aura 6; Projectile 3 by ruling M5-SC-039", () => {
+    const keys = ["self", "touch", "single_target", "multi_target", "line", "cone", "radius", "zone", "aura", "projectile"];
+    expect(keys.map((k) => base(`spell.targeting.${k}`))).toEqual([0, 1, 3, 5, 5, 5, 6, 8, 6, 3]);
+    expect(TARGETING.find((d) => d.canonicalKey === "spell.targeting.projectile")!.payload.costContributions).toEqual(expect.arrayContaining([expect.objectContaining({ data: { kind: "BASE_DEFERRED", conflictKey: "M5-SC-039" } })])); // the WO6 module is unchanged
+  });
+  it("scaling (s631): +2 MP per 15 ft range; Line +3 / 10 ft length and +4 / 5 ft width; Cone +3 / 10 ft; +3 MP per extra target; Mobile Zone +5; Aura from a summon, object or anchor +4; no Trigger / Glyph cost (W2-C14) and no radius expansion (M5-SC-024)", () => {
+    const step = (k: string, c: string) => { const x = costs(k).find((y) => y.contributionKey === c)!.data; return [x.amount, x.step?.size ?? null]; };
+    for (const k of ["single_target", "multi_target", "projectile", "radius", "zone"]) expect(step(`spell.targeting.${k}`, "targeting.range_extension"), k).toEqual([2, 15]);
+    expect([step("spell.targeting.line", "targeting.line_length_extension"), step("spell.targeting.line", "targeting.line_width_extension"), step("spell.targeting.cone", "targeting.cone_length_extension")]).toEqual([[3, 10], [4, 5], [3, 10]]);
+    expect([step("spell.targeting.multi_target", "targeting.additional_target")[0], step("spell.targeting.zone", "targeting.mobile_zone")[0], step("spell.targeting.aura", "targeting.aura_source")[0]]).toEqual([3, 5, 4]);
+    const all = [...TARGETING, ...AMENDED].flatMap((d) => (d.payload.costContributions as Cost[]).map((c) => c.contributionKey));
+    expect(all.filter((c) => /trigger|glyph|anchor_placement|radius_extension|zone_extension|aura_extension/.test(c))).toEqual([]);
+  });
+  it("areas (s630) and range (s629, s772): Spell Range 15 ft x PER plus steps; Cone 10 ft x PRO; Radius, Zone and Aura 5 ft x PRO; Line 10 ft x PRO long and 5 ft x ceil(PRO / 2) wide (M5-SC-040)", () => {
+    type T = { range: { formula?: { expression: string } }; measures: Array<{ measure: string; formula?: { expression: string } }> };
+    const t = (k: string) => (current(k).payload.rules as { targeting: T }).targeting;
+    expect(t("spell.targeting.single_target").range.formula!.expression).toBe("base_range + range_extension * 15");
+    const m = (k: string) => t(k).measures.map((x) => [x.measure, x.formula?.expression ?? null]);
+    expect(m("spell.targeting.cone")).toEqual([["LENGTH", "10 * pro + length_extension * 10"]]);
+    for (const k of ["radius", "zone", "aura"]) expect(m(`spell.targeting.${k}`), k).toEqual([["RADIUS", "5 * pro"]]);
+    expect(m("spell.targeting.line")).toEqual([["LENGTH", "10 * pro + length_extension * 10"], ["WIDTH", "5 * ceil(pro / 2) + width_extension * 5"]]);
+  });
+  it("W2-G19: the construction rule revision adds the shipped M5-WO9 / WO11 / WO12 policies and changes no WO5 field; no active-magic policy (OV-01–OV-03) and no M6-WO8-A extension", () => {
+    const p = REVISED.payload as Record<string, unknown>;
+    expect([REVISED.canonicalKey, REVISED.definitionKind]).toEqual([WO5.canonicalKey, WO5.definitionKind]);
+    for (const [k, v] of Object.entries(WO5.payload)) expect(p[k], k).toEqual(v);
+    expect(Object.keys(p).filter((k) => !(k in WO5.payload)).sort()).toEqual(["conditionPolicy", "effectExecutionPolicy", "maneuverCostPolicy"]);
+    expect(p.activeMagicPolicy).toBeUndefined();
+    expect((p.maneuverCostPolicy as { extension?: unknown }).extension).toBeUndefined();
+    expect((p.effectExecutionPolicy as { defaultChainBehavior: string }).defaultChainBehavior).toBe("SUCCESS_ONLY"); // M5-SC-014
   });
 });
 

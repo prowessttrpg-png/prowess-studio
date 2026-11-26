@@ -1,0 +1,616 @@
+{
+  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) and the Maneuver Targeting geometry (s2001–s2004, s2006); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "batch": "B3",
+  "sections": {
+    "s628": {
+      "status": "POPULATED",
+      "records": [
+        "spell.targeting.self",
+        "spell.targeting.touch",
+        "spell.targeting.single_target",
+        "spell.targeting.multi_target",
+        "spell.targeting.line",
+        "spell.targeting.cone",
+        "spell.targeting.radius",
+        "spell.targeting.zone",
+        "spell.targeting.aura"
+      ],
+      "note": "Base MP per Targeting Type (each record's targeting.base)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r10-t1r11": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C14",
+          "note": "add-ons by M5-SC-029; +4 / +5 MP superseded, no exact cost"
+        }
+      }
+    },
+    "s629": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.base_range",
+        "spell.targeting.single_target",
+        "spell.targeting.multi_target",
+        "spell.targeting.projectile",
+        "spell.targeting.radius",
+        "spell.targeting.zone"
+      ],
+      "note": "Spell Range = BASE_RANGE (15 x PER) plus range steps; areas read PRO",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.line",
+            "spell.targeting.cone",
+            "spell.targeting.radius",
+            "spell.targeting.zone",
+            "spell.targeting.aura"
+          ]
+        }
+      }
+    },
+    "s630": {
+      "status": "POPULATED",
+      "records": [
+        "spell.targeting.cone",
+        "spell.targeting.radius",
+        "spell.targeting.zone",
+        "spell.targeting.aura"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1-t1r2": {
+          "status": "RULED",
+          "ruling": "M5-SC-040",
+          "records": [
+            "spell.targeting.line"
+          ],
+          "note": "current canon: 10 ft x PRO long, 5 ft x ceil(PRO / 2) wide (M5-WO7 amendment)"
+        },
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.single_target",
+            "spell.targeting.multi_target",
+            "spell.targeting.projectile",
+            "spell.targeting.radius",
+            "spell.targeting.zone",
+            "spell.targeting.line",
+            "spell.targeting.cone"
+          ]
+        }
+      }
+    },
+    "s631": {
+      "status": "POPULATED",
+      "records": [
+        "spell.targeting.single_target",
+        "spell.targeting.multi_target",
+        "spell.targeting.projectile",
+        "spell.targeting.radius",
+        "spell.targeting.zone"
+      ],
+      "note": "scaling steps are each record's PER_STEP / PER_SELECTION contributions",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r2-t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.line"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.cone"
+          ]
+        },
+        "t1r5": {
+          "status": "RULED",
+          "ruling": "M5-SC-024",
+          "note": "superseded; replaced by the Widen Area Spell Trait (s825), which arrives with the B3 Trait records"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.multi_target"
+          ]
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.zone"
+          ]
+        },
+        "t1r8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.aura"
+          ]
+        },
+        "t1r9-t1r10": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C14",
+          "note": "add-on costs superseded by M5-SC-029 without an exact value"
+        }
+      }
+    },
+    "s632": {
+      "status": "RULED",
+      "ruling": "M5-SC-016",
+      "records": [
+        "spell.targeting.self",
+        "spell.targeting.touch",
+        "spell.targeting.single_target",
+        "spell.targeting.multi_target",
+        "spell.targeting.projectile",
+        "spell.targeting.line",
+        "spell.targeting.cone",
+        "spell.targeting.radius",
+        "spell.targeting.zone",
+        "spell.targeting.aura"
+      ],
+      "note": "Targeting carries no Save; the Effect owns resolution",
+      "entries": {
+        "b3-b9": {
+          "status": "REFERENCE_ONLY",
+          "note": "examples of Effect-chosen Saves"
+        }
+      }
+    },
+    "s750": {
+      "status": "REFERENCE_ONLY",
+      "note": "chapter introduction",
+      "entries": {
+        "b2": {
+          "status": "UNIMPLEMENTED",
+          "note": "each Effect's Targeting compatibility: no Spell Effect record in the candidate yet (B3)"
+        },
+        "b4": {
+          "status": "RULED",
+          "ruling": "M5-SC-022",
+          "records": [
+            "construction.ability_rules"
+          ],
+          "note": "one Targeting Type, chosen when the Spell is built"
+        }
+      }
+    },
+    "s751": {
+      "status": "POPULATED",
+      "records": [
+        "spell.targeting.self",
+        "spell.targeting.touch",
+        "spell.targeting.single_target",
+        "spell.targeting.multi_target",
+        "spell.targeting.line",
+        "spell.targeting.cone",
+        "spell.targeting.radius",
+        "spell.targeting.zone",
+        "spell.targeting.aura"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r10-t1r11": {
+          "status": "RULED",
+          "ruling": "M5-SC-029",
+          "note": "add-ons, not Targeting Types; their cost and contract are W2-C14"
+        }
+      }
+    },
+    "s752": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.self"
+          ]
+        },
+        "b10": {
+          "status": "UNIMPLEMENTED",
+          "note": "no roll for a Self Spell: the Effect owns resolution (M5-SC-016); checked when Spell Effects are populated (B3)"
+        }
+      }
+    },
+    "s753": {
+      "status": "REFERENCE_ONLY",
+      "note": "example; Touch heading and uses",
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.touch"
+          ]
+        },
+        "b12": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "note": "willing / unwilling Touch targets"
+        }
+      }
+    },
+    "s754": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s755": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.single_target"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "note": "Line of Sight / Line of Effect recorded (REQUIRED), not checked"
+        }
+      }
+    },
+    "s756": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s757": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.multi_target"
+          ]
+        },
+        "b8-b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.multi_target",
+            "construction.ability_rules"
+          ],
+          "note": "play resolves each declared target separately, the Effect Chain per target (M5-WO12 policy)"
+        }
+      }
+    },
+    "s758": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s759": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.line"
+          ]
+        },
+        "b9": {
+          "status": "RULED",
+          "ruling": "M5-SC-040",
+          "records": [
+            "spell.targeting.line"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "note": "blocking by cover, terrain or creatures"
+        }
+      }
+    },
+    "s760": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s761": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.cone"
+          ]
+        },
+        "b9-b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.cone"
+          ],
+          "note": "length 10 ft x PRO plus steps; origin the caster or a chosen point"
+        }
+      }
+    },
+    "s762": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s763": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.radius"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.radius"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "note": "an area reaching around cover; Full Cover blocking Line of Effect"
+        }
+      }
+    },
+    "s764": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s765": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.zone"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.zone"
+          ]
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.zone"
+          ]
+        },
+        "t1r2": {
+          "status": "UNIMPLEMENTED",
+          "note": "the Spell Duration records (s656–s662) are not in the candidate yet (B3)"
+        },
+        "t1r3-t1r4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "note": "Zone entry and start / end-of-turn effects"
+        },
+        "t1r5": {
+          "status": "UNIMPLEMENTED",
+          "note": "Sustain / Mana Lock: Duration records (B3) and the active-magic lifecycle under OV-01–OV-03 (B4)"
+        }
+      }
+    },
+    "s766": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s767": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.aura"
+          ],
+          "note": "sources: caster, summon, object, anchor (+4 MP)"
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "note": "the Aura moving with its source"
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.targeting.aura"
+          ],
+          "note": "radius 5 ft x PRO; duration through the Spell's Duration (B3)"
+        }
+      }
+    },
+    "s768": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s769": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "RULED",
+          "ruling": "M5-SC-029",
+          "note": "an add-on to a Targeting Type"
+        },
+        "b9": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C14"
+        }
+      }
+    },
+    "s770": {
+      "status": "REFERENCE_ONLY",
+      "note": "example",
+      "entries": {
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C14"
+        }
+      }
+    },
+    "s771": {
+      "status": "REFERENCE_ONLY",
+      "note": "common uses",
+      "entries": {
+        "b1": {
+          "status": "RULED",
+          "ruling": "M5-SC-029",
+          "note": "an add-on to a Targeting Type"
+        },
+        "b9": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C14"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1-t1r5": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C14"
+        }
+      }
+    },
+    "s772": {
+      "status": "POPULATED",
+      "records": [
+        "core.derived.base_range",
+        "spell.targeting.single_target",
+        "spell.targeting.multi_target",
+        "spell.targeting.projectile",
+        "spell.targeting.radius",
+        "spell.targeting.zone"
+      ],
+      "entries": {
+        "b3-b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY",
+          "note": "other range models are named by individual Spells; Self and Touch are their own records"
+        },
+        "b7-b9": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s773": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s774": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G20",
+      "note": "Line of Sight / Line of Effect: written on each Targeting record, not checked in play"
+    },
+    "s775": {
+      "status": "DUPLICATE",
+      "of": "s454",
+      "note": "cover is the combat rule (B5, s454–s457)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "UNIMPLEMENTED",
+          "note": "cover-ignoring Traits: Spell Trait records (B3) not in the candidate yet"
+        }
+      }
+    },
+    "s776": {
+      "status": "DUPLICATE",
+      "of": "s639",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "Effect Chain routing (M5-WO12 policy, M5-SC-014)"
+    },
+    "s777": {
+      "status": "REFERENCE_ONLY",
+      "note": "card format",
+      "entries": {
+        "b5": {
+          "status": "UNIMPLEMENTED",
+          "note": "each Effect's success and failure outcomes: no Spell Effect record yet (B3)"
+        }
+      }
+    },
+    "s778": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s2001": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.targeting.line",
+        "maneuver.targeting.cone",
+        "maneuver.targeting.radius",
+        "maneuver.targeting.zone"
+      ],
+      "note": "origin modes on each Maneuver Targeting record (geometry only, M5-SC-015 / M5-SC-017)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s2002": {
+      "status": "RULED",
+      "ruling": "M5-SC-018",
+      "records": [
+        "maneuver.targeting.radius"
+      ],
+      "note": "Martial Rank Base x STR"
+    },
+    "s2003": {
+      "status": "RULED",
+      "ruling": "M5-SC-018",
+      "records": [
+        "maneuver.targeting.radius"
+      ],
+      "note": "rank_base (Trained 5, Expert 10, Master 15 ft) x STR",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s2004": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked examples"
+    },
+    "s2006": {
+      "status": "DUPLICATE",
+      "of": "s2003",
+      "records": [
+        "maneuver.targeting.radius"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    }
+  }
+}

@@ -156,6 +156,17 @@ async function receiver() {
   assert.equal(kinds.ANCESTRY, 3);
   assert.equal(kinds.SKILL_BENEFIT, 30); // every packet Skill's rank benefits (checkpoint 6: all thirteen Skills with sections)
   assert.equal(kinds.CALCULATED_VALUE, 3); // Throw Distance (no base), Awareness Range (15 ft × PER), Presence Bonus (no base)
+  // B3 (checkpoint 8): the Spell and Maneuver Targeting catalog, with the M5-WO7 current-canon amendments, and the
+  // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
+  assert.equal(kinds.SPELL_TARGETING, 10);
+  assert.equal(kinds.MANEUVER_TARGETING, 9);
+  const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
+  const projectileBase = (def("spell.targeting.projectile").costContributions as Array<{ contributionKey: string; data: { kind: string; amount?: number } }>).find((c) => c.contributionKey === "targeting.base")!.data;
+  assert.deepEqual(projectileBase, { kind: "BASE", amount: 3 }, "Projectile Base MP 3 (M5-SC-039)");
+  const lineWidth = ((def("spell.targeting.line").rules as { targeting: { measures: Array<{ measure: string; formula?: { expression: string } }> } }).targeting.measures.find((m) => m.measure === "WIDTH")!.formula!.expression);
+  assert.equal(lineWidth, "5 * ceil(pro / 2) + width_extension * 5", "Line width (M5-SC-040)");
+  const construction = def("construction.ability_rules");
+  assert.deepEqual(["conditionPolicy", "maneuverCostPolicy", "effectExecutionPolicy", "activeMagicPolicy"].map((k) => k in construction), [true, true, true, false], "W2-G19 construction policies");
 
   const human = { ...(await coreCharacter(coreId, "ancestry.human")), baseHp: 8 };
   const dwarf = { ...(await coreCharacter(coreId, "ancestry.dwarf")), baseHp: 9 };

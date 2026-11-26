@@ -8,6 +8,7 @@
     { "module": "affinity.json" },
     { "module": "weapons.json" },
     { "module": "ability-construction.json" },
+    { "module": "targeting.json" },
     { "curated": "b1-characters.json" },
     { "curated": "b1-reference.json" },
     { "curated": "b2-skill-athletics.json" },
@@ -24,12 +25,17 @@
     { "curated": "b2-skill-medicine.json" },
     { "curated": "b2-skill-pilot.json" },
     { "curated": "b2-armor.json" },
-    { "curated": "b2-core-revisions.json" }
+    { "curated": "b2-core-revisions.json" },
+    { "curated": "b3-targeting-amendments.json" },
+    { "curated": "b3-construction-revision.json" }
   ],
   "overrides": {
     "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)",
     "core.derived.maximum_mp": "W2-G15: Maximum MP gains its bonuses term so Arcana Trained's +5 MP applies (Base MP + RES unchanged)",
-    "core.derived.base_mana_efficiency": "W2-G15: Base Mana Efficiency gains its bonuses term so Arcana Trained's +1 Mana Efficiency applies (PRO unchanged)"
+    "core.derived.base_mana_efficiency": "W2-G15: Base Mana Efficiency gains its bonuses term so Arcana Trained's +1 Mana Efficiency applies (PRO unchanged)",
+    "spell.targeting.projectile": "M5-WO7 current canon: Projectile Base MP 3 (designer ruling M5-SC-039)",
+    "spell.targeting.line": "M5-WO7 current canon: Line width 5 ft x ceil(PRO / 2) (designer ruling M5-SC-040)",
+    "construction.ability_rules": "W2-G19: adds the shipped M5-WO9 condition, M5-WO11 Maneuver cost and M5-WO12 Effect Chain policies the builders and play require (WO5 fields unchanged; active magic waits on OV-01-OV-03)"
   },
   "exclude": {
     "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner's approval (decision register D)",

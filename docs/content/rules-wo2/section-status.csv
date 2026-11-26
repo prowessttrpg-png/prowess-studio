@@ -627,11 +627,11 @@ s624,B3,EFFECT CAPACITY,11,0,0,0,11,UNIMPLEMENTED,no,
 s625,B3,TRAITS,15,0,0,0,15,UNIMPLEMENTED,no,
 s626,B3,Trait Capacity,9,0,0,0,9,UNIMPLEMENTED,no,
 s627,B3,TRAIT TIERS,9,0,0,0,9,UNIMPLEMENTED,no,
-s628,B3,TARGETING TYPES,13,0,0,0,13,UNIMPLEMENTED,no,
-s629,B3,SPELL RANGE AND AREA SCALING,4,0,0,0,4,UNIMPLEMENTED,no,
-s630,B3,Area Scaling,8,0,0,0,8,UNIMPLEMENTED,no,
-s631,B3,Targeting Scaling,11,0,0,0,11,UNIMPLEMENTED,no,
-s632,B3,TARGETING DOES NOT DETERMINE THE SAVE,12,0,0,0,12,UNIMPLEMENTED,no,
+s628,B3,TARGETING TYPES,13,11,0,0,2,PARTIAL,yes,Base MP per Targeting Type (each record's targeting.base)
+s629,B3,SPELL RANGE AND AREA SCALING,4,4,0,0,0,COMPLETE,yes,Spell Range = BASE_RANGE (15 x PER) plus range steps; areas read PRO
+s630,B3,Area Scaling,8,8,0,0,0,COMPLETE,yes,
+s631,B3,Targeting Scaling,11,9,0,0,2,PARTIAL,yes,scaling steps are each record's PER_STEP / PER_SELECTION contributions
+s632,B3,TARGETING DOES NOT DETERMINE THE SAVE,12,12,0,0,0,COMPLETE,yes,Targeting carries no Save; the Effect owns resolution
 s633,B3,SPELL ROLLS AND SAVES,5,0,0,0,5,UNIMPLEMENTED,no,
 s634,B3,Spell Attack Rolls,4,0,0,0,4,UNIMPLEMENTED,no,
 s635,B3,Spell Saving Throws,8,0,0,0,8,UNIMPLEMENTED,no,
@@ -749,35 +749,35 @@ s746,B3,Common Control Keywords,8,0,0,0,8,UNIMPLEMENTED,no,
 s747,B3,UTILITY EFFECTS,10,0,0,0,10,UNIMPLEMENTED,no,
 s748,B3,Common Utility Keywords,21,0,0,0,21,UNIMPLEMENTED,no,
 s749,B3,Common Summoning Keywords,8,0,0,0,8,UNIMPLEMENTED,no,
-s750,B3,TARGETING TYPES,4,0,0,0,4,PROVISIONAL,no,
-s751,B3,Targeting Type Overview,12,0,0,0,12,PROVISIONAL,no,
-s752,B3,SELF,10,0,0,0,10,UNIMPLEMENTED,no,
-s753,B3,Self Example,12,0,0,0,12,PROVISIONAL,no,
-s754,B3,Touch Example,2,0,0,0,2,PROVISIONAL,no,
-s755,B3,SINGLE TARGET,10,0,0,0,10,UNIMPLEMENTED,no,
-s756,B3,Single Target Example,1,0,0,0,1,PROVISIONAL,no,
-s757,B3,MULTI-TARGET,9,0,0,0,9,UNIMPLEMENTED,no,
-s758,B3,Multi-Target Example,2,0,0,0,2,PROVISIONAL,no,
-s759,B3,LINE,10,0,0,0,10,UNIMPLEMENTED,no,
-s760,B3,Line Example,1,0,0,0,1,PROVISIONAL,no,
-s761,B3,CONE,10,0,0,0,10,UNIMPLEMENTED,no,
-s762,B3,Cone Example,2,0,0,0,2,PROVISIONAL,no,
-s763,B3,RADIUS,10,0,0,0,10,UNIMPLEMENTED,no,
-s764,B3,Radius Example,2,0,0,0,2,PROVISIONAL,no,
-s765,B3,ZONE,16,0,0,0,16,UNIMPLEMENTED,no,
-s766,B3,Zone Example,1,0,0,0,1,PROVISIONAL,no,
-s767,B3,AURA,10,0,0,0,10,UNIMPLEMENTED,no,
-s768,B3,Aura Example,2,0,0,0,2,PROVISIONAL,no,
-s769,B3,TRIGGER-BASED,9,0,0,0,9,UNIMPLEMENTED,no,
-s770,B3,Trigger Example,2,0,0,0,2,PROVISIONAL,no,
-s771,B3,GLYPH / ANCHOR,15,0,0,0,15,UNIMPLEMENTED,no,
-s772,B3,SPELL RANGE,9,0,0,0,9,UNIMPLEMENTED,no,
-s773,B3,Range Example,6,0,0,0,6,PROVISIONAL,no,
-s774,B3,LINE OF SIGHT AND LINE OF EFFECT,6,0,0,0,6,PROVISIONAL,no,
-s775,B3,TARGETING AND COVER,6,0,0,0,6,UNIMPLEMENTED,no,
-s776,B3,EFFECT CHAINS IN SPELL EFFECTS,4,0,0,0,4,PROVISIONAL,no,
-s777,B3,Effect Chain Format,5,0,0,0,5,UNIMPLEMENTED,no,
-s778,B3,Effect Chain Example,5,0,0,0,5,PROVISIONAL,no,
+s750,B3,TARGETING TYPES,4,3,0,0,1,PARTIAL,yes,chapter introduction
+s751,B3,Targeting Type Overview,12,12,0,0,0,COMPLETE,yes,
+s752,B3,SELF,10,9,0,0,1,PARTIAL,yes,common uses
+s753,B3,Self Example,12,11,0,1,1,PARTIAL,yes,example; Touch heading and uses
+s754,B3,Touch Example,2,2,0,0,0,COMPLETE,yes,example
+s755,B3,SINGLE TARGET,10,9,0,1,1,PARTIAL,yes,common uses
+s756,B3,Single Target Example,1,1,0,0,0,COMPLETE,yes,example
+s757,B3,MULTI-TARGET,9,9,0,0,0,COMPLETE,yes,common uses
+s758,B3,Multi-Target Example,2,2,0,0,0,COMPLETE,yes,example
+s759,B3,LINE,10,9,0,1,1,PARTIAL,yes,common uses
+s760,B3,Line Example,1,1,0,0,0,COMPLETE,yes,example
+s761,B3,CONE,10,10,0,0,0,COMPLETE,yes,common uses
+s762,B3,Cone Example,2,2,0,0,0,COMPLETE,yes,example
+s763,B3,RADIUS,10,9,0,1,1,PARTIAL,yes,common uses
+s764,B3,Radius Example,2,2,0,0,0,COMPLETE,yes,example
+s765,B3,ZONE,16,12,0,2,4,PARTIAL,yes,common uses
+s766,B3,Zone Example,1,1,0,0,0,COMPLETE,yes,example
+s767,B3,AURA,10,9,0,1,1,PARTIAL,yes,common uses
+s768,B3,Aura Example,2,2,0,0,0,COMPLETE,yes,example
+s769,B3,TRIGGER-BASED,9,8,0,0,1,PARTIAL,yes,common uses
+s770,B3,Trigger Example,2,1,0,0,1,PARTIAL,yes,example
+s771,B3,GLYPH / ANCHOR,15,9,0,0,6,PARTIAL,yes,common uses
+s772,B3,SPELL RANGE,9,9,0,0,0,COMPLETE,yes,
+s773,B3,Range Example,6,6,0,0,0,COMPLETE,yes,example
+s774,B3,LINE OF SIGHT AND LINE OF EFFECT,6,0,0,6,6,APPLICATION_GAP,yes,"Line of Sight / Line of Effect: written on each Targeting record, not checked in play"
+s775,B3,TARGETING AND COVER,6,5,0,0,1,PARTIAL,yes,"cover is the combat rule (B5, s454–s457)"
+s776,B3,EFFECT CHAINS IN SPELL EFFECTS,4,4,0,0,0,COMPLETE,yes,"Effect Chain routing (M5-WO12 policy, M5-SC-014)"
+s777,B3,Effect Chain Format,5,4,0,0,1,PARTIAL,yes,card format
+s778,B3,Effect Chain Example,5,5,0,0,0,COMPLETE,yes,example
 s779,B3,SPELL TRAITS,7,0,0,0,7,UNIMPLEMENTED,no,
 s780,B3,WHAT IS A TRAIT?,12,0,0,0,12,PROVISIONAL,no,
 s781,B3,ADDING TRAITS TO A SPELL,6,0,0,0,6,UNIMPLEMENTED,no,
@@ -2000,12 +2000,12 @@ s1997,B3,Powerful Blow Rules,10,0,0,0,10,UNIMPLEMENTED,no,
 s1998,B3,8. AoE Maneuvers,3,0,0,0,3,UNIMPLEMENTED,no,
 s1999,B3,AoE AP Costs,7,0,0,0,7,UNIMPLEMENTED,no,
 s2000,B3,AoE Save Standard,2,0,0,0,2,UNIMPLEMENTED,no,
-s2001,B3,AoE Origin,8,0,0,0,8,UNIMPLEMENTED,no,
-s2002,B3,Radius Size,1,0,0,0,1,UNIMPLEMENTED,no,
-s2003,B3,Radius Formula,5,0,0,0,5,UNIMPLEMENTED,no,
-s2004,B3,Examples,7,0,0,0,7,PROVISIONAL,no,
+s2001,B3,AoE Origin,8,8,0,0,0,COMPLETE,yes,"origin modes on each Maneuver Targeting record (geometry only, M5-SC-015 / M5-SC-017)"
+s2002,B3,Radius Size,1,1,0,0,0,COMPLETE,yes,Martial Rank Base x STR
+s2003,B3,Radius Formula,5,5,0,0,0,COMPLETE,yes,"rank_base (Trained 5, Expert 10, Master 15 ft) x STR"
+s2004,B3,Examples,7,7,0,0,0,COMPLETE,yes,worked examples
 s2005,B3,Radius Attack Conversion,10,0,0,0,10,UNIMPLEMENTED,no,
-s2006,B3,Radius by Martial Rank,4,0,0,0,4,UNIMPLEMENTED,no,
+s2006,B3,Radius by Martial Rank,4,4,0,0,0,COMPLETE,yes,
 s2007,B3,Radius Origin,2,0,0,0,2,UNIMPLEMENTED,no,
 s2008,B3,Radius Origin Types,12,0,0,0,12,UNIMPLEMENTED,no,
 s2009,B3,9. Commitment Scaling,10,0,0,0,10,UNIMPLEMENTED,no,
