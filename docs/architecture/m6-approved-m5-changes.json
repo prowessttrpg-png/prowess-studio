@@ -254,14 +254,14 @@
       "packages/prowess-game/src/m6-wo9-registry.test.ts": "e0c60bb4d379eecee10d910c25cad20cb19173d56f1d2d51d63b3f3f886b564b",
       "packages/prowess-game/src/play/engine.ts": "2f868541f61ced35841f99721198ed71abbb02ee32fc89cf50a62de16231dbdb",
       "packages/prowess-game/src/rules-wo1-authoring.test.ts": "d8830d7776f0ad1152f9aabcb9ca0618a40c5532a33ab5c099d9e0d3b2e753f7",
-      "packages/prowess-game/src/vocabulary/core.ts": "96e41d284453019eb0c9f5ad8c0e0c5e418d5b1964072f657679c5cba991acaa",
+      "packages/prowess-game/src/vocabulary/core.ts": "44095afb1ec1e12d32a09dbfcfa6f6d422fd159dadb5cd57003b0a54e65fc67f",
       "packages/prowess-game/src/vocabulary/families.ts": "b9129a1c5ea19c41557f310142d03d7b49d480eba62edd017090a0d2ae6e0fa8"
     },
     "addedFiles": {
       "packages/prowess-game/src/equipment/worn-armor.ts": "524bb5d672b807204816aa68b205b30050f65bff9b4ea7ed105280b0140b0c78",
       "packages/prowess-game/src/internal/stable-id.ts": "d83c9857494b76b7bd2e1f7fe9ea720ff46cf3b9a8b1a17188c87c6dc117adba",
       "packages/prowess-game/src/rules-wo2-ancestry.test.ts": "251aa02bf97c584ffa7459762643316ac43f28d599fdc4121c2c1d3f8cec368f",
-      "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "dcf7cf8b028361b1a9f2652e9e0121e5bfc32b29ae1b2b2fc9125c160fcb39b3",
+      "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "97d8e9556d32c66f883e2c40bb5c914023522cead4bd222ce6124298bbd8dcd6",
       "packages/prowess-game/src/rules-wo2-worn-armor.test.ts": "61379c851f99583852a2a96e50171f46a29fbe9f3ab7aeb6a9a4e958c517a5d9"
     }
   }

@@ -49,7 +49,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     const families = read(G + "vocabulary/families.ts");
     expect(families).toContain('ANCESTRY: { ...active("ANCESTRY"), schemaVersions: [1, 2] },');
     expect(families).toContain('SKILL_BENEFIT: { ...active("SKILL"), schemaVersions: [1, 2] }, // RULES-WO2 (W2-G04): version 2 adds structured bonuses');
-    expect(read(G + "vocabulary/core.ts")).toContain('export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT", "MAXIMUM_HP"] as const);');
+    expect(read(G + "vocabulary/core.ts")).toContain('export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT", "MAXIMUM_HP", "MAXIMUM_MP", "MANA_EFFICIENCY"] as const);'); // W2-G04 MAXIMUM_HP; W2-G15 MAXIMUM_MP, MANA_EFFICIENCY
     const authoring = read(G + "definition/rules-authoring-payload.ts");
     expect(authoring).toContain('const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];');
     const payload = read(G + "definition/character-payload.ts");

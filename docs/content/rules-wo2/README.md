@@ -404,6 +404,9 @@ rerolls (W2-G07) and the rules owned by later batches.
   W2-C13 (Aura Projection, Influence Range). Lines whose text hands the outcome to the GM are table judgment.
 - **Affinity access and cost (s677–s687)** reviewed: applied by the shipped Affinity records, the Affinity rank rule, the
   weakness severities and the Ability Construction Rule (Emission = Evocation, M5-SC-001). Every B2 section is now reviewed.
+- **B2 is not complete.** Every section is reviewed, but application gaps remain; `b2-capability-gaps.md` groups them by
+  capability with what works, what does not, the owning order and the closing evidence. Checkpoint 7 applies Arcana
+  Trained's +5 MP and +1 Mana Efficiency (bonus targets MAXIMUM_MP, MANA_EFFICIENCY).
 - **Provisional (not owner-approved):** P-01 armor refused below its Strength Requirement; P-02 Martial Expert +1 To-Hit
   stacking. See the decision register §B4.
 

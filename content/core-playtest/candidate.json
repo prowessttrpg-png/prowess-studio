@@ -27,7 +27,9 @@
     { "curated": "b2-core-revisions.json" }
   ],
   "overrides": {
-    "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)"
+    "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)",
+    "core.derived.maximum_mp": "W2-G15: Maximum MP gains its bonuses term so Arcana Trained's +5 MP applies (Base MP + RES unchanged)",
+    "core.derived.base_mana_efficiency": "W2-G15: Base Mana Efficiency gains its bonuses term so Arcana Trained's +1 Mana Efficiency applies (PRO unchanged)"
   },
   "exclude": {
     "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner's approval (decision register D)",

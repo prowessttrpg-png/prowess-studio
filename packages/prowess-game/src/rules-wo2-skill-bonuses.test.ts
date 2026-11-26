@@ -90,6 +90,28 @@ describe("RULES-WO2 SKILL_BENEFIT version 2 — structured bonuses (W2-G04)", { 
     expect(derived(profileOf(f), "MOVEMENT")).toBe(derived(profileOf(base), "MOVEMENT") + 5);
   });
 
+  it("W2-G15: MAXIMUM_MP and MANA_EFFICIENCY bonuses reach Maximum MP and Base Mana Efficiency only through their bonuses terms", () => {
+    const withTerms = (f: AdvancementFixture): AdvancementFixture => {
+      const definitions = f.bundle.definitions.map((d) => {
+        const p = d.payload as { statistic?: string; formula: { expression: string; variables: unknown[] } };
+        const target = d.definitionKind !== "DERIVED_STAT" ? null : p.statistic === "MAXIMUM_MP" ? "MAXIMUM_MP" : p.statistic === "BASE_MANA_EFFICIENCY" ? "MANA_EFFICIENCY" : null;
+        if (target === null) return d;
+        return { ...d, payload: { ...p, formula: { ...p.formula, expression: `${p.formula.expression} + bonuses`, variables: [...p.formula.variables, { variable: "bonuses", source: { kind: "EXPLICIT_BONUSES" } }] }, bonusTarget: target } };
+      });
+      const out = createProwessDefinitionBundle({ ruleset: f.ruleset, definitions });
+      if (!out.ok) throw new Error(JSON.stringify(out.problems));
+      return { ...f, bundle: out.value };
+    };
+    const arcane = [{ bonusKey: "mp", appliesTo: "MAXIMUM_MP", amount: 5 }, { bonusKey: "mana_efficiency", appliesTo: "MANA_EFFICIENCY", amount: 1 }];
+    const before = profileOf(withTerms(advancementFixture()));
+    const after = profileOf(withTerms(advancementFixture({ extra: [row("ARCANA_TRAINED", "TRAINED", arcane)] })));
+    expect(derived(after, "MAXIMUM_MP")).toBe(derived(before, "MAXIMUM_MP") + 5);
+    expect(derived(after, "BASE_MANA_EFFICIENCY")).toBe(derived(before, "BASE_MANA_EFFICIENCY") + 1);
+    for (const d of before.derivedStatistics.filter((x) => !["MAXIMUM_MP", "BASE_MANA_EFFICIENCY"].includes(x.statistic))) expect(derived(after, d.statistic), d.statistic).toBe(d.value);
+    // Without the terms (an older Release's formulas) nothing changes.
+    expect(derived(profileOf(advancementFixture({ extra: [row("ARCANA_TRAINED", "TRAINED", arcane)] })), "MAXIMUM_MP")).toBe(derived(profileOf(advancementFixture()), "MAXIMUM_MP"));
+  });
+
   it("an ATTACK_ROLL bonus (Martial \"+1 To-Hit\", s356) reaches the play core's explicit bonuses and changes no derived statistic", () => {
     const base = withHpBonusTerm(advancementFixture());
     const f = withHpBonusTerm(advancementFixture({ extra: [row("MARTIAL_TRAINED", "TRAINED", [{ bonusKey: "to_hit", appliesTo: "ATTACK_ROLL", amount: 1 }])] }));

@@ -208,7 +208,10 @@ describe("RULES-WO2 W2-G04 — the stated HP, Movement and Initiative bonuses ar
     expect([shipped.formula.expression, revised.formula.expression]).toEqual(["base_hp + con", "base_hp + con + bonuses"]);
     expect(revised.formula.variables).toEqual([...shipped.formula.variables, { variable: "bonuses", source: { kind: "EXPLICIT_BONUSES" } }]);
     expect([revised.statistic, revised.bonusTarget]).toEqual(["MAXIMUM_HP", "MAXIMUM_HP"]);
-    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/) });
+    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/), "core.derived.maximum_mp": expect.stringMatching(/W2-G15/), "core.derived.base_mana_efficiency": expect.stringMatching(/W2-G15/) });
+    // W2-G15: Maximum MP and Base Mana Efficiency gain only a bonuses term (Base MP + RES and PRO unchanged).
+    const revisions = read("content/core-playtest/b2-core-revisions.json").definitions as Array<{ canonicalKey: string; payload: { statistic: string; bonusTarget: string; formula: { expression: string } } }>;
+    expect(revisions.filter((d) => d.canonicalKey !== "core.derived.maximum_hp").map((d) => [d.payload.statistic, d.payload.formula.expression, d.payload.bonusTarget])).toEqual([["MAXIMUM_MP", "base_mp + res + bonuses", "MAXIMUM_MP"], ["BASE_MANA_EFFICIENCY", "pro + bonuses", "MANA_EFFICIENCY"]]);
   });
 });
 
@@ -293,8 +296,11 @@ describe("RULES-WO2 B2 — the ten remaining Skills (checkpoint 6)", () => {
     expect(bonuses("benefit.animal_handling.trained")).toEqual([{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]);
     expect(bonuses("benefit.animal_handling.expert")).toEqual([{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]); // "(total +2)", "(Total +10 HP)"
     for (const k of ["benefit.awareness.trained", "benefit.awareness.expert", "benefit.burglary.trained", "benefit.burglary.expert", "benefit.burglary.master"]) expect(bonuses(k), k).toEqual([{ bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]);
-    for (const k of ["arcana", "crafting", "influence", "insight", "lore", "medicine", "pilot"]) for (const r of ["trained", "expert"]) expect(bonuses(`benefit.${k}.${r}`), `${k}.${r}`).toBeNull();
-    expect(text("benefit.arcana.expert")).toMatch(/Held: whether \+10 MP is in addition to Trained's \+5 is not stated \(W2-C09\)/);
+    for (const k of ["crafting", "influence", "insight", "lore", "medicine", "pilot"]) for (const r of ["trained", "expert"]) expect(bonuses(`benefit.${k}.${r}`), `${k}.${r}`).toBeNull();
+    // W2-G15: Arcana Trained's +5 MP and +1 Mana Efficiency apply; Expert's MP and Mana Efficiency are held (W2-C09).
+    expect(bonuses("benefit.arcana.trained")).toEqual([{ bonusKey: "mp", appliesTo: "MAXIMUM_MP", amount: 5 }, { bonusKey: "mana_efficiency", appliesTo: "MANA_EFFICIENCY", amount: 1 }]);
+    expect(bonuses("benefit.arcana.expert")).toBeNull();
+    expect(text("benefit.arcana.expert")).toMatch(/Held: whether \+10 MP is in addition to Trained's \+5, and whether Expert's \+1 Mana Efficiency adds to Trained's, are not stated \(W2-C09\)/);
   });
   it("every Action charges its stated cost and says its effect is resolved at the table (W2-G08)", () => {
     const counter = [{ costKey: "COUNTER_ACTION", policy: "COUNTER_ACTION_COST", amount: 1 }];

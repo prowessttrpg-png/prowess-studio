@@ -1234,7 +1234,7 @@ const SKILL_BENEFIT_V2: ContractDescriptor = {
   purpose: `${SKILL_BENEFIT_BASE.purpose} Version 2 adds flat bonuses (for example +5 HP or +1 Initiative) applied while the benefit is granted.`,
   fields: [
     ...SKILL_BENEFIT_BASE.fields.slice(0, -1),
-    { key: "bonuses", label: "Flat bonuses", group: "Benefit", input: "list", itemLabel: "Bonus", required: true, item: [tok("bonusKey", "Bonus name", "In plain words, for example hp or initiative."), sel("appliesTo", "Adds to", "bonusTargets"), { key: "amount", label: "Amount", group: "", input: "integer", required: true }], help: "Added to the Character's explicit bonuses while the benefit is granted. Maximum HP takes them only when the Release's Maximum HP formula has a bonuses term." },
+    { key: "bonuses", label: "Flat bonuses", group: "Benefit", input: "list", itemLabel: "Bonus", required: true, item: [tok("bonusKey", "Bonus name", "In plain words, for example hp or initiative."), sel("appliesTo", "Adds to", "bonusTargets"), { key: "amount", label: "Amount", group: "", input: "integer", required: true }], help: "Added to the Character's explicit bonuses while the benefit is granted. Maximum HP, Maximum MP and Mana Efficiency take them only when the Release's formula for that value has a bonuses term." },
     ...SKILL_BENEFIT_BASE.fields.slice(-1),
   ],
 };

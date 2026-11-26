@@ -111,7 +111,9 @@ export const DEFERRED_STATISTICS = deepFreeze([] as const satisfies readonly str
  * Formula term on the roll or statistic it targets.
  */
 // RULES-WO2 (W2-G04): MAXIMUM_HP — a Release may give its Maximum HP Formula a bonuses term (e.g. Athletics "+5 HP").
-export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT", "MAXIMUM_HP"] as const);
+// RULES-WO2 (W2-G15): MAXIMUM_MP and MANA_EFFICIENCY — likewise for Maximum MP and Base Mana Efficiency (Arcana "+5 MP",
+// "+1 Mana Efficiency").
+export const BONUS_TARGETS = deepFreeze(["CORE_ROLL", "SKILL_CHECK", "SAVING_THROW", "ATTACK_ROLL", "DODGE", "CHARACTER_DC", "INITIATIVE", "MOVEMENT", "MAXIMUM_HP", "MAXIMUM_MP", "MANA_EFFICIENCY"] as const);
 export type BonusTarget = (typeof BONUS_TARGETS)[number];
 /** ActorContext `properties` key segment of each bonus target (`bonus.<segment>.<bonusKey>`). */
 export const BONUS_CONTEXT_SEGMENTS = deepFreeze({
@@ -124,6 +126,8 @@ export const BONUS_CONTEXT_SEGMENTS = deepFreeze({
   INITIATIVE: "initiative",
   MOVEMENT: "movement",
   MAXIMUM_HP: "maximum_hp",
+  MAXIMUM_MP: "maximum_mp",
+  MANA_EFFICIENCY: "mana_efficiency",
 } as const satisfies Record<BonusTarget, string>);
 
 /** Variable sources a DERIVED_STAT or CORE_RESOLUTION Formula may declare. Every Formula variable names exactly one. */

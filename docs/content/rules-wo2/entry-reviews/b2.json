@@ -225,11 +225,12 @@
       ]
     },
     "s189": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G15",
-      "note": "+5 MP (b1) and +1 Mana Efficiency (b2) — no bonus target for Maximum MP or Mana Efficiency",
+      "status": "POPULATED",
+      "note": "+5 MP (b1) and +1 Mana Efficiency (b2) — Skill benefit version 2 bonuses on Maximum MP and Base Mana Efficiency (W2-G15, candidate formula revisions)",
       "records": [
-        "benefit.arcana.trained"
+        "benefit.arcana.trained",
+        "core.derived.maximum_mp",
+        "core.derived.base_mana_efficiency"
       ]
     },
     "s190": {
@@ -290,7 +291,7 @@
     "s197": {
       "status": "APPLICATION_GAP",
       "gap": "W2-G15",
-      "note": "+1 Mana Efficiency (b2) and +1 Concentration (b3) — no bonus targets",
+      "note": "+1 Concentration (b3) — no Concentration bonus target",
       "records": [
         "benefit.arcana.expert"
       ],
@@ -299,6 +300,14 @@
           "status": "UNRESOLVED_CANON",
           "decision": "W2-C09",
           "note": "+10 MP: in addition to Trained's +5, or the Expert total — not stated",
+          "records": [
+            "benefit.arcana.expert"
+          ]
+        },
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C09",
+          "note": "+1 Mana Efficiency again at Expert: in addition to Trained's, or the same bonus restated — not stated",
           "records": [
             "benefit.arcana.expert"
           ]

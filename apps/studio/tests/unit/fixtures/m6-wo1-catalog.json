@@ -960,7 +960,9 @@
       "CHARACTER_DC",
       "INITIATIVE",
       "MOVEMENT",
-      "MAXIMUM_HP"
+      "MAXIMUM_HP",
+      "MAXIMUM_MP",
+      "MANA_EFFICIENCY"
     ],
     "formulaSourceKinds": [
       "STAT",

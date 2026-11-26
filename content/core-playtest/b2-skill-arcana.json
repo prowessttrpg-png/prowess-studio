@@ -31,10 +31,10 @@
   {
    "canonicalKey": "benefit.arcana.trained",
    "definitionKind": "SKILL_BENEFIT",
-   "schemaVersion": 1,
+   "schemaVersion": 2,
    "displayName": "Arcana — Trained",
    "shortDescription": "Choose +1 to a Prowess, Resolve or Perception Save. +5 MP. +1 Mana Efficiency. Spell Creation access; basic-tier Spell Effect and Targeting options; 1 Casting Condition (cost reduction up to 30%). Analyze Magic (AP not stated); Sense Mana. ",
-   "rulesText": "Choose +1 to a Prowess, Resolve or Perception Save. +5 MP. +1 Mana Efficiency. Spell Creation access; basic-tier Spell Effect and Targeting options; 1 Casting Condition (cost reduction up to 30%). Analyze Magic (AP not stated); Sense Mana. +1 Signature Spell; Spell Creation outside your Affinity (penalties still apply).\nApplied: Spell Creation access, one Spell Effect and one Casting Condition (the Ability Construction Rule reads the Arcana rank); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); +5 MP and +1 Mana Efficiency (no bonus target, W2-G15); the extra Signature Spell (W2-G14). Analyze Magic's AP cost is not stated (W2-C11); tiered options and off-Affinity creation are B3 spell rules.",
+   "rulesText": "Choose +1 to a Prowess, Resolve or Perception Save. +5 MP. +1 Mana Efficiency. Spell Creation access; basic-tier Spell Effect and Targeting options; 1 Casting Condition (cost reduction up to 30%). Analyze Magic (AP not stated); Sense Mana. +1 Signature Spell; Spell Creation outside your Affinity (penalties still apply).\nApplied: +5 Maximum MP and +1 Mana Efficiency (Skill benefit version 2; the candidate's Maximum MP and Base Mana Efficiency formulas carry their bonuses terms, W2-G15); Spell Creation access, one Spell Effect and one Casting Condition (the Ability Construction Rule reads the Arcana rank); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the extra Signature Spell (W2-G14). Analyze Magic's AP cost is not stated (W2-C11); tiered options and off-Affinity creation are B3 spell rules.",
    "payload": {
     "benefitKey": "ARCANA_TRAINED",
     "skill": {
@@ -59,7 +59,19 @@
       "s194"
      ],
      "conflicts": []
-    }
+    },
+    "bonuses": [
+     {
+      "bonusKey": "mp",
+      "appliesTo": "MAXIMUM_MP",
+      "amount": 5
+     },
+     {
+      "bonusKey": "mana_efficiency",
+      "appliesTo": "MANA_EFFICIENCY",
+      "amount": 1
+     }
+    ]
    }
   },
   {
@@ -68,7 +80,7 @@
    "schemaVersion": 1,
    "displayName": "Arcana — Expert",
    "shortDescription": "Choose an additional +1 to a Prowess, Resolve or Perception Save. +10 MP. +1 Mana Efficiency. +1 Concentration. Up to 2 Spell Effects per spell (shared Targeting Type and resolution); Expert Spell Effect, Targeting and Metamagic options; 2 ",
-   "rulesText": "Choose an additional +1 to a Prowess, Resolve or Perception Save. +10 MP. +1 Mana Efficiency. +1 Concentration. Up to 2 Spell Effects per spell (shared Targeting Type and resolution); Expert Spell Effect, Targeting and Metamagic options; 2 Casting Conditions per spell (30% total cap).\nApplied: two Spell Effects and two Casting Conditions per spell (the Ability Construction Rule reads the Arcana rank).\nNot applied yet: the chosen save bonus (W2-G05); Mana Efficiency and Concentration (W2-G15). Held: whether +10 MP is in addition to Trained's +5 is not stated (W2-C09). Expert options, Metamagic and the spell-sharing constraint are B3 spell rules.",
+   "rulesText": "Choose an additional +1 to a Prowess, Resolve or Perception Save. +10 MP. +1 Mana Efficiency. +1 Concentration. Up to 2 Spell Effects per spell (shared Targeting Type and resolution); Expert Spell Effect, Targeting and Metamagic options; 2 Casting Conditions per spell (30% total cap).\nApplied: two Spell Effects and two Casting Conditions per spell (the Ability Construction Rule reads the Arcana rank).\nNot applied yet: the chosen save bonus (W2-G05); +1 Concentration (W2-G15). Held: whether +10 MP is in addition to Trained's +5, and whether Expert's +1 Mana Efficiency adds to Trained's, are not stated (W2-C09). Expert options, Metamagic and the spell-sharing constraint are B3 spell rules.",
    "payload": {
     "benefitKey": "ARCANA_EXPERT",
     "skill": {

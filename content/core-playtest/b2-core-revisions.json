@@ -50,6 +50,92 @@
    },
    "displayName": "Maximum HP",
    "rulesText": "Maximum HP = Base HP + CON (Race's Base HP; M5-SC-003), plus flat HP bonuses the rules grant (for example Athletics Trained / Expert and Survival Trained / Expert: +5 HP each)."
+  },
+  {
+   "canonicalKey": "core.derived.maximum_mp",
+   "definitionKind": "DERIVED_STAT",
+   "payload": {
+    "statistic": "MAXIMUM_MP",
+    "formula": {
+     "expression": "base_mp + res + bonuses",
+     "rounding": "NONE",
+     "variables": [
+      {
+       "variable": "base_mp",
+       "source": {
+        "kind": "CHARACTER",
+        "field": "BASE_MP"
+       }
+      },
+      {
+       "variable": "res",
+       "source": {
+        "kind": "STAT",
+        "stat": "RES"
+       }
+      },
+      {
+       "variable": "bonuses",
+       "source": {
+        "kind": "EXPLICIT_BONUSES"
+       }
+      }
+     ]
+    },
+    "bonusTarget": "MAXIMUM_MP",
+    "source": {
+     "locators": [
+      "s94",
+      "s103",
+      "s163",
+      "s189"
+     ],
+     "conflicts": [
+      "M5-SC-003"
+     ]
+    }
+   },
+   "displayName": "Maximum MP",
+   "rulesText": "Maximum MP = Base MP + RES (Race's Base MP; M5-SC-003), plus flat MP bonuses the rules grant (for example Arcana Trained: +5 MP)."
+  },
+  {
+   "canonicalKey": "core.derived.base_mana_efficiency",
+   "definitionKind": "DERIVED_STAT",
+   "payload": {
+    "statistic": "BASE_MANA_EFFICIENCY",
+    "formula": {
+     "expression": "pro + bonuses",
+     "rounding": "NONE",
+     "variables": [
+      {
+       "variable": "pro",
+       "source": {
+        "kind": "STAT",
+        "stat": "PRO"
+       }
+      },
+      {
+       "variable": "bonuses",
+       "source": {
+        "kind": "EXPLICIT_BONUSES"
+       }
+      }
+     ]
+    },
+    "bonusTarget": "MANA_EFFICIENCY",
+    "source": {
+     "locators": [
+      "s27",
+      "s189",
+      "s646"
+     ],
+     "conflicts": [
+      "M5-SC-004"
+     ]
+    }
+   },
+   "displayName": "Base Mana Efficiency",
+   "rulesText": "Base Mana Efficiency = PRO, plus flat Mana Efficiency bonuses the rules grant (for example Arcana Trained: +1 Mana Efficiency)."
   }
  ]
 }
