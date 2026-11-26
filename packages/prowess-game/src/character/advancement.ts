@@ -693,6 +693,24 @@ function equipmentBonuses(equipment: ProfileEquipmentContext | null): ExplicitBo
  * prerequisites met), as explicit bonuses with the benefit's provenance. Version-1 benefits carry none, so a Release
  * without version-2 benefits yields [] and the profile is computed exactly as before.
  */
+/** 32-bit FNV-1a of `text` with a seed, as 8 hex digits (deterministic; no runtime dependency). */
+function fnv1a(text: string, seed: number): string {
+  let h = (0x811c9dc5 ^ seed) >>> 0;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+/**
+ * The internal explicit-bonus identifier of one version-2 Skill-benefit bonus: bounded and collision-resistant whatever the
+ * authored lengths. `sb_` + 16 hex digits of the (Definition key, benefitKey, bonusKey) identity + `_` + the authored
+ * bonusKey (≤ 41 characters, enforced by the reader) — at most 61 characters, inside the explicit-bonus key pattern. The
+ * readable provenance stays in `sourceKey` (the benefit's canonical key) and the authored bonusKey suffix.
+ */
+export function skillBenefitBonusKey(definitionKey: string, benefitKey: string, bonusKey: string): string {
+  const identity = `${definitionKey}\u0000${benefitKey}\u0000${bonusKey}`;
+  return `sb_${fnv1a(identity, 0)}${fnv1a(identity, 0x5bd1e995)}_${bonusKey}`;
+}
+
 function grantedSkillBenefitBonuses(bundle: ProwessDefinitionBundle, profile: CharacterMechanicalProfile, add: IssueSink): ExplicitBonus[] | null {
   const versioned = bundle.definitions.filter((d) => d.definitionKind === "SKILL_BENEFIT" && ((d.payload as unknown as SkillBenefitPayload).bonuses ?? []).length > 0);
   if (versioned.length === 0) return [];
@@ -702,9 +720,9 @@ function grantedSkillBenefitBonuses(bundle: ProwessDefinitionBundle, profile: Ch
     if (!granted.has(d.entityVersionId)) continue;
     const payload = d.payload as unknown as SkillBenefitPayload;
     for (const b of payload.bonuses ?? []) {
-      const bonusKey = `${payload.benefitKey.toLowerCase()}_${b.bonusKey}`;
-      if (!/^[a-z][a-z0-9_]{0,63}$/.test(bonusKey) || out.some((x) => x.bonusKey === bonusKey && x.appliesTo === b.appliesTo)) {
-        add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `the Skill benefit bonus ${bonusKey} is not a unique bonus key`, definitionRefOf(d));
+      const bonusKey = skillBenefitBonusKey(d.canonicalKey, payload.benefitKey, b.bonusKey);
+      if (out.some((x) => x.bonusKey === bonusKey && x.appliesTo === b.appliesTo)) {
+        add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `the Skill benefit bonus ${b.bonusKey} of ${payload.benefitKey} is not unique`, definitionRefOf(d));
         return null;
       }
       out.push({ bonusKey, appliesTo: b.appliesTo, value: b.amount, category: "SKILL_BENEFIT", sourceKey: d.canonicalKey });

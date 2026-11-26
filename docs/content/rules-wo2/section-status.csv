@@ -402,19 +402,19 @@ s399,B2,Advanced Maneuver (2 AP),6,0,0,0,6,UNIMPLEMENTED,no,
 s400,B2,Save Substitution (Counter Action),5,0,0,0,5,UNIMPLEMENTED,no,
 s401,B2,Damage Transfer (Counter Action),4,0,0,0,4,UNIMPLEMENTED,no,
 s402,B2,Pursuit Control (1 AP),3,0,0,0,3,UNIMPLEMENTED,no,
-s403,B2,SURVIVAL (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.survival); 30 of 52 entries in its span unresolved (28 application gaps)
+s403,B2,SURVIVAL (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.survival); 34 of 52 entries in its span unresolved (31 application gaps)
 s404,B2,CORE DESIGN PRINCIPLES,5,5,0,0,0,COMPLETE,yes,design principles
 s405,B2,MECHANICAL OVERVIEW,8,8,0,0,0,COMPLETE,yes,mechanical overview (each item is its own entry)
 s406,B2,TRAINED SURVIVAL,0,0,0,0,0,STRUCTURAL,no,
 s407,B2,Saving Throw Bonus,1,0,0,0,1,UNRESOLVED_CANON,yes,which save is chosen; the size of the bonus is not stated
-s408,B2,PASSIVE BENEFITS (TRAINED),4,3,2,1,1,PARTIAL,yes,"b1 +5 HP — Skill benefit version 2 bonus (W2-G04, closed)"
+s408,B2,PASSIVE BENEFITS (TRAINED),4,1,0,3,3,PARTIAL,yes,"b1 +5 HP — Skill benefit version 2 bonus (W2-G04, closed)"
 s409,B2,SKILL ACTIONS & COUNTERS (TRAINED),0,0,0,0,0,STRUCTURAL,no,
 s410,B2,Adaptive Save: Agility → Constitution (Counter Action),6,0,0,6,6,APPLICATION_GAP,yes,Adaptive Save: the Counter Action is spent; the save substitution is not applied
 s411,B2,Brace for Impact (Counter Action),3,0,0,3,3,APPLICATION_GAP,yes,Brace for Impact: the Counter Action is spent; Advantage on the save is not applied
 s412,B2,Reduce Lethal Harm (Once per Scene),7,0,0,7,7,APPLICATION_GAP,yes,once per Scene damage reduction (Character Dice × Survival Rank) — no use tracking or damage reduction in play
 s413,B2,🔸 EXPERT SURVIVAL,0,0,0,0,0,STRUCTURAL,no,
 s414,B2,Saving Throw Bonus,1,0,0,0,1,UNRESOLVED_CANON,yes,
-s415,B2,PASSIVE BENEFITS (EXPERT),4,3,2,1,1,PARTIAL,yes,"b1 +5 HP (total +10) — W2-G04, closed"
+s415,B2,PASSIVE BENEFITS (EXPERT),4,1,0,2,3,PARTIAL,yes,"b1 +5 HP (total +10) — W2-G04, closed"
 s416,B2,SKILL ACTIONS & COUNTERS (EXPERT),0,0,0,0,0,STRUCTURAL,no,
 s417,B2,Adaptive Save (Improved),3,0,0,3,3,APPLICATION_GAP,yes,Adaptive Save (Improved) — substitutions not applied
 s418,B2,Brace for Impact (Improved),3,0,0,3,3,APPLICATION_GAP,yes,Brace for Impact (Improved) — Advantage not applied

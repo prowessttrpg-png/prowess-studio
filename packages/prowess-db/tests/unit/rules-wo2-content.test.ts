@@ -348,7 +348,12 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     const byId = (id: string) => entries.find((e) => e.entryId === id)!;
     for (const id of ["s226.b1", "s226.b2", "s226.b3", "s232.b1", "s232.b2", "s232.b3", "s408.b1", "s415.b1"]) expect(byId(id).status, id).toBe("POPULATED");
     for (const id of ["s225.b1", "s231.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G05" }); // chosen save bonus
-    for (const id of ["s408.b3", "s408.b4", "s415.b3", "s415.b4"]) expect(byId(id).status, id).toBe("TABLE_JUDGMENT");
+    // Fixed benefits keep their mechanical meaning: missing tracking is an application gap, never GM discretion.
+    for (const id of ["s408.b3", "s408.b4", "s415.b3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G12" });
+    expect(byId("s415.b4")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C05" }); // Mana cost not stated
+    // TABLE_JUDGMENT only where the rule's own text gives the decision to the GM.
+    const tj = entries.filter((e) => e.status === "TABLE_JUDGMENT").map((e) => e.section);
+    expect([...new Set(tj)].sort()).toEqual(["s15", "s541", "s573"]);
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));

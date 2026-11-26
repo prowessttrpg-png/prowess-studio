@@ -483,18 +483,20 @@
           ]
         },
         "b3": {
-          "status": "TABLE_JUDGMENT",
-          "note": "ignoring penalties from basic natural environments — the GM sets environmental penalties",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G12",
           "records": [
             "benefit.survival.trained"
-          ]
+          ],
+          "note": "fixed benefit: penalties from basic natural environments (rain, heat, cold, snow, wind, sand, humidity) do not apply to this character — the app has no environmental penalties to remove"
         },
         "b4": {
-          "status": "TABLE_JUDGMENT",
-          "note": "surviving twice as long without food or water — no food / water tracking exists; the GM adjudicates",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G12",
           "records": [
             "benefit.survival.trained"
-          ]
+          ],
+          "note": "fixed benefit: survives twice as long without food or water — mechanical meaning kept (×2 endurance); no food / water endurance exists in the app"
         }
       }
     },
@@ -569,18 +571,20 @@
           ]
         },
         "b3": {
-          "status": "TABLE_JUDGMENT",
-          "note": "immunity to moderate environmental hazards — hazards are GM-run (Mission hazard tables, B5)",
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G12",
           "records": [
             "benefit.survival.expert"
-          ]
+          ],
+          "note": "fixed benefit: immune to moderate environmental hazards (blizzards, severe heat, thin air, sandstorms) — no hazard application in the app (hazard tables are B5)"
         },
         "b4": {
-          "status": "TABLE_JUDGMENT",
-          "note": "sustaining yourself for the Mission by consuming your own Mana — no amount stated, no tracking; the GM adjudicates",
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C05",
           "records": [
             "benefit.survival.expert"
-          ]
+          ],
+          "note": "Environmental Endurance: sustain yourself without food or water for the entire Mission by consuming your own Mana — the Mana cost is not stated"
         }
       }
     },

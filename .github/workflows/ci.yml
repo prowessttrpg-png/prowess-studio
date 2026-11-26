@@ -535,7 +535,7 @@ jobs:
       - name: RULES-WO2 audit gate — Content population and rule reconciliation
         run: |
           node scripts/ci/verify-gate.mjs RULES-WO2 apps/studio/tests/unit/rules-wo2-static.test.ts apps/studio/tests/unit/rules-wo2-descriptors.test.ts packages/prowess-game/src/rules-wo2-ancestry.test.ts packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts packages/prowess-db/tests/unit/rules-wo2-content.test.ts
-          PROWESS_EXPECT_CONTROLS=14 node scripts/rules-wo2-negative-controls.mjs
+          PROWESS_EXPECT_CONTROLS=15 node scripts/rules-wo2-negative-controls.mjs
       - name: M1 audit gate — static invariants (no current-version state, enum parity, errors, migrations, layering)
         run: node scripts/ci/verify-gate.mjs M1-STATIC apps/studio/tests/unit/m1-audit-static.test.ts
       - name: M1 audit gate — database-level suite

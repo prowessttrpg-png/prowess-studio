@@ -67,18 +67,18 @@
       "entryStatus": {
         "POPULATED": 221,
         "RULED": 2,
-        "TABLE_JUDGMENT": 12,
+        "TABLE_JUDGMENT": 8,
         "REFERENCE_ONLY": 289,
         "DUPLICATE": 28,
-        "APPLICATION_GAP": 146,
-        "UNRESOLVED_CANON": 4,
+        "APPLICATION_GAP": 149,
+        "UNRESOLVED_CANON": 5,
         "UNIMPLEMENTED": 852,
         "UNIMPLEMENTED_LATER_BATCH": 19,
         "PROVISIONAL_REFERENCE_ONLY": 54,
         "PROVISIONAL_DUPLICATE": 7
       },
-      "resolved": 552,
-      "unresolved": 1082,
+      "resolved": 548,
+      "unresolved": 1086,
       "reviewedEntries": 726,
       "sections": 362,
       "sectionStatus": {
@@ -275,8 +275,8 @@
       "record": "skill.survival",
       "status": "PARTIAL",
       "entries": 52,
-      "applicationGaps": 28,
-      "unresolved": 30
+      "applicationGaps": 31,
+      "unresolved": 34
     },
     {
       "record": "skill.engineering",

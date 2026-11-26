@@ -4,7 +4,8 @@
  * Releases staying byte-identical (04), M4-only Armor arithmetic (05), Orcani held out (06), Cone held out (07), the
  * manual-resolution notice on once-per-Mission racial features (08), the exact registered M5 change (09) and the guided
  * version-2 Ancestry editor (10), no invented Throw Distance base (11), the application version Stone Build needs (12),
- * the granted Skill-benefit bonuses (13) and the candidate's Maximum HP bonuses term (14) — W2-G04. */
+ * the granted Skill-benefit bonuses (13) and the candidate's Maximum HP bonuses term (14) — W2-G04 — and bounded,
+ * collision-resistant bonus identifiers (15). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -41,6 +42,7 @@ const rows = [
   ["12 the application stays at the released version", "apps/studio/package.json", [['"version": "0.1.4"', '"version": "0.1.3"']], gate, /the candidate is application 0\.1\.4/],
   ["13 a granted Skill-benefit bonus is ignored", PROFILE, [["  return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);", "  return first;"]], bonuses, /a GRANTED benefit adds/],
   ["14 the candidate's Maximum HP loses its bonuses term", "content/core-playtest/b2-core-revisions.json", [['"expression": "base_hp + con + bonuses"', '"expression": "base_hp + con"']], content, /revises Maximum HP/],
+  ["15 the bonus identifier is the raw concatenation again", PROFILE, [["      const bonusKey = skillBenefitBonusKey(d.canonicalKey, payload.benefitKey, b.bonusKey);", "      const bonusKey = `${payload.benefitKey.toLowerCase()}_${b.bonusKey}`;"]], bonuses, /a maximal benefitKey/],
 ];
 
 runControls({

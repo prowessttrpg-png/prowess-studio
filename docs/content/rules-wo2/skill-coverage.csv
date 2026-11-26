@@ -11,6 +11,6 @@ skill.lore,s336,s336-s352,64,0,60,PARTIAL,
 skill.martial,s353,s353-s373,48,0,45,PARTIAL,
 skill.medicine,s374,s374-s386,49,0,46,PARTIAL,
 skill.pilot,s387,s387-s402,63,0,40,PARTIAL,
-skill.survival,s403,s403-s420,52,28,30,PARTIAL,
+skill.survival,s403,s403-s420,52,31,34,PARTIAL,
 skill.engineering,,,0,0,0,IDENTITY_ONLY,"a Skill by ruling M5-SC-030; the packet has no Engineering section, so it has no rank benefits to populate"
 skill.stealth,,,0,0,0,IDENTITY_ONLY,"a Skill by ruling M5-SC-030; the packet has no Stealth section, so it has no rank benefits to populate"

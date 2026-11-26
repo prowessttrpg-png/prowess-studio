@@ -53,14 +53,17 @@ Wording is quoted only as far as needed to identify the rule.
 | W2-G03 | B2 | **Source gap**: some Skills have no Master section. Athletics: the only Master-rank rule is inside Air Step ("At Master Rank, you may spend 1 AP to Sustain your Position in the air", s234). Survival: the only Master-rank rule is inside Reduce Lethal Harm ("Master: roll 3 dice", s412) | s234, s412 | Athletics and Survival Master benefits | Each Master benefit carries exactly the stated Master rule (manual resolution). Nothing else is invented for a Master rank |
 | W2-C03 | B2 | **Survival Saving Throw bonus size**: "Choose ANY ONE Saving Throw" (Trained and Expert) states which save, not by how much (Athletics states "+1") | s407, s414 | Survival Trained and Expert benefits | Written as stated, with the size marked "not stated"; **not applied** (entries `UNRESOLVED_CANON`) |
 | W2-C04 | B2 | **Generic Shield Slam** (s576: "Shield Slam, 2 AP, 1d6 Bludgeoning, Push or Stagger") matches no shipped shield move. The shipped shield movesets follow the owner's M6-WO6 catalog (§62–§64): Balanced Shield Bash 2 AP 1d6, Shove 2 AP 1d4, Shield Slam 2 AP 1d8; Heavy Bash 2 AP 1d8, Slam 3 AP 1d10 Stagger, Shield Rush 3 AP 1d8 Push. Does s576 add a move to every shield, or is it superseded by M6-WO6? | s576 | Shield weapons | Shipped movesets kept as approved in M6-WO6; s576 Shield Slam entry `UNRESOLVED_CANON`. The s576 Shield Bash (1 AP, 1d4, Close) matches the Light Shield |
+| W2-C05 | B2 | **Survival Environmental Endurance cost**: "you may sustain yourself without food or water for the entire Mission by consuming your own Mana" — how much Mana, and when? | s415 b4 | Survival Expert benefit | Written as stated; **not applied**; entry `UNRESOLVED_CANON` |
 
 ## B3. Application gaps — established mechanics the app does not apply yet
 
 An `APPLICATION_GAP` entry is settled canon, written in full in its record, that no contract can apply yet. It is never
 counted as complete. Each gap names the contract change it needs; a gap is closed only when that change is made through
 the governed process (a registered M5 change, its gate and controls) and the entries are re-reviewed as `POPULATED`.
-Rules that leave the outcome to the GM (environmental penalties, food and water, GM-run hazards) are `TABLE_JUDGMENT`,
-which is a deliberate resolution, not a gap.
+`TABLE_JUDGMENT` is reserved for rules whose text gives the decision to the GM ("the GM sets the DC", "the GM may rule
+the armor cannot be worn effectively", "the GM determines whether the shield provides Cover"); it is a deliberate resolution,
+not a gap. A fixed benefit the app cannot track (for example "survive twice as long without food or water") keeps its
+mechanical meaning and is an `APPLICATION_GAP`: missing tracking alone never makes a rule GM discretion.
 
 | ID | Mechanic | Entries | Required contract change | Status |
 | --- | --- | --- | --- | --- |
@@ -72,6 +75,7 @@ which is a deliberate resolution, not a gap.
 | W2-G09 | **Fall damage and Climb / Swim speeds** | s238, s419 | A fall-damage rule (B5 damage) with a halving modifier, and Climb / Swim speeds as derived values | Open |
 | W2-G10 | **Worn Armor** (Light / Medium / Heavy: Armor value, Strength Requirement, Dodge AGI cap, –5 ft Movement, Stealth Disadvantage; stacking with Strength Armor) | s539–s557 | A worn-armor slot in the Character loadout (persisted, exact Release ref, optimistic concurrency like the weapon loadout), the profile applying the ARMOR record (Armor through the same M4 Armor total as shields and Stone Build; Dodge with AGI capped; Movement penalty after AGI; a Stealth Disadvantage signal) and a requirement check. ARMOR is a reference kind today (RULES-WO1: "The Character sheet does not equip worn Armor yet"). The nine packet armors are authored as ARMOR records | Open |
 | W2-G11 | **Reference-only weapon and move properties** (Brace, Reinforced, Concealable, Silent, Thrown / Throwing, Cleave, Stagger, Shockwave, Ammo, Loading, Reload, Loud, Recoil, Precision — `executionStatus: REFERENCE_ONLY`, M6-WO6 §16) | s615 rows | Executable trait contracts in place of `executionStatus: REFERENCE_ONLY` (each its own effect: cover / readied attacks, area, ammunition state, noise radius, fire modes) | Open |
+| W2-G12 | **Environmental endurance** (Survival: ignore penalties from basic natural environments; survive twice as long without food or water; immunity to moderate environmental hazards) | s408 b3–b4, s415 b3 | Environmental penalty and hazard application (owned by B5: the Mission chapter's environmental hazard tables, H-01) with a per-Character immunity / ignore flag, and a food / water endurance duration with a ×2 multiplier. These are fixed benefits, not GM discretion; no survival subsystem is built only to relabel them | Open |
 
 ## C. Reconciled (no decision needed)
 

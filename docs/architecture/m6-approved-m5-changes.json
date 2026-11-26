@@ -240,7 +240,7 @@
   "RULES-WO2": {
     "changedFiles": {
       "packages/prowess-game/src/character-creation.test.ts": "2c19e0509f9a6391d9aad651ef711a90c7b0a94bba3dfa69b6166135411eea8a",
-      "packages/prowess-game/src/character/advancement.ts": "e430ae8ae37f13c28184277aed86bb9b8d231183934dfa829d501910b9bafc04",
+      "packages/prowess-game/src/character/advancement.ts": "0ac410074a485ba1366b8a2499c9be4f42163b4eb10c522736b332d9e31589ee",
       "packages/prowess-game/src/character/sheet.ts": "a8bd07cdcb31c48860f2bc25d6ef28748f29a982131fc74456ac5009c3805ea3",
       "packages/prowess-game/src/core-contracts.test.ts": "f2d2d5b6ddc4eb34f6c6fa546f08229f18d0fea5a7a6e85abd6967f6cc00ba54",
       "packages/prowess-game/src/definition/character-payload.ts": "33089a66068ce7fb384a9d2db7ac1cc46ca8ac7c39ae2d7d8853691214ddf470",
@@ -257,7 +257,7 @@
     },
     "addedFiles": {
       "packages/prowess-game/src/rules-wo2-ancestry.test.ts": "251aa02bf97c584ffa7459762643316ac43f28d599fdc4121c2c1d3f8cec368f",
-      "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "d34bdf964c70588a2db102a447033d58d574fe2c294c7e6bcbfff2f43069a718"
+      "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "2e7181b463f4f2b70d67ec501fd271168d83e849d7d0f7af105030b97bfd8214"
     }
   }
 }

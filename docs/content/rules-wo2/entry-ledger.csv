@@ -1860,8 +1860,8 @@ s405.b8,s405,B2,LIST_ITEM,7c4dc9da04594631,32,REFERENCE_ONLY,,,REVIEWED
 s407.b1,s407,B2,PARAGRAPH,08ef7231f09a4d51,27,UNRESOLVED_CANON,benefit.survival.trained,W2-C03,REVIEWED
 s408.b1,s408,B2,LIST_ITEM,810544e5927b5b00,11,POPULATED,benefit.survival.trained core.derived.maximum_hp,,REVIEWED
 s408.b2,s408,B2,LIST_ITEM,5d923350ff86f0a9,52,APPLICATION_GAP,benefit.survival.trained,W2-G06,REVIEWED
-s408.b3,s408,B2,LIST_ITEM,3ffcdd4ac7d70680,97,TABLE_JUDGMENT,benefit.survival.trained,,REVIEWED
-s408.b4,s408,B2,LIST_ITEM,42b07f24d1b27fe8,52,TABLE_JUDGMENT,benefit.survival.trained,,REVIEWED
+s408.b3,s408,B2,LIST_ITEM,3ffcdd4ac7d70680,97,APPLICATION_GAP,benefit.survival.trained,W2-G12,REVIEWED
+s408.b4,s408,B2,LIST_ITEM,42b07f24d1b27fe8,52,APPLICATION_GAP,benefit.survival.trained,W2-G12,REVIEWED
 s410.b1,s410,B2,PARAGRAPH,1a43bfc7ff777577,57,APPLICATION_GAP,action.survival.adaptive_save benefit.survival.trained,W2-G08,REVIEWED
 s410.b2,s410,B2,PARAGRAPH,4f1094ad4ae5ba94,49,APPLICATION_GAP,action.survival.adaptive_save benefit.survival.trained,W2-G08,REVIEWED
 s410.b3,s410,B2,PARAGRAPH,1dc1d264f524a9b9,18,APPLICATION_GAP,action.survival.adaptive_save benefit.survival.trained,W2-G08,REVIEWED
@@ -1881,8 +1881,8 @@ s412.b7,s412,B2,PARAGRAPH,2aa0edccd95f185b,62,APPLICATION_GAP,action.survival.re
 s414.b1,s414,B2,PARAGRAPH,a4cb277dcaa5c9c2,72,UNRESOLVED_CANON,benefit.survival.expert,W2-C03,REVIEWED
 s415.b1,s415,B2,LIST_ITEM,465ca5cf2cd6019c,23,POPULATED,benefit.survival.expert core.derived.maximum_hp,,REVIEWED
 s415.b2,s415,B2,LIST_ITEM,4edbb09df6c8798c,67,APPLICATION_GAP,benefit.survival.expert,W2-G06,REVIEWED
-s415.b3,s415,B2,LIST_ITEM,cac590bb74b2999b,89,TABLE_JUDGMENT,benefit.survival.expert,,REVIEWED
-s415.b4,s415,B2,LIST_ITEM,24ffb44e6527a7ca,123,TABLE_JUDGMENT,benefit.survival.expert,,REVIEWED
+s415.b3,s415,B2,LIST_ITEM,cac590bb74b2999b,89,APPLICATION_GAP,benefit.survival.expert,W2-G12,REVIEWED
+s415.b4,s415,B2,LIST_ITEM,24ffb44e6527a7ca,123,UNRESOLVED_CANON,benefit.survival.expert,W2-C05,REVIEWED
 s417.b1,s417,B2,PARAGRAPH,26730959ebf105d6,38,APPLICATION_GAP,action.survival.adaptive_save benefit.survival.expert,W2-G08,REVIEWED
 s417.b2,s417,B2,LIST_ITEM,8380d0233246fcb1,23,APPLICATION_GAP,action.survival.adaptive_save benefit.survival.expert,W2-G08,REVIEWED
 s417.b3,s417,B2,LIST_ITEM,1df0a082814c2f49,22,APPLICATION_GAP,action.survival.adaptive_save benefit.survival.expert,W2-G08,REVIEWED

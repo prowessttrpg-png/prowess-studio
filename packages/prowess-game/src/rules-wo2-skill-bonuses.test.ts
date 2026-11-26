@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildCharacterMechanicalProfile, buildCharacterSheetMechanics, createProwessDefinitionBundle, validateStoredProwessDefinition, type CharacterMechanicalProfile } from "./index";
 import { BONUS_TARGETS } from "./vocabulary/core";
+import { skillBenefitBonusKey } from "./character/advancement";
 import { advancementFixture, type AdvancementFixture } from "./testing/advancement-fixtures.js";
 import { characterFixture, type FixtureRow } from "./testing/character-fixtures.js";
 
@@ -61,11 +62,13 @@ describe("RULES-WO2 SKILL_BENEFIT version 2 — structured bonuses (W2-G04)", { 
     expect(derived(after, "MAXIMUM_HP")).toBe(derived(before, "MAXIMUM_HP") + 5);
     expect(derived(after, "MOVEMENT")).toBe(derived(before, "MOVEMENT") + 5);
     for (const d of before.derivedStatistics.filter((x) => !["MAXIMUM_HP", "MOVEMENT"].includes(x.statistic))) expect(derived(after, d.statistic), d.statistic).toBe(d.value);
+    const key = (bonusKey: string) => skillBenefitBonusKey("test.rules_wo2.benefit.athletics_trained", "ATHLETICS_TRAINED", bonusKey);
     expect(after.skillBenefitBonuses?.map((b) => [b.bonusKey, b.appliesTo, b.value, b.category, b.sourceKey])).toEqual([
-      ["athletics_trained_hp", "MAXIMUM_HP", 5, "SKILL_BENEFIT", "test.rules_wo2.benefit.athletics_trained"],
-      ["athletics_trained_movement", "MOVEMENT", 5, "SKILL_BENEFIT", "test.rules_wo2.benefit.athletics_trained"],
-      ["athletics_trained_initiative", "INITIATIVE", 1, "SKILL_BENEFIT", "test.rules_wo2.benefit.athletics_trained"],
+      [key("hp"), "MAXIMUM_HP", 5, "SKILL_BENEFIT", "test.rules_wo2.benefit.athletics_trained"],
+      [key("movement"), "MOVEMENT", 5, "SKILL_BENEFIT", "test.rules_wo2.benefit.athletics_trained"],
+      [key("initiative"), "INITIATIVE", 1, "SKILL_BENEFIT", "test.rules_wo2.benefit.athletics_trained"],
     ]);
+    for (const b of after.skillBenefitBonuses ?? []) expect(b.bonusKey).toMatch(/^sb_[0-9a-f]{16}_[a-z][a-z0-9_]*$/);
     // The sheet shows the larger Maximum HP and Movement.
     const sheet = buildCharacterSheetMechanics({ bundle: f.bundle, ruleset: f.ruleset, profile: after });
     expect(JSON.stringify(sheet)).toContain('"MAXIMUM_HP"');
@@ -99,3 +102,29 @@ describe("RULES-WO2 SKILL_BENEFIT version 2 — structured bonuses (W2-G04)", { 
     expect("skillBenefitBonuses" in profileOf(empty)).toBe(false);
   });
 });
+
+describe("RULES-WO2 regression — Skill-benefit bonus identifiers are bounded and collision-resistant", { timeout: TIMEOUT }, () => {
+  it("a maximal benefitKey (64 characters) with a maximal bonusKey (41) validates AND builds a Character profile with the bonus applied", () => {
+    const longBenefit = "A".repeat(64);
+    const longBonus = "h".repeat(41);
+    const bonuses = [{ bonusKey: longBonus, appliesTo: "MOVEMENT", amount: 5 }, { bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }];
+    expect(stored(2, benefit(longBenefit, "TRAINED", bonuses)).ok).toBe(true);
+    const base = withHpBonusTerm(advancementFixture());
+    const f = withHpBonusTerm(advancementFixture({ extra: [row(longBenefit, "TRAINED", bonuses)] }));
+    const p = profileOf(f);
+    expect(derived(p, "MOVEMENT")).toBe(derived(profileOf(base), "MOVEMENT") + 5);
+    expect(derived(p, "MAXIMUM_HP")).toBe(derived(profileOf(base), "MAXIMUM_HP") + 5);
+    for (const b of p.skillBenefitBonuses ?? []) expect(b.bonusKey.length, b.bonusKey).toBeLessThanOrEqual(64);
+  });
+  it("two benefits whose concatenated keys would collide (FOO_BAR + baz vs FOO + bar_baz) get distinct identifiers and both apply", () => {
+    expect(skillBenefitBonusKey("k1", "FOO_BAR", "baz")).not.toBe(skillBenefitBonusKey("k2", "FOO", "bar_baz"));
+    const base = advancementFixture();
+    const f = advancementFixture({ extra: [row("FOO_BAR", "TRAINED", [{ bonusKey: "baz", appliesTo: "MOVEMENT", amount: 1 }]), row("FOO", "TRAINED", [{ bonusKey: "bar_baz", appliesTo: "MOVEMENT", amount: 2 }])] });
+    expect(derived(profileOf(f), "MOVEMENT")).toBe(derived(profileOf(base), "MOVEMENT") + 3);
+  });
+  it("the identifier is deterministic and depends on the Definition key, benefitKey and bonusKey", () => {
+    expect(skillBenefitBonusKey("benefit.athletics.trained", "ATHLETICS_TRAINED", "hp")).toBe(skillBenefitBonusKey("benefit.athletics.trained", "ATHLETICS_TRAINED", "hp"));
+    expect(skillBenefitBonusKey("benefit.athletics.trained", "ATHLETICS_TRAINED", "hp")).not.toBe(skillBenefitBonusKey("benefit.athletics.expert", "ATHLETICS_TRAINED", "hp"));
+  });
+});
+
