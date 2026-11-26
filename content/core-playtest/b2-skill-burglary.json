@@ -1,0 +1,476 @@
+{
+ "$comment": "RULES-WO2 B2 — Burglary rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.burglary.bypass_security",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Bypass Security",
+   "shortDescription": "Burglary (2 AP): with tools, Burglary against the Lock DC; on success the mundane lock opens (severe failure may jam it, break a tool or make noise).",
+   "rulesText": "Bypass Security (2 AP). with tools, Burglary against the Lock DC; on success the mundane lock opens (severe failure may jam it, break a tool or make noise).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_BYPASS_SECURITY",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s272"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.sleight_of_hand",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Sleight of Hand",
+   "shortDescription": "Burglary (1 AP): Burglary against Awareness if observed: steal, palm, plant, conceal or swap a small object (up to 5 lb × Burglary Rank); Expert: from a creature's pocket, belt, pack or similar.",
+   "rulesText": "Sleight of Hand (1 AP). Burglary against Awareness if observed: steal, palm, plant, conceal or swap a small object (up to 5 lb × Burglary Rank); Expert: from a creature's pocket, belt, pack or similar.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_SLEIGHT_OF_HAND",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s273",
+      "s284"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.trapwork",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Trapwork",
+   "shortDescription": "Burglary (2 AP): Burglary against the Trap DC: disable, bypass, delay 1 round or mark a mechanical trap (Expert: also sabotage accessible physical devices for 1 Scene).",
+   "rulesText": "Trapwork (2 AP). Burglary against the Trap DC: disable, bypass, delay 1 round or mark a mechanical trap (Expert: also sabotage accessible physical devices for 1 Scene). Options: +4 MP for a mana-fused trap's mechanism; +3 MP False Function (Expert) — not charged by the app.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_TRAPWORK",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s274",
+      "s275",
+      "s285",
+      "s286"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.quick_lift",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Quick Lift",
+   "shortDescription": "Burglary (Counter Action): when an adjacent creature is distracted (or a listed trigger occurs), Burglary against its Awareness to steal one small accessible item.",
+   "rulesText": "Quick Lift (Counter Action). when an adjacent creature is distracted (or a listed trigger occurs), Burglary against its Awareness to steal one small accessible item.\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_QUICK_LIFT",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s276"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.false_mark",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "False Mark",
+   "shortDescription": "Burglary (3 AP): with tools or a sample, Burglary against the Inspection DC: a forged mark passes casual inspection for 1 Scene.",
+   "rulesText": "False Mark (3 AP). with tools or a sample, Burglary against the Inspection DC: a forged mark passes casual inspection for 1 Scene.\nManual resolution: the app spends the 3 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_FALSE_MARK",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 3
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s277"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.bypass_security_expert",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Bypass Security (Expert)",
+   "shortDescription": "Burglary (1 AP): bypass complex physical locks and reinforced access points (multi-stage locks may need several checks).",
+   "rulesText": "Bypass Security (Expert) (1 AP). bypass complex physical locks and reinforced access points (multi-stage locks may need several checks).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_BYPASS_SECURITY_EXPERT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s283"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.false_mark_expert",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "False Mark (Expert)",
+   "shortDescription": "Burglary (2 AP): swap, forge or modify physical credentials under pressure.",
+   "rulesText": "False Mark (Expert) (2 AP). swap, forge or modify physical credentials under pressure.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_FALSE_MARK_EXPERT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s287"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.misdirection_reflex",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Misdirection Reflex",
+   "shortDescription": "Burglary (Counter Action): when a creature inspects you or your handwork, Burglary against its Awareness or Insight; on success it checks at Disadvantage or sees ordinary motion.",
+   "rulesText": "Misdirection Reflex (Counter Action). when a creature inspects you or your handwork, Burglary against its Awareness or Insight; on success it checks at Disadvantage or sees ordinary motion.\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_MISDIRECTION_REFLEX",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s288"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.sleight_swap",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Sleight of Hand (Master swap)",
+   "shortDescription": "Burglary (Counter Action): when a creature presents, stores or hands over a small object within reach, swap it for a similar one (Burglary against Awareness).",
+   "rulesText": "Sleight of Hand (Master swap) (Counter Action). when a creature presents, stores or hands over a small object within reach, swap it for a similar one (Burglary against Awareness).\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_SLEIGHT_SWAP",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s296"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.deep_sabotage",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Trapwork & Sabotage (Master)",
+   "shortDescription": "Burglary (3 AP): compromise a physical security object so it fails later under a condition you define (1 Mission or until repaired).",
+   "rulesText": "Trapwork & Sabotage (Master) (3 AP). compromise a physical security object so it fails later under a condition you define (1 Mission or until repaired).\nManual resolution: the app spends the 3 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_DEEP_SABOTAGE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 3
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s297"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.burglary.vanish_object",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Vanish Object",
+   "shortDescription": "Burglary (2 AP): hide a small object on yourself, in the environment or among another's belongings; a searcher must beat your Burglary Check with Awareness.",
+   "rulesText": "Vanish Object (2 AP). hide a small object on yourself, in the environment or among another's belongings; a searcher must beat your Burglary Check with Awareness.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "BURGLARY_VANISH_OBJECT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s298"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.burglary.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Burglary — Trained",
+   "shortDescription": "Cutpurse. Choose +1 to Agility or Perception Saves. +1 Initiative. Burglary Skill Actions in combat; silent manipulation; simple locks without a roll given tools and time; recognize criminal marks. Bypass Security; Sleight of Hand; Trapwork",
+   "rulesText": "Cutpurse. Choose +1 to Agility or Perception Saves. +1 Initiative. Burglary Skill Actions in combat; silent manipulation; simple locks without a roll given tools and time; recognize criminal marks. Bypass Security; Sleight of Hand; Trapwork; Quick Lift; False Mark.\nApplied: +1 Initiative (Skill benefit version 2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives and every Action's effect (W2-G18, W2-G08).",
+   "payload": {
+    "benefitKey": "BURGLARY_TRAINED",
+    "skill": {
+     "$ref": "skill.burglary"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.burglary.bypass_security"
+     },
+     {
+      "$ref": "action.burglary.sleight_of_hand"
+     },
+     {
+      "$ref": "action.burglary.trapwork"
+     },
+     {
+      "$ref": "action.burglary.quick_lift"
+     },
+     {
+      "$ref": "action.burglary.false_mark"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Cutpurse. Choose +1 to Agility or Perception Saves. +1 Initiative. Burglary Skill Actions in combat; silent manipulation; simple locks without a roll given tools and time; recognize criminal marks. Bypass Security; Sleight of Hand; Trapwork; Quick Lift; False Mark.",
+    "source": {
+     "locators": [
+      "s268",
+      "s269",
+      "s270",
+      "s272",
+      "s273",
+      "s274",
+      "s275",
+      "s276",
+      "s277"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "canonicalKey": "benefit.burglary.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Burglary — Expert",
+   "shortDescription": "Infiltrator. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +2). Advantage on pickpocketing and fast concealment; sleight-of-hand while moving; no passive mundane alarms unless you fail; classify security point",
+   "rulesText": "Infiltrator. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +2). Advantage on pickpocketing and fast concealment; sleight-of-hand while moving; no passive mundane alarms unless you fail; classify security points. Bypass Security (1 AP), Sleight of Hand, Trapwork & Sabotage and False Mark (2 AP) upgrades; Misdirection Reflex.\nApplied: +1 Initiative in addition to Trained's (the section states the total +2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives and Action effects (W2-G18, W2-G08).",
+   "payload": {
+    "benefitKey": "BURGLARY_EXPERT",
+    "skill": {
+     "$ref": "skill.burglary"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.burglary.bypass_security_expert"
+     },
+     {
+      "$ref": "action.burglary.false_mark_expert"
+     },
+     {
+      "$ref": "action.burglary.misdirection_reflex"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Infiltrator. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +2). Advantage on pickpocketing and fast concealment; sleight-of-hand while moving; no passive mundane alarms unless you fail; classify security points. Bypass Security (1 AP), Sleight of Hand, Trapwork & Sabotage and False Mark (2 AP) upgrades; Misdirection Reflex.",
+    "source": {
+     "locators": [
+      "s279",
+      "s280",
+      "s281",
+      "s283",
+      "s284",
+      "s285",
+      "s286",
+      "s287",
+      "s288"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "canonicalKey": "benefit.burglary.master",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Burglary — Master",
+   "shortDescription": "Ghost. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +3). Minimal visible motion; hide small items from casual searches; mundane witnesses need active suspicion; a failure by 1 may be a success with a complica",
+   "rulesText": "Ghost. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +3). Minimal visible motion; hide small items from casual searches; mundane witnesses need active suspicion; a failure by 1 may be a success with a complication. Flashback Action (once per Mission). Bypass Security, Sleight of Hand (swap) and Trapwork & Sabotage upgrades; Vanish Object.\nApplied: +1 Initiative in addition to Expert's (the section states the total +3); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives (W2-G18); the once-per-Mission Flashback (W2-G07); Action effects (W2-G08).",
+   "payload": {
+    "benefitKey": "BURGLARY_MASTER",
+    "skill": {
+     "$ref": "skill.burglary"
+    },
+    "minimumRankKey": "MASTER",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.burglary.sleight_swap"
+     },
+     {
+      "$ref": "action.burglary.deep_sabotage"
+     },
+     {
+      "$ref": "action.burglary.vanish_object"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Ghost. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +3). Minimal visible motion; hide small items from casual searches; mundane witnesses need active suspicion; a failure by 1 may be a success with a complication. Flashback Action (once per Mission). Bypass Security, Sleight of Hand (swap) and Trapwork & Sabotage upgrades; Vanish Object.",
+    "source": {
+     "locators": [
+      "s290",
+      "s291",
+      "s292",
+      "s293",
+      "s295",
+      "s296",
+      "s297",
+      "s298"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  }
+ ]
+}

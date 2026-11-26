@@ -1,0 +1,414 @@
+{
+ "$comment": "RULES-WO2 B2 — Awareness rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "value.awareness_range",
+   "definitionKind": "CALCULATED_VALUE",
+   "schemaVersion": 1,
+   "displayName": "Awareness Range",
+   "shortDescription": "Awareness Range = 15 ft × Perception + the Awareness rank bonus (Trained +5 ft, Expert +10 ft, Master +15 ft).",
+   "rulesText": "Awareness Range = 15 ft × Perception + the Awareness rank bonus (Trained +5 ft, Expert +10 ft, Master +15 ft).",
+   "payload": {
+    "valueKey": "AWARENESS_RANGE",
+    "unit": "ft",
+    "canonStatus": "CANONICAL",
+    "placement": "ADDITIONAL_VALUES",
+    "base": {
+     "expression": "15 * per",
+     "rounding": "NONE",
+     "minimum": null,
+     "maximum": null,
+     "unit": "ft",
+     "variables": [
+      {
+       "variable": "per",
+       "source": {
+        "kind": "STAT",
+        "stat": "PER"
+       }
+      }
+     ]
+    },
+    "note": null,
+    "source": {
+     "locators": [
+      "s241"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.scan",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Scan",
+   "shortDescription": "Awareness (1 AP): Awareness against Concealment, Stealth, Trap or an environmental DC within Awareness Range; on success detect one hidden or suspicious element (Expert: also one detail such as direction, distance or number).",
+   "rulesText": "Scan (1 AP). Awareness against Concealment, Stealth, Trap or an environmental DC within Awareness Range; on success detect one hidden or suspicious element (Expert: also one detail such as direction, distance or number).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_SCAN",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s247",
+      "s255"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.investigate_area",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Investigate Area",
+   "shortDescription": "Awareness (2 AP): examine one object or small area and learn one useful detail (Expert: or ask one tactical question).",
+   "rulesText": "Investigate Area (2 AP). examine one object or small area and learn one useful detail (Expert: or ask one tactical question).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_INVESTIGATE_AREA",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s248",
+      "s256"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.mark_target",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Mark Target",
+   "shortDescription": "Awareness (1 AP): your next Attack Roll against one visible target gains +1 and +5 ft effective range per Awareness Rank (Expert: +10 ft and ignore one minor visual obstruction); it does not stack with itself.",
+   "rulesText": "Mark Target (1 AP). your next Attack Roll against one visible target gains +1 and +5 ft effective range per Awareness Rank (Expert: +10 ft and ignore one minor visual obstruction); it does not stack with itself.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_MARK_TARGET",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s249",
+      "s257"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.read_the_line",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Read the Line",
+   "shortDescription": "Awareness (2 AP): until the start of your next turn gain +1 Dodge per Awareness Rank (+2 at Expert).",
+   "rulesText": "Read the Line (2 AP). until the start of your next turn gain +1 Dodge per Awareness Rank (+2 at Expert). Sustain: 2 AP per round (not charged by the app).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_READ_THE_LINE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s258"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.read_mana_signature",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Read Mana Signature",
+   "shortDescription": "Awareness (1 AP): detect surface mana signatures within Awareness Range (active use, residue, aura, stability, familiar signatures, broad Affinity).",
+   "rulesText": "Read Mana Signature (1 AP). detect surface mana signatures within Awareness Range (active use, residue, aura, stability, familiar signatures, broad Affinity). Sustain: 1 AP and 1 MP per round (not charged by the app).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_READ_MANA_SIGNATURE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s259"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.perceptive_reflex",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Perceptive Reflex",
+   "shortDescription": "Awareness (Counter Action): when you fail or are about to roll a Perception Save, reroll it and use the new result.",
+   "rulesText": "Perceptive Reflex (Counter Action). when you fail or are about to roll a Perception Save, reroll it and use the new result.\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_PERCEPTIVE_REFLEX",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s261"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.awareness.see_it_coming",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "See It Coming",
+   "shortDescription": "Awareness (Counter Action): make a Perception Save instead of an Agility Save against a danger you can perceive (not when Blinded, Unconscious or unaware).",
+   "rulesText": "See It Coming (Counter Action). make a Perception Save instead of an Agility Save against a danger you can perceive (not when Blinded, Unconscious or unaware).\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "AWARENESS_SEE_IT_COMING",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s262"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.awareness.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Awareness — Trained",
+   "shortDescription": "+1 to Perception Saves. +5 ft Awareness Range. +1 Initiative. Awareness Skill Actions in combat; active searching; identify obvious tampering, tracks and disturbance. Scan; Investigate Area; Mark Target.",
+   "rulesText": "+1 to Perception Saves. +5 ft Awareness Range. +1 Initiative. Awareness Skill Actions in combat; active searching; identify obvious tampering, tracks and disturbance. Scan; Investigate Area; Mark Target.\nApplied: +1 Initiative (Skill benefit version 2); +5 ft Awareness Range (a contribution to the Awareness Range value); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: +1 Perception Save (a single-Stat save bonus, W2-G05); the passives (W2-G18).",
+   "payload": {
+    "benefitKey": "AWARENESS_TRAINED",
+    "skill": {
+     "$ref": "skill.awareness"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [
+     {
+      "contributionKey": "RANK_RANGE",
+      "valueKey": "AWARENESS_RANGE",
+      "amount": {
+       "expression": "5",
+       "rounding": "NONE",
+       "minimum": null,
+       "maximum": null,
+       "unit": "ft",
+       "variables": []
+      },
+      "condition": null
+     }
+    ],
+    "grantedActions": [
+     {
+      "$ref": "action.awareness.scan"
+     },
+     {
+      "$ref": "action.awareness.investigate_area"
+     },
+     {
+      "$ref": "action.awareness.mark_target"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "+1 to Perception Saves. +5 ft Awareness Range. +1 Initiative. Awareness Skill Actions in combat; active searching; identify obvious tampering, tracks and disturbance. Scan; Investigate Area; Mark Target.",
+    "source": {
+     "locators": [
+      "s241",
+      "s243",
+      "s244",
+      "s245",
+      "s247",
+      "s248",
+      "s249"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "canonicalKey": "benefit.awareness.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Awareness — Expert",
+   "shortDescription": "+1 Perception Save (total +2). +5 ft Awareness Range (total +10 ft). +1 Initiative (total +2). No Disadvantage on Initiative when Surprised; reliable under chaos; call out threats; classify detected threats. Scan, Investigate Area and Mark ",
+   "rulesText": "+1 Perception Save (total +2). +5 ft Awareness Range (total +10 ft). +1 Initiative (total +2). No Disadvantage on Initiative when Surprised; reliable under chaos; call out threats; classify detected threats. Scan, Investigate Area and Mark Target upgrades; Read the Line; Read Mana Signature; Perceptive Reflex; See It Coming.\nApplied: +1 Initiative and +5 ft Awareness Range in addition to Trained's (the section states the totals +2 and +10 ft); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the Perception Save bonus (W2-G05); the Surprised-Initiative rule and other passives (W2-G18).",
+   "payload": {
+    "benefitKey": "AWARENESS_EXPERT",
+    "skill": {
+     "$ref": "skill.awareness"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [
+     {
+      "contributionKey": "RANK_RANGE",
+      "valueKey": "AWARENESS_RANGE",
+      "amount": {
+       "expression": "5",
+       "rounding": "NONE",
+       "minimum": null,
+       "maximum": null,
+       "unit": "ft",
+       "variables": []
+      },
+      "condition": null
+     }
+    ],
+    "grantedActions": [
+     {
+      "$ref": "action.awareness.read_the_line"
+     },
+     {
+      "$ref": "action.awareness.read_mana_signature"
+     },
+     {
+      "$ref": "action.awareness.perceptive_reflex"
+     },
+     {
+      "$ref": "action.awareness.see_it_coming"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "+1 Perception Save (total +2). +5 ft Awareness Range (total +10 ft). +1 Initiative (total +2). No Disadvantage on Initiative when Surprised; reliable under chaos; call out threats; classify detected threats. Scan, Investigate Area and Mark Target upgrades; Read the Line; Read Mana Signature; Perceptive Reflex; See It Coming.",
+    "source": {
+     "locators": [
+      "s241",
+      "s251",
+      "s252",
+      "s253",
+      "s255",
+      "s256",
+      "s257",
+      "s258",
+      "s259",
+      "s261",
+      "s262"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "canonicalKey": "benefit.awareness.master",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Awareness — Master",
+   "shortDescription": "Awareness Range rank bonus +15 ft (the Awareness Range table). The packet has no Master Awareness section.",
+   "rulesText": "Awareness Range rank bonus +15 ft (the Awareness Range table). The packet has no Master Awareness section.\nApplied: +5 ft Awareness Range in addition to Expert's (the table states +15 ft at Master).\nNot applied yet: nothing else is stated for Master Awareness.",
+   "payload": {
+    "benefitKey": "AWARENESS_MASTER",
+    "skill": {
+     "$ref": "skill.awareness"
+    },
+    "minimumRankKey": "MASTER",
+    "contributions": [
+     {
+      "contributionKey": "RANK_RANGE",
+      "valueKey": "AWARENESS_RANGE",
+      "amount": {
+       "expression": "5",
+       "rounding": "NONE",
+       "minimum": null,
+       "maximum": null,
+       "unit": "ft",
+       "variables": []
+      },
+      "condition": null
+     }
+    ],
+    "grantedActions": [],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Awareness Range rank bonus +15 ft (the Awareness Range table). The packet has no Master Awareness section.",
+    "source": {
+     "locators": [
+      "s241"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

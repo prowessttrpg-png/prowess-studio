@@ -96,12 +96,14 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
   const str = sheet.mechanics.stats.find((s) => s.stat === "STR")!.total;
   const armor = (sheet.mechanics as unknown as { combat: { armor: { value: number } } }).combat.armor.value;
   const skillBenefits = ((sheet.mechanics as unknown as { skillBenefits?: Array<{ benefitKey: string; status: string }> }).skillBenefits ?? []).map((x) => [x.benefitKey, x.status]);
-  const throwDistance = ((sheet.mechanics as unknown as { calculatedValues?: Array<{ valueKey: string; baseStated: boolean; base: number | null; total: number | null }> }).calculatedValues ?? []).find((v) => v.valueKey === "THROW_DISTANCE") ?? null;
+  const values = (sheet.mechanics as unknown as { calculatedValues?: Array<{ valueKey: string; baseStated: boolean; base: number | null; total: number | null }> }).calculatedValues ?? [];
+  const throwDistance = values.find((v) => v.valueKey === "THROW_DISTANCE") ?? null;
+  const awarenessRange = values.find((v) => v.valueKey === "AWARENESS_RANGE") ?? null;
   const stat = (k: string) => sheet.mechanics.stats.find((s) => s.stat === k)!.total;
   const mech = sheet.mechanics as unknown as { resources: Array<{ resourceKey: string; maximum: number | null }>; combat: { movement: { value: number }; initiative: { value: number | null } } };
   const maximumHp = mech.resources.find((r) => r.resourceKey === "HP")?.maximum ?? null;
   const movementValue = mech.combat.movement.value;
-  return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits, throwDistance, con: stat("CON"), agi: stat("AGI"), maximumHp, movement: movementValue, initiative: mech.combat.initiative };
+  return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits, throwDistance, awarenessRange, per: stat("PER"), con: stat("CON"), agi: stat("AGI"), maximumHp, movement: movementValue, initiative: mech.combat.initiative };
 }
 
 async function receiver() {
@@ -152,8 +154,8 @@ async function receiver() {
   assert(!keys.has("maneuver.effect.cone_attack_conversion"), "the Cone correction is held out");
   assert.equal(kinds.SKILL, 15);
   assert.equal(kinds.ANCESTRY, 3);
-  assert.equal(kinds.SKILL_BENEFIT, 8); // Athletics and Survival: Trained, Expert, Master; Martial: Trained, Expert
-  assert.equal(kinds.CALCULATED_VALUE, 1); // Throw Distance (no base)
+  assert.equal(kinds.SKILL_BENEFIT, 30); // every packet Skill's rank benefits (checkpoint 6: all thirteen Skills with sections)
+  assert.equal(kinds.CALCULATED_VALUE, 3); // Throw Distance (no base), Awareness Range (15 ft × PER), Presence Bonus (no base)
 
   const human = { ...(await coreCharacter(coreId, "ancestry.human")), baseHp: 8 };
   const dwarf = { ...(await coreCharacter(coreId, "ancestry.dwarf")), baseHp: 9 };
@@ -198,6 +200,9 @@ async function receiver() {
     // Throw Distance: the stated Trained bonus only (+5 ft per STR); the base is not stated, so none is shown or assumed.
     assert.deepEqual(c.throwDistance && { baseStated: c.throwDistance.baseStated, base: c.throwDistance.base, total: c.throwDistance.total }, { baseStated: false, base: null, total: 5 * c.str });
   }
+  // Awareness Range = 15 ft × PER + the rank bonus: the Human is Trained in Awareness (+5 ft); the Dwarf is not.
+  assert.deepEqual([human.awarenessRange?.base, human.awarenessRange?.total], [15 * human.per, 15 * human.per + 5], JSON.stringify(human.awarenessRange));
+  assert.deepEqual([dwarf.awarenessRange?.base, dwarf.awarenessRange?.total], [15 * dwarf.per, 15 * dwarf.per], JSON.stringify(dwarf.awarenessRange));
 
   // The older Release, its Character, play state and encounter are exactly as recorded before the install.
   assert.deepEqual(await releaseSnapshot(world.release.id), olderBefore.release, "the older Release is unchanged");

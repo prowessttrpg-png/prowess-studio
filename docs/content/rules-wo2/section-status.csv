@@ -187,41 +187,41 @@ s184,B2,WHEN TO ROLL,5,5,0,0,0,COMPLETE,yes,
 s185,B2,SKILL LIST,15,15,0,0,0,COMPLETE,yes,
 s186,B2,SKILL ADVANCEMENT,7,7,0,0,0,COMPLETE,yes,
 s187,B2,◈ TRAINED ARCANA,0,0,0,0,0,STRUCTURAL,no,
-s188,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s189,B2,Stat / Resource Bonuses,2,0,0,0,2,UNIMPLEMENTED,no,
-s190,B2,Subsystem Access,3,0,0,0,3,UNIMPLEMENTED,no,
+s188,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s189,B2,Stat / Resource Bonuses,2,0,0,2,2,APPLICATION_GAP,yes,+5 MP (b1) and +1 Mana Efficiency (b2) — no bonus target for Maximum MP or Mana Efficiency
+s190,B2,Subsystem Access,3,2,0,0,1,PARTIAL,yes,"Spell Creation access (b1) and one Casting Condition (b3) — the Ability Construction Rule binds the Arcana rank (arcane authority, casting-condition capacity 1)"
 s191,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
-s192,B2,Analyze Magic (AP Varies),5,0,0,0,5,UNIMPLEMENTED,no,
-s193,B2,"Sense Mana (1 AP) (1 AP Sustain, 2 MP per Round)",3,0,0,0,3,UNIMPLEMENTED,no,
-s194,B2,Passives,2,0,0,0,2,UNIMPLEMENTED,no,
+s192,B2,Analyze Magic (AP Varies),5,0,0,0,5,UNRESOLVED_CANON,yes,"Analyze Magic: the AP cost is ""Varies"" — not stated"
+s193,B2,"Sense Mana (1 AP) (1 AP Sustain, 2 MP per Round)",3,0,0,3,3,APPLICATION_GAP,yes,Sense Mana's 1 AP is spent; the detection and its sustain (1 AP + 2 MP per round) are not applied
+s194,B2,Passives,2,0,0,1,2,PARTIAL,yes,+1 Signature Spell — Signature slots are PRO only
 s195,B2,◈ EXPERT ARCANA,0,0,0,0,0,STRUCTURAL,no,
-s196,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s197,B2,Stat / Resource Bonuses,3,0,0,0,3,UNIMPLEMENTED,no,
-s198,B2,Subsystem Expansion,4,0,0,0,4,UNIMPLEMENTED,no,
-s199,B2,Skill Actions,1,0,0,0,1,UNIMPLEMENTED,no,
-s200,B2,Passives,1,0,0,0,1,UNIMPLEMENTED,no,
-s201,B2,ANIMAL HANDLING,2,2,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.animal_handling); 60 of 62 entries in its span unresolved (0 application gaps)
+s196,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s197,B2,Stat / Resource Bonuses,3,0,0,2,3,PARTIAL,yes,+1 Mana Efficiency (b2) and +1 Concentration (b3) — no bonus targets
+s198,B2,Subsystem Expansion,4,1,0,0,3,PARTIAL,yes,two Casting Conditions per spell (b4) — the construction rule's Arcana capacity 2; the 30% cap is a casting-condition rule (B3)
+s199,B2,Skill Actions,1,1,0,0,0,COMPLETE,yes,no new Skill Actions at Expert
+s200,B2,Passives,1,1,0,0,0,COMPLETE,yes,flavour: deeper understanding of spell structure
+s201,B2,ANIMAL HANDLING,2,2,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.animal_handling); 53 of 62 entries in its span unresolved (52 application gaps)
 s202,B2,◈ TRAINED ANIMAL HANDLING,0,0,0,0,0,STRUCTURAL,no,
-s203,B2,Saving Throw Bonuses,1,0,0,0,1,UNIMPLEMENTED,no,
-s204,B2,Stat / Resource Bonuses,5,0,0,0,5,UNIMPLEMENTED,no,
-s205,B2,Calm Animal (2 AP),4,0,0,0,4,UNIMPLEMENTED,no,
-s206,B2,"Primal Understanding (2 AP, Sustain)",4,0,0,0,4,UNIMPLEMENTED,no,
-s207,B2,Friendly Contractor,7,0,0,0,7,UNIMPLEMENTED,no,
+s203,B2,Saving Throw Bonuses,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s204,B2,Stat / Resource Bonuses,5,3,0,2,2,PARTIAL,yes,+1 Initiative (b1) and +5 HP (b2) — Skill benefit version 2 bonuses
+s205,B2,Calm Animal (2 AP),4,0,0,4,4,APPLICATION_GAP,yes,Calm Animal's 2 AP is spent; the Save and the emotional-state change are resolved at the table
+s206,B2,"Primal Understanding (2 AP, Sustain)",4,1,0,3,3,PARTIAL,yes,Primal Understanding's 2 AP is spent; comprehension is resolved at the table
+s207,B2,Friendly Contractor,7,0,0,7,7,APPLICATION_GAP,yes,"Friendly Contractor: +2 per Animal Handling Rank on bonding, recruiting, contracting, calming and mounted-training checks — a situational check bonus"
 s208,B2,◈ EXPERT ANIMAL HANDLING,0,0,0,0,0,STRUCTURAL,no,
-s209,B2,Saving Throw Bonuses,1,0,0,0,1,UNIMPLEMENTED,no,
-s210,B2,Stat / Resource Bonuses,7,0,0,0,7,UNIMPLEMENTED,no,
-s211,B2,Tame Wild Creature (Complex Action),3,0,0,0,3,UNIMPLEMENTED,no,
-s212,B2,Beast Insight (2 AP Action),7,0,0,0,7,UNIMPLEMENTED,no,
-s213,B2,"Scout’s Eye (2 AP, Sustain)",6,0,0,0,6,UNIMPLEMENTED,no,
-s214,B2,"Expert Upgrade — MP Add-On (3 MP, Sustain)",1,0,0,0,1,UNIMPLEMENTED,no,
-s215,B2,Tandem Attack (Total AP Cost = Your Attacks + Companion Atta,3,0,0,0,3,UNIMPLEMENTED,no,
+s209,B2,Saving Throw Bonuses,1,0,0,0,1,UNRESOLVED_CANON,yes,"the Expert save list names ""Influence"", which is a Skill, not a Saving Throw"
+s210,B2,Stat / Resource Bonuses,7,3,0,4,4,PARTIAL,yes,"+1 Initiative (b1, total +2) and +5 HP (b2, Total +10) — in addition to Trained's, as the section states"
+s211,B2,Tame Wild Creature (Complex Action),3,0,0,3,3,APPLICATION_GAP,yes,Tame Wild Creature: repeated checks over minutes to days (a Complex Action) — no taming model
+s212,B2,Beast Insight (2 AP Action),7,0,0,7,7,APPLICATION_GAP,yes,Beast Insight's 2 AP is spent; the information is resolved at the table
+s213,B2,"Scout’s Eye (2 AP, Sustain)",6,0,0,6,6,APPLICATION_GAP,yes,Scout's Eye's 2 AP is spent; the companion's scouting is resolved at the table
+s214,B2,"Expert Upgrade — MP Add-On (3 MP, Sustain)",1,0,0,1,1,APPLICATION_GAP,yes,the 3 MP sustained add-on is not charged
+s215,B2,Tandem Attack (Total AP Cost = Your Attacks + Companion Atta,3,0,0,3,3,APPLICATION_GAP,yes,Tandem Attack: you and your companions attack as one roll — no companion model or combined attack in play
 s216,B2,Counter Actions,0,0,0,0,0,STRUCTURAL,no,
-s217,B2,Beast Bond Reflex,3,0,0,0,3,UNIMPLEMENTED,no,
+s217,B2,Beast Bond Reflex,3,0,0,3,3,APPLICATION_GAP,yes,Beast Bond Reflex: the Counter Action is spent; the protection is resolved at the table
 s218,B2,Passives,0,0,0,0,0,STRUCTURAL,no,
-s219,B2,Pack Tactics,1,0,0,0,1,UNIMPLEMENTED,no,
-s220,B2,Scaling: If Prowess ≥ 6,1,0,0,0,1,UNIMPLEMENTED,no,
-s221,B2,Confident Partner,5,0,0,0,5,UNIMPLEMENTED,no,
-s222,B2,Scaling: If Resolve ≥ 8,1,0,0,0,1,UNIMPLEMENTED,no,
+s219,B2,Pack Tactics,1,0,0,1,1,APPLICATION_GAP,yes,Pack Tactics: +1 To-Hit per Animal Handling Rank right after a companion or mount attacks — situational
+s220,B2,Scaling: If Prowess ≥ 6,1,0,0,1,1,APPLICATION_GAP,yes,Pack Tactics shared with companions (Prowess ≥ 6)
+s221,B2,Confident Partner,5,0,0,5,5,APPLICATION_GAP,yes,"Confident Partner: companion Advantage against Fear, Charm, position effects and Intimidation"
+s222,B2,Scaling: If Resolve ≥ 8,1,0,0,1,1,APPLICATION_GAP,yes,Confident Partner: companion immunity (Resolve ≥ 8)
 s223,B2,ATHLETICS,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.athletics); 22 of 35 entries in its span unresolved (21 application gaps)
 s224,B2,◈ TRAINED ATHLETICS,0,0,0,0,0,STRUCTURAL,no,
 s225,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"+1 to a chosen STR, CON or AGI Save"
@@ -238,120 +238,120 @@ s235,B2,Surface Walk (Movement Action Upgrade),6,0,0,6,6,APPLICATION_GAP,yes,"Su
 s236,B2,Counter Actions,2,0,0,2,2,APPLICATION_GAP,yes,Athletic Escape: the Counter Action is spent; the Movement-Action replacement of an AGI save is not applied
 s237,B2,Save Conversion (Counter Action),1,0,0,1,1,APPLICATION_GAP,yes,Save Conversion: the Counter Action is spent; the save swap is not applied
 s238,B2,Passives,2,0,0,2,2,APPLICATION_GAP,yes,Fall Damage halved; Climb and Swim Speed equal Base Movement
-s239,B2,AWARENESS,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.awareness); 90 of 94 entries in its span unresolved (0 application gaps)
+s239,B2,AWARENESS,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.awareness); 81 of 94 entries in its span unresolved (81 application gaps)
 s240,B2,Awareness Check,1,1,0,0,0,COMPLETE,yes,"""Player Dice"" is the Character Die; the Awareness Check is a Skill Check"
-s241,B2,Awareness Range,5,0,0,0,5,UNIMPLEMENTED,yes,Awareness Range = 15 ft × PER + rank bonus (+5 / +10 / +15 ft): no calculated value yet
+s241,B2,Awareness Range,5,5,0,0,0,COMPLETE,yes,Awareness Range = 15 ft × Perception + the rank bonus — a calculated value (base 15 × PER) with Trained / Expert / Master contributions of +5 ft each
 s242,B2,◈ TRAINED AWARENESS,0,0,0,0,0,STRUCTURAL,no,
-s243,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s244,B2,Stat / Resource Bonuses,2,0,0,0,2,UNIMPLEMENTED,no,
-s245,B2,Passives,3,0,0,0,3,UNIMPLEMENTED,no,
+s243,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,+1 Perception Save — a single-Stat save bonus
+s244,B2,Stat / Resource Bonuses,2,2,0,0,0,COMPLETE,yes,"+5 ft Awareness Range (b1, contribution) and +1 Initiative (b2, Skill benefit version 2)"
+s245,B2,Passives,3,0,0,3,3,APPLICATION_GAP,yes,permissions and recognitions with no application model
 s246,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
-s247,B2,Scan,13,0,0,0,13,UNIMPLEMENTED,no,
-s248,B2,Investigate Area,9,0,0,0,9,UNIMPLEMENTED,no,
-s249,B2,Mark Target,6,0,0,0,6,UNIMPLEMENTED,no,
+s247,B2,Scan,13,0,0,13,13,APPLICATION_GAP,yes,Scan's 1 AP is spent; detection is resolved at the table
+s248,B2,Investigate Area,9,0,0,9,9,APPLICATION_GAP,yes,Investigate Area's 2 AP is spent; the detail is resolved at the table
+s249,B2,Mark Target,6,0,0,6,6,APPLICATION_GAP,yes,Mark Target's 1 AP is spent; the +1 and range on the next attack are not applied
 s250,B2,◈ EXPERT AWARENESS,0,0,0,0,0,STRUCTURAL,no,
-s251,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s252,B2,Stat / Resource Bonuses,2,0,0,0,2,UNIMPLEMENTED,no,
-s253,B2,Passives,4,0,0,0,4,UNIMPLEMENTED,no,
+s251,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,+1 Perception Save (total +2)
+s252,B2,Stat / Resource Bonuses,2,2,0,0,0,COMPLETE,yes,"+5 ft Awareness Range (b1, total +10) and +1 Initiative (b2, total +2) — in addition to Trained's, as the section states"
+s253,B2,Passives,4,0,0,4,4,APPLICATION_GAP,yes,"Surprised-Initiative rule, reliability, call-outs and threat classification"
 s254,B2,Skill Action Upgrades,0,0,0,0,0,STRUCTURAL,no,
-s255,B2,Scan — Expert Upgrade,8,0,0,0,8,UNIMPLEMENTED,no,
-s256,B2,Investigate Area — Expert Upgrade,7,0,0,0,7,UNIMPLEMENTED,no,
-s257,B2,Mark Target — Expert Upgrade,6,0,0,0,6,UNIMPLEMENTED,no,
-s258,B2,Read the Line,7,0,0,0,7,UNIMPLEMENTED,no,
-s259,B2,Read Mana Signature,10,0,0,0,10,UNIMPLEMENTED,no,
+s255,B2,Scan — Expert Upgrade,8,0,0,8,8,APPLICATION_GAP,yes,Scan (Expert): extra detail resolved at the table
+s256,B2,Investigate Area — Expert Upgrade,7,0,0,7,7,APPLICATION_GAP,yes,Investigate Area (Expert): the tactical question is resolved at the table
+s257,B2,Mark Target — Expert Upgrade,6,0,0,6,6,APPLICATION_GAP,yes,Mark Target (Expert): the bonuses are not applied
+s258,B2,Read the Line,7,0,0,7,7,APPLICATION_GAP,yes,Read the Line's 2 AP is spent; +1 Dodge per rank and the sustain are not applied
+s259,B2,Read Mana Signature,10,0,0,10,10,APPLICATION_GAP,yes,Read Mana Signature's 1 AP is spent; detection and sustain are not applied
 s260,B2,Expert Counter Actions,0,0,0,0,0,STRUCTURAL,no,
-s261,B2,Perceptive Reflex,3,0,0,0,3,UNIMPLEMENTED,no,
-s262,B2,See It Coming,3,0,0,0,3,UNIMPLEMENTED,no,
-s263,B2,BURGLARY,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.burglary); 154 of 172 entries in its span unresolved (0 application gaps)
+s261,B2,Perceptive Reflex,3,0,0,3,3,APPLICATION_GAP,yes,Perceptive Reflex: the Counter Action is spent; the reroll is made at the table
+s262,B2,See It Coming,3,0,0,3,3,APPLICATION_GAP,yes,See It Coming: the Counter Action is spent; the save substitution is made at the table
+s263,B2,BURGLARY,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.burglary); 149 of 172 entries in its span unresolved (149 application gaps)
 s264,B2,Common Burglary Uses,6,6,0,0,0,COMPLETE,yes,common uses
 s265,B2,Burglary Check,6,6,0,0,0,COMPLETE,yes,
 s266,B2,Static Bypass,3,3,0,0,0,COMPLETE,yes,
 s267,B2,◈ TRAINED BURGLARY — Cutpurse,0,0,0,0,0,STRUCTURAL,no,
-s268,B2,Saving Throw Bonus,3,0,0,0,3,UNIMPLEMENTED,no,
-s269,B2,Stat / Resource Bonuses,1,0,0,0,1,UNIMPLEMENTED,no,
-s270,B2,Passives,4,0,0,0,4,UNIMPLEMENTED,no,
+s268,B2,Saving Throw Bonus,3,0,0,3,3,APPLICATION_GAP,yes,chosen save bonus
+s269,B2,Stat / Resource Bonuses,1,1,0,0,0,COMPLETE,yes,+1 Initiative — Skill benefit version 2
+s270,B2,Passives,4,0,0,4,4,APPLICATION_GAP,yes,"in-combat use, silent handling, no-roll simple locks, criminal marks"
 s271,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
-s272,B2,Bypass Security,3,0,0,0,3,UNIMPLEMENTED,no,
-s273,B2,Sleight of Hand,7,0,0,0,7,UNIMPLEMENTED,no,
-s274,B2,Trapwork,7,0,0,0,7,UNIMPLEMENTED,no,
-s275,B2,Mana-Fused Trap Option,2,0,0,0,2,UNIMPLEMENTED,no,
-s276,B2,Quick Lift,5,0,0,0,5,UNIMPLEMENTED,no,
-s277,B2,False Mark,3,0,0,0,3,UNIMPLEMENTED,no,
+s272,B2,Bypass Security,3,0,0,3,3,APPLICATION_GAP,yes,Bypass Security's 2 AP is spent; the check and outcome are resolved at the table
+s273,B2,Sleight of Hand,7,0,0,7,7,APPLICATION_GAP,yes,Sleight of Hand's 1 AP is spent; the theft is resolved at the table
+s274,B2,Trapwork,7,0,0,7,7,APPLICATION_GAP,yes,Trapwork's 2 AP is spent; the trap outcome is resolved at the table
+s275,B2,Mana-Fused Trap Option,2,0,0,2,2,APPLICATION_GAP,yes,the +4 MP mana-fused option is not charged
+s276,B2,Quick Lift,5,1,1,4,4,PARTIAL,yes,Quick Lift: the Counter Action is spent; the theft is resolved at the table
+s277,B2,False Mark,3,0,0,3,3,APPLICATION_GAP,yes,False Mark's 3 AP is spent; the forgery is resolved at the table
 s278,B2,◈ EXPERT BURGLARY — Infiltrator,0,0,0,0,0,STRUCTURAL,no,
-s279,B2,Saving Throw Bonus,4,0,0,0,4,UNIMPLEMENTED,no,
-s280,B2,Stat / Resource Bonuses,1,0,0,0,1,UNIMPLEMENTED,no,
-s281,B2,Passives,4,0,0,0,4,UNIMPLEMENTED,no,
+s279,B2,Saving Throw Bonus,4,0,0,4,4,APPLICATION_GAP,yes,chosen save bonus
+s280,B2,Stat / Resource Bonuses,1,1,0,0,0,COMPLETE,yes,"+1 Initiative (total +2 from Burglary) — in addition to Trained's, as stated"
+s281,B2,Passives,4,0,0,4,4,APPLICATION_GAP,yes,Advantage on hand-manipulation checks and other passives
 s282,B2,Skill Action Upgrades,0,0,0,0,0,STRUCTURAL,no,
-s283,B2,Bypass Security — Expert Upgrade,11,0,0,0,11,UNIMPLEMENTED,no,
-s284,B2,Sleight of Hand — Expert Upgrade,13,0,0,0,13,UNIMPLEMENTED,no,
-s285,B2,Trapwork & Sabotage — Expert Upgrade,19,0,0,0,19,UNIMPLEMENTED,no,
-s286,B2,False Function Option,3,0,0,0,3,UNIMPLEMENTED,no,
-s287,B2,False Mark — Expert Upgrade,12,0,0,0,12,UNIMPLEMENTED,no,
-s288,B2,Misdirection Reflex,3,0,0,0,3,UNIMPLEMENTED,no,
+s283,B2,Bypass Security — Expert Upgrade,11,0,0,11,11,APPLICATION_GAP,yes,Bypass Security (Expert) costs 1 AP; complex locks are resolved at the table
+s284,B2,Sleight of Hand — Expert Upgrade,13,0,0,13,13,APPLICATION_GAP,yes,Sleight of Hand (Expert): pickpocketing a creature is resolved at the table
+s285,B2,Trapwork & Sabotage — Expert Upgrade,19,0,0,19,19,APPLICATION_GAP,yes,Trapwork & Sabotage (Expert): device sabotage is resolved at the table
+s286,B2,False Function Option,3,0,0,3,3,APPLICATION_GAP,yes,the +3 MP False Function option is not charged
+s287,B2,False Mark — Expert Upgrade,12,0,0,12,12,APPLICATION_GAP,yes,False Mark (Expert) costs 2 AP; the swap or forgery is resolved at the table
+s288,B2,Misdirection Reflex,3,0,0,3,3,APPLICATION_GAP,yes,Misdirection Reflex: the Counter Action is spent; the Disadvantage is applied at the table
 s289,B2,◈ MASTER BURGLARY — Ghost,0,0,0,0,0,STRUCTURAL,no,
-s290,B2,Saving Throw Bonus,4,0,0,0,4,UNIMPLEMENTED,no,
-s291,B2,Stat / Resource Bonuses,1,0,0,0,1,UNIMPLEMENTED,no,
-s292,B2,Passives,4,0,0,0,4,UNIMPLEMENTED,no,
-s293,B2,Master Feature: Flashback Action,11,0,0,0,11,UNIMPLEMENTED,no,
+s290,B2,Saving Throw Bonus,4,0,0,4,4,APPLICATION_GAP,yes,chosen save bonus
+s291,B2,Stat / Resource Bonuses,1,1,0,0,0,COMPLETE,yes,"+1 Initiative (total +3 from Burglary) — in addition to Expert's, as stated"
+s292,B2,Passives,4,0,0,4,4,APPLICATION_GAP,yes,"minimal motion, hidden items, unnoticed handwork, fail-by-1 success with a complication"
+s293,B2,Master Feature: Flashback Action,11,1,1,10,10,PARTIAL,yes,Flashback Action: once per Mission — no per-Mission use tracking
 s294,B2,Skill Action Upgrades,0,0,0,0,0,STRUCTURAL,no,
-s295,B2,Bypass Security — Master Upgrade,9,0,0,0,9,UNIMPLEMENTED,no,
-s296,B2,Sleight of Hand — Master Upgrade,5,0,0,0,5,UNIMPLEMENTED,no,
-s297,B2,Trapwork & Sabotage — Master Upgrade,11,0,0,0,11,UNIMPLEMENTED,no,
-s298,B2,Vanish Object,4,0,0,0,4,UNIMPLEMENTED,no,
-s299,B2,CRAFTING,4,4,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.crafting); 14 of 18 entries in its span unresolved (0 application gaps)
+s295,B2,Bypass Security — Master Upgrade,9,0,0,9,9,APPLICATION_GAP,yes,Bypass Security (Master): the extra outcomes are resolved at the table
+s296,B2,Sleight of Hand — Master Upgrade,5,0,0,5,5,APPLICATION_GAP,yes,Sleight of Hand (Master swap): the Counter Action is spent; the swap is resolved at the table
+s297,B2,Trapwork & Sabotage — Master Upgrade,11,0,0,11,11,APPLICATION_GAP,yes,Trapwork & Sabotage (Master)'s 3 AP is spent; the delayed failure is resolved at the table
+s298,B2,Vanish Object,4,0,0,4,4,APPLICATION_GAP,yes,Vanish Object's 2 AP is spent; hiding is resolved at the table
+s299,B2,CRAFTING,4,4,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.crafting); 14 of 18 entries in its span unresolved (6 application gaps)
 s300,B2,◈ TRAINED CRAFTING,0,0,0,0,0,STRUCTURAL,no,
-s301,B2,Saving Throw Bonus:,1,0,0,0,1,UNIMPLEMENTED,no,
-s302,B2,Benefits,6,0,0,0,6,UNIMPLEMENTED,no,
+s301,B2,Saving Throw Bonus:,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s302,B2,Benefits,6,0,0,2,6,PARTIAL,yes,"Crafting Paths, Modification Slots, item Tiers and General Crafting Actions are named but not defined in the packet"
 s303,B2,◈ EXPERT CRAFTING,0,0,0,0,0,STRUCTURAL,no,
-s304,B2,Saving Throw Bonus:,1,0,0,0,1,UNIMPLEMENTED,no,
-s305,B2,Benefits,6,0,0,0,6,UNIMPLEMENTED,no,
+s304,B2,Saving Throw Bonus:,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s305,B2,Benefits,6,0,0,2,6,PARTIAL,yes,"slots, Tier 3 items, Path Actions and Mana Core efficiency are not defined in the packet"
 s306,B2,◈ TRAINED INFLUENCE,0,0,0,0,0,STRUCTURAL,no,
-s307,B2,Saving Throw Bonus,3,0,0,0,3,UNIMPLEMENTED,no,
-s308,B2,Passives,4,0,0,0,4,UNIMPLEMENTED,no,
+s307,B2,Saving Throw Bonus,3,0,0,3,3,APPLICATION_GAP,yes,chosen save bonus
+s308,B2,Passives,4,1,0,3,3,PARTIAL,yes,"in-combat Influence, negotiations and Parley Windows"
 s309,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
-s310,B2,Distract,7,0,0,0,7,UNIMPLEMENTED,no,
-s311,B2,Press for Answers,10,0,0,0,10,UNIMPLEMENTED,no,
-s312,B2,Sway Disposition,11,0,0,0,11,UNIMPLEMENTED,no,
+s310,B2,Distract,7,0,0,7,7,APPLICATION_GAP,yes,Distract's 1 AP is spent; the contest and debuff are resolved at the table
+s311,B2,Press for Answers,10,1,1,9,9,PARTIAL,yes,Press for Answers's 2 AP is spent; the contest is resolved at the table
+s312,B2,Sway Disposition,11,0,0,11,11,APPLICATION_GAP,yes,Sway Disposition's 3 AP is spent; the Disposition shift is resolved at the table
 s313,B2,◈ EXPERT INFLUENCE,0,0,0,0,0,STRUCTURAL,no,
-s314,B2,Saving Throw Bonus,4,0,0,0,4,UNIMPLEMENTED,no,
-s315,B2,Passives,6,0,0,0,6,UNIMPLEMENTED,no,
-s316,B2,Command,4,0,0,0,4,UNIMPLEMENTED,no,
-s317,B2,Rally Ally,7,0,0,0,7,UNIMPLEMENTED,no,
-s318,B2,Pressure Enemy,8,0,0,0,8,UNIMPLEMENTED,no,
-s319,B2,Command Limitation,9,0,0,0,9,UNIMPLEMENTED,no,
-s320,B2,INSIGHT (Skill),10,10,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.insight); 60 of 75 entries in its span unresolved (0 application gaps)
+s314,B2,Saving Throw Bonus,4,0,0,4,4,APPLICATION_GAP,yes,chosen save bonus
+s315,B2,Passives,6,2,0,3,4,PARTIAL,yes,"fear-proof Influence, acting while cornered, non-verbal Influence"
+s316,B2,Command,4,0,0,3,4,PARTIAL,yes,Command's 2 AP is spent; its effect is resolved at the table
+s317,B2,Rally Ally,7,0,0,7,7,APPLICATION_GAP,yes,Rally Ally: the ally's Advantage or Presence bonus is not applied
+s318,B2,Pressure Enemy,8,0,0,8,8,APPLICATION_GAP,yes,Pressure Enemy: the contest and its penalty are resolved at the table
+s319,B2,Command Limitation,9,0,0,9,9,APPLICATION_GAP,yes,Command's limits
+s320,B2,INSIGHT (Skill),10,10,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.insight); 59 of 75 entries in its span unresolved (59 application gaps)
 s321,B2,CORE DESIGN PRINCIPLES,5,5,0,0,0,COMPLETE,yes,design principles
 s322,B2,TRAINED INSIGHT,0,0,0,0,0,STRUCTURAL,no,
-s323,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s324,B2,Passives,2,0,0,0,2,UNIMPLEMENTED,no,
+s323,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s324,B2,Passives,2,0,0,2,2,APPLICATION_GAP,yes,in-combat Insight Checks; obvious emotional states without a roll
 s325,B2,SKILL ACTIONS (TRAINED),0,0,0,0,0,STRUCTURAL,no,
-s326,B2,Assess Creature (1 AP),14,0,0,0,14,UNIMPLEMENTED,no,
-s327,B2,Read Situation (1 AP),6,0,0,0,6,UNIMPLEMENTED,no,
+s326,B2,Assess Creature (1 AP),14,0,0,14,14,APPLICATION_GAP,yes,Assess Creature and Discern Truth (1 AP each) are spent; the information is resolved at the table
+s327,B2,Read Situation (1 AP),6,1,1,5,5,PARTIAL,yes,Read Situation's 1 AP is spent
 s328,B2,EXPERT INSIGHT,0,0,0,0,0,STRUCTURAL,no,
-s329,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s330,B2,Passives,2,0,0,0,2,UNIMPLEMENTED,no,
+s329,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s330,B2,Passives,2,0,0,2,2,APPLICATION_GAP,yes,focus imposing Disadvantage on Stealth against you; noticing emotional shifts
 s331,B2,EXPERT SKILL ACTIONS,0,0,0,0,0,STRUCTURAL,no,
-s332,B2,Deep Assessment (2 AP),17,0,0,0,17,UNIMPLEMENTED,no,
+s332,B2,Deep Assessment (2 AP),17,0,0,17,17,APPLICATION_GAP,yes,Deep Assessment (2 AP) and Discern Intent (1 AP) are spent; the information is resolved at the table
 s333,B2,EXPERT FEATURE: EXPOSE WEAKNESS,0,0,0,0,0,STRUCTURAL,no,
-s334,B2,Expose Weakness (3 AP),6,0,0,0,6,UNIMPLEMENTED,no,
-s335,B2,EXPOSE WEAKNESS – EFFECT OPTIONS,11,0,0,0,11,UNIMPLEMENTED,no,
-s336,B2,LORE (Skill),4,4,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.lore); 60 of 64 entries in its span unresolved (0 application gaps)
-s337,B2,CORE DESIGN PRINCIPLES,13,0,0,0,13,PROVISIONAL,no,
+s334,B2,Expose Weakness (3 AP),6,0,0,6,6,APPLICATION_GAP,yes,Expose Weakness's 3 AP is spent; the Mark is not applied
+s335,B2,EXPOSE WEAKNESS – EFFECT OPTIONS,11,0,0,11,11,APPLICATION_GAP,yes,the Mark's effects (scaled by Insight Rank) are not applied
+s336,B2,LORE (Skill),4,4,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.lore); 44 of 64 entries in its span unresolved (44 application gaps)
+s337,B2,CORE DESIGN PRINCIPLES,13,13,0,0,0,COMPLETE,yes,design principles and mechanical overview
 s338,B2,TRAINED LORE,0,0,0,0,0,STRUCTURAL,no,
-s339,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s340,B2,Passive Benefits,2,0,0,0,2,UNIMPLEMENTED,no,
-s341,B2,Signature Expansion,1,0,0,0,1,UNIMPLEMENTED,no,
+s339,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s340,B2,Passive Benefits,2,0,0,2,2,APPLICATION_GAP,yes,identify notable things without a roll; sense missing information
+s341,B2,Signature Expansion,1,0,0,1,1,APPLICATION_GAP,yes,+1 Signature Spell or Maneuver — Signature slots are PRO only
 s342,B2,SKILL ACTIONS (TRAINED),0,0,0,0,0,STRUCTURAL,no,
-s343,B2,Identify Lore (1 AP),8,0,0,0,8,UNIMPLEMENTED,no,
-s344,B2,Recall Context (1 AP),10,0,0,0,10,UNIMPLEMENTED,no,
+s343,B2,Identify Lore (1 AP),8,1,1,7,7,PARTIAL,yes,Identify Lore's 1 AP is spent
+s344,B2,Recall Context (1 AP),10,1,1,9,9,PARTIAL,yes,Recall Context and Social Knowledge (1 AP each) are spent; the +1 per rank on the next check is not applied
 s345,B2,🔸 EXPERT LORE,0,0,0,0,0,STRUCTURAL,no,
-s346,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s347,B2,Passive Benefits,2,0,0,0,2,UNIMPLEMENTED,no,
-s348,B2,Signature Expansion,1,0,0,0,1,UNIMPLEMENTED,no,
+s346,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s347,B2,Passive Benefits,2,0,0,2,2,APPLICATION_GAP,yes,precedent recognition; record inconsistencies
+s348,B2,Signature Expansion,1,0,0,1,1,APPLICATION_GAP,yes,+1 Signature Spell or Maneuver (total +2)
 s349,B2,EXPERT SKILL ACTIONS,0,0,0,0,0,STRUCTURAL,no,
-s350,B2,Deep Lore Analysis (2 AP) (1 per Lore Rank/Scene),8,0,0,0,8,UNIMPLEMENTED,no,
-s351,B2,Research & Compilation (Scene / Downtime),10,0,0,0,10,UNIMPLEMENTED,no,
-s352,B2,Pattern Recognition (2 AP) (Once per Scene),3,0,0,0,3,UNIMPLEMENTED,no,
+s350,B2,Deep Lore Analysis (2 AP) (1 per Lore Rank/Scene),8,1,1,7,7,PARTIAL,yes,Deep Lore Analysis's 2 AP is spent; the per-Scene uses are not tracked
+s351,B2,Research & Compilation (Scene / Downtime),10,0,0,10,10,APPLICATION_GAP,yes,Research & Compilation: downtime research benefits — no downtime model
+s352,B2,Pattern Recognition (2 AP) (Once per Scene),3,0,0,3,3,APPLICATION_GAP,yes,Pattern Recognition's 2 AP is spent; the Advantage and once-per-Scene limit are not applied
 s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 38 of 48 entries in its span unresolved (23 application gaps)
 s354,B2,◈ TRAINED MARTIAL,0,0,0,0,0,STRUCTURAL,no,
 s355,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"+1 to a chosen STR, AGI or CON Save"
@@ -373,35 +373,35 @@ s370,B2,Parry (Martial Counter Action) (Counter Action or 2 AP),1,0,0,1,1,APPLIC
 s371,B2,Feint (1 AP) (Martial Action),3,0,0,3,3,APPLICATION_GAP,yes,Feint: the 1 AP is spent; the contest and Advantage / Disadvantage are not applied
 s372,B2,Clash (Martial Counter Action) (Counter Action),8,0,0,8,8,APPLICATION_GAP,yes,Clash: the Counter Action is spent; the Attack and damage reduction are not applied
 s373,B2,Unarmed Combat (Expert Tier),5,1,0,0,4,PARTIAL,yes,Expert Unarmed: the dice match s592; the per-move Powers (7 / 6 / 5) differ from the shipped single Power
-s374,B2,MEDICINE (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.medicine); 46 of 49 entries in its span unresolved (0 application gaps)
-s375,B2,CORE DESIGN PRINCIPLES,5,0,0,0,5,PROVISIONAL,no,
+s374,B2,MEDICINE (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.medicine); 39 of 49 entries in its span unresolved (39 application gaps)
+s375,B2,CORE DESIGN PRINCIPLES,5,5,0,0,0,COMPLETE,yes,design principles
 s376,B2,TRAINED MEDICINE,0,0,0,0,0,STRUCTURAL,no,
-s377,B2,Saving Throw Bonus,3,0,0,0,3,UNIMPLEMENTED,no,
-s378,B2,First Aid (2 AP),6,0,0,0,6,UNIMPLEMENTED,no,
-s379,B2,Stabilize (1 AP),5,0,0,0,5,UNIMPLEMENTED,no,
-s380,B2,Diagnose Condition (1 AP),6,0,0,0,6,UNIMPLEMENTED,no,
+s377,B2,Saving Throw Bonus,3,1,0,2,2,PARTIAL,yes,chosen save bonus
+s378,B2,First Aid (2 AP),6,0,0,6,6,APPLICATION_GAP,yes,"First Aid's 2 AP is spent; healing, condition removal and the per-target cooldown are not applied"
+s379,B2,Stabilize (1 AP),5,0,0,5,5,APPLICATION_GAP,yes,Stabilize's 1 AP is spent; stabilization and the Death Save Advantage are resolved at the table
+s380,B2,Diagnose Condition (1 AP),6,0,0,6,6,APPLICATION_GAP,yes,Diagnose Condition's 1 AP is spent; the diagnosis is resolved at the table
 s381,B2,EXPERT MEDICINE,0,0,0,0,0,STRUCTURAL,no,
-s382,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s383,B2,PASSIVE BENEFITS (EXPERT),3,0,0,0,3,UNIMPLEMENTED,no,
+s382,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s383,B2,PASSIVE BENEFITS (EXPERT),3,0,0,3,3,APPLICATION_GAP,yes,−2 (total) Healing Spell cost (b1) and the healing-die reroll (b2)
 s384,B2,SKILL ACTION UPGRADES (EXPERT),0,0,0,0,0,STRUCTURAL,no,
-s385,B2,First Aid (Improved),12,0,0,0,12,UNIMPLEMENTED,no,
-s386,B2,Emergency Intervention (Counter Action),5,0,0,0,5,UNIMPLEMENTED,no,
-s387,B2,PILOT (Skill),16,16,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.pilot); 40 of 63 entries in its span unresolved (0 application gaps)
+s385,B2,First Aid (Improved),12,1,1,11,11,PARTIAL,yes,First Aid (Improved) and Pain Management (2 AP): healing and effects are not applied
+s386,B2,Emergency Intervention (Counter Action),5,0,0,5,5,APPLICATION_GAP,yes,"Emergency Intervention: once per Scene, the ally drops to 1 HP instead — the Counter Action is spent; the HP floor and use limit are not applied"
+s387,B2,PILOT (Skill),16,16,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.pilot); 39 of 63 entries in its span unresolved (39 application gaps)
 s388,B2,MECHANICAL OVERVIEW,7,7,0,0,0,COMPLETE,yes,mechanical overview (each item is its own entry)
 s389,B2,TRAINED PILOT,0,0,0,0,0,STRUCTURAL,no,
-s390,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s391,B2,PASSIVE BENEFITS (TRAINED),3,0,0,0,3,UNIMPLEMENTED,no,
+s390,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s391,B2,PASSIVE BENEFITS (TRAINED),3,0,0,3,3,APPLICATION_GAP,yes,operating mounts and vehicles; mount / vehicle +1 Evasion
 s392,B2,SKILL ACTIONS (TRAINED),0,0,0,0,0,STRUCTURAL,no,
-s393,B2,Control Mount / Vehicle (1 AP),6,0,0,0,6,UNIMPLEMENTED,no,
-s394,B2,"Mounted Movement (Free, once per Turn)",3,0,0,0,3,UNIMPLEMENTED,no,
-s395,B2,Evasive Handling (Counter Action),4,0,0,0,4,UNIMPLEMENTED,no,
+s393,B2,Control Mount / Vehicle (1 AP),6,0,0,6,6,APPLICATION_GAP,yes,Control Mount / Vehicle's 1 AP is spent; control is resolved at the table
+s394,B2,"Mounted Movement (Free, once per Turn)",3,0,0,3,3,APPLICATION_GAP,yes,"Mounted Movement (free, once per turn): combining movement with a mount — no mount model"
+s395,B2,Evasive Handling (Counter Action),4,0,0,4,4,APPLICATION_GAP,yes,Evasive Handling: the Counter Action is spent; the miss and reposition are resolved at the table
 s396,B2,EXPERT PILOT,0,0,0,0,0,STRUCTURAL,no,
-s397,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s398,B2,PASSIVE BENEFITS (EXPERT),4,0,0,0,4,UNIMPLEMENTED,no,
-s399,B2,Advanced Maneuver (2 AP),6,0,0,0,6,UNIMPLEMENTED,no,
-s400,B2,Save Substitution (Counter Action),5,0,0,0,5,UNIMPLEMENTED,no,
-s401,B2,Damage Transfer (Counter Action),4,0,0,0,4,UNIMPLEMENTED,no,
-s402,B2,Pursuit Control (1 AP),3,0,0,0,3,UNIMPLEMENTED,no,
+s397,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,chosen save bonus
+s398,B2,PASSIVE BENEFITS (EXPERT),4,1,0,3,3,PARTIAL,yes,specialized vehicles; mount / vehicle +2 Evasion; dependent mounts +1 AP
+s399,B2,Advanced Maneuver (2 AP),6,0,0,6,6,APPLICATION_GAP,yes,Advanced Maneuver's 2 AP is spent; the maneuver is resolved at the table
+s400,B2,Save Substitution (Counter Action),5,0,0,5,5,APPLICATION_GAP,yes,Save Substitution: the Counter Action is spent; the substitution is made at the table
+s401,B2,Damage Transfer (Counter Action),4,0,0,4,4,APPLICATION_GAP,yes,Damage Transfer between rider and mount — the Counter Action is spent; no mount HP model
+s402,B2,Pursuit Control (1 AP),3,0,0,3,3,APPLICATION_GAP,yes,Pursuit Control's 1 AP is spent; chase Advantage / Disadvantage is resolved at the table
 s403,B2,SURVIVAL (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.survival); 34 of 52 entries in its span unresolved (31 application gaps)
 s404,B2,CORE DESIGN PRINCIPLES,5,5,0,0,0,COMPLETE,yes,design principles
 s405,B2,MECHANICAL OVERVIEW,8,8,0,0,0,COMPLETE,yes,mechanical overview (each item is its own entry)
@@ -676,17 +676,17 @@ s673,B3,Somatic,15,0,0,0,15,UNIMPLEMENTED,no,
 s674,B3,Material,16,0,0,0,16,UNRESOLVED_CANON,no,
 s675,B3,ADDITIONAL CASTING CONDITIONS,11,0,0,0,11,UNRESOLVED_CANON,no,
 s676,B3,Casting Condition Reduction Caps,5,0,0,0,5,UNIMPLEMENTED,no,
-s677,B2,ARCANE RANK,8,0,0,0,8,UNIMPLEMENTED,no,
-s678,B2,AFFINITY,5,0,0,0,5,UNIMPLEMENTED,no,
-s679,B2,The Six Affinities,7,0,0,0,7,UNIMPLEMENTED,no,
-s680,B2,ARCANE AUTHORITY AND AFFINITY AUTHORITY,1,0,0,0,1,UNIMPLEMENTED,no,
-s681,B2,Arcane Authority,10,0,0,0,10,UNIMPLEMENTED,no,
-s682,B2,Affinity Authority,11,0,0,0,11,UNIMPLEMENTED,no,
-s683,B2,Core Rule,3,0,0,0,3,UNIMPLEMENTED,no,
-s684,B2,AFFINITY COST MODIFIERS,3,0,0,0,3,UNIMPLEMENTED,no,
-s685,B2,Affinity Strength Discount,4,0,0,0,4,UNIMPLEMENTED,no,
-s686,B2,Affinity Weakness Penalty,6,0,0,0,6,UNIMPLEMENTED,no,
-s687,B2,AFFINITY QUICK REFERENCE,7,0,0,0,7,PROVISIONAL,no,
+s677,B2,ARCANE RANK,8,8,0,0,0,COMPLETE,yes,Arcane Rank (the Arcana Skill rank) overview
+s678,B2,AFFINITY,5,5,0,0,0,COMPLETE,yes,"Affinity overview: cost and access, not prohibition (applied by s684–s686)"
+s679,B2,The Six Affinities,7,7,0,0,0,COMPLETE,yes,the six Affinities
+s680,B2,ARCANE AUTHORITY AND AFFINITY AUTHORITY,1,1,0,0,0,COMPLETE,yes,every Spell names exactly one construction Authority (Arcane or Affinity); never inferred
+s681,B2,Arcane Authority,10,10,0,0,0,COMPLETE,yes,Arcane Authority: capacity from the Arcana rank; mixed Effect categories allowed
+s682,B2,Affinity Authority,11,11,0,0,0,COMPLETE,yes,Affinity Authority: capacity from the Affinity rank (AFFINITY_RANK_RULE); outside Strengths only with Weakness penalties
+s683,B2,Core Rule,3,3,0,0,0,COMPLETE,yes,summary of s680–s682 (one Authority per spell; its own capacity limits)
+s684,B2,AFFINITY COST MODIFIERS,3,3,0,0,0,COMPLETE,yes,Strengths reduce and Weaknesses increase MP cost — the spell-cost stages
+s685,B2,Affinity Strength Discount,4,4,0,0,0,COMPLETE,yes,Strength discount −10 / −20 / −30% by Affinity rank
+s686,B2,Affinity Weakness Penalty,6,6,0,0,0,COMPLETE,yes,Weakness penalty +10 / +20 / +30% by severity; only the highest Weakness of one Affinity; Strengths and Weaknesses both apply
+s687,B2,AFFINITY QUICK REFERENCE,7,7,0,0,0,COMPLETE,yes,"quick reference: each Affinity record carries its Strengths and Weaknesses (Emission = Evocation, M5-SC-001)"
 s688,B3,METAMAGIC,14,0,0,0,14,UNIMPLEMENTED,no,
 s689,B3,Two Forms of Metamagic,4,0,0,0,4,UNIMPLEMENTED,no,
 s690,B3,COMMON METAMAGIC OPTIONS,10,0,0,0,10,UNIMPLEMENTED,no,

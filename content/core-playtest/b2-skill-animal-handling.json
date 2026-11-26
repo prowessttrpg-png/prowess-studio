@@ -1,0 +1,252 @@
+{
+ "$comment": "RULES-WO2 B2 — Animal Handling rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.animal_handling.calm_animal",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Calm Animal",
+   "shortDescription": "Animal Handling (2 AP): the creature makes a Resolve Save against your Character DC; on a failure its emotional state drops one stage (hostile → cautious → neutral).",
+   "rulesText": "Calm Animal (2 AP). the creature makes a Resolve Save against your Character DC; on a failure its emotional state drops one stage (hostile → cautious → neutral).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "ANIMAL_HANDLING_CALM_ANIMAL",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s205"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.animal_handling.primal_understanding",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Primal Understanding",
+   "shortDescription": "Animal Handling (2 AP): understand a beast's gestures, emotional cues, warnings and intent (not speech).",
+   "rulesText": "Primal Understanding (2 AP). understand a beast's gestures, emotional cues, warnings and intent (not speech). Sustained (no sustain cost is stated).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "ANIMAL_HANDLING_PRIMAL_UNDERSTANDING",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s206"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.animal_handling.beast_insight",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Beast Insight",
+   "shortDescription": "Animal Handling (2 AP): discern a beast's emotional state, recent actions, stress, Radiant corruption and whether it is about to attack.",
+   "rulesText": "Beast Insight (2 AP). discern a beast's emotional state, recent actions, stress, Radiant corruption and whether it is about to attack.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "ANIMAL_HANDLING_BEAST_INSIGHT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s212"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.animal_handling.scouts_eye",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Scout's Eye",
+   "shortDescription": "Animal Handling (2 AP): send your companion to scout; learn the layout, hostiles, hazards and movements.",
+   "rulesText": "Scout's Eye (2 AP). send your companion to scout; learn the layout, hostiles, hazards and movements. Sustained. Expert add-on: 3 MP (sustained) to see through the animal's senses (not charged by the app).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "ANIMAL_HANDLING_SCOUTS_EYE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s213",
+      "s214"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.animal_handling.beast_bond_reflex",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Beast Bond Reflex",
+   "shortDescription": "Animal Handling (Counter Action): when your companion is targeted, make an Animal Handling check; beating the attack roll or DC lets it avoid or partly negate the effect.",
+   "rulesText": "Beast Bond Reflex (Counter Action). when your companion is targeted, make an Animal Handling check; beating the attack roll or DC lets it avoid or partly negate the effect.\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "ANIMAL_HANDLING_BEAST_BOND_REFLEX",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s217"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.animal_handling.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Animal Handling — Trained",
+   "shortDescription": "Choose +1 to a Resolve, Constitution or Perception Save. +1 Initiative. +5 HP. One Tier 1 Animal Companion (dependent, no AP of its own). Calm Animal; Primal Understanding. Friendly Contractor: +2 per Animal Handling Rank on bonding, recrui",
+   "rulesText": "Choose +1 to a Resolve, Constitution or Perception Save. +1 Initiative. +5 HP. One Tier 1 Animal Companion (dependent, no AP of its own). Calm Animal; Primal Understanding. Friendly Contractor: +2 per Animal Handling Rank on bonding, recruiting, contracting, calming and mounted-training checks.\nApplied: +1 Initiative and +5 HP (Skill benefit version 2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the Animal Companion (W2-G16); Friendly Contractor's situational check bonus (W2-G15).",
+   "payload": {
+    "benefitKey": "ANIMAL_HANDLING_TRAINED",
+    "skill": {
+     "$ref": "skill.animal_handling"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.animal_handling.calm_animal"
+     },
+     {
+      "$ref": "action.animal_handling.primal_understanding"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to a Resolve, Constitution or Perception Save. +1 Initiative. +5 HP. One Tier 1 Animal Companion (dependent, no AP of its own). Calm Animal; Primal Understanding. Friendly Contractor: +2 per Animal Handling Rank on bonding, recruiting, contracting, calming and mounted-training checks.",
+    "source": {
+     "locators": [
+      "s203",
+      "s204",
+      "s205",
+      "s206",
+      "s207"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "hp",
+      "appliesTo": "MAXIMUM_HP",
+      "amount": 5
+     },
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "canonicalKey": "benefit.animal_handling.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Animal Handling — Expert",
+   "shortDescription": "Choose an additional +1 save (the list names Resolve, Influence or Perception). +1 Initiative (total +2). +5 HP (total +10). One Tier 2 or two Tier 1 Companions. Tame Wild Creature; Beast Insight; Scout's Eye (3 MP add-on); Tandem Attack; B",
+   "rulesText": "Choose an additional +1 save (the list names Resolve, Influence or Perception). +1 Initiative (total +2). +5 HP (total +10). One Tier 2 or two Tier 1 Companions. Tame Wild Creature; Beast Insight; Scout's Eye (3 MP add-on); Tandem Attack; Beast Bond Reflex. Pack Tactics: +1 To-Hit per Animal Handling Rank right after your companion or mount attacks (shared with companions within 5 ft × Resolve if Prowess ≥ 6). Confident Partner: companion Advantage against Fear, Charm, position effects and Intimidation (immune if Resolve ≥ 8).\nApplied: +1 Initiative and +5 HP in addition to Trained's (the section states the totals +2 and +10); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05; \"Influence\" is not a Save, W2-C10); companions, Tame, Tandem Attack and companion protections (W2-G16); Pack Tactics' situational To-Hit (W2-G15).",
+   "payload": {
+    "benefitKey": "ANIMAL_HANDLING_EXPERT",
+    "skill": {
+     "$ref": "skill.animal_handling"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.animal_handling.beast_insight"
+     },
+     {
+      "$ref": "action.animal_handling.scouts_eye"
+     },
+     {
+      "$ref": "action.animal_handling.beast_bond_reflex"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose an additional +1 save (the list names Resolve, Influence or Perception). +1 Initiative (total +2). +5 HP (total +10). One Tier 2 or two Tier 1 Companions. Tame Wild Creature; Beast Insight; Scout's Eye (3 MP add-on); Tandem Attack; Beast Bond Reflex. Pack Tactics: +1 To-Hit per Animal Handling Rank right after your companion or mount attacks (shared with companions within 5 ft × Resolve if Prowess ≥ 6). Confident Partner: companion Advantage against Fear, Charm, position effects and Intimidation (immune if Resolve ≥ 8).",
+    "source": {
+     "locators": [
+      "s209",
+      "s210",
+      "s211",
+      "s212",
+      "s213",
+      "s214",
+      "s215",
+      "s217",
+      "s219",
+      "s220",
+      "s221",
+      "s222"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "hp",
+      "appliesTo": "MAXIMUM_HP",
+      "amount": 5
+     },
+     {
+      "bonusKey": "initiative",
+      "appliesTo": "INITIATIVE",
+      "amount": 1
+     }
+    ]
+   }
+  }
+ ]
+}

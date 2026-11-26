@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238), Martial (s353–s373) and Survival (s403–s420) are reviewed entry by entry, with the general weapon rules (s512–s538) and worn armor (s539–s558): what the app applies is POPULATED; established mechanics written in the records but not yet applied are APPLICATION_GAP (named gap, required contract change in the decision register); rules that leave the outcome to the GM are TABLE_JUDGMENT. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Every Skill (s187–s420) is reviewed entry by entry, with the general weapon rules (s512–s538) and worn armor (s539–s558): what the app applies is POPULATED; established mechanics written in the records but not yet applied are APPLICATION_GAP (named gap, required contract change in the decision register); rules that leave the outcome to the GM are TABLE_JUDGMENT. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B2",
   "skills": [
     {
@@ -216,9 +216,339 @@
         }
       }
     },
+    "s188": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.arcana.trained"
+      ]
+    },
+    "s189": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G15",
+      "note": "+5 MP (b1) and +1 Mana Efficiency (b2) — no bonus target for Maximum MP or Mana Efficiency",
+      "records": [
+        "benefit.arcana.trained"
+      ]
+    },
+    "s190": {
+      "status": "POPULATED",
+      "note": "Spell Creation access (b1) and one Casting Condition (b3) — the Ability Construction Rule binds the Arcana rank (arcane authority, casting-condition capacity 1)",
+      "records": [
+        "benefit.arcana.trained",
+        "construction.ability_rules"
+      ],
+      "entries": {
+        "b2": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "basic-tier Spell Effect and Targeting options are spell-component rules"
+        }
+      }
+    },
+    "s192": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C11",
+      "note": "Analyze Magic: the AP cost is \"Varies\" — not stated",
+      "records": [
+        "benefit.arcana.trained"
+      ]
+    },
+    "s193": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Sense Mana's 1 AP is spent; the detection and its sustain (1 AP + 2 MP per round) are not applied",
+      "records": [
+        "action.arcana.sense_mana",
+        "benefit.arcana.trained"
+      ]
+    },
+    "s194": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G14",
+      "note": "+1 Signature Spell — Signature slots are PRO only",
+      "records": [
+        "benefit.arcana.trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "Spell Creation outside the Affinity is an Affinity-authority spell rule"
+        }
+      }
+    },
+    "s196": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.arcana.expert"
+      ]
+    },
+    "s197": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G15",
+      "note": "+1 Mana Efficiency (b2) and +1 Concentration (b3) — no bonus targets",
+      "records": [
+        "benefit.arcana.expert"
+      ],
+      "entries": {
+        "b1": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C09",
+          "note": "+10 MP: in addition to Trained's +5, or the Expert total — not stated",
+          "records": [
+            "benefit.arcana.expert"
+          ]
+        }
+      }
+    },
+    "s198": {
+      "status": "POPULATED",
+      "note": "two Casting Conditions per spell (b4) — the construction rule's Arcana capacity 2; the 30% cap is a casting-condition rule (B3)",
+      "records": [
+        "benefit.arcana.expert",
+        "construction.ability_rules"
+      ],
+      "entries": {
+        "b1": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "two Spell Effects sharing a Targeting Type and resolution is a spell-construction constraint (the effect capacity 2 is applied)"
+        },
+        "b2": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "Expert Spell Effect and Targeting options"
+        },
+        "b3": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "Expert Metamagic"
+        }
+      }
+    },
+    "s199": {
+      "status": "REFERENCE_ONLY",
+      "note": "no new Skill Actions at Expert"
+    },
+    "s200": {
+      "status": "REFERENCE_ONLY",
+      "note": "flavour: deeper understanding of spell structure"
+    },
     "s201": {
       "status": "REFERENCE_ONLY",
       "note": "Skill quote and scope (identity: skill.animal_handling)"
+    },
+    "s203": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.animal_handling.trained"
+      ]
+    },
+    "s204": {
+      "status": "POPULATED",
+      "note": "+1 Initiative (b1) and +5 HP (b2) — Skill benefit version 2 bonuses",
+      "records": [
+        "benefit.animal_handling.trained",
+        "core.derived.maximum_hp"
+      ],
+      "entries": {
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G16",
+          "note": "one Tier 1 Animal Companion — no companion model",
+          "records": [
+            "benefit.animal_handling.trained"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G16",
+          "note": "Tier 1 companions are dependent (no AP of their own)",
+          "records": [
+            "benefit.animal_handling.trained"
+          ]
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY",
+          "note": "sub-heading (Skill Actions)"
+        }
+      }
+    },
+    "s205": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Calm Animal's 2 AP is spent; the Save and the emotional-state change are resolved at the table",
+      "records": [
+        "action.animal_handling.calm_animal",
+        "benefit.animal_handling.trained"
+      ]
+    },
+    "s206": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Primal Understanding's 2 AP is spent; comprehension is resolved at the table",
+      "records": [
+        "action.animal_handling.primal_understanding",
+        "benefit.animal_handling.trained"
+      ],
+      "entries": {
+        "b4": {
+          "status": "REFERENCE_ONLY",
+          "note": "sub-heading (Passives)"
+        }
+      }
+    },
+    "s207": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G15",
+      "note": "Friendly Contractor: +2 per Animal Handling Rank on bonding, recruiting, contracting, calming and mounted-training checks — a situational check bonus",
+      "records": [
+        "benefit.animal_handling.trained"
+      ]
+    },
+    "s209": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C10",
+      "note": "the Expert save list names \"Influence\", which is a Skill, not a Saving Throw",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s210": {
+      "status": "POPULATED",
+      "note": "+1 Initiative (b1, total +2) and +5 HP (b2, Total +10) — in addition to Trained's, as the section states",
+      "records": [
+        "benefit.animal_handling.expert",
+        "core.derived.maximum_hp"
+      ],
+      "entries": {
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G16",
+          "note": "companion choice",
+          "records": [
+            "benefit.animal_handling.expert"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G16",
+          "note": "one Tier 2 companion",
+          "records": [
+            "benefit.animal_handling.expert"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G16",
+          "note": "or two Tier 1 companions",
+          "records": [
+            "benefit.animal_handling.expert"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G16",
+          "note": "Tier 2 companions",
+          "records": [
+            "benefit.animal_handling.expert"
+          ]
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY",
+          "note": "sub-heading (Skill Actions)"
+        }
+      }
+    },
+    "s211": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Tame Wild Creature: repeated checks over minutes to days (a Complex Action) — no taming model",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s212": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Beast Insight's 2 AP is spent; the information is resolved at the table",
+      "records": [
+        "action.animal_handling.beast_insight",
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s213": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Scout's Eye's 2 AP is spent; the companion's scouting is resolved at the table",
+      "records": [
+        "action.animal_handling.scouts_eye",
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s214": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "the 3 MP sustained add-on is not charged",
+      "records": [
+        "action.animal_handling.scouts_eye",
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s215": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Tandem Attack: you and your companions attack as one roll — no companion model or combined attack in play",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s217": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Beast Bond Reflex: the Counter Action is spent; the protection is resolved at the table",
+      "records": [
+        "action.animal_handling.beast_bond_reflex",
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s219": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G15",
+      "note": "Pack Tactics: +1 To-Hit per Animal Handling Rank right after a companion or mount attacks — situational",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s220": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Pack Tactics shared with companions (Prowess ≥ 6)",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s221": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Confident Partner: companion Advantage against Fear, Charm, position effects and Intimidation",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
+    },
+    "s222": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Confident Partner: companion immunity (Resolve ≥ 8)",
+      "records": [
+        "benefit.animal_handling.expert"
+      ]
     },
     "s223": {
       "status": "REFERENCE_ONLY",
@@ -378,8 +708,158 @@
       "note": "\"Player Dice\" is the Character Die; the Awareness Check is a Skill Check"
     },
     "s241": {
-      "status": "UNIMPLEMENTED",
-      "note": "Awareness Range = 15 ft × PER + rank bonus (+5 / +10 / +15 ft): no calculated value yet"
+      "status": "POPULATED",
+      "note": "Awareness Range = 15 ft × Perception + the rank bonus — a calculated value (base 15 × PER) with Trained / Expert / Master contributions of +5 ft each",
+      "records": [
+        "value.awareness_range",
+        "benefit.awareness.trained",
+        "benefit.awareness.expert",
+        "benefit.awareness.master"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s243": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "+1 Perception Save — a single-Stat save bonus",
+      "records": [
+        "benefit.awareness.trained"
+      ]
+    },
+    "s244": {
+      "status": "POPULATED",
+      "note": "+5 ft Awareness Range (b1, contribution) and +1 Initiative (b2, Skill benefit version 2)",
+      "records": [
+        "benefit.awareness.trained",
+        "value.awareness_range"
+      ]
+    },
+    "s245": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "permissions and recognitions with no application model",
+      "records": [
+        "benefit.awareness.trained"
+      ]
+    },
+    "s247": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Scan's 1 AP is spent; detection is resolved at the table",
+      "records": [
+        "action.awareness.scan",
+        "benefit.awareness.trained"
+      ]
+    },
+    "s248": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Investigate Area's 2 AP is spent; the detail is resolved at the table",
+      "records": [
+        "action.awareness.investigate_area",
+        "benefit.awareness.trained"
+      ]
+    },
+    "s249": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Mark Target's 1 AP is spent; the +1 and range on the next attack are not applied",
+      "records": [
+        "action.awareness.mark_target",
+        "benefit.awareness.trained"
+      ]
+    },
+    "s251": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "+1 Perception Save (total +2)",
+      "records": [
+        "benefit.awareness.expert"
+      ]
+    },
+    "s252": {
+      "status": "POPULATED",
+      "note": "+5 ft Awareness Range (b1, total +10) and +1 Initiative (b2, total +2) — in addition to Trained's, as the section states",
+      "records": [
+        "benefit.awareness.expert",
+        "value.awareness_range"
+      ]
+    },
+    "s253": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "Surprised-Initiative rule, reliability, call-outs and threat classification",
+      "records": [
+        "benefit.awareness.expert"
+      ]
+    },
+    "s255": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Scan (Expert): extra detail resolved at the table",
+      "records": [
+        "action.awareness.scan",
+        "benefit.awareness.expert"
+      ]
+    },
+    "s256": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Investigate Area (Expert): the tactical question is resolved at the table",
+      "records": [
+        "action.awareness.investigate_area",
+        "benefit.awareness.expert"
+      ]
+    },
+    "s257": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Mark Target (Expert): the bonuses are not applied",
+      "records": [
+        "action.awareness.mark_target",
+        "benefit.awareness.expert"
+      ]
+    },
+    "s258": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Read the Line's 2 AP is spent; +1 Dodge per rank and the sustain are not applied",
+      "records": [
+        "action.awareness.read_the_line",
+        "benefit.awareness.expert"
+      ]
+    },
+    "s259": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Read Mana Signature's 1 AP is spent; detection and sustain are not applied",
+      "records": [
+        "action.awareness.read_mana_signature",
+        "benefit.awareness.expert"
+      ]
+    },
+    "s261": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Perceptive Reflex: the Counter Action is spent; the reroll is made at the table",
+      "records": [
+        "action.awareness.perceptive_reflex",
+        "benefit.awareness.expert"
+      ]
+    },
+    "s262": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "See It Coming: the Counter Action is spent; the save substitution is made at the table",
+      "records": [
+        "action.awareness.see_it_coming",
+        "benefit.awareness.expert"
+      ]
     },
     "s263": {
       "status": "REFERENCE_ONLY",
@@ -414,9 +894,457 @@
         }
       }
     },
+    "s268": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.burglary.trained"
+      ]
+    },
+    "s269": {
+      "status": "POPULATED",
+      "note": "+1 Initiative — Skill benefit version 2",
+      "records": [
+        "benefit.burglary.trained"
+      ]
+    },
+    "s270": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "in-combat use, silent handling, no-roll simple locks, criminal marks",
+      "records": [
+        "benefit.burglary.trained"
+      ]
+    },
+    "s272": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Bypass Security's 2 AP is spent; the check and outcome are resolved at the table",
+      "records": [
+        "action.burglary.bypass_security",
+        "benefit.burglary.trained"
+      ]
+    },
+    "s273": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Sleight of Hand's 1 AP is spent; the theft is resolved at the table",
+      "records": [
+        "action.burglary.sleight_of_hand",
+        "benefit.burglary.trained"
+      ]
+    },
+    "s274": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Trapwork's 2 AP is spent; the trap outcome is resolved at the table",
+      "records": [
+        "action.burglary.trapwork",
+        "benefit.burglary.trained"
+      ]
+    },
+    "s275": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "the +4 MP mana-fused option is not charged",
+      "records": [
+        "action.burglary.trapwork",
+        "benefit.burglary.trained"
+      ]
+    },
+    "s276": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Quick Lift: the Counter Action is spent; the theft is resolved at the table",
+      "records": [
+        "action.burglary.quick_lift",
+        "benefit.burglary.trained"
+      ],
+      "entries": {
+        "b5": {
+          "status": "TABLE_JUDGMENT",
+          "note": "equipped or held items only \"unless the GM rules the situation allows it\""
+        }
+      }
+    },
+    "s277": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "False Mark's 3 AP is spent; the forgery is resolved at the table",
+      "records": [
+        "action.burglary.false_mark",
+        "benefit.burglary.trained"
+      ]
+    },
+    "s279": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.burglary.expert"
+      ]
+    },
+    "s280": {
+      "status": "POPULATED",
+      "note": "+1 Initiative (total +2 from Burglary) — in addition to Trained's, as stated",
+      "records": [
+        "benefit.burglary.expert"
+      ]
+    },
+    "s281": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "Advantage on hand-manipulation checks and other passives",
+      "records": [
+        "benefit.burglary.expert"
+      ]
+    },
+    "s283": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Bypass Security (Expert) costs 1 AP; complex locks are resolved at the table",
+      "records": [
+        "action.burglary.bypass_security_expert",
+        "benefit.burglary.expert"
+      ]
+    },
+    "s284": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Sleight of Hand (Expert): pickpocketing a creature is resolved at the table",
+      "records": [
+        "action.burglary.sleight_of_hand",
+        "benefit.burglary.expert"
+      ]
+    },
+    "s285": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Trapwork & Sabotage (Expert): device sabotage is resolved at the table",
+      "records": [
+        "action.burglary.trapwork",
+        "benefit.burglary.expert"
+      ]
+    },
+    "s286": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "the +3 MP False Function option is not charged",
+      "records": [
+        "action.burglary.trapwork",
+        "benefit.burglary.expert"
+      ]
+    },
+    "s287": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "False Mark (Expert) costs 2 AP; the swap or forgery is resolved at the table",
+      "records": [
+        "action.burglary.false_mark_expert",
+        "benefit.burglary.expert"
+      ]
+    },
+    "s288": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Misdirection Reflex: the Counter Action is spent; the Disadvantage is applied at the table",
+      "records": [
+        "action.burglary.misdirection_reflex",
+        "benefit.burglary.expert"
+      ]
+    },
+    "s290": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.burglary.master"
+      ]
+    },
+    "s291": {
+      "status": "POPULATED",
+      "note": "+1 Initiative (total +3 from Burglary) — in addition to Expert's, as stated",
+      "records": [
+        "benefit.burglary.master"
+      ]
+    },
+    "s292": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "minimal motion, hidden items, unnoticed handwork, fail-by-1 success with a complication",
+      "records": [
+        "benefit.burglary.master"
+      ]
+    },
+    "s293": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G07",
+      "note": "Flashback Action: once per Mission — no per-Mission use tracking",
+      "records": [
+        "benefit.burglary.master"
+      ],
+      "entries": {
+        "b10": {
+          "status": "TABLE_JUDGMENT",
+          "note": "\"The GM approves the final detail\""
+        }
+      }
+    },
+    "s295": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Bypass Security (Master): the extra outcomes are resolved at the table",
+      "records": [
+        "action.burglary.bypass_security_expert",
+        "benefit.burglary.master"
+      ]
+    },
+    "s296": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Sleight of Hand (Master swap): the Counter Action is spent; the swap is resolved at the table",
+      "records": [
+        "action.burglary.sleight_swap",
+        "benefit.burglary.master"
+      ]
+    },
+    "s297": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Trapwork & Sabotage (Master)'s 3 AP is spent; the delayed failure is resolved at the table",
+      "records": [
+        "action.burglary.deep_sabotage",
+        "benefit.burglary.master"
+      ]
+    },
+    "s298": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Vanish Object's 2 AP is spent; hiding is resolved at the table",
+      "records": [
+        "action.burglary.vanish_object",
+        "benefit.burglary.master"
+      ]
+    },
     "s299": {
       "status": "REFERENCE_ONLY",
       "note": "Skill quote and scope (identity: skill.crafting)"
+    },
+    "s301": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.crafting.trained"
+      ]
+    },
+    "s302": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C12",
+      "note": "Crafting Paths, Modification Slots, item Tiers and General Crafting Actions are named but not defined in the packet",
+      "records": [
+        "benefit.crafting.trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G15",
+          "note": "+2 to Crafting Checks with the chosen path — a path-specific check bonus",
+          "records": [
+            "benefit.crafting.trained"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G15",
+          "note": "+1 Attunement — no Attunement bonus target",
+          "records": [
+            "benefit.crafting.trained"
+          ]
+        }
+      }
+    },
+    "s304": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.crafting.expert"
+      ]
+    },
+    "s305": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C12",
+      "note": "slots, Tier 3 items, Path Actions and Mana Core efficiency are not defined in the packet",
+      "records": [
+        "benefit.crafting.expert"
+      ],
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G18",
+          "note": "mundane crafting time halved — no crafting-time model",
+          "records": [
+            "benefit.crafting.expert"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G15",
+          "note": "+1 Attunement",
+          "records": [
+            "benefit.crafting.expert"
+          ]
+        }
+      }
+    },
+    "s307": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.influence.trained"
+      ]
+    },
+    "s308": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "in-combat Influence, negotiations and Parley Windows",
+      "records": [
+        "benefit.influence.trained"
+      ],
+      "entries": {
+        "b4": {
+          "status": "POPULATED",
+          "note": "Presence Bonus +1 — a contribution to the Presence Bonus value",
+          "records": [
+            "benefit.influence.trained",
+            "value.presence_bonus"
+          ]
+        }
+      }
+    },
+    "s310": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Distract's 1 AP is spent; the contest and debuff are resolved at the table",
+      "records": [
+        "action.influence.distract",
+        "benefit.influence.trained"
+      ]
+    },
+    "s311": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Press for Answers's 2 AP is spent; the contest is resolved at the table",
+      "records": [
+        "action.influence.press_for_answers",
+        "benefit.influence.trained"
+      ],
+      "entries": {
+        "b9": {
+          "status": "TABLE_JUDGMENT",
+          "note": "\"the GM should provide a useful social opening, contradiction, motive, clue, or leverage point\""
+        }
+      }
+    },
+    "s312": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Sway Disposition's 3 AP is spent; the Disposition shift is resolved at the table",
+      "records": [
+        "action.influence.sway_disposition",
+        "benefit.influence.trained"
+      ]
+    },
+    "s314": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.influence.expert"
+      ]
+    },
+    "s315": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "fear-proof Influence, acting while cornered, non-verbal Influence",
+      "records": [
+        "benefit.influence.expert"
+      ],
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "note": "Presence Bonus increases to +2 — a second +1 contribution",
+          "records": [
+            "benefit.influence.expert",
+            "value.presence_bonus"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "note": "Command is granted",
+          "records": [
+            "action.influence.command",
+            "benefit.influence.expert"
+          ]
+        },
+        "b6": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C13",
+          "note": "Aura Projection is unlocked but not described in the packet",
+          "records": [
+            "benefit.influence.expert"
+          ]
+        }
+      }
+    },
+    "s316": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Command's 2 AP is spent; its effect is resolved at the table",
+      "records": [
+        "action.influence.command",
+        "benefit.influence.expert"
+      ],
+      "entries": {
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C13",
+          "note": "Influence Range is used but not defined in the packet",
+          "records": [
+            "benefit.influence.expert"
+          ]
+        }
+      }
+    },
+    "s317": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Rally Ally: the ally's Advantage or Presence bonus is not applied",
+      "records": [
+        "action.influence.command",
+        "benefit.influence.expert"
+      ]
+    },
+    "s318": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Pressure Enemy: the contest and its penalty are resolved at the table",
+      "records": [
+        "action.influence.command",
+        "benefit.influence.expert"
+      ]
+    },
+    "s319": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Command's limits",
+      "records": [
+        "action.influence.command",
+        "benefit.influence.expert"
+      ]
     },
     "s320": {
       "status": "REFERENCE_ONLY",
@@ -426,9 +1354,209 @@
       "status": "REFERENCE_ONLY",
       "note": "design principles"
     },
+    "s323": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.insight.trained"
+      ]
+    },
+    "s324": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "in-combat Insight Checks; obvious emotional states without a roll",
+      "records": [
+        "benefit.insight.trained"
+      ]
+    },
+    "s326": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Assess Creature and Discern Truth (1 AP each) are spent; the information is resolved at the table",
+      "records": [
+        "action.insight.assess_creature",
+        "action.insight.discern_truth",
+        "benefit.insight.trained"
+      ]
+    },
+    "s327": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Read Situation's 1 AP is spent",
+      "records": [
+        "action.insight.read_situation",
+        "benefit.insight.trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "TABLE_JUDGMENT",
+          "note": "\"the GM answers one of the following truthfully\""
+        }
+      }
+    },
+    "s329": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.insight.expert"
+      ]
+    },
+    "s330": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "focus imposing Disadvantage on Stealth against you; noticing emotional shifts",
+      "records": [
+        "benefit.insight.expert"
+      ]
+    },
+    "s332": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Deep Assessment (2 AP) and Discern Intent (1 AP) are spent; the information is resolved at the table",
+      "records": [
+        "action.insight.deep_assessment",
+        "action.insight.discern_intent",
+        "benefit.insight.expert"
+      ]
+    },
+    "s334": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Expose Weakness's 3 AP is spent; the Mark is not applied",
+      "records": [
+        "action.insight.expose_weakness",
+        "benefit.insight.expert"
+      ]
+    },
+    "s335": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "the Mark's effects (scaled by Insight Rank) are not applied",
+      "records": [
+        "action.insight.expose_weakness",
+        "benefit.insight.expert"
+      ]
+    },
     "s336": {
       "status": "REFERENCE_ONLY",
       "note": "Skill quote and scope (identity: skill.lore)"
+    },
+    "s337": {
+      "status": "REFERENCE_ONLY",
+      "note": "design principles and mechanical overview"
+    },
+    "s339": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.lore.trained"
+      ]
+    },
+    "s340": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "identify notable things without a roll; sense missing information",
+      "records": [
+        "benefit.lore.trained"
+      ]
+    },
+    "s341": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G14",
+      "note": "+1 Signature Spell or Maneuver — Signature slots are PRO only",
+      "records": [
+        "benefit.lore.trained"
+      ]
+    },
+    "s343": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Identify Lore's 1 AP is spent",
+      "records": [
+        "action.lore.identify_lore",
+        "benefit.lore.trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "TABLE_JUDGMENT",
+          "note": "\"the GM provides one meaningful fact\""
+        }
+      }
+    },
+    "s344": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Recall Context and Social Knowledge (1 AP each) are spent; the +1 per rank on the next check is not applied",
+      "records": [
+        "action.lore.recall_context",
+        "action.lore.social_knowledge",
+        "benefit.lore.trained"
+      ],
+      "entries": {
+        "b6": {
+          "status": "TABLE_JUDGMENT",
+          "note": "\"The GM must answer truthfully and concisely\""
+        }
+      }
+    },
+    "s346": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.lore.expert"
+      ]
+    },
+    "s347": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "precedent recognition; record inconsistencies",
+      "records": [
+        "benefit.lore.expert"
+      ]
+    },
+    "s348": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G14",
+      "note": "+1 Signature Spell or Maneuver (total +2)",
+      "records": [
+        "benefit.lore.expert"
+      ]
+    },
+    "s350": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Deep Lore Analysis's 2 AP is spent; the per-Scene uses are not tracked",
+      "records": [
+        "action.lore.deep_lore_analysis",
+        "benefit.lore.expert"
+      ],
+      "entries": {
+        "b8": {
+          "status": "TABLE_JUDGMENT",
+          "note": "\"The GM must answer honestly, within reasonable limits\""
+        }
+      }
+    },
+    "s351": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G18",
+      "note": "Research & Compilation: downtime research benefits — no downtime model",
+      "records": [
+        "benefit.lore.expert"
+      ]
+    },
+    "s352": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Pattern Recognition's 2 AP is spent; the Advantage and once-per-Scene limit are not applied",
+      "records": [
+        "action.lore.pattern_recognition",
+        "benefit.lore.expert"
+      ]
     },
     "s353": {
       "status": "REFERENCE_ONLY",
@@ -648,6 +1776,110 @@
       "status": "REFERENCE_ONLY",
       "note": "Skill scope (identity: skill.medicine)"
     },
+    "s375": {
+      "status": "REFERENCE_ONLY",
+      "note": "design principles"
+    },
+    "s377": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.medicine.trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G17",
+          "note": "−1 base MP and Sustain cost of Healing Spell Effects — no Skill-benefit spell-cost modifier",
+          "records": [
+            "benefit.medicine.trained"
+          ]
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY",
+          "note": "sub-heading (Skill Actions)"
+        }
+      }
+    },
+    "s378": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "First Aid's 2 AP is spent; healing, condition removal and the per-target cooldown are not applied",
+      "records": [
+        "action.medicine.first_aid",
+        "benefit.medicine.trained"
+      ]
+    },
+    "s379": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Stabilize's 1 AP is spent; stabilization and the Death Save Advantage are resolved at the table",
+      "records": [
+        "action.medicine.stabilize",
+        "benefit.medicine.trained"
+      ]
+    },
+    "s380": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Diagnose Condition's 1 AP is spent; the diagnosis is resolved at the table",
+      "records": [
+        "action.medicine.diagnose_condition",
+        "benefit.medicine.trained"
+      ]
+    },
+    "s382": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.medicine.expert"
+      ]
+    },
+    "s383": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G17",
+      "note": "−2 (total) Healing Spell cost (b1) and the healing-die reroll (b2)",
+      "records": [
+        "benefit.medicine.expert"
+      ],
+      "entries": {
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G18",
+          "note": "Death-Save Advantage for the Scene on allies you stabilize",
+          "records": [
+            "benefit.medicine.expert"
+          ]
+        }
+      }
+    },
+    "s385": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "First Aid (Improved) and Pain Management (2 AP): healing and effects are not applied",
+      "records": [
+        "action.medicine.first_aid",
+        "action.medicine.pain_management",
+        "benefit.medicine.expert"
+      ],
+      "entries": {
+        "b5": {
+          "status": "TABLE_JUDGMENT",
+          "note": "one moderate condition, \"GM-defined\""
+        }
+      }
+    },
+    "s386": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G07",
+      "note": "Emergency Intervention: once per Scene, the ally drops to 1 HP instead — the Counter Action is spent; the HP floor and use limit are not applied",
+      "records": [
+        "action.medicine.emergency_intervention",
+        "benefit.medicine.expert"
+      ]
+    },
     "s387": {
       "status": "REFERENCE_ONLY",
       "note": "Skill scope and design principles (identity: skill.pilot)"
@@ -655,6 +1887,107 @@
     "s388": {
       "status": "REFERENCE_ONLY",
       "note": "mechanical overview (each item is its own entry)"
+    },
+    "s390": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.pilot.trained"
+      ]
+    },
+    "s391": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "operating mounts and vehicles; mount / vehicle +1 Evasion",
+      "records": [
+        "benefit.pilot.trained"
+      ]
+    },
+    "s393": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Control Mount / Vehicle's 1 AP is spent; control is resolved at the table",
+      "records": [
+        "action.pilot.control_vehicle",
+        "benefit.pilot.trained"
+      ]
+    },
+    "s394": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Mounted Movement (free, once per turn): combining movement with a mount — no mount model",
+      "records": [
+        "action.pilot.mounted_movement",
+        "benefit.pilot.trained"
+      ]
+    },
+    "s395": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Evasive Handling: the Counter Action is spent; the miss and reposition are resolved at the table",
+      "records": [
+        "action.pilot.evasive_handling",
+        "benefit.pilot.trained"
+      ]
+    },
+    "s397": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "chosen save bonus",
+      "records": [
+        "benefit.pilot.expert"
+      ]
+    },
+    "s398": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "specialized vehicles; mount / vehicle +2 Evasion; dependent mounts +1 AP",
+      "records": [
+        "benefit.pilot.expert"
+      ],
+      "entries": {
+        "b4": {
+          "status": "REFERENCE_ONLY",
+          "note": "sub-heading (Skill Actions)"
+        }
+      }
+    },
+    "s399": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Advanced Maneuver's 2 AP is spent; the maneuver is resolved at the table",
+      "records": [
+        "action.pilot.advanced_maneuver",
+        "benefit.pilot.expert"
+      ]
+    },
+    "s400": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Save Substitution: the Counter Action is spent; the substitution is made at the table",
+      "records": [
+        "action.pilot.save_substitution",
+        "benefit.pilot.expert"
+      ]
+    },
+    "s401": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G16",
+      "note": "Damage Transfer between rider and mount — the Counter Action is spent; no mount HP model",
+      "records": [
+        "action.pilot.damage_transfer",
+        "benefit.pilot.expert"
+      ]
+    },
+    "s402": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Pursuit Control's 1 AP is spent; chase Advantage / Disadvantage is resolved at the table",
+      "records": [
+        "action.pilot.pursuit_control",
+        "benefit.pilot.expert"
+      ]
     },
     "s403": {
       "status": "REFERENCE_ONLY",
@@ -3287,6 +4620,138 @@
         "equipment.trait.hook"
       ],
       "note": "Hook: post-hit save; pull 5 ft on a failure"
+    },
+    "s677": {
+      "status": "REFERENCE_ONLY",
+      "note": "Arcane Rank (the Arcana Skill rank) overview",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1-t1r3": {
+          "status": "POPULATED",
+          "note": "spell-construction capacity by Arcana rank (arcane authority: effect / trait capacity 1 / 2 / 3)",
+          "records": [
+            "construction.ability_rules"
+          ]
+        }
+      }
+    },
+    "s678": {
+      "status": "REFERENCE_ONLY",
+      "note": "Affinity overview: cost and access, not prohibition (applied by s684–s686)"
+    },
+    "s679": {
+      "status": "POPULATED",
+      "note": "the six Affinities",
+      "records": [
+        "affinity.evocation",
+        "affinity.conjuration",
+        "affinity.transmutation",
+        "affinity.divination",
+        "affinity.enhancement",
+        "affinity.manipulation"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1": {
+          "status": "RULED",
+          "ruling": "M5-SC-001",
+          "note": "\"Emission\" is the legacy name of Evocation",
+          "records": [
+            "affinity.evocation"
+          ]
+        }
+      }
+    },
+    "s680": {
+      "status": "POPULATED",
+      "note": "every Spell names exactly one construction Authority (Arcane or Affinity); never inferred",
+      "records": [
+        "construction.ability_rules"
+      ]
+    },
+    "s681": {
+      "status": "POPULATED",
+      "note": "Arcane Authority: capacity from the Arcana rank; mixed Effect categories allowed",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "entries": {
+        "b4-b10": {
+          "status": "REFERENCE_ONLY",
+          "note": "guidance and examples"
+        }
+      }
+    },
+    "s682": {
+      "status": "POPULATED",
+      "note": "Affinity Authority: capacity from the Affinity rank (AFFINITY_RANK_RULE); outside Strengths only with Weakness penalties",
+      "records": [
+        "construction.ability_rules",
+        "affinity.rank_rule"
+      ],
+      "entries": {
+        "b4-b11": {
+          "status": "REFERENCE_ONLY",
+          "note": "guidance and examples"
+        }
+      }
+    },
+    "s683": {
+      "status": "REFERENCE_ONLY",
+      "note": "summary of s680–s682 (one Authority per spell; its own capacity limits)"
+    },
+    "s684": {
+      "status": "POPULATED",
+      "note": "Strengths reduce and Weaknesses increase MP cost — the spell-cost stages",
+      "records": [
+        "affinity.rank_rule",
+        "affinity.weakness_severity"
+      ]
+    },
+    "s685": {
+      "status": "POPULATED",
+      "note": "Strength discount −10 / −20 / −30% by Affinity rank",
+      "records": [
+        "affinity.rank_rule"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s686": {
+      "status": "POPULATED",
+      "note": "Weakness penalty +10 / +20 / +30% by severity; only the highest Weakness of one Affinity; Strengths and Weaknesses both apply",
+      "records": [
+        "affinity.weakness_severity"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s687": {
+      "status": "DUPLICATE",
+      "of": "s679",
+      "note": "quick reference: each Affinity record carries its Strengths and Weaknesses (Emission = Evocation, M5-SC-001)",
+      "records": [
+        "affinity.evocation",
+        "affinity.conjuration",
+        "affinity.transmutation",
+        "affinity.divination",
+        "affinity.enhancement",
+        "affinity.manipulation"
+      ]
     }
   }
 }

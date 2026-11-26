@@ -1,0 +1,216 @@
+{
+ "$comment": "RULES-WO2 B2 — Lore rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.lore.identify_lore",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Identify Lore",
+   "shortDescription": "Lore (1 AP): a Lore Check on something notable; on success the GM gives one meaningful fact.",
+   "rulesText": "Identify Lore (1 AP). a Lore Check on something notable; on success the GM gives one meaningful fact.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "LORE_IDENTIFY_LORE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s343"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.lore.recall_context",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Recall Context",
+   "shortDescription": "Lore (1 AP): ask the GM one contextual question about a familiar topic; the GM answers truthfully and concisely.",
+   "rulesText": "Recall Context (1 AP). ask the GM one contextual question about a familiar topic; the GM answers truthfully and concisely.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "LORE_RECALL_CONTEXT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s344"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.lore.social_knowledge",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Social Knowledge",
+   "shortDescription": "Lore (1 AP): learn a group's values, taboos and power structure; +1 per Lore Rank on your next Influence or Insight check involving them.",
+   "rulesText": "Social Knowledge (1 AP). learn a group's values, taboos and power structure; +1 per Lore Rank on your next Influence or Insight check involving them.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "LORE_SOCIAL_KNOWLEDGE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s344"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.lore.deep_lore_analysis",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Deep Lore Analysis",
+   "shortDescription": "Lore (2 AP): a Lore Check on a complex subject; on success ask two structured questions (1 use per Lore Rank per Scene).",
+   "rulesText": "Deep Lore Analysis (2 AP). a Lore Check on a complex subject; on success ask two structured questions (1 use per Lore Rank per Scene).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "LORE_DEEP_LORE_ANALYSIS",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s350"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.lore.pattern_recognition",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Pattern Recognition",
+   "shortDescription": "Lore (2 AP): identify patterns, cycles or deviations; Advantage on your next related Lore or Insight check (once per Scene).",
+   "rulesText": "Pattern Recognition (2 AP). identify patterns, cycles or deviations; Advantage on your next related Lore or Insight check (once per Scene).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "LORE_PATTERN_RECOGNITION",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s352"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.lore.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Lore — Trained",
+   "shortDescription": "Choose +1 to Resolve or Perception Saves. Identify notable objects, people or creatures without a roll; sense missing or altered information. +1 Signature Spell or Maneuver. Identify Lore; Recall Context; Social Knowledge.",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Identify notable objects, people or creatures without a roll; sense missing or altered information. +1 Signature Spell or Maneuver. Identify Lore; Recall Context; Social Knowledge.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives (W2-G18); the Signature slot (W2-G14); Action effects (W2-G08).",
+   "payload": {
+    "benefitKey": "LORE_TRAINED",
+    "skill": {
+     "$ref": "skill.lore"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.lore.identify_lore"
+     },
+     {
+      "$ref": "action.lore.recall_context"
+     },
+     {
+      "$ref": "action.lore.social_knowledge"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Resolve or Perception Saves. Identify notable objects, people or creatures without a roll; sense missing or altered information. +1 Signature Spell or Maneuver. Identify Lore; Recall Context; Social Knowledge.",
+    "source": {
+     "locators": [
+      "s339",
+      "s340",
+      "s341",
+      "s343",
+      "s344"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.lore.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Lore — Expert",
+   "shortDescription": "Choose +1 to Resolve or Perception Saves. Recognize historical, political or magical precedent; detect inconsistencies in records. +1 Signature Spell or Maneuver (total +2). Deep Lore Analysis; Research & Compilation; Pattern Recognition.",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Recognize historical, political or magical precedent; detect inconsistencies in records. +1 Signature Spell or Maneuver (total +2). Deep Lore Analysis; Research & Compilation; Pattern Recognition.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives and Research & Compilation (W2-G18); the Signature slot (W2-G14); Action effects and per-Scene limits (W2-G08, W2-G07).",
+   "payload": {
+    "benefitKey": "LORE_EXPERT",
+    "skill": {
+     "$ref": "skill.lore"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.lore.deep_lore_analysis"
+     },
+     {
+      "$ref": "action.lore.pattern_recognition"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Resolve or Perception Saves. Recognize historical, political or magical precedent; detect inconsistencies in records. +1 Signature Spell or Maneuver (total +2). Deep Lore Analysis; Research & Compilation; Pattern Recognition.",
+    "source": {
+     "locators": [
+      "s346",
+      "s347",
+      "s348",
+      "s350",
+      "s351",
+      "s352"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

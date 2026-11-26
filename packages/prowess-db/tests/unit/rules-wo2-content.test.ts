@@ -19,7 +19,9 @@ const ATHLETICS = (read("content/core-playtest/b2-skill-athletics.json").definit
 const RUNTIME = (read("packages/prowess-game/src/content/core-playtest-v0.1/runtime-resources.json").definitions as Def[]);
 const SURVIVAL = (read("content/core-playtest/b2-skill-survival.json").definitions as Def[]);
 const MARTIAL = (read("content/core-playtest/b2-skill-martial.json").definitions as Def[]);
-const ALL = [...B1, ...ATHLETICS, ...SURVIVAL, ...MARTIAL, ...RUNTIME];
+const REMAINING_SKILLS = ["arcana", "animal-handling", "awareness", "burglary", "crafting", "influence", "insight", "lore", "medicine", "pilot"];
+const REMAINING = REMAINING_SKILLS.flatMap((k) => read(`content/core-playtest/b2-skill-${k}.json`).definitions as Def[]);
+const ALL = [...B1, ...ATHLETICS, ...SURVIVAL, ...MARTIAL, ...REMAINING, ...RUNTIME];
 
 /** Resolves {"$ref": key} to a well-formed exact reference (ids derived from the key) so the M5 reader can check it. */
 const fakeId = (key: string, salt: number) => {
@@ -272,6 +274,42 @@ describe("RULES-WO2 B2 — Martial (s353–s373): Trained and Expert", () => {
   });
 });
 
+describe("RULES-WO2 B2 — the ten remaining Skills (checkpoint 6)", () => {
+  const def = (k: string) => REMAINING.find((d) => d.canonicalKey === k)!;
+  const text = (k: string) => (def(k) as unknown as { rulesText: string }).rulesText;
+  it("every record is accepted by the real M5 reader and is in the candidate", () => {
+    for (const d of REMAINING) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolve(d.payload) } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+    }
+    for (const k of REMAINING_SKILLS) expect(CANDIDATE.sources.map((s) => s.curated)).toContain(`b2-skill-${k}.json`);
+    // Every Skill of the packet now has rank benefits.
+    const benefits = new Set([...ATHLETICS, ...SURVIVAL, ...MARTIAL, ...REMAINING].filter((d) => d.definitionKind === "SKILL_BENEFIT").map((d) => (d.payload as { skill: { $ref: string } }).skill.$ref));
+    expect([...benefits].sort()).toEqual(B1.filter((d) => d.definitionKind === "SKILL" && !["skill.engineering", "skill.stealth"].includes(d.canonicalKey)).map((d) => d.canonicalKey).sort());
+  });
+  it("only bonuses the packet states with a supported target are applied; Expert totals are applied only where the section states them", () => {
+    const bonuses = (k: string) => (def(k).payload as { bonuses?: unknown[] }).bonuses ?? null;
+    expect(bonuses("benefit.animal_handling.trained")).toEqual([{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]);
+    expect(bonuses("benefit.animal_handling.expert")).toEqual([{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]); // "(total +2)", "(Total +10 HP)"
+    for (const k of ["benefit.awareness.trained", "benefit.awareness.expert", "benefit.burglary.trained", "benefit.burglary.expert", "benefit.burglary.master"]) expect(bonuses(k), k).toEqual([{ bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]);
+    for (const k of ["arcana", "crafting", "influence", "insight", "lore", "medicine", "pilot"]) for (const r of ["trained", "expert"]) expect(bonuses(`benefit.${k}.${r}`), `${k}.${r}`).toBeNull();
+    expect(text("benefit.arcana.expert")).toMatch(/Held: whether \+10 MP is in addition to Trained's \+5 is not stated \(W2-C09\)/);
+  });
+  it("every Action charges its stated cost and says its effect is resolved at the table (W2-G08)", () => {
+    const counter = [{ costKey: "COUNTER_ACTION", policy: "COUNTER_ACTION_COST", amount: 1 }];
+    for (const d of REMAINING.filter((x) => x.definitionKind === "ACTION")) {
+      const p = d.payload as { timing: string; actionPointCost: { model: string; amount?: number }; otherCosts: unknown[]; requiresTrigger: boolean };
+      if (p.timing === "OUTSIDE_OWN_TURN") expect([p.actionPointCost, p.otherCosts, p.requiresTrigger], d.canonicalKey).toEqual([{ model: "NONE" }, counter, true]);
+      else expect(p.otherCosts, d.canonicalKey).toEqual([]);
+      expect(text(d.canonicalKey), d.canonicalKey).toMatch(/Manual resolution: the app .*\(decision register W2-G08\)\./);
+    }
+    const ap = (k: string) => (def(k).payload as { actionPointCost: { amount?: number } }).actionPointCost.amount;
+    expect([ap("action.burglary.bypass_security"), ap("action.burglary.bypass_security_expert"), ap("action.burglary.false_mark"), ap("action.burglary.false_mark_expert")]).toEqual([2, 1, 3, 2]);
+    expect([ap("action.medicine.first_aid"), ap("action.insight.expose_weakness"), ap("action.influence.sway_disposition")]).toEqual([2, 3, 3]);
+  });
+});
+
 describe("RULES-WO2 B2 — weapons, shields and armor", () => {
   const ARMOR = (read("content/core-playtest/b2-armor.json").definitions as Def[]);
   const REFS = (read("content/core-playtest/b1-reference.json").definitions as Def[]);
@@ -392,7 +430,9 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     const tj = entries.filter((e) => e.status === "TABLE_JUDGMENT").map((e) => e.section);
     // s517 b3: "If a move uses multiple dice, the GM determines whether the damage can increase cleanly" (the preview fails
     // closed rather than decide).
-    expect([...new Set(tj)].sort()).toEqual(["s15", "s517", "s541", "s573"]);
+    // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
+    // must answer", "the GM approves", "unless the GM rules", "GM-defined").
+    expect([...new Set(tj)].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573"]);
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));

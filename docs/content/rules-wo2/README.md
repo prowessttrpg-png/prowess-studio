@@ -392,8 +392,22 @@ rerolls (W2-G07) and the rules owned by later batches.
   (**W2-C06**) and Duel-Wield rules (**W2-C07**) disagree with the Weapons chapter (the shipped content follows the Weapons
   chapter); whether Expert's "+10 HP" is in addition to Trained's (**W2-C08**). Gaps: chosen saves (W2-G05), Action effects
   (W2-G08), –1 Power Rating and +1 Signature Maneuver (**W2-G14**). The packet has no Master Martial section.
-- Not yet reviewed in B2: Arcana, Animal Handling, Awareness, Burglary, Crafting, Influence, Insight, Lore, Medicine and Pilot.
+- **The ten remaining Skills (checkpoint 6)** — Arcana, Animal Handling, Awareness, Burglary, Crafting, Influence,
+  Insight, Lore, Medicine and Pilot — are reviewed entry by entry (`b2-skill-*.json`: 22 Skill benefits, 60 Actions, two
+  calculated values). Applied: Initiative and HP where the section states the amount (Animal Handling +1 / +5, totals +2 /
+  +10; Awareness +1, total +2; Burglary +1, totals +2 / +3), Awareness Range (15 ft × PER + 5 / 10 / 15 ft) and Presence
+  Bonus (+1, +2) as calculated values, Spell Creation and Casting-Condition capacity by Arcana rank, and every Action's AP
+  or Counter Action cost. Open: chosen saves (W2-G05), Action effects (W2-G08), limited uses (W2-G07), Signature slots
+  (W2-G14), MP / Mana Efficiency / Concentration / Attunement and situational bonuses (W2-G15), companions, mounts and
+  vehicles (W2-G16), Healing Spell cost (W2-G17), information and permission passives (W2-G18). Canon questions: W2-C09
+  (Arcana Expert MP), W2-C10 (an "Influence" save), W2-C11 (Analyze Magic's cost), W2-C12 (Crafting system undefined),
+  W2-C13 (Aura Projection, Influence Range). Lines whose text hands the outcome to the GM are table judgment.
+- **Affinity access and cost (s677–s687)** reviewed: applied by the shipped Affinity records, the Affinity rank rule, the
+  weakness severities and the Ability Construction Rule (Emission = Evocation, M5-SC-001). Every B2 section is now reviewed.
+- **Provisional (not owner-approved):** P-01 armor refused below its Strength Requirement; P-02 Martial Expert +1 To-Hit
+  stacking. See the decision register §B4.
 
-**Pack.** 350 Definitions (application 0.1.4 only; checkpoint 5 adds the 9 Martial records). Proofs: unchanged replay, independent install with an older Release,
+**Pack.** 425 Definitions (application 0.1.4 only; checkpoint 5 added the 9 Martial records, checkpoint 6 the 75 records
+of the ten remaining Skills). Proofs: unchanged replay, independent install with an older Release,
 restart and backup restore; the released 0.1.3 refuses the pack and writes nothing; after the upgrade the candidate
 installs it and every earlier Release, Character, play state and encounter is unchanged.

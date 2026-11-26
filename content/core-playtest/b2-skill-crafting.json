@@ -1,0 +1,57 @@
+{
+ "$comment": "RULES-WO2 B2 — Crafting rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "benefit.crafting.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Crafting — Trained",
+   "shortDescription": "Choose +1 to Resolve or Perception Saves. Choose 1 Crafting Path (Smithing, Enchanting, Alchemy, Cooking…); +2 to Crafting Checks with that path; 1 Crafting Modification Slot; General Crafting Actions; craft Tier 1 and 2 items; +1 Attunemen",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Choose 1 Crafting Path (Smithing, Enchanting, Alchemy, Cooking…); +2 to Crafting Checks with that path; 1 Crafting Modification Slot; General Crafting Actions; craft Tier 1 and 2 items; +1 Attunement.\nApplied: the Skill rank gate.\nNot applied yet: the chosen save bonus (W2-G05); the path-specific check bonus and +1 Attunement (W2-G15). Crafting Paths, Modification Slots, item Tiers and the Crafting Actions are named but not defined in the packet (W2-C12).",
+   "payload": {
+    "benefitKey": "CRAFTING_TRAINED",
+    "skill": {
+     "$ref": "skill.crafting"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Resolve or Perception Saves. Choose 1 Crafting Path (Smithing, Enchanting, Alchemy, Cooking…); +2 to Crafting Checks with that path; 1 Crafting Modification Slot; General Crafting Actions; craft Tier 1 and 2 items; +1 Attunement.",
+    "source": {
+     "locators": [
+      "s301",
+      "s302"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.crafting.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Crafting — Expert",
+   "shortDescription": "Choose +1 to Resolve or Perception Saves. 2 Crafting Modification Slots (total). Mundane crafting time halved. Craft Tier 3 items. Advanced or upgraded Path Actions. Better Mana Core efficiency. +1 Attunement.",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. 2 Crafting Modification Slots (total). Mundane crafting time halved. Craft Tier 3 items. Advanced or upgraded Path Actions. Better Mana Core efficiency. +1 Attunement.\nApplied: the Skill rank gate.\nNot applied yet: the chosen save bonus (W2-G05); +1 Attunement (W2-G15); slots, tiers, Path Actions, crafting time and Mana Cores (W2-C12).",
+   "payload": {
+    "benefitKey": "CRAFTING_EXPERT",
+    "skill": {
+     "$ref": "skill.crafting"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Resolve or Perception Saves. 2 Crafting Modification Slots (total). Mundane crafting time halved. Craft Tier 3 items. Advanced or upgraded Path Actions. Better Mana Core efficiency. +1 Attunement.",
+    "source": {
+     "locators": [
+      "s304",
+      "s305"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

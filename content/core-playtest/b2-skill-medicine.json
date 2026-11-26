@@ -1,0 +1,219 @@
+{
+ "$comment": "RULES-WO2 B2 — Medicine rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.medicine.first_aid",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "First Aid",
+   "shortDescription": "Medicine (2 AP): a creature within reach regains Character Dice HP and loses Bleeding or a similar minor wound (Expert: Character Dice × 2 + Medicine Rank HP and two minor conditions, or one moderate condition the GM defines); once per Scene per target.",
+   "rulesText": "First Aid (2 AP). a creature within reach regains Character Dice HP and loses Bleeding or a similar minor wound (Expert: Character Dice × 2 + Medicine Rank HP and two minor conditions, or one moderate condition the GM defines); once per Scene per target.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MEDICINE_FIRST_AID",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s378",
+      "s385"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.medicine.stabilize",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Stabilize",
+   "shortDescription": "Medicine (1 AP): a Dying creature is stabilized and has Advantage on its next Death Save.",
+   "rulesText": "Stabilize (1 AP). a Dying creature is stabilized and has Advantage on its next Death Save.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MEDICINE_STABILIZE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s379"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.medicine.diagnose_condition",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Diagnose Condition",
+   "shortDescription": "Medicine (1 AP): identify poison, disease, toxin, curse or infection, its severity and whether it is magical (rare effects may need a Medicine Check).",
+   "rulesText": "Diagnose Condition (1 AP). identify poison, disease, toxin, curse or infection, its severity and whether it is magical (rare effects may need a Medicine Check).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MEDICINE_DIAGNOSE_CONDITION",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s380"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.medicine.pain_management",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Pain Management",
+   "shortDescription": "Medicine (2 AP): a target below 50% Max HP gains Advantage on Constitution and Resolve Saves and ignores Wounded / Injured penalties for the Scene (once per Scene per target).",
+   "rulesText": "Pain Management (2 AP). a target below 50% Max HP gains Advantage on Constitution and Resolve Saves and ignores Wounded / Injured penalties for the Scene (once per Scene per target).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MEDICINE_PAIN_MANAGEMENT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s385"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.medicine.emergency_intervention",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Emergency Intervention",
+   "shortDescription": "Medicine (Counter Action): when an ally within 5 ft would drop to 0 HP, it drops to 1 HP instead and has Advantage on its next Saving Throw (once per Scene).",
+   "rulesText": "Emergency Intervention (Counter Action). when an ally within 5 ft would drop to 0 HP, it drops to 1 HP instead and has Advantage on its next Saving Throw (once per Scene).\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MEDICINE_EMERGENCY_INTERVENTION",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s386"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.medicine.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Medicine — Trained",
+   "shortDescription": "Choose +1 to Constitution or Resolve Saves. −1 to the base MP cost and Sustain cost of Healing Spell Effects. First Aid; Stabilize; Diagnose Condition.",
+   "rulesText": "Choose +1 to Constitution or Resolve Saves. −1 to the base MP cost and Sustain cost of Healing Spell Effects. First Aid; Stabilize; Diagnose Condition.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the Healing Spell cost reduction (W2-G17); Action effects and per-Scene limits (W2-G08, W2-G07).",
+   "payload": {
+    "benefitKey": "MEDICINE_TRAINED",
+    "skill": {
+     "$ref": "skill.medicine"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.medicine.first_aid"
+     },
+     {
+      "$ref": "action.medicine.stabilize"
+     },
+     {
+      "$ref": "action.medicine.diagnose_condition"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Constitution or Resolve Saves. −1 to the base MP cost and Sustain cost of Healing Spell Effects. First Aid; Stabilize; Diagnose Condition.",
+    "source": {
+     "locators": [
+      "s377",
+      "s378",
+      "s379",
+      "s380"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.medicine.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Medicine — Expert",
+   "shortDescription": "Choose +1 to Constitution or Resolve Saves. −2 (total) to the base MP and Sustain cost of Healing Spell Effects. Reroll one healing die per healing effect. Allies you stabilize have Advantage on Death Saves for the Scene. First Aid (Improve",
+   "rulesText": "Choose +1 to Constitution or Resolve Saves. −2 (total) to the base MP and Sustain cost of Healing Spell Effects. Reroll one healing die per healing effect. Allies you stabilize have Advantage on Death Saves for the Scene. First Aid (Improved); Pain Management; Emergency Intervention.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); healing cost and reroll (W2-G17); Action effects and limits (W2-G08, W2-G07).",
+   "payload": {
+    "benefitKey": "MEDICINE_EXPERT",
+    "skill": {
+     "$ref": "skill.medicine"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.medicine.pain_management"
+     },
+     {
+      "$ref": "action.medicine.emergency_intervention"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Constitution or Resolve Saves. −2 (total) to the base MP and Sustain cost of Healing Spell Effects. Reroll one healing die per healing effect. Allies you stabilize have Advantage on Death Saves for the Scene. First Aid (Improved); Pain Management; Emergency Intervention.",
+    "source": {
+     "locators": [
+      "s382",
+      "s383",
+      "s385",
+      "s386"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

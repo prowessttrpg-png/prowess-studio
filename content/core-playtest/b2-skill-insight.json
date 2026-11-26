@@ -1,0 +1,245 @@
+{
+ "$comment": "RULES-WO2 B2 — Insight rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.insight.assess_creature",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Assess Creature",
+   "shortDescription": "Insight (1 AP): Insight against the target's Character DC; on success learn one: HP state, MP state, armor category, or active buffs / debuffs.",
+   "rulesText": "Assess Creature (1 AP). Insight against the target's Character DC; on success learn one: HP state, MP state, armor category, or active buffs / debuffs.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INSIGHT_ASSESS_CREATURE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s326"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.insight.discern_truth",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Discern Truth",
+   "shortDescription": "Insight (1 AP): Insight against Influence when a creature deceives; on success you know the statement is false or misleading (critical: why).",
+   "rulesText": "Discern Truth (1 AP). Insight against Influence when a creature deceives; on success you know the statement is false or misleading (critical: why).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INSIGHT_DISCERN_TRUTH",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s326"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.insight.read_situation",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Read Situation",
+   "shortDescription": "Insight (1 AP): on success the GM truthfully answers one question about the room or group.",
+   "rulesText": "Read Situation (1 AP). on success the GM truthfully answers one question about the room or group.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INSIGHT_READ_SITUATION",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s327"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.insight.deep_assessment",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Deep Assessment",
+   "shortDescription": "Insight (2 AP): Insight against Character DC; on success learn two: exact Armor, HP or MP percentage, highest and lowest Save, Counter Actions available, a resistance or vulnerability type.",
+   "rulesText": "Deep Assessment (2 AP). Insight against Character DC; on success learn two: exact Armor, HP or MP percentage, highest and lowest Save, Counter Actions available, a resistance or vulnerability type.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INSIGHT_DEEP_ASSESSMENT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s332"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.insight.discern_intent",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Discern Intent",
+   "shortDescription": "Insight (1 AP): Insight against Influence; on success learn the target's immediate intent (once per target per Scene).",
+   "rulesText": "Discern Intent (1 AP). Insight against Influence; on success learn the target's immediate intent (once per target per Scene).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INSIGHT_DISCERN_INTENT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s332"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.insight.expose_weakness",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Expose Weakness",
+   "shortDescription": "Insight (3 AP): Insight against Character DC; on success the target is Marked for the Scene with one chosen effect (Expert: for you only); a creature can be Marked once per Scene.",
+   "rulesText": "Expose Weakness (3 AP). Insight against Character DC; on success the target is Marked for the Scene with one chosen effect (Expert: for you only); a creature can be Marked once per Scene.\nManual resolution: the app spends the 3 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INSIGHT_EXPOSE_WEAKNESS",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 3
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s334",
+      "s335"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.insight.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Insight — Trained",
+   "shortDescription": "Choose +1 to Perception or Resolve Saves. Insight Checks during combat; read obvious emotional states without a roll. Assess Creature; Discern Truth; Read Situation.",
+   "rulesText": "Choose +1 to Perception or Resolve Saves. Insight Checks during combat; read obvious emotional states without a roll. Assess Creature; Discern Truth; Read Situation.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives (W2-G18); Action effects (W2-G08).",
+   "payload": {
+    "benefitKey": "INSIGHT_TRAINED",
+    "skill": {
+     "$ref": "skill.insight"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.insight.assess_creature"
+     },
+     {
+      "$ref": "action.insight.discern_truth"
+     },
+     {
+      "$ref": "action.insight.read_situation"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Perception or Resolve Saves. Insight Checks during combat; read obvious emotional states without a roll. Assess Creature; Discern Truth; Read Situation.",
+    "source": {
+     "locators": [
+      "s323",
+      "s324",
+      "s326",
+      "s327"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.insight.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Insight — Expert",
+   "shortDescription": "Choose +1 to Perception or Resolve Saves. Focus on one visible creature: it has Disadvantage on Stealth against you; notice emotional shifts automatically. Deep Assessment; Discern Intent; Expose Weakness (Mark effects scale with Insight Ra",
+   "rulesText": "Choose +1 to Perception or Resolve Saves. Focus on one visible creature: it has Disadvantage on Stealth against you; notice emotional shifts automatically. Deep Assessment; Discern Intent; Expose Weakness (Mark effects scale with Insight Rank).\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives (W2-G18); Action effects including the Mark (W2-G08).",
+   "payload": {
+    "benefitKey": "INSIGHT_EXPERT",
+    "skill": {
+     "$ref": "skill.insight"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.insight.deep_assessment"
+     },
+     {
+      "$ref": "action.insight.discern_intent"
+     },
+     {
+      "$ref": "action.insight.expose_weakness"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Perception or Resolve Saves. Focus on one visible creature: it has Disadvantage on Stealth against you; notice emotional shifts automatically. Deep Assessment; Discern Intent; Expose Weakness (Mark effects scale with Insight Rank).",
+    "source": {
+     "locators": [
+      "s329",
+      "s330",
+      "s332",
+      "s334",
+      "s335"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

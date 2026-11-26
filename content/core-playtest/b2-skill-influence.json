@@ -1,0 +1,240 @@
+{
+ "$comment": "RULES-WO2 B2 — Influence rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "value.presence_bonus",
+   "definitionKind": "CALCULATED_VALUE",
+   "schemaVersion": 1,
+   "displayName": "Presence Bonus",
+   "shortDescription": "Presence Bonus: +1 at Trained Influence, +2 at Expert. No base is stated; the value is the sum of the Influence bonuses.",
+   "rulesText": "Presence Bonus: +1 at Trained Influence, +2 at Expert. No base is stated; the value is the sum of the Influence bonuses.",
+   "payload": {
+    "valueKey": "PRESENCE_BONUS",
+    "unit": null,
+    "canonStatus": "CANONICAL",
+    "placement": "ADDITIONAL_VALUES",
+    "base": null,
+    "note": null,
+    "source": {
+     "locators": [
+      "s308",
+      "s315"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.influence.distract",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Distract",
+   "shortDescription": "Influence (1 AP): Influence against a target's Perception or Resolve Save; on success one: Disadvantage on its next Attack Roll, a penalty equal to your Presence Bonus on its next Skill Check, or no Opportunity Attacks until its next turn.",
+   "rulesText": "Distract (1 AP). Influence against a target's Perception or Resolve Save; on success one: Disadvantage on its next Attack Roll, a penalty equal to your Presence Bonus on its next Skill Check, or no Opportunity Attacks until its next turn.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INFLUENCE_DISTRACT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s310"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.influence.press_for_answers",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Press for Answers",
+   "shortDescription": "Influence (2 AP): Influence against a target's Resolve or Perception Save; on success it reveals one useful detail, confirms or denies a claim, or reveals a want or fear (it may still lie).",
+   "rulesText": "Press for Answers (2 AP). Influence against a target's Resolve or Perception Save; on success it reveals one useful detail, confirms or denies a claim, or reveals a want or fear (it may still lie).\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INFLUENCE_PRESS_FOR_ANSWERS",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s311"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.influence.sway_disposition",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Sway Disposition",
+   "shortDescription": "Influence (3 AP): Influence against a target's Resolve or Prowess Save; on success shift its Disposition one step toward you for the Scene.",
+   "rulesText": "Sway Disposition (3 AP). Influence against a target's Resolve or Prowess Save; on success shift its Disposition one step toward you for the Scene.\nManual resolution: the app spends the 3 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INFLUENCE_SWAY_DISPOSITION",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 3
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s312"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.influence.command",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Command",
+   "shortDescription": "Influence (2 AP): Rally Ally (an ally gains Advantage on one roll or a bonus equal to your Presence Bonus) or Pressure Enemy (Influence against its Resolve or Perception Save; Disadvantage on one roll or a Presence-Bonus penalty). Command never forces movement, attacks, speech, truth or betrayal.",
+   "rulesText": "Command (2 AP). Rally Ally (an ally gains Advantage on one roll or a bonus equal to your Presence Bonus) or Pressure Enemy (Influence against its Resolve or Perception Save; Disadvantage on one roll or a Presence-Bonus penalty). Command never forces movement, attacks, speech, truth or betrayal.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "INFLUENCE_COMMAND",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s316",
+      "s317",
+      "s318",
+      "s319"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.influence.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Influence — Trained",
+   "shortDescription": "Choose +1 to Resolve or Perception Saves. Influence Skill Actions in combat; initiate negotiations, demands and morale checks; create a Parley Window; Presence Bonus +1. Distract; Press for Answers; Sway Disposition.",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Influence Skill Actions in combat; initiate negotiations, demands and morale checks; create a Parley Window; Presence Bonus +1. Distract; Press for Answers; Sway Disposition.\nApplied: Presence Bonus +1 (a contribution to the Presence Bonus value); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives (W2-G18); Action effects (W2-G08). Influence Range is used but not defined (W2-C13).",
+   "payload": {
+    "benefitKey": "INFLUENCE_TRAINED",
+    "skill": {
+     "$ref": "skill.influence"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [
+     {
+      "contributionKey": "RANK_PRESENCE",
+      "valueKey": "PRESENCE_BONUS",
+      "amount": {
+       "expression": "1",
+       "rounding": "NONE",
+       "minimum": null,
+       "maximum": null,
+       "unit": null,
+       "variables": []
+      },
+      "condition": null
+     }
+    ],
+    "grantedActions": [
+     {
+      "$ref": "action.influence.distract"
+     },
+     {
+      "$ref": "action.influence.press_for_answers"
+     },
+     {
+      "$ref": "action.influence.sway_disposition"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Resolve or Perception Saves. Influence Skill Actions in combat; initiate negotiations, demands and morale checks; create a Parley Window; Presence Bonus +1. Distract; Press for Answers; Sway Disposition.",
+    "source": {
+     "locators": [
+      "s307",
+      "s308",
+      "s310",
+      "s311",
+      "s312"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.influence.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Influence — Expert",
+   "shortDescription": "Choose an additional +1 to Resolve or Perception Saves. Presence Bonus +2. No Disadvantage on Influence from fear, injury, hostility or numbers alone; act while restrained or cornered; non-verbal Influence across languages. Command (Rally A",
+   "rulesText": "Choose an additional +1 to Resolve or Perception Saves. Presence Bonus +2. No Disadvantage on Influence from fear, injury, hostility or numbers alone; act while restrained or cornered; non-verbal Influence across languages. Command (Rally Ally, Pressure Enemy); Aura Projection.\nApplied: Presence Bonus +1 more (\"increases to +2\"); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the passives (W2-G18); Action effects (W2-G08). Aura Projection is unlocked but not described, and Influence Range is not defined (W2-C13).",
+   "payload": {
+    "benefitKey": "INFLUENCE_EXPERT",
+    "skill": {
+     "$ref": "skill.influence"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [
+     {
+      "contributionKey": "RANK_PRESENCE",
+      "valueKey": "PRESENCE_BONUS",
+      "amount": {
+       "expression": "1",
+       "rounding": "NONE",
+       "minimum": null,
+       "maximum": null,
+       "unit": null,
+       "variables": []
+      },
+      "condition": null
+     }
+    ],
+    "grantedActions": [
+     {
+      "$ref": "action.influence.command"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose an additional +1 to Resolve or Perception Saves. Presence Bonus +2. No Disadvantage on Influence from fear, injury, hostility or numbers alone; act while restrained or cornered; non-verbal Influence across languages. Command (Rally Ally, Pressure Enemy); Aura Projection.",
+    "source": {
+     "locators": [
+      "s314",
+      "s315",
+      "s316",
+      "s317",
+      "s318",
+      "s319"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

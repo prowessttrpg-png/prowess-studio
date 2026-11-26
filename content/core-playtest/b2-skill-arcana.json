@@ -1,0 +1,95 @@
+{
+ "$comment": "RULES-WO2 B2 — Arcana rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.arcana.sense_mana",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Sense Mana",
+   "shortDescription": "Arcana (1 AP): detect magical effects, auras or residue within 15 ft × Prowess; perceive intensity, elemental nature and age of mana traces.",
+   "rulesText": "Sense Mana (1 AP). detect magical effects, auras or residue within 15 ft × Prowess; perceive intensity, elemental nature and age of mana traces. Sustain: 1 AP and 2 MP per round (the sustain is not charged by the app).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "ARCANA_SENSE_MANA",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s193"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.arcana.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Arcana — Trained",
+   "shortDescription": "Choose +1 to a Prowess, Resolve or Perception Save. +5 MP. +1 Mana Efficiency. Spell Creation access; basic-tier Spell Effect and Targeting options; 1 Casting Condition (cost reduction up to 30%). Analyze Magic (AP not stated); Sense Mana. ",
+   "rulesText": "Choose +1 to a Prowess, Resolve or Perception Save. +5 MP. +1 Mana Efficiency. Spell Creation access; basic-tier Spell Effect and Targeting options; 1 Casting Condition (cost reduction up to 30%). Analyze Magic (AP not stated); Sense Mana. +1 Signature Spell; Spell Creation outside your Affinity (penalties still apply).\nApplied: Spell Creation access, one Spell Effect and one Casting Condition (the Ability Construction Rule reads the Arcana rank); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); +5 MP and +1 Mana Efficiency (no bonus target, W2-G15); the extra Signature Spell (W2-G14). Analyze Magic's AP cost is not stated (W2-C11); tiered options and off-Affinity creation are B3 spell rules.",
+   "payload": {
+    "benefitKey": "ARCANA_TRAINED",
+    "skill": {
+     "$ref": "skill.arcana"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.arcana.sense_mana"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to a Prowess, Resolve or Perception Save. +5 MP. +1 Mana Efficiency. Spell Creation access; basic-tier Spell Effect and Targeting options; 1 Casting Condition (cost reduction up to 30%). Analyze Magic (AP not stated); Sense Mana. +1 Signature Spell; Spell Creation outside your Affinity (penalties still apply).",
+    "source": {
+     "locators": [
+      "s188",
+      "s189",
+      "s190",
+      "s192",
+      "s193",
+      "s194"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.arcana.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Arcana — Expert",
+   "shortDescription": "Choose an additional +1 to a Prowess, Resolve or Perception Save. +10 MP. +1 Mana Efficiency. +1 Concentration. Up to 2 Spell Effects per spell (shared Targeting Type and resolution); Expert Spell Effect, Targeting and Metamagic options; 2 ",
+   "rulesText": "Choose an additional +1 to a Prowess, Resolve or Perception Save. +10 MP. +1 Mana Efficiency. +1 Concentration. Up to 2 Spell Effects per spell (shared Targeting Type and resolution); Expert Spell Effect, Targeting and Metamagic options; 2 Casting Conditions per spell (30% total cap).\nApplied: two Spell Effects and two Casting Conditions per spell (the Ability Construction Rule reads the Arcana rank).\nNot applied yet: the chosen save bonus (W2-G05); Mana Efficiency and Concentration (W2-G15). Held: whether +10 MP is in addition to Trained's +5 is not stated (W2-C09). Expert options, Metamagic and the spell-sharing constraint are B3 spell rules.",
+   "payload": {
+    "benefitKey": "ARCANA_EXPERT",
+    "skill": {
+     "$ref": "skill.arcana"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose an additional +1 to a Prowess, Resolve or Perception Save. +10 MP. +1 Mana Efficiency. +1 Concentration. Up to 2 Spell Effects per spell (shared Targeting Type and resolution); Expert Spell Effect, Targeting and Metamagic options; 2 Casting Conditions per spell (30% total cap).",
+    "source": {
+     "locators": [
+      "s196",
+      "s197",
+      "s198",
+      "s199",
+      "s200"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,290 @@
+{
+ "$comment": "RULES-WO2 B2 — Pilot rank benefits and Skill Actions (checkpoint 6). Rules are condensed in these records' own words; every benefit says what the app applies and what it does not yet apply (named gaps and canon questions in the decision register).",
+ "definitions": [
+  {
+   "canonicalKey": "action.pilot.control_vehicle",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Control Mount / Vehicle",
+   "shortDescription": "Pilot (1 AP): a Pilot Check for precise control under pressure (hazards, difficult terrain, combat, avoiding loss of control).",
+   "rulesText": "Control Mount / Vehicle (1 AP). a Pilot Check for precise control under pressure (hazards, difficult terrain, combat, avoiding loss of control).\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_CONTROL_VEHICLE",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s393"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.pilot.mounted_movement",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Mounted Movement",
+   "shortDescription": "Pilot (free): combine your movement with your mount's and act mid-movement without penalty (once per turn).",
+   "rulesText": "Mounted Movement (free). combine your movement with your mount's and act mid-movement without penalty (once per turn).\nManual resolution: the app charges no AP (free, once per turn); the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_MOUNTED_MOVEMENT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s394"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.pilot.evasive_handling",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Evasive Handling",
+   "shortDescription": "Pilot (Counter Action): when you or your mount would be hit, Pilot Check against the Attack Roll: it misses; by 5+ reposition up to 5 ft × Pilot Rank.",
+   "rulesText": "Evasive Handling (Counter Action). when you or your mount would be hit, Pilot Check against the Attack Roll: it misses; by 5+ reposition up to 5 ft × Pilot Rank.\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_EVASIVE_HANDLING",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s395"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.pilot.advanced_maneuver",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Advanced Maneuver",
+   "shortDescription": "Pilot (2 AP): one: ignore difficult terrain this turn, a sharp turn without losing speed, move through threatened spaces without provoking, or a controlled jump, drift or climb.",
+   "rulesText": "Advanced Maneuver (2 AP). one: ignore difficult terrain this turn, a sharp turn without losing speed, move through threatened spaces without provoking, or a controlled jump, drift or climb.\nManual resolution: the app spends the 2 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_ADVANCED_MANEUVER",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s399"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.pilot.save_substitution",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Save Substitution",
+   "shortDescription": "Pilot (Counter Action): replace an Agility or Strength Save from movement, explosions, hazards or collisions with a Pilot Check against the DC; success passes, by 5+ negates the damage.",
+   "rulesText": "Save Substitution (Counter Action). replace an Agility or Strength Save from movement, explosions, hazards or collisions with a Pilot Check against the DC; success passes, by 5+ negates the damage.\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_SAVE_SUBSTITUTION",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s400"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.pilot.damage_transfer",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Damage Transfer",
+   "shortDescription": "Pilot (Counter Action): move up to Pilot Rank × 2 damage between you and your mount or vehicle (never below 1 by transfer).",
+   "rulesText": "Damage Transfer (Counter Action). move up to Pilot Rank × 2 damage between you and your mount or vehicle (never below 1 by transfer).\nManual resolution: the app spends the Counter Action; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_DAMAGE_TRANSFER",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s401"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.pilot.pursuit_control",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Pursuit Control",
+   "shortDescription": "Pilot (1 AP): in chases: Advantage on Pilot Checks and opponents roll at Disadvantage to keep up.",
+   "rulesText": "Pursuit Control (1 AP). in chases: Advantage on Pilot Checks and opponents roll at Disadvantage to keep up.\nManual resolution: the app spends the 1 AP; the effect is resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "PILOT_PURSUIT_CONTROL",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s402"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.pilot.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Pilot — Trained",
+   "shortDescription": "Choose +1 to Agility or Perception Saves. Operate common mounts and basic vehicles without penalty; no Disadvantage on basic actions while mounted; your mount or vehicle gains +1 Evasion. Control Mount / Vehicle; Mounted Movement; Evasive H",
+   "rulesText": "Choose +1 to Agility or Perception Saves. Operate common mounts and basic vehicles without penalty; no Disadvantage on basic actions while mounted; your mount or vehicle gains +1 Evasion. Control Mount / Vehicle; Mounted Movement; Evasive Handling.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); mounts, vehicles and their Evasion (W2-G16); Action effects (W2-G08).",
+   "payload": {
+    "benefitKey": "PILOT_TRAINED",
+    "skill": {
+     "$ref": "skill.pilot"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.pilot.control_vehicle"
+     },
+     {
+      "$ref": "action.pilot.mounted_movement"
+     },
+     {
+      "$ref": "action.pilot.evasive_handling"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Agility or Perception Saves. Operate common mounts and basic vehicles without penalty; no Disadvantage on basic actions while mounted; your mount or vehicle gains +1 Evasion. Control Mount / Vehicle; Mounted Movement; Evasive Handling.",
+    "source": {
+     "locators": [
+      "s390",
+      "s391",
+      "s393",
+      "s394",
+      "s395"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.pilot.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 1,
+   "displayName": "Pilot — Expert",
+   "shortDescription": "Choose +1 to Agility or Perception Saves. Operate specialized vehicles; mount or vehicle +2 Evasion total; dependent mounts +1 AP on their turn. Advanced Maneuver; Save Substitution; Damage Transfer; Pursuit Control.",
+   "rulesText": "Choose +1 to Agility or Perception Saves. Operate specialized vehicles; mount or vehicle +2 Evasion total; dependent mounts +1 AP on their turn. Advanced Maneuver; Save Substitution; Damage Transfer; Pursuit Control.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); mounts and vehicles (W2-G16); Action effects (W2-G08).",
+   "payload": {
+    "benefitKey": "PILOT_EXPERT",
+    "skill": {
+     "$ref": "skill.pilot"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.pilot.advanced_maneuver"
+     },
+     {
+      "$ref": "action.pilot.save_substitution"
+     },
+     {
+      "$ref": "action.pilot.damage_transfer"
+     },
+     {
+      "$ref": "action.pilot.pursuit_control"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Agility or Perception Saves. Operate specialized vehicles; mount or vehicle +2 Evasion total; dependent mounts +1 AP on their turn. Advanced Maneuver; Save Substitution; Damage Transfer; Pursuit Control.",
+    "source": {
+     "locators": [
+      "s397",
+      "s398",
+      "s399",
+      "s400",
+      "s401",
+      "s402"
+     ],
+     "conflicts": []
+    }
+   }
+  }
+ ]
+}
