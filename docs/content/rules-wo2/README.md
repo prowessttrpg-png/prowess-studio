@@ -357,7 +357,7 @@ application gap, 2 unresolved canon, 174 unimplemented, 2 later batch, 7 provisi
 gain MAXIMUM_HP; the profile adds the bonuses of GRANTED version-2 benefits (a second derived evaluation only when any
 exist; a Release without them is byte-identical). The candidate revises the shipped Maximum HP Definition (a governed
 override: Base HP + CON + bonuses). Athletics Trained / Expert now give +5 HP, +5 ft Movement and +1 Initiative each;
-Survival Trained / Expert +5 HP each. A Human Trained in both: HP 24 (8 + CON 6 + 10), Movement 25 ft (5 × AGI 4 + 5).
+Survival Trained / Expert +5 HP each. A Human Trained in both: HP 24 (8 + CON 6 + 10), Movement 25 ft (5 × AGI 4 + 5); with Martial Trained (checkpoint 5) HP 29.
 Registered in the RULES-WO2 approved-M5-change entry; RULES-WO2 controls 13–14.
 
 **B1 records complete.** Every B1 rule has a record: the DC guideline table (s15) is a written reference rule
