@@ -435,6 +435,9 @@ B2 stays **not complete** (`b2-capability-gaps.md`); its in-scope items are list
   W2-C15 (the M6-WO8-A extension without a Performance Skill).
 - **Pack.** 444 Definitions (19 Targeting records; the construction rule and the two amendments are revisions).
 
+`b3-spell-effect-contract-fit.md` compares the packet's Damage branch with the Effect contract (fits, and the bounded
+changes or canon questions F1–F8 needed before the library is populated).
+
 **Next in B3:** the Spell Effect library (s734–s749, s832–s1145) from the packet, with Durations (s656–s662), Casting
 Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then the Maneuver Effects and Conditions
 (s1978–s2119). The shipped representative Effects (`effects.ts`) are not packet content and are not copied.
