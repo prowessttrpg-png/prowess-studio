@@ -18,7 +18,8 @@ const byKey = (k: string) => B1.find((d) => d.canonicalKey === k)!;
 const ATHLETICS = (read("content/core-playtest/b2-skill-athletics.json").definitions as Def[]);
 const RUNTIME = (read("packages/prowess-game/src/content/core-playtest-v0.1/runtime-resources.json").definitions as Def[]);
 const SURVIVAL = (read("content/core-playtest/b2-skill-survival.json").definitions as Def[]);
-const ALL = [...B1, ...ATHLETICS, ...SURVIVAL, ...RUNTIME];
+const MARTIAL = (read("content/core-playtest/b2-skill-martial.json").definitions as Def[]);
+const ALL = [...B1, ...ATHLETICS, ...SURVIVAL, ...MARTIAL, ...RUNTIME];
 
 /** Resolves {"$ref": key} to a well-formed exact reference (ids derived from the key) so the M5 reader can check it. */
 const fakeId = (key: string, salt: number) => {
@@ -239,6 +240,37 @@ describe("RULES-WO2 B2 — Survival (s406–s420): Trained, Expert and Master", 
   });
 });
 
+describe("RULES-WO2 B2 — Martial (s353–s373): Trained and Expert", () => {
+  const def = (k: string) => MARTIAL.find((d) => d.canonicalKey === k)!;
+  const text = (k: string) => (def(k) as unknown as { rulesText: string }).rulesText;
+  const p = (k: string) => def(k).payload as { timing: string; actionPointCost: { model: string; amount?: number }; otherCosts: unknown[]; requiresTrigger: boolean; minimumRankKey: string; bonuses?: unknown[]; grantedActions: Array<{ $ref: string }> };
+  it("every Martial Definition is accepted by the real M5 reader, and the candidate includes them", () => {
+    for (const d of MARTIAL) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolve(d.payload) } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+    }
+    expect(CANDIDATE.sources.map((s) => s.curated)).toContain("b2-skill-martial.json");
+  });
+  it("Trained: +5 HP and +1 To-Hit applied; Expert: +1 To-Hit applied, its +10 HP held (W2-C08); no Master section exists", () => {
+    expect([p("benefit.martial.trained").minimumRankKey, p("benefit.martial.trained").bonuses]).toEqual(["TRAINED", [{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "to_hit", appliesTo: "ATTACK_ROLL", amount: 1 }]]);
+    expect([p("benefit.martial.expert").minimumRankKey, p("benefit.martial.expert").bonuses]).toEqual(["EXPERT", [{ bonusKey: "to_hit", appliesTo: "ATTACK_ROLL", amount: 1 }]]);
+    expect(text("benefit.martial.expert")).toMatch(/Held: whether \+10 HP is in addition to Trained's \+5[\s\S]*W2-C08/);
+    expect(MARTIAL.filter((d) => d.definitionKind === "SKILL_BENEFIT").map((d) => d.canonicalKey)).toEqual(["benefit.martial.trained", "benefit.martial.expert"]);
+    // The Martial chapter's Unarmed and Duel-Wield tables are not chosen over the Weapons chapter's (W2-C06, W2-C07).
+    for (const k of ["benefit.martial.trained", "benefit.martial.expert"]) expect(text(k), k).toMatch(/W2-C06, W2-C07/);
+  });
+  it("granted Actions cost what the rules say (Counter Action, 1 AP, 2 AP); their effects are manual (W2-G08)", () => {
+    expect(p("benefit.martial.trained").grantedActions.map((a) => a.$ref)).toEqual(["action.martial.intercept", "action.martial.opportunity_attack"]);
+    expect(p("benefit.martial.expert").grantedActions.map((a) => a.$ref)).toEqual(["action.martial.block_counter", "action.martial.parry", "action.martial.parry_counter", "action.martial.feint", "action.martial.clash"]);
+    const counter = [{ costKey: "COUNTER_ACTION", policy: "COUNTER_ACTION_COST", amount: 1 }];
+    for (const k of ["action.martial.intercept", "action.martial.opportunity_attack", "action.martial.block_counter", "action.martial.parry_counter", "action.martial.clash"]) expect([p(k).timing, p(k).actionPointCost, p(k).otherCosts], k).toEqual(["OUTSIDE_OWN_TURN", { model: "NONE" }, counter]);
+    expect([p("action.martial.parry").timing, p("action.martial.parry").actionPointCost]).toEqual(["OWN_TURN", { model: "FIXED", amount: 2 }]);
+    expect([p("action.martial.feint").timing, p("action.martial.feint").actionPointCost]).toEqual(["OWN_TURN", { model: "FIXED", amount: 1 }]);
+    for (const d of MARTIAL.filter((x) => x.definitionKind === "ACTION")) expect(text(d.canonicalKey), d.canonicalKey).toMatch(/Manual resolution: [\s\S]*\(decision register W2-G08\)\./);
+  });
+});
+
 describe("RULES-WO2 B2 — weapons, shields and armor", () => {
   const ARMOR = (read("content/core-playtest/b2-armor.json").definitions as Def[]);
   const REFS = (read("content/core-playtest/b1-reference.json").definitions as Def[]);
@@ -258,8 +290,11 @@ describe("RULES-WO2 B2 — weapons, shields and armor", () => {
     expect(row("armor.heavy_tactical_plate")).toEqual(["HEAVY", 5, 5, 5, 5, "DISADVANTAGE"]);
     expect(row("armor.radiant_plate")).toEqual(["HEAVY", 6, 5, 5, 5, "DISADVANTAGE"]);
     expect(row("armor.dwarven_stoneplate")).toEqual(["HEAVY", 6, 5, 5, 5, "DISADVANTAGE"]);
-    // Worn armor is not applied yet: each record says so (application gap W2-G10).
-    for (const d of ARMOR) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/W2-G10/);
+    // W2-G10: worn armor is applied (Armor, Dodge cap, Movement); every record says so, and Heavy armor says its Stealth
+    // Disadvantage is shown but not enforced (the remainder of W2-G10).
+    for (const d of ARMOR) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Applied when worn \(Equipment & Gear → Armor\)/);
+    for (const d of ARMOR) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).not.toMatch(/Not yet applied/);
+    for (const d of ARMOR.filter((x) => (x.payload as { category: string }).category === "HEAVY")) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application \(W2-G10\)/);
   });
   it("the DC guideline table (s15) is a written reference rule: Simple 3, Standard 6, Difficult 10, Severe 14, Extreme 18+", () => {
     expect((REFS[0]!.payload as { points: string[] }).points.slice(0, 5)).toEqual(["Simple — DC 3", "Standard — DC 6", "Difficult — DC 10", "Severe — DC 14", "Extreme — DC 18+"]);
@@ -353,10 +388,38 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     expect(byId("s415.b4")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C05" }); // Mana cost not stated
     // TABLE_JUDGMENT only where the rule's own text gives the decision to the GM.
     const tj = entries.filter((e) => e.status === "TABLE_JUDGMENT").map((e) => e.section);
-    expect([...new Set(tj)].sort()).toEqual(["s15", "s541", "s573"]);
+    // s517 b3: "If a move uses multiple dice, the GM determines whether the damage can increase cleanly" (the preview fails
+    // closed rather than decide).
+    expect([...new Set(tj)].sort()).toEqual(["s15", "s517", "s541", "s573"]);
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
+  });
+
+  it("worn Armor (W2-G10) is populated except Heavy armor's Stealth Disadvantage; the general weapon rules are reviewed", () => {
+    const byId = (id: string) => entries.find((e) => e.entryId === id)!;
+    const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
+    for (const s of ["s540", "s542", "s553", "s554", "s556", "s557"]) expect(status[s], s).toBe("COMPLETE");
+    expect(status.s541).toBe("COMPLETE"); // the requirement is applied; b3's consequences stay the GM's ruling
+    for (const id of ["s549.b7", "s555.b1", "s555.t1r3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G10" });
+    for (const id of ["s549.b4", "s549.b5", "s549.b6"]) expect(byId(id).status, id).toBe("POPULATED");
+    expect(entries.filter((e) => e.ref === "W2-G10").every((e) => ["s549", "s555"].includes(e.section))).toBe(true);
+    // General weapon rules (s512–s538): every section reviewed; what play cannot execute is a named gap.
+    for (let n = 512; n <= 538; n++) expect(csvRows("section-status.csv").find((r) => r.key === `s${n}`)!.reviewed, `s${n}`).toBe("yes");
+    for (const s of ["s513", "s514", "s515", "s516", "s517", "s519", "s521", "s523", "s524", "s526", "s531", "s532"]) expect(status[s], s).toBe("COMPLETE");
+    for (const id of ["s533.b2", "s534.b3", "s534.b4", "s535.b2", "s535.b3", "s536.b2"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G13" });
+    for (const id of ["s527.b1", "s528.b1", "s529.b1", "s530.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G11" });
+    expect(byId("s522.b5")).toMatchObject({ status: "UNIMPLEMENTED_LATER_BATCH", ref: "B5" });
+  });
+
+  it("Martial: the entry review keeps conflicts (W2-C06–C08), gaps and applied bonuses apart", () => {
+    const byId = (id: string) => entries.find((e) => e.entryId === id)!;
+    for (const id of ["s356.b1", "s356.b2", "s366.b2", "s357.b1", "s357.b3", "s367.b1", "s367.b2"]) expect(byId(id).status, id).toBe("POPULATED");
+    expect(byId("s366.b1")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C08" });
+    for (const id of ["s362.t1r3", "s373.t1r3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C06" });
+    for (const id of ["s363.b1", "s367.b3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C07" });
+    for (const id of ["s357.b2", "s366.b3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G14" });
+    for (const id of ["s355.b1", "s365.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G05" });
   });
 
   it("an unreviewed section is never complete: heading-based reference / duplicate roles stay provisional", () => {

@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238) and Survival (s403–s420) are reviewed entry by entry: what the app applies is POPULATED; established mechanics written in the records but not yet applied are APPLICATION_GAP (named gap, required contract change in the decision register); rules that leave the outcome to the GM are TABLE_JUDGMENT. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B2 (Skills, access and equipment) — IN PROGRESS. Skill identity is populated (15 SKILL records, B1). Athletics (s223–s238), Martial (s353–s373) and Survival (s403–s420) are reviewed entry by entry, with the general weapon rules (s512–s538) and worn armor (s539–s558): what the app applies is POPULATED; established mechanics written in the records but not yet applied are APPLICATION_GAP (named gap, required contract change in the decision register); rules that leave the outcome to the GM are TABLE_JUDGMENT. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B2",
   "skills": [
     {
@@ -434,6 +434,208 @@
       "status": "REFERENCE_ONLY",
       "note": "Skill quote and scope (identity: skill.martial)"
     },
+    "s355": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "+1 to a chosen STR, AGI or CON Save",
+      "records": [
+        "benefit.martial.trained"
+      ]
+    },
+    "s356": {
+      "status": "POPULATED",
+      "note": "+5 HP (b1) and +1 To-Hit (b2) — Skill benefit version 2 bonuses (MAXIMUM_HP, ATTACK_ROLL)",
+      "records": [
+        "benefit.martial.trained",
+        "core.derived.maximum_hp",
+        "core.resolution.attack_roll"
+      ]
+    },
+    "s357": {
+      "status": "POPULATED",
+      "note": "Trained Maneuvers (b1) and Unarmed Combat (b3) follow the Martial rank the construction rule and the weapons read",
+      "records": [
+        "benefit.martial.trained",
+        "construction.ability_rules",
+        "weapon.unarmed_trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G14",
+          "note": "+1 Signature Maneuver Ability — Signature slots are PRO only",
+          "records": [
+            "benefit.martial.trained"
+          ]
+        }
+      }
+    },
+    "s359": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Block upgrade: +1 AP to share your Armor bonus with an adjacent ally — not applied",
+      "records": [
+        "benefit.martial.trained",
+        "action.block"
+      ]
+    },
+    "s360": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Intercept: the Counter Action is spent; the half / total Movement is not granted",
+      "records": [
+        "action.martial.intercept",
+        "benefit.martial.trained"
+      ]
+    },
+    "s361": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Opportunity Attack: the Counter Action is spent; the Weapon Attack is not executed from it",
+      "records": [
+        "action.martial.opportunity_attack",
+        "benefit.martial.trained"
+      ]
+    },
+    "s362": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C06",
+      "note": "the Martial chapter's Trained Unarmed table (Heavy 2d4, Powers 8 / 7 / 6) differs from the Weapons chapter's Unarmed Moves (s592: Slam 1d8, one Power) — the shipped Unarmed weapons follow s592",
+      "records": [
+        "weapon.unarmed_trained",
+        "benefit.martial.trained"
+      ],
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G13",
+          "note": "mixing unarmed strikes into attack sequences — play has no attack sequences",
+          "records": [
+            "benefit.martial.trained"
+          ]
+        }
+      }
+    },
+    "s363": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C07",
+      "note": "Duel-Wielding at Trained: two Light weapons with +2 Power here; the Dual Wield table (s536) gives Light +1 Power — the shipped rule follows s536",
+      "records": [
+        "equipment.trait.dual_wield",
+        "benefit.martial.trained"
+      ]
+    },
+    "s365": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G05",
+      "note": "an additional +1 to a chosen STR, AGI or CON Save",
+      "records": [
+        "benefit.martial.expert"
+      ]
+    },
+    "s366": {
+      "status": "POPULATED",
+      "note": "+1 To-Hit (b2), in addition to Trained's",
+      "records": [
+        "benefit.martial.expert",
+        "core.resolution.attack_roll"
+      ],
+      "entries": {
+        "b1": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C08",
+          "note": "+10 HP: in addition to Trained's +5, or the Expert total — not stated",
+          "records": [
+            "benefit.martial.expert"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G14",
+          "note": "–1 Power Rating (min 2) — no Skill-benefit Power adjustment",
+          "records": [
+            "benefit.martial.expert"
+          ]
+        }
+      }
+    },
+    "s367": {
+      "status": "POPULATED",
+      "note": "Expert Maneuvers (b1) and Expert Unarmed Combat (b2) follow the Martial rank",
+      "records": [
+        "benefit.martial.expert",
+        "construction.ability_rules",
+        "weapon.unarmed_expert"
+      ],
+      "entries": {
+        "b3": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C07",
+          "note": "Balanced Duel-Wield requires 4 STR here; the Dual Wield table (s536) requires STR 5",
+          "records": [
+            "equipment.trait.dual_wield",
+            "benefit.martial.expert"
+          ]
+        }
+      }
+    },
+    "s369": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Block as a Counter Action: the Counter Action is spent; Block's effect is resolved at the table",
+      "records": [
+        "action.martial.block_counter",
+        "benefit.martial.expert"
+      ]
+    },
+    "s370": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Parry: the 2 AP or Counter Action is spent; +1 Dodge per Martial Rank is not applied",
+      "records": [
+        "action.martial.parry",
+        "action.martial.parry_counter",
+        "benefit.martial.expert"
+      ]
+    },
+    "s371": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Feint: the 1 AP is spent; the contest and Advantage / Disadvantage are not applied",
+      "records": [
+        "action.martial.feint",
+        "benefit.martial.expert"
+      ]
+    },
+    "s372": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G08",
+      "note": "Clash: the Counter Action is spent; the Attack and damage reduction are not applied",
+      "records": [
+        "action.martial.clash",
+        "benefit.martial.expert"
+      ]
+    },
+    "s373": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C06",
+      "note": "Expert Unarmed: the dice match s592; the per-move Powers (7 / 6 / 5) differ from the shipped single Power",
+      "records": [
+        "weapon.unarmed_expert",
+        "benefit.martial.expert"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b1": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B3",
+          "note": "unarmed attacks inside Maneuvers (Maneuver construction)"
+        }
+      }
+    },
     "s374": {
       "status": "REFERENCE_ONLY",
       "note": "Skill scope (identity: skill.medicine)"
@@ -623,14 +825,474 @@
         "benefit.survival.expert"
       ]
     },
+    "s512": {
+      "status": "REFERENCE_ONLY",
+      "note": "weapons overview",
+      "entries": {
+        "b2": {
+          "status": "POPULATED",
+          "note": "choose a wielded weapon, choose one Move, spend its AP, resolve — the play Weapon Attack takes the exact Attack of the loadout and pays its authored AP",
+          "records": [
+            "weapon.long_blade",
+            "attack.long_blade.slash"
+          ]
+        }
+      }
+    },
+    "s513": {
+      "status": "POPULATED",
+      "note": "every WEAPON record carries family, category, Power, handedness, weapon properties and its moveset; each ATTACK carries its move properties",
+      "records": [
+        "weapon.long_blade",
+        "weapon.rifle"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s514": {
+      "status": "REFERENCE_ONLY",
+      "note": "families define the rules; the form is the player's description",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.short_blade"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.short_sword"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.long_blade"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.heavy_blade"
+          ]
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.light_axe"
+          ]
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.battle_axe"
+          ]
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.heavy_axe"
+          ]
+        },
+        "t1r8": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.blunt_weapon"
+          ]
+        },
+        "t1r9": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.heavy_blunt_weapon"
+          ]
+        },
+        "t1r10": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.spear"
+          ]
+        },
+        "t1r11": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.polearm"
+          ]
+        },
+        "t1r12": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.light_bow",
+            "weapon.balanced_bow",
+            "weapon.heavy_bow"
+          ]
+        },
+        "t1r13": {
+          "status": "POPULATED",
+          "note": "family authored as WEAPON record(s); forms are descriptive",
+          "records": [
+            "weapon.handgun",
+            "weapon.smg",
+            "weapon.rifle",
+            "weapon.shotgun",
+            "weapon.sniper_rifle",
+            "weapon.heavy_machine_gun"
+          ]
+        }
+      }
+    },
+    "s515": {
+      "status": "POPULATED",
+      "note": "Light / Balanced / Heavy category on every WEAPON record; AP comes from the Move",
+      "records": [
+        "weapon.short_blade",
+        "weapon.long_blade",
+        "weapon.heavy_blade"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY",
+          "note": "examples"
+        }
+      }
+    },
+    "s516": {
+      "status": "POPULATED",
+      "note": "handedness on every WEAPON record; the loadout enforces hands and asks for the Versatile grip",
+      "records": [
+        "weapon.short_blade",
+        "weapon.long_blade",
+        "weapon.heavy_blade"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s517": {
+      "status": "POPULATED",
+      "note": "Versatile two-handed grip steps a single damage die up (d4→d6 … d10→d12) before Power",
+      "records": [
+        "equipment.trait.versatile",
+        "weapon.long_blade"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b3": {
+          "status": "TABLE_JUDGMENT",
+          "note": "a multi-die Move is the GM's call; the preview declines to step it (fails closed) rather than decide"
+        }
+      }
+    },
+    "s518": {
+      "status": "REFERENCE_ONLY",
+      "note": "example (matches the shipped Long Blade grip previews)"
+    },
+    "s519": {
+      "status": "POPULATED",
+      "note": "Damage dice = 1 + floor(STR ÷ Power), Power never below 2 — the Release's POWER_SCALING formula",
+      "records": [
+        "equipment.trait.power_scaling"
+      ]
+    },
+    "s520": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s521": {
+      "status": "POPULATED",
+      "note": "each WEAPON names its Moves; each ATTACK has AP, damage dice and type, and move properties",
+      "records": [
+        "weapon.long_blade",
+        "attack.long_blade.slash"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s522": {
+      "status": "POPULATED",
+      "note": "the attack procedure as played",
+      "records": [
+        "weapon.long_blade",
+        "attack.long_blade.slash"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B5",
+          "note": "range, Reach, Line of Sight and Cover are B5 rules (s444–s465)"
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "damage type applied; reference-only move properties are not executed",
+          "records": [
+            "equipment.trait.cleave"
+          ]
+        },
+        "b9": {
+          "status": "DUPLICATE",
+          "of": "s62",
+          "note": "the damage order (B5 owns it)"
+        }
+      }
+    },
+    "s523": {
+      "status": "POPULATED",
+      "note": "each Move's authored AP is what play spends",
+      "records": [
+        "attack.long_blade.slash",
+        "attack.long_blade.bash"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "t1r1-t1r4": {
+          "status": "REFERENCE_ONLY",
+          "note": "design guidance for AP tiers"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY",
+          "note": "examples"
+        }
+      }
+    },
+    "s524": {
+      "status": "POPULATED",
+      "note": "every damage profile names its type",
+      "records": [
+        "attack.long_blade.slash",
+        "attack.long_blade.stab"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b2": {
+          "status": "REFERENCE_ONLY",
+          "note": "design guidance"
+        }
+      }
+    },
+    "s525": {
+      "status": "REFERENCE_ONLY",
+      "note": "design guidance; the authored dice are in each ATTACK"
+    },
+    "s526": {
+      "status": "POPULATED",
+      "note": "mechanical ranged weapons use STATIC damage (no Strength Power scaling)",
+      "records": [
+        "weapon.handgun",
+        "weapon.rifle",
+        "weapon.light_crossbow"
+      ],
+      "entries": {
+        "b3": {
+          "status": "REFERENCE_ONLY",
+          "note": "overview of s527–s534"
+        }
+      }
+    },
+    "s527": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G11",
+      "note": "Ammo is stored as a property; no ammunition state, so an empty weapon is not refused",
+      "records": [
+        "equipment.trait.ammo"
+      ]
+    },
+    "s528": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G11",
+      "note": "Loading (X) is stored; no magazine state",
+      "records": [
+        "equipment.trait.loading"
+      ]
+    },
+    "s529": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G11",
+      "note": "Reload AP is stored; no reload action or split-turn progress",
+      "records": [
+        "equipment.trait.reload"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY",
+          "note": "example"
+        }
+      }
+    },
+    "s530": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G11",
+      "note": "Loud (X ft) is stored and shown; no noise radius in play",
+      "records": [
+        "equipment.trait.loud"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        },
+        "b3": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B5",
+          "note": "alerts, mission clocks and reinforcements are Mission rules"
+        }
+      }
+    },
+    "s531": {
+      "status": "POPULATED",
+      "note": "fire modes are Moves on mechanical ranged weapons",
+      "records": [
+        "attack.rifle.single_shot",
+        "attack.rifle.burst",
+        "attack.rifle.auto_fire"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s532": {
+      "status": "POPULATED",
+      "note": "Single Shot: an ordinary Attack Roll, executable in play",
+      "records": [
+        "attack.rifle.single_shot"
+      ]
+    },
+    "s533": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G13",
+      "note": "Burst: +1 damage die and –2 to Hit are authored on each Burst Move; play cannot execute an Attack's own accuracy modifier (the card is reference)",
+      "records": [
+        "attack.rifle.burst",
+        "equipment.trait.burst"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "extra ammunition — no ammunition state",
+          "records": [
+            "equipment.trait.ammo"
+          ]
+        }
+      }
+    },
+    "s534": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G13",
+      "note": "Auto: area, AGI Save against the attacker's Character DC, half on success — authored; play cannot execute a standalone weapon Saving Throw (the card is reference)",
+      "records": [
+        "attack.rifle.auto_fire",
+        "equipment.trait.auto"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G11",
+          "note": "Loud and Recoil are reference-only properties",
+          "records": [
+            "equipment.trait.loud",
+            "equipment.trait.recoil"
+          ]
+        }
+      }
+    },
+    "s535": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G13",
+      "note": "Dual Wield: one Move from each hand for the higher AP — the sheet and Attack Library preview each sequence; play has no Dual Wield operation",
+      "records": [
+        "equipment.trait.dual_wield"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s536": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G13",
+      "note": "requirements (Martial rank, STR) and Power adjustments (+1/+2/+3, +1 per further dual attack) are evaluated in the Attack Library preview; play cannot execute a dual sequence or count dual attacks per turn",
+      "records": [
+        "equipment.trait.dual_wield"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY",
+          "note": "table header"
+        }
+      }
+    },
+    "s537": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
+    "s538": {
+      "status": "REFERENCE_ONLY",
+      "note": "example"
+    },
     "s539": {
       "status": "REFERENCE_ONLY",
       "note": "armor overview",
       "entries": {
         "b3": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
-          "note": "three armor categories",
+          "status": "POPULATED",
+          "note": "three armor categories — worn armor (one exact ARMOR record) is applied by the Character profile",
           "records": [
             "armor.reinforced_coat",
             "armor.tactical_mesh",
@@ -644,8 +1306,7 @@
           ]
         },
         "t1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "armor categories and roles",
           "records": [
             "armor.reinforced_coat",
@@ -662,9 +1323,8 @@
       }
     },
     "s540": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "category rules: STR requirement, Armor granted, Dodge AGI cap, Movement penalty, Stealth — in every ARMOR record; the sheet does not equip worn Armor",
+      "status": "POPULATED",
+      "note": "category rules in every ARMOR record; the worn armor's Strength Requirement, Armor, Dodge AGI cap and Movement penalty are applied by the Character profile (sheet and play). The Stealth column is the s555 rule (W2-G10 remainder)",
       "records": [
         "armor.reinforced_coat",
         "armor.tactical_mesh",
@@ -678,9 +1338,8 @@
       ]
     },
     "s541": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "Strength Requirement by category",
+      "status": "POPULATED",
+      "note": "Strength Requirement: worn armor whose requirement the Character does not meet is not applied (b2: it must be met to wear the armor effectively); b3's consequences are the GM's ruling",
       "records": [
         "armor.reinforced_coat",
         "armor.tactical_mesh",
@@ -700,9 +1359,8 @@
       }
     },
     "s542": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "Armor value ranges by category; each armor's value is in its record",
+      "status": "POPULATED",
+      "note": "Armor value ranges by category; the worn armor's value joins the Armor total",
       "records": [
         "armor.reinforced_coat",
         "armor.tactical_mesh",
@@ -731,8 +1389,7 @@
       "note": "category description",
       "entries": {
         "t1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Light Armor category values",
           "records": [
             "armor.reinforced_coat",
@@ -751,24 +1408,21 @@
           "note": "table header"
         },
         "t1r1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Reinforced Coat: 1 Armor (in its ARMOR record)",
           "records": [
             "armor.reinforced_coat"
           ]
         },
         "t1r2": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Tactical Mesh: 2 Armor (in its ARMOR record)",
           "records": [
             "armor.tactical_mesh"
           ]
         },
         "t1r3": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Mana-Weave Jacket: 2 Armor (in its ARMOR record)",
           "records": [
             "armor.mana_weave_jacket"
@@ -781,8 +1435,7 @@
       "note": "category description",
       "entries": {
         "t1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Medium Armor category values",
           "records": [
             "armor.tactical_plating",
@@ -791,8 +1444,7 @@
           ]
         },
         "b3-b4": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Medium Armor caps AGI contribution to Dodge at 7",
           "records": [
             "armor.tactical_plating",
@@ -815,24 +1467,21 @@
           "note": "table header"
         },
         "t1r1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Tactical Plating: 3 Armor (in its ARMOR record)",
           "records": [
             "armor.tactical_plating"
           ]
         },
         "t1r2": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Reinforced Breastplate: 4 Armor (in its ARMOR record)",
           "records": [
             "armor.reinforced_breastplate"
           ]
         },
         "t1r3": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Armored PAC Uniform: 4 Armor (in its ARMOR record)",
           "records": [
             "armor.armored_pac_uniform"
@@ -845,8 +1494,7 @@
       "note": "category description",
       "entries": {
         "t1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Heavy Armor category values",
           "records": [
             "armor.heavy_tactical_plate",
@@ -854,10 +1502,19 @@
             "armor.dwarven_stoneplate"
           ]
         },
-        "b3-b7": {
+        "b3-b6": {
+          "status": "POPULATED",
+          "note": "Heavy Armor: STR 5, Dodge AGI cap 5, –5 ft Movement — applied",
+          "records": [
+            "armor.heavy_tactical_plate",
+            "armor.radiant_plate",
+            "armor.dwarven_stoneplate"
+          ]
+        },
+        "b7": {
           "status": "APPLICATION_GAP",
           "gap": "W2-G10",
-          "note": "Heavy Armor: STR 5, Dodge AGI cap 5, –5 ft Movement, Stealth Disadvantage",
+          "note": "Heavy Armor's Disadvantage on Stealth Checks: shown on the sheet with the worn armor; the application does not roll or enforce Skill-check modes, so it is not applied (W2-G10 remainder)",
           "records": [
             "armor.heavy_tactical_plate",
             "armor.radiant_plate",
@@ -886,24 +1543,21 @@
           "note": "table header"
         },
         "t1r1": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Heavy Tactical Plate: 5 Armor (in its ARMOR record)",
           "records": [
             "armor.heavy_tactical_plate"
           ]
         },
         "t1r2": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Radiant Plate: 6 Armor (in its ARMOR record)",
           "records": [
             "armor.radiant_plate"
           ]
         },
         "t1r3": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G10",
+          "status": "POPULATED",
           "note": "Dwarven Stoneplate: 6 Armor (in its ARMOR record)",
           "records": [
             "armor.dwarven_stoneplate"
@@ -912,9 +1566,8 @@
       }
     },
     "s553": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "Dodge caps from armor",
+      "status": "POPULATED",
+      "note": "Dodge caps from armor — applied (AGI itself is unchanged, b2)",
       "records": [
         "armor.tactical_plating",
         "armor.reinforced_breastplate",
@@ -925,9 +1578,8 @@
       ]
     },
     "s554": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "Dodge = half Character Die + the lower of AGI and the armor's cap",
+      "status": "POPULATED",
+      "note": "Dodge = ½ Character Die + MIN(AGI, the armor's cap), evaluated through M4",
       "records": [
         "armor.tactical_plating",
         "armor.reinforced_breastplate",
@@ -940,7 +1592,7 @@
     "s555": {
       "status": "APPLICATION_GAP",
       "gap": "W2-G10",
-      "note": "Heavy Armor: Disadvantage on Stealth",
+      "note": "Heavy Armor's Disadvantage on Stealth Checks: shown on the sheet with the worn armor; the application does not roll or enforce Skill-check modes, so it is not applied (W2-G10 remainder)",
       "records": [
         "armor.heavy_tactical_plate",
         "armor.radiant_plate",
@@ -953,9 +1605,8 @@
       }
     },
     "s556": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "Heavy Armor –5 ft Movement, applied after Movement from Agility",
+      "status": "POPULATED",
+      "note": "Heavy Armor –5 ft Movement, subtracted after Movement from Agility",
       "records": [
         "armor.heavy_tactical_plate",
         "armor.radiant_plate",
@@ -963,9 +1614,8 @@
       ]
     },
     "s557": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G10",
-      "note": "equipment Armor stacks with Strength Armor (applied for shields and Stone Build; worn armor not equipped)",
+      "status": "POPULATED",
+      "note": "equipment Armor stacks with Strength Armor — shields, Stone Build and worn armor in one M4 total",
       "records": [
         "armor.reinforced_coat",
         "armor.tactical_mesh",

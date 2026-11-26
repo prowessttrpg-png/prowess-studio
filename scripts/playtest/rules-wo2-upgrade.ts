@@ -14,10 +14,11 @@ import { pathToFileURL } from "node:url";
  *   previous  (released build, fresh workspace): an older Release with a completed Character, saved play state and an
  *             encounter — recorded. The candidate pack is previewed: the released build REFUSES it (its ANCESTRY reader
  *             knows version 1 only; the Dwarf's Stone Build is version 2) and writes nothing.
- *   candidate (this build, the SAME database — the upgrade; no migration is added by RULES-WO2): everything recorded
- *             reads identically; the pack previews Ready, installs, and an unchanged replay writes nothing; a Dwarf
- *             Character's sheet Armor is Strength Armor + 2; the older Release, Character, play state and encounter are
- *             still identical after the install.
+ *   candidate (this build, the SAME database — the upgrade; RULES-WO2 adds one migration, the empty
+ *             character_worn_armor table): everything recorded reads identically and the older Character wears nothing;
+ *             the pack previews Ready, installs, and an unchanged replay writes nothing; a Dwarf Character's sheet Armor
+ *             is Strength Armor + 2, and + 4 more when it wears a Reinforced Breastplate; the older Release, Character,
+ *             play state and encounter are still identical after the install.
  *   resume    (this build, a new process): the older state and the installed Release read identically; nothing is written.
  */
 const [role, runId, directory, packFile] = process.argv.slice(2);
@@ -99,6 +100,8 @@ async function candidate() {
   const state = JSON.parse(await readFile(STATE, "utf8"));
   assert.notEqual(version, state.previousVersion, "the candidate carries a newer application version than the released build");
   await assertOlderUnchanged(state, "after the upgrade");
+  assert.equal(await prisma.characterWornArmor.count(), 0, "the upgrade adds an empty worn-armor table");
+  assert.deepEqual([(await db.getCharacterArmor(state.ids.character)).status, (await db.getCharacterArmor(state.ids.character)).version], ["NONE", 0], "the older Character wears nothing");
 
   const bytes = await readFile(packFile!);
   const before = await counts();
@@ -130,10 +133,16 @@ async function candidate() {
   const sheet = (await db.getCharacterSheet(dwarfId)).mechanics;
   const str = sheet.stats.find((s: Any) => s.stat === "STR").total as number;
   assert.equal(sheet.combat.armor.value, Math.floor(str / 3) + 2, "the Dwarf's sheet Armor is Strength Armor + 2 (Stone Build)");
+  // W2-G10: the Dwarf wears a Reinforced Breastplate (Medium, STR 3, +4 Armor).
+  const plate = (await db.getCharacterArmor(dwarfId)).options.find((o: Any) => o.definition.canonicalKey === "armor.reinforced_breastplate");
+  assert(plate?.wearable, "the Reinforced Breastplate is offered and wearable");
+  await db.updateCharacterWornArmor(dwarfId, { expectedVersion: 0, armor: { entityId: plate.definition.entityId, entityVersionId: plate.definition.entityVersionId } });
+  const armored = (await db.getCharacterSheet(dwarfId)).mechanics;
+  assert.equal(armored.combat.armor.value, Math.floor(str / 3) + 2 + 4, "the worn Reinforced Breastplate adds 4 Armor");
   await assertOlderUnchanged(state, "after the pack install");
-  state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(sheet), installedRelease: await releaseRows(coreId) };
+  state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(armored), installedRelease: await releaseRows(coreId) };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "candidate", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3) }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "candidate", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3), wornArmor: armored.combat.armor.value - sheet.combat.armor.value }, olderUnchanged: true }));
 }
 
 async function resume() {

@@ -352,27 +352,27 @@ s349,B2,EXPERT SKILL ACTIONS,0,0,0,0,0,STRUCTURAL,no,
 s350,B2,Deep Lore Analysis (2 AP) (1 per Lore Rank/Scene),8,0,0,0,8,UNIMPLEMENTED,no,
 s351,B2,Research & Compilation (Scene / Downtime),10,0,0,0,10,UNIMPLEMENTED,no,
 s352,B2,Pattern Recognition (2 AP) (Once per Scene),3,0,0,0,3,UNIMPLEMENTED,no,
-s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 45 of 48 entries in its span unresolved (0 application gaps)
+s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 37 of 48 entries in its span unresolved (23 application gaps)
 s354,B2,◈ TRAINED MARTIAL,0,0,0,0,0,STRUCTURAL,no,
-s355,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s356,B2,Stat / Resource Bonuses,2,0,0,0,2,UNIMPLEMENTED,no,
-s357,B2,Subsystem Access,3,0,0,0,3,UNIMPLEMENTED,no,
+s355,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"+1 to a chosen STR, AGI or CON Save"
+s356,B2,Stat / Resource Bonuses,2,2,0,0,0,COMPLETE,yes,"+5 HP (b1) and +1 To-Hit (b2) — Skill benefit version 2 bonuses (MAXIMUM_HP, ATTACK_ROLL)"
+s357,B2,Subsystem Access,3,2,0,1,1,PARTIAL,yes,Trained Maneuvers (b1) and Unarmed Combat (b3) follow the Martial rank the construction rule and the weapons read
 s358,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
-s359,B2,Block (Martial Action),1,0,0,0,1,UNIMPLEMENTED,no,
-s360,B2,Intercept (Counter Action),2,0,0,0,2,UNIMPLEMENTED,no,
-s361,B2,Opportunity Attack (Martial Counter Action),2,0,0,0,2,UNIMPLEMENTED,no,
-s362,B2,Unarmed Combat (Trained Tier),6,0,0,0,6,UNIMPLEMENTED,no,
-s363,B2,Duel-Wielding,3,0,0,0,3,UNIMPLEMENTED,no,
+s359,B2,Block (Martial Action),1,0,0,1,1,APPLICATION_GAP,yes,Block upgrade: +1 AP to share your Armor bonus with an adjacent ally — not applied
+s360,B2,Intercept (Counter Action),2,0,0,2,2,APPLICATION_GAP,yes,Intercept: the Counter Action is spent; the half / total Movement is not granted
+s361,B2,Opportunity Attack (Martial Counter Action),2,0,0,2,2,APPLICATION_GAP,yes,Opportunity Attack: the Counter Action is spent; the Weapon Attack is not executed from it
+s362,B2,Unarmed Combat (Trained Tier),6,0,0,1,6,PARTIAL,yes,"the Martial chapter's Trained Unarmed table (Heavy 2d4, Powers 8 / 7 / 6) differs from the Weapons chapter's Unarmed Moves (s592: Slam 1d8, one Power) — the shipped Unarmed weapons follow s592"
+s363,B2,Duel-Wielding,3,0,0,0,3,UNRESOLVED_CANON,yes,Duel-Wielding at Trained: two Light weapons with +2 Power here; the Dual Wield table (s536) gives Light +1 Power — the shipped rule follows s536
 s364,B2,◈ EXPERT MARTIAL,0,0,0,0,0,STRUCTURAL,no,
-s365,B2,Saving Throw Bonus,1,0,0,0,1,UNIMPLEMENTED,no,
-s366,B2,Stat / Resource Bonuses,3,0,0,0,3,UNIMPLEMENTED,no,
-s367,B2,Subsystem Expansion,3,0,0,0,3,UNIMPLEMENTED,no,
+s365,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"an additional +1 to a chosen STR, AGI or CON Save"
+s366,B2,Stat / Resource Bonuses,3,1,0,1,2,PARTIAL,yes,"+1 To-Hit (b2), in addition to Trained's"
+s367,B2,Subsystem Expansion,3,2,0,0,1,PARTIAL,yes,Expert Maneuvers (b1) and Expert Unarmed Combat (b2) follow the Martial rank
 s368,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
-s369,B2,Block (Martial Action Upgrade) (Expert Upgrade),1,0,0,0,1,UNIMPLEMENTED,no,
-s370,B2,Parry (Martial Counter Action) (Counter Action or 2 AP),1,0,0,0,1,UNIMPLEMENTED,no,
-s371,B2,Feint (1 AP) (Martial Action),3,0,0,0,3,UNIMPLEMENTED,no,
-s372,B2,Clash (Martial Counter Action) (Counter Action),8,0,0,0,8,UNIMPLEMENTED,no,
-s373,B2,Unarmed Combat (Expert Tier),5,0,0,0,5,UNIMPLEMENTED,no,
+s369,B2,Block (Martial Action Upgrade) (Expert Upgrade),1,0,0,1,1,APPLICATION_GAP,yes,Block as a Counter Action: the Counter Action is spent; Block's effect is resolved at the table
+s370,B2,Parry (Martial Counter Action) (Counter Action or 2 AP),1,0,0,1,1,APPLICATION_GAP,yes,Parry: the 2 AP or Counter Action is spent; +1 Dodge per Martial Rank is not applied
+s371,B2,Feint (1 AP) (Martial Action),3,0,0,3,3,APPLICATION_GAP,yes,Feint: the 1 AP is spent; the contest and Advantage / Disadvantage are not applied
+s372,B2,Clash (Martial Counter Action) (Counter Action),8,0,0,8,8,APPLICATION_GAP,yes,Clash: the Counter Action is spent; the Attack and damage reduction are not applied
+s373,B2,Unarmed Combat (Expert Tier),5,1,0,0,4,PARTIAL,yes,Expert Unarmed: the dice match s592; the per-move Powers (7 / 6 / 5) differ from the shipped single Power
 s374,B2,MEDICINE (Skill),3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.medicine); 46 of 49 entries in its span unresolved (0 application gaps)
 s375,B2,CORE DESIGN PRINCIPLES,5,0,0,0,5,PROVISIONAL,no,
 s376,B2,TRAINED MEDICINE,0,0,0,0,0,STRUCTURAL,no,
@@ -511,52 +511,52 @@ s508,B5,Enemy Turn,7,0,0,0,7,UNIMPLEMENTED,no,
 s509,B5,End of Round,7,0,0,0,7,UNIMPLEMENTED,no,
 s510,B5,COMBAT QUICK REFERENCE,19,0,0,0,19,PROVISIONAL,no,
 s511,B5,COMBAT PRINCIPLE,12,0,0,0,12,PROVISIONAL,no,
-s512,B2,WEAPONS,4,0,0,0,4,UNIMPLEMENTED,no,
-s513,B2,WEAPON ENTRIES,9,0,0,0,9,UNIMPLEMENTED,no,
-s514,B2,WEAPON FAMILIES,19,0,0,0,19,UNIMPLEMENTED,no,
-s515,B2,WEAPON CATEGORIES,8,0,0,0,8,UNIMPLEMENTED,no,
-s516,B2,HANDEDNESS,5,0,0,0,5,UNIMPLEMENTED,no,
-s517,B2,Versatile Weapons,8,0,0,0,8,UNIMPLEMENTED,no,
-s518,B2,Example: Long Blade Used Two-Handed,6,0,0,0,6,PROVISIONAL,no,
-s519,B2,WEAPON POWER,5,0,0,0,5,UNIMPLEMENTED,no,
-s520,B2,Power Scaling Example,7,0,0,0,7,PROVISIONAL,no,
-s521,B2,MOVESETS,10,0,0,0,10,UNIMPLEMENTED,no,
-s522,B2,Using a Weapon Move,9,0,0,0,9,UNIMPLEMENTED,no,
-s523,B2,MOVE AP COST,8,0,0,0,8,UNIMPLEMENTED,no,
-s524,B2,DAMAGE TYPES,7,0,0,0,7,UNIMPLEMENTED,no,
-s525,B2,ALTERNATE DAMAGE DICE,9,0,0,0,9,UNIMPLEMENTED,no,
-s526,B2,MECHANICAL RANGED WEAPONS,3,0,0,0,3,UNIMPLEMENTED,no,
-s527,B2,Ammo,2,0,0,0,2,UNIMPLEMENTED,no,
-s528,B2,Loading,1,0,0,0,1,UNIMPLEMENTED,no,
-s529,B2,Reloading,7,0,0,0,7,UNIMPLEMENTED,no,
-s530,B2,Loud,8,0,0,0,8,UNIMPLEMENTED,no,
-s531,B2,FIRE MODES,2,0,0,0,2,UNIMPLEMENTED,no,
-s532,B2,Single Shot,2,0,0,0,2,UNIMPLEMENTED,no,
-s533,B2,Burst,3,0,0,0,3,UNIMPLEMENTED,no,
-s534,B2,Auto,5,0,0,0,5,UNIMPLEMENTED,no,
-s535,B2,DUAL WIELDING,4,0,0,0,4,UNIMPLEMENTED,no,
-s536,B2,Dual Wield Requirements,6,0,0,0,6,UNIMPLEMENTED,no,
-s537,B2,Dual Wield Example,12,0,0,0,12,PROVISIONAL,no,
-s538,B2,WEAPON USE EXAMPLE,11,0,0,0,11,PROVISIONAL,no,
-s539,B2,ARMOR,9,4,0,5,5,PARTIAL,yes,armor overview
-s540,B2,WEARING ARMOR,5,0,0,5,5,APPLICATION_GAP,yes,"category rules: STR requirement, Armor granted, Dodge AGI cap, Movement penalty, Stealth — in every ARMOR record; the sheet does not equip worn Armor"
-s541,B2,STRENGTH REQUIREMENT,7,1,1,6,6,PARTIAL,yes,Strength Requirement by category
-s542,B2,ARMOR VALUE,3,0,0,3,3,APPLICATION_GAP,yes,Armor value ranges by category; each armor's value is in its record
+s512,B2,WEAPONS,4,4,0,0,0,COMPLETE,yes,weapons overview
+s513,B2,WEAPON ENTRIES,9,9,0,0,0,COMPLETE,yes,"every WEAPON record carries family, category, Power, handedness, weapon properties and its moveset; each ATTACK carries its move properties"
+s514,B2,WEAPON FAMILIES,19,19,0,0,0,COMPLETE,yes,families define the rules; the form is the player's description
+s515,B2,WEAPON CATEGORIES,8,8,0,0,0,COMPLETE,yes,Light / Balanced / Heavy category on every WEAPON record; AP comes from the Move
+s516,B2,HANDEDNESS,5,5,0,0,0,COMPLETE,yes,handedness on every WEAPON record; the loadout enforces hands and asks for the Versatile grip
+s517,B2,Versatile Weapons,8,8,1,0,0,COMPLETE,yes,Versatile two-handed grip steps a single damage die up (d4→d6 … d10→d12) before Power
+s518,B2,Example: Long Blade Used Two-Handed,6,6,0,0,0,COMPLETE,yes,example (matches the shipped Long Blade grip previews)
+s519,B2,WEAPON POWER,5,5,0,0,0,COMPLETE,yes,"Damage dice = 1 + floor(STR ÷ Power), Power never below 2 — the Release's POWER_SCALING formula"
+s520,B2,Power Scaling Example,7,7,0,0,0,COMPLETE,yes,example
+s521,B2,MOVESETS,10,10,0,0,0,COMPLETE,yes,"each WEAPON names its Moves; each ATTACK has AP, damage dice and type, and move properties"
+s522,B2,Using a Weapon Move,9,7,0,1,2,PARTIAL,yes,the attack procedure as played
+s523,B2,MOVE AP COST,8,8,0,0,0,COMPLETE,yes,each Move's authored AP is what play spends
+s524,B2,DAMAGE TYPES,7,7,0,0,0,COMPLETE,yes,every damage profile names its type
+s525,B2,ALTERNATE DAMAGE DICE,9,9,0,0,0,COMPLETE,yes,design guidance; the authored dice are in each ATTACK
+s526,B2,MECHANICAL RANGED WEAPONS,3,3,0,0,0,COMPLETE,yes,mechanical ranged weapons use STATIC damage (no Strength Power scaling)
+s527,B2,Ammo,2,0,0,2,2,APPLICATION_GAP,yes,"Ammo is stored as a property; no ammunition state, so an empty weapon is not refused"
+s528,B2,Loading,1,0,0,1,1,APPLICATION_GAP,yes,Loading (X) is stored; no magazine state
+s529,B2,Reloading,7,2,0,5,5,PARTIAL,yes,Reload AP is stored; no reload action or split-turn progress
+s530,B2,Loud,8,1,0,6,7,PARTIAL,yes,Loud (X ft) is stored and shown; no noise radius in play
+s531,B2,FIRE MODES,2,2,0,0,0,COMPLETE,yes,fire modes are Moves on mechanical ranged weapons
+s532,B2,Single Shot,2,2,0,0,0,COMPLETE,yes,"Single Shot: an ordinary Attack Roll, executable in play"
+s533,B2,Burst,3,1,0,2,2,PARTIAL,yes,Burst: +1 damage die and –2 to Hit are authored on each Burst Move; play cannot execute an Attack's own accuracy modifier (the card is reference)
+s534,B2,Auto,5,1,0,4,4,PARTIAL,yes,"Auto: area, AGI Save against the attacker's Character DC, half on success — authored; play cannot execute a standalone weapon Saving Throw (the card is reference)"
+s535,B2,DUAL WIELDING,4,1,0,3,3,PARTIAL,yes,Dual Wield: one Move from each hand for the higher AP — the sheet and Attack Library preview each sequence; play has no Dual Wield operation
+s536,B2,Dual Wield Requirements,6,1,0,5,5,PARTIAL,yes,"requirements (Martial rank, STR) and Power adjustments (+1/+2/+3, +1 per further dual attack) are evaluated in the Attack Library preview; play cannot execute a dual sequence or count dual attacks per turn"
+s537,B2,Dual Wield Example,12,12,0,0,0,COMPLETE,yes,example
+s538,B2,WEAPON USE EXAMPLE,11,11,0,0,0,COMPLETE,yes,example
+s539,B2,ARMOR,9,9,0,0,0,COMPLETE,yes,armor overview
+s540,B2,WEARING ARMOR,5,5,0,0,0,COMPLETE,yes,"category rules in every ARMOR record; the worn armor's Strength Requirement, Armor, Dodge AGI cap and Movement penalty are applied by the Character profile (sheet and play). The Stealth column is the s555 rule (W2-G10 remainder)"
+s541,B2,STRENGTH REQUIREMENT,7,7,1,0,0,COMPLETE,yes,Strength Requirement: worn armor whose requirement the Character does not meet is not applied (b2: it must be met to wear the armor effectively); b3's consequences are the GM's ruling
+s542,B2,ARMOR VALUE,3,3,0,0,0,COMPLETE,yes,Armor value ranges by category; the worn armor's value joins the Armor total
 s543,B2,Damage Reduction Example,5,5,0,0,0,COMPLETE,yes,example
-s544,B2,LIGHT ARMOR,5,3,0,2,2,PARTIAL,yes,category description
-s545,B2,Example Light Armor,4,1,0,3,3,PARTIAL,yes,"armor table (section titled 'Example', the packet's only named armors)"
-s546,B2,MEDIUM ARMOR,6,2,0,4,4,PARTIAL,yes,category description
+s544,B2,LIGHT ARMOR,5,5,0,0,0,COMPLETE,yes,category description
+s545,B2,Example Light Armor,4,4,0,0,0,COMPLETE,yes,"armor table (section titled 'Example', the packet's only named armors)"
+s546,B2,MEDIUM ARMOR,6,6,0,0,0,COMPLETE,yes,category description
 s547,B2,Medium Armor Dodge Example,10,10,0,0,0,COMPLETE,yes,example
-s548,B2,Example Medium Armor,4,1,0,3,3,PARTIAL,yes,"armor table (section titled 'Example', the packet's only named armors)"
-s549,B2,HEAVY ARMOR,10,3,0,7,7,PARTIAL,yes,category description
+s548,B2,Example Medium Armor,4,4,0,0,0,COMPLETE,yes,"armor table (section titled 'Example', the packet's only named armors)"
+s549,B2,HEAVY ARMOR,10,9,0,1,1,PARTIAL,yes,category description
 s550,B2,Heavy Armor Dodge Example,8,8,0,0,0,COMPLETE,yes,example
 s551,B2,Heavy Armor Movement Example,7,7,0,0,0,COMPLETE,yes,example
-s552,B2,Example Heavy Armor,4,1,0,3,3,PARTIAL,yes,"armor table (section titled 'Example', the packet's only named armors)"
-s553,B2,DODGE CAPS FROM ARMOR,6,0,0,6,6,APPLICATION_GAP,yes,Dodge caps from armor
-s554,B2,Dodge Cap Rule,5,0,0,5,5,APPLICATION_GAP,yes,Dodge = half Character Die + the lower of AGI and the armor's cap
-s555,B2,ARMOR AND STEALTH,6,1,0,5,5,PARTIAL,yes,Heavy Armor: Disadvantage on Stealth
-s556,B2,ARMOR AND MOVEMENT,6,0,0,6,6,APPLICATION_GAP,yes,"Heavy Armor –5 ft Movement, applied after Movement from Agility"
-s557,B2,ARMOR AND STRENGTH SCALING,3,1,0,2,2,PARTIAL,yes,equipment Armor stacks with Strength Armor (applied for shields and Stone Build; worn armor not equipped)
+s552,B2,Example Heavy Armor,4,4,0,0,0,COMPLETE,yes,"armor table (section titled 'Example', the packet's only named armors)"
+s553,B2,DODGE CAPS FROM ARMOR,6,6,0,0,0,COMPLETE,yes,"Dodge caps from armor — applied (AGI itself is unchanged, b2)"
+s554,B2,Dodge Cap Rule,5,5,0,0,0,COMPLETE,yes,"Dodge = ½ Character Die + MIN(AGI, the armor's cap), evaluated through M4"
+s555,B2,ARMOR AND STEALTH,6,1,0,5,5,PARTIAL,yes,"Heavy Armor's Disadvantage on Stealth Checks: shown on the sheet with the worn armor; the application does not roll or enforce Skill-check modes, so it is not applied (W2-G10 remainder)"
+s556,B2,ARMOR AND MOVEMENT,6,6,0,0,0,COMPLETE,yes,"Heavy Armor –5 ft Movement, subtracted after Movement from Agility"
+s557,B2,ARMOR AND STRENGTH SCALING,3,3,0,0,0,COMPLETE,yes,"equipment Armor stacks with Strength Armor — shields, Stone Build and worn armor in one M4 total"
 s558,B2,Example: Strength Armor and Equipment Armor,9,9,0,0,0,COMPLETE,yes,example
 s559,B2,ARMOR IN PLAY,6,6,0,0,0,COMPLETE,yes,the damage order (B5 owns it)
 s560,B2,Example: Heavy Armor in Combat,8,8,0,0,0,COMPLETE,yes,example

@@ -3,6 +3,9 @@ import {
   buildCharacterAttackLibrary,
   checkWeaponRequirements,
   equipmentContextOf,
+  resolveWornArmor,
+  withWornArmor,
+  type ResolvedWornArmor,
   getWeaponCapability,
   indexWeaponLibrary,
   readWeaponLoadoutChoice,
@@ -23,6 +26,7 @@ import { loadCompleted, requireProfile } from "./advancement-service.js";
 import { profileOf } from "./progression.js";
 import { fail, namesOf, releaseSummary, type CharacterReleaseSummary } from "./service.js";
 import { selectWeaponLoadout, writeWeaponLoadout } from "./weapon-repository.js";
+import { selectWornArmor } from "./armor-repository.js";
 
 /**
  * Character Weapon & Attack service (PAS-10 M6-WO6). Orchestration and persistence only:
@@ -101,6 +105,9 @@ export async function loadEquippedCharacter(id: string): Promise<{
   readonly choice: WeaponLoadoutChoice;
   readonly loadoutVersion: number;
   readonly resolved: ResolvedWeaponLoadout;
+  /** RULES-WO2 (W2-G10): the worn-armor choice, resolved against the exact Release and the Character's Strength. */
+  readonly wornArmor: ResolvedWornArmor;
+  readonly armorVersion: number;
 }> {
   const { c, bundle, ruleset, history, progression } = await loadCompleted(id);
   const base = requireProfile(profileOf(bundle, ruleset, progression));
@@ -108,10 +115,13 @@ export async function loadEquippedCharacter(id: string): Promise<{
   const choice: WeaponLoadoutChoice = stored === null ? EMPTY : { mainHand: stored.mainHand, mainHandGrip: stored.mainHandGrip, offHand: stored.offHand };
   const index = indexWeaponLibrary(bundle);
   const resolved = resolveWeaponLoadout({ bundle, profile: base, loadout: choice, index });
+  // RULES-WO2 (W2-G10): the worn armor joins the same additive equipment context (none ⇒ nothing changes).
+  const storedArmor = await selectWornArmor(c.id);
+  const wornArmor = resolveWornArmor({ bundle, profile: base, armor: storedArmor?.armor ?? null });
   // The ONE profile builder, with the additive equipment context (null ⇒ exactly the unequipped profile).
-  const equipment = equipmentContextOf(resolved);
+  const equipment = withWornArmor(equipmentContextOf(resolved), wornArmor);
   const profile = equipment === null ? base : requireProfile(profileOf(bundle, ruleset, progression, equipment));
-  return { c, bundle, ruleset, history, base, profile, index, choice, loadoutVersion: stored?.lockVersion ?? 0, resolved };
+  return { c, bundle, ruleset, history, base, profile, index, choice, loadoutVersion: stored?.lockVersion ?? 0, resolved, wornArmor, armorVersion: storedArmor?.lockVersion ?? 0 };
 }
 
 function summaryOf(e: ResolvedWeaponLoadout["mainHand"]): EquippedSummary | null {

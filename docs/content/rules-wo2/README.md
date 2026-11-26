@@ -318,7 +318,7 @@ build, one disposable database):
 | --- | --- |
 | Released build (46ec828, 0.1.3): older Release, completed Character, play state, encounter | prepared |
 | Released build previews the candidate pack | **refused**: "Unsupported Definition schema: ANCESTRY/ANCESTRY@2"; nothing written |
-| Upgrade: this build's migrations on the same database | 0 to apply (RULES-WO2 adds no migration) |
+| Upgrade: this build's migrations on the same database | 1 to apply (RULES-WO2 adds the empty `character_worn_armor` table) |
 | Candidate (0.1.4) reads everything the released build recorded | identical (Release, Character rows, play state, sheet, encounter) |
 | Candidate installs the pack; unchanged replay | Installed; replay writes nothing |
 | Dwarf on the installed Release | STR 5 → Armor 3 (1 + Stone Build 2) |
@@ -373,10 +373,26 @@ rerolls (W2-G07) and the rules owned by later batches.
 - The candidate now includes the weapon catalog (47 weapons, 141 attacks, 38 properties) and the ability construction
   rule (the Martial-rank binding weapon requirements read). A Dwarf with a Long Blade and a Light Shield: Armor 4
   (Strength 1 + Stone Build 2 + shield 1), Dodge +1.
-- The nine packet armors are ARMOR records with their category rules; worn armor is **W2-G10** (the sheet does not equip it).
+- The nine packet armors are ARMOR records with their category rules. **Worn armor is applied (W2-G10)**: the Equipment &
+  Gear Armor slot stores one exact ARMOR revision of the Character's Release (`character_worn_armor`, the choice only);
+  the one profile adds its Armor to the M4 Armor total, counts MIN(AGI, cap) toward Dodge and subtracts the Movement
+  penalty after Movement from Agility, for the sheet and play alike. Armor whose Strength Requirement is not met is not
+  applied (s541; the GM's alternatives stay at the table). The proof Dwarf (STR below 5) is refused Heavy armor and wears a
+  Reinforced Breastplate: +4 Armor. Heavy armor's Stealth Disadvantage is shown, not enforced (the W2-G10 remainder).
   Shield features (Deflect Shot, Brace Wall, Full Guard) and reference-only properties are W2-G08 / W2-G11.
-- Not yet reviewed in B2: the general weapon rules (s512–s538: families, categories, versatile, Power, movesets, ammo,
-  reload, fire modes, dual wielding) and the remaining Skills.
+- **General weapon rules (s512–s538) reviewed entry by entry.** Families, categories, handedness, the Versatile die step,
+  Power scaling (1 + ⌊STR ÷ Power⌋, never below 2), movesets, Move AP, damage types and STATIC mechanical ranged damage
+  are applied by the shipped catalog and the Release's own rules. The multi-die Versatile case is the GM's call (s517 b3;
+  the preview fails closed). Ammo, Loading, Reload and Loud are stored, not tracked (W2-G11). Burst's –2 to Hit, Auto's
+  weapon Saving Throw and Dual Wield sequences are authored and previewed but play cannot execute them (**W2-G13**). Range,
+  Line of Sight and Cover are B5.
+- **Martial (s353–s373) reviewed entry by entry** (`b2-skill-martial.json`: 2 Skill benefits, 7 Actions). Applied: Trained
+  +5 HP and +1 To-Hit, Expert +1 To-Hit (Skill benefit version 2; the To-Hit bonus reaches play's Attack Roll), Maneuver
+  and Unarmed access by Martial rank, each Action's AP / Counter Action cost. Held: the Martial chapter's Unarmed tables
+  (**W2-C06**) and Duel-Wield rules (**W2-C07**) disagree with the Weapons chapter (the shipped content follows the Weapons
+  chapter); whether Expert's "+10 HP" is in addition to Trained's (**W2-C08**). Gaps: chosen saves (W2-G05), Action effects
+  (W2-G08), –1 Power Rating and +1 Signature Maneuver (**W2-G14**). The packet has no Master Martial section.
+- Not yet reviewed in B2: Arcana, Animal Handling, Awareness, Burglary, Crafting, Influence, Insight, Lore, Medicine and Pilot.
 
 **Pack.** 341 Definitions (application 0.1.4 only). Proofs: unchanged replay, independent install with an older Release,
 restart and backup restore; the released 0.1.3 refuses the pack and writes nothing; after the upgrade the candidate

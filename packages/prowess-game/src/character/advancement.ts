@@ -22,6 +22,8 @@ import type { SkillBenefitPayload } from "../definition/rules-authoring-payload.
 import { skillBenefitsForCharacter } from "./skill-benefits.js";
 import type { EquippedModifier } from "../definition/equipment-payload.js";
 import type { WeaponHand } from "../vocabulary/equipment.js";
+import type { WornArmorContext } from "../equipment/worn-armor.js";
+import { stableDigest } from "../internal/stable-id.js";
 
 /**
  * Character advancement (PAS-10 M6-WO4) — pure, deterministic, side-effect free.
@@ -209,6 +211,8 @@ export interface ProfileArmor {
 export interface ProfileEquipmentContext {
   /** `definition` is the exact equipped WEAPON Definition (provenance of each modifier). */
   readonly equipped: readonly { readonly hand: WeaponHand; readonly definition: ProwessDefinitionRef; readonly modifiers: readonly EquippedModifier[] }[];
+  /** RULES-WO2 (W2-G10): the worn armor's values; absent ⇒ no worn armor (the profile is exactly as before). */
+  readonly wornArmor?: WornArmorContext;
 }
 
 export interface ProfileEquipment {
@@ -217,6 +221,9 @@ export interface ProfileEquipment {
   readonly explicitBonuses: readonly ExplicitBonus[];
   /** Armor while equipped: the Release's STRENGTH_ARMOR plus each equipped ARMOR modifier (M4 Modifier total). */
   readonly armor: { readonly base: number; readonly total: number; readonly contributions: readonly { readonly definition: ProwessDefinitionRef; readonly modifierKey: string; readonly value: number }[] } | null;
+  /** RULES-WO2 (W2-G10): the worn armor (its Armor is one of the contributions above; Dodge cap and Movement penalty are
+   *  explicit bonuses; `stealthDisadvantage` is a signal for Stealth checks). Absent when no armor is worn. */
+  readonly wornArmor?: WornArmorContext & { readonly stealthDisadvantage: boolean; readonly agiCountedForDodge: number | null };
 }
 
 export interface ProfileResult {
@@ -681,11 +688,37 @@ function affinityProfileOf(state: ProgressionState): unknown {
 
 /** Builds the profile of a coherent state: Stats, Skills, Affinity profile (M5-validated), die, derived values. */
 /** The equipment context's DODGE / MOVEMENT modifiers as named core explicit bonuses (category EQUIPMENT). */
-function equipmentBonuses(equipment: ProfileEquipmentContext | null): ExplicitBonus[] {
+/**
+ * RULES-WO2 (W2-G10, s554) through M4: the Agility counted toward Dodge is MIN(AGI, cap); the excess removed from Dodge is
+ * AGI − counted (zero when AGI is within the cap).
+ */
+function dodgeCap(agi: number, cap: number): { readonly counted: number; readonly excess: number } | null {
+  const response = evaluateModifiers({
+    targets: [{ targetKey: "agi_counted", kind: "NUMERIC", value: agi }],
+    modifiers: [{ modifierKey: "worn_armor.dodge_cap", targetKey: "agi_counted", operation: "MIN", operand: cap, phase: { phaseKey: "worn-armor", phaseOrder: 0 }, priority: 0, order: 0, condition: null, stacking: { policy: "STACK" }, source: { sourceType: "equipment.worn_armor", sourceKey: "worn_armor", sourceId: null }, provenance: null }],
+  });
+  if (!response.success || response.data === null) return null;
+  const counted = response.data.finalTargets.find((t) => t.targetKey === "agi_counted");
+  if (counted === undefined || counted.kind !== "NUMERIC") return null;
+  const excess = totals([{ key: "agi_excess", base: agi }], [{ target: "agi_excess", amount: counted.value, sourceType: "equipment.worn_armor", sourceKey: "worn_armor" }], new Set(["agi_excess"]))?.get("agi_excess");
+  return excess === undefined ? null : { counted: counted.value, excess };
+}
+
+function equipmentBonuses(equipment: ProfileEquipmentContext | null, agi: number | null = null): ExplicitBonus[] {
   if (equipment === null) return [];
-  return equipment.equipped.flatMap((e) =>
+  const weapons = equipment.equipped.flatMap((e) =>
     e.modifiers.flatMap((m): ExplicitBonus[] => (m.target === "ARMOR" ? [] : [{ bonusKey: `equipment_${e.hand.toLowerCase()}_${m.modifierKey}`, appliesTo: m.target, value: m.value, category: "EQUIPMENT", sourceKey: e.definition.canonicalKey }])),
   );
+  const worn = equipment.wornArmor;
+  if (worn === undefined) return weapons;
+  // s554: Dodge counts AGI only up to the armor's cap — the excess is removed as a named bonus; s556: the Movement penalty
+  // applies after Movement from Agility (the Movement Formula adds its bonuses after base × AGI).
+  const capExcess = worn.maxAgiForDodge !== null && agi !== null ? (dodgeCap(agi, worn.maxAgiForDodge)?.excess ?? 0) : 0;
+  return [
+    ...weapons,
+    ...(capExcess > 0 ? [{ bonusKey: "worn_armor_dodge_cap", appliesTo: "DODGE" as const, value: -capExcess, category: "EQUIPMENT", sourceKey: worn.definition.canonicalKey }] : []),
+    ...(worn.movementPenaltyFeet > 0 ? [{ bonusKey: "worn_armor_movement", appliesTo: "MOVEMENT" as const, value: -worn.movementPenaltyFeet, category: "EQUIPMENT", sourceKey: worn.definition.canonicalKey }] : []),
+  ];
 }
 
 /**
@@ -693,13 +726,6 @@ function equipmentBonuses(equipment: ProfileEquipmentContext | null): ExplicitBo
  * prerequisites met), as explicit bonuses with the benefit's provenance. Version-1 benefits carry none, so a Release
  * without version-2 benefits yields [] and the profile is computed exactly as before.
  */
-/** 32-bit FNV-1a of `text` with a seed, as 8 hex digits (deterministic; no runtime dependency). */
-function fnv1a(text: string, seed: number): string {
-  let h = (0x811c9dc5 ^ seed) >>> 0;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
-  return h.toString(16).padStart(8, "0");
-}
-
 /**
  * The internal explicit-bonus identifier of one version-2 Skill-benefit bonus: bounded and collision-resistant whatever the
  * authored lengths. `sb_` + 16 hex digits of the (Definition key, benefitKey, bonusKey) identity + `_` + the authored
@@ -707,8 +733,7 @@ function fnv1a(text: string, seed: number): string {
  * readable provenance stays in `sourceKey` (the benefit's canonical key) and the authored bonusKey suffix.
  */
 export function skillBenefitBonusKey(definitionKey: string, benefitKey: string, bonusKey: string): string {
-  const identity = `${definitionKey}\u0000${benefitKey}\u0000${bonusKey}`;
-  return `sb_${fnv1a(identity, 0)}${fnv1a(identity, 0x5bd1e995)}_${bonusKey}`;
+  return `sb_${stableDigest([definitionKey, benefitKey, bonusKey])}_${bonusKey}`;
 }
 
 function grantedSkillBenefitBonuses(bundle: ProwessDefinitionBundle, profile: CharacterMechanicalProfile, add: IssueSink): ExplicitBonus[] | null {
@@ -788,7 +813,7 @@ function profileWith(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c
   });
   const skillRanks = state.skills.map((s) => ({ skillKey: s.skill.canonicalKey, rankKey: s.rankKey }));
   const statScores = Object.fromEntries(stats.map((s) => [s.stat, s.final])) as Partial<Record<ProwessStat, number>>;
-  const explicitBonuses = equipmentBonuses(equipment);
+  const explicitBonuses = equipmentBonuses(equipment, statScores.AGI ?? null);
   const character = { level: state.level, characterDie: { dieKey: die.dieKey }, stats: statScores, baseHp: state.baseHp, baseMp: state.baseMp, skillRanks, explicitBonuses: [...explicitBonuses, ...skillBonuses] };
   const plan = compileCoreResolution({ contractVersion: PROWESS_COMPILATION_CONTRACT_VERSION, subject: { kind: "DERIVED_STATISTICS", subjectKey: "character-profile" }, definitions: bundle, ruleset, character });
   const contexts = plan.ok ? buildCoreResolutionContexts({ definitions: bundle, character, plan: plan.value }) : null;
@@ -815,7 +840,10 @@ function profileWith(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c
   let profileEquipment: ProfileEquipment | null = null;
   if (equipment !== null) {
     const strengthArmor = derived.find((d) => d.statistic === "STRENGTH_ARMOR");
-    const contributions = equipment.equipped.flatMap((e) => e.modifiers.flatMap((m) => (m.target === "ARMOR" ? [{ definition: e.definition, modifierKey: m.modifierKey, value: m.value }] : [])));
+    const contributions = [
+      ...equipment.equipped.flatMap((e) => e.modifiers.flatMap((m) => (m.target === "ARMOR" ? [{ definition: e.definition, modifierKey: m.modifierKey, value: m.value }] : []))),
+      ...(equipment.wornArmor === undefined ? [] : [{ definition: equipment.wornArmor.definition, modifierKey: "worn_armor", value: equipment.wornArmor.armorValue }]),
+    ];
     let armor: ProfileEquipment["armor"] = null;
     if (strengthArmor !== undefined) {
       const total = totals([{ key: "armor", base: strengthArmor.value }], contributions.map((x) => ({ target: "armor", amount: x.value, sourceType: "equipment.weapon", sourceKey: x.definition.canonicalKey })));
@@ -825,7 +853,13 @@ function profileWith(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c
       }
       armor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };
     }
-    profileEquipment = { equipped: equipment.equipped, explicitBonuses, armor };
+    const worn = equipment.wornArmor;
+    profileEquipment = {
+      equipped: equipment.equipped,
+      explicitBonuses,
+      armor,
+      ...(worn === undefined ? {} : { wornArmor: { ...worn, stealthDisadvantage: worn.stealth === "DISADVANTAGE", agiCountedForDodge: worn.maxAgiForDodge === null || statScores.AGI === undefined ? (statScores.AGI ?? null) : (dodgeCap(statScores.AGI, worn.maxAgiForDodge)?.counted ?? null) } }),
+    };
   }
   let profileArmor: ProfileArmor | null = null;
   if (state.armorGrants.length > 0) {

@@ -2,7 +2,7 @@
 
 import { formatEnumLabel } from "@prowess/ui";
 import { useContext, useState } from "react";
-import { CharacterApiError, getWeapons, updateWeaponLoadout, type CharacterAttackDto, type CharacterSheetDto, type CharacterWeaponsDto, type EquippedSummaryDto, type WeaponLoadoutInputDto } from "../../_lib/character-client";
+import { CharacterApiError, getArmor, getWeapons, updateWeaponLoadout, updateWornArmor, type CharacterArmorDto, type CharacterAttackDto, type CharacterSheetDto, type CharacterWeaponsDto, type EquippedSummaryDto, type WeaponLoadoutInputDto } from "../../_lib/character-client";
 import { accuracyText, damageListText, movePropertiesText, propertyText, rangeText, resolutionText } from "../../_lib/weapon-format";
 import { SheetModeContext } from "./SheetPanels";
 
@@ -159,7 +159,7 @@ function LoadoutEditor({ sheet, onSaved }: { sheet: CharacterSheetDto; onSaved: 
   );
 }
 
-/** Main-hand / Off-hand Weapons (the WO5 Equipment & Gear slots, now filled). Armor and Accessories stay later work. */
+/** Main-hand / Off-hand Weapons (the WO5 Equipment & Gear slots, now filled). Armor is ArmorSlot (RULES-WO2); Accessories stay later work. */
 export function WeaponSlots({ sheet, onLoadoutSaved }: { sheet: CharacterSheetDto; onLoadoutSaved?: () => void }) {
   const mode = useContext(SheetModeContext);
   const e = sheet.equipment;
@@ -181,6 +181,120 @@ export function WeaponSlots({ sheet, onLoadoutSaved }: { sheet: CharacterSheetDt
         </div>
       ) : null}
     </>
+  );
+}
+
+/**
+ * RULES-WO2 (W2-G10): choose the worn armor. The list is the Character's exact Release (from the server, with the Strength
+ * Requirement check); only the CHOICE is sent. Armor, the Dodge cap, the Movement penalty and the Stealth signal are derived
+ * by the server's one profile.
+ */
+function ArmorEditor({ sheet, onSaved }: { sheet: CharacterSheetDto; onSaved: () => void }) {
+  const [data, setData] = useState<CharacterArmorDto | null>(null);
+  const [draft, setDraft] = useState<string>("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const open = async () => {
+    setMessage(null);
+    try {
+      const a = await getArmor(sheet.identity.id);
+      setData(a);
+      setDraft(a.worn?.definition.entityVersionId ?? "");
+    } catch (e) {
+      setMessage(e instanceof CharacterApiError ? `${e.message} (${e.code})` : "Could not load the Armor.");
+    }
+  };
+  if (data === null) {
+    return (
+      <div className="sheet-digital-only">
+        <button type="button" className="sheet-button" onClick={() => void open()} data-testid="sheet-armor-edit">
+          Change Armor
+        </button>
+        {message !== null ? (
+          <p className="sheet-error" role="alert">
+            {message}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+  const save = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const o = data.options.find((x) => x.definition.entityVersionId === draft);
+      await updateWornArmor(sheet.identity.id, data.version, o === undefined ? null : { entityId: o.definition.entityId, entityVersionId: o.definition.entityVersionId });
+      setData(null);
+      onSaved();
+    } catch (e) {
+      setMessage(e instanceof CharacterApiError ? (e.code === "CHARACTER.STALE_WRITE" ? "The armor changed elsewhere — reopen to see the latest." : e.message) : "Could not save the armor.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form
+      className="sheet-loadout sheet-digital-only"
+      data-testid="sheet-armor-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      {data.options.length === 0 ? (
+        <p className="sheet-muted" data-testid="sheet-armor-none">
+          This Release defines no armor.
+        </p>
+      ) : null}
+      <label>
+        <span>Armor</span>
+        <select data-testid="sheet-armor-select" value={draft} onChange={(e) => setDraft(e.target.value)}>
+          <option value="">None</option>
+          {data.options.map((o) => (
+            <option key={o.definition.entityVersionId} value={o.definition.entityVersionId} disabled={!o.wearable}>
+              {`${data.names[o.definition.entityVersionId] ?? o.definition.canonicalKey} (${formatEnumLabel(o.category)}, Armor ${o.armorValue})${o.wearable ? "" : ` — ${o.reasons.join("; ")}`}`}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="sheet-actions">
+        <button type="submit" className="sheet-button" disabled={busy} data-testid="sheet-armor-save">
+          {busy ? "Saving…" : "Save Armor"}
+        </button>
+        <button type="button" className="sheet-link" onClick={() => setData(null)}>
+          Cancel
+        </button>
+      </p>
+      {message !== null ? (
+        <p className="sheet-error" role="alert" data-testid="sheet-armor-error">
+          {message}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
+/** RULES-WO2 (W2-G10): the worn armor slot — the server's derived values, plus the editor in the digital sheet. */
+export function ArmorSlot({ sheet, onSaved }: { sheet: CharacterSheetDto; onSaved?: () => void }) {
+  const mode = useContext(SheetModeContext);
+  const w = sheet.mechanics.combat.wornArmor;
+  return (
+    <div>
+      <dt>Armor</dt>
+      {w === undefined ? (
+        <dd className="sheet-empty" data-testid="sheet-armor">
+          Not equipped
+        </dd>
+      ) : (
+        <dd data-testid="sheet-armor" data-armor={w.definition.entityVersionId}>
+          <strong>{sheet.names[w.definition.entityVersionId] ?? w.definition.canonicalKey}</strong>{" "}
+          <span className="sheet-muted">
+            {[formatEnumLabel(w.category), ...w.effects].join(" · ")}
+          </span>
+        </dd>
+      )}
+      {mode === "digital" && onSaved !== undefined ? <ArmorEditor sheet={sheet} onSaved={onSaved} /> : null}
+    </div>
   );
 }
 

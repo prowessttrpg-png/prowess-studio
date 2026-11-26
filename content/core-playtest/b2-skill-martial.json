@@ -1,0 +1,326 @@
+{
+ "$comment": "RULES-WO2 B2 — Martial rank benefits, Skill Actions and Counter Actions (s353–s373; the packet has no Master Martial section). Every benefit keeps its full written effect. The app applies the Skill rank gate (Maneuvers and Unarmed Combat read the Martial rank), Trained +5 HP and +1 To-Hit and Expert +1 To-Hit (Skill benefit version 2; Expert's +10 HP is held, W2-C08), and each granted Action's AP or Counter Action cost and timing. The Martial chapter's Unarmed and Duel-Wield tables differ from the Weapons chapter (W2-C06, W2-C07); the shipped weapons follow the Weapons chapter and nothing is chosen between them here.",
+ "definitions": [
+  {
+   "canonicalKey": "action.martial.intercept",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Intercept",
+   "shortDescription": "Martial (Trained) Counter Action: move up to half your total Movement (Expert: your total Movement).",
+   "rulesText": "Intercept (Counter Action): spend your Counter Action to immediately move up to half your total Movement.\nExpert Martial: you may move up to your total Movement.\nManual resolution: the app spends the Counter Action; the movement itself is not granted — move at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_INTERCEPT",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s360"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.martial.opportunity_attack",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Opportunity Attack",
+   "shortDescription": "Martial (Trained) Counter Action: when a target leaves your Reach, make one melee 1 AP Weapon Attack (Expert: 2 AP; Master: 3 AP).",
+   "rulesText": "Opportunity Attack (Martial Counter Action): when a target leaves your Reach, you may make one melee 1 AP Weapon Attack as a Counter Action. Expert: one 2 AP Weapon Attack. Master: one 3 AP Weapon Attack.\nManual resolution: the app spends the Counter Action; the Weapon Attack is not executed from it — resolve it at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_OPPORTUNITY_ATTACK",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s361"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.martial.block_counter",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Block (Counter Action)",
+   "shortDescription": "Martial (Expert): perform the Block Action as a Counter Action.",
+   "rulesText": "Block (Martial Action Upgrade, Expert): you may perform the Block Action as a Counter Action.\nTrained Martial: when you take the Block Action, you may spend +1 AP to apply your Armor bonus to an adjacent ally within 5 ft (this does not stack with itself on the same ally).\nManual resolution: the app spends the Counter Action; Block's effect and the ally Armor share are resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_BLOCK_COUNTER",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s359",
+      "s369"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.martial.parry",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Parry",
+   "shortDescription": "Martial (Expert), 2 AP: add +1 Evasion (Dodge) per Martial Rank for this round, or until hit by an Attack or Spell.",
+   "rulesText": "Parry (Martial Counter Action, or 2 AP): add +1 Evasion per Martial Rank for this round, or until hit by an Attack or Spell. (Evasion is the playtest's earlier name for Dodge.)\nManual resolution: the app spends the 2 AP; the Dodge increase is not applied — apply it at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_PARRY",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 2
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s370"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.martial.parry_counter",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Parry (Counter Action)",
+   "shortDescription": "Martial (Expert) Counter Action: add +1 Evasion (Dodge) per Martial Rank for this round, or until hit.",
+   "rulesText": "Parry (Martial Counter Action): add +1 Evasion per Martial Rank for this round, or until hit by an Attack or Spell. (Evasion is the playtest's earlier name for Dodge.)\nManual resolution: the app spends the Counter Action; the Dodge increase is not applied — apply it at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_PARRY_COUNTER",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s370"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.martial.feint",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Feint",
+   "shortDescription": "Martial (Expert), 1 AP: contest Prowess Save vs Prowess Save at Reach — success gives Advantage on your next Melee Attack, failure Disadvantage.",
+   "rulesText": "Feint (1 AP, Martial Action): Contest — Prowess Save vs. Prowess Save at Reach. Success → your next Melee Attack is at Advantage. Failure → it is at Disadvantage.\nManual resolution: the app spends the 1 AP; the contest and the Advantage / Disadvantage are resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_FEINT",
+    "timing": "OWN_TURN",
+    "actionPointCost": {
+     "model": "FIXED",
+     "amount": 1
+    },
+    "otherCosts": [],
+    "movementGrant": null,
+    "requiresTrigger": false,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s371"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "action.martial.clash",
+   "definitionKind": "ACTION",
+   "schemaVersion": 1,
+   "displayName": "Clash",
+   "shortDescription": "Martial (Expert) Counter Action: before taking damage from an attack, make an Attack (AP ≤ 1 per Martial Rank) and reduce the incoming damage by the damage dealt.",
+   "rulesText": "Clash (Martial Counter Action): before taking damage from a Melee or Ranged attack, spend your Counter Action to make an Attack (AP ≤ 1 per Martial Rank) and reduce the incoming damage by your damage dealt; if you exceed it, the damage is negated.\nClash Scaling: Strength 6+ may Clash Heavy weapons; Expert may Clash Ranged weapon attacks; Reinforced weapons may Clash magical ranged attacks.\nManual resolution: the app spends the Counter Action; the Attack and the damage reduction are resolved at the table (decision register W2-G08).",
+   "payload": {
+    "actionKey": "MARTIAL_CLASH",
+    "timing": "OUTSIDE_OWN_TURN",
+    "actionPointCost": {
+     "model": "NONE"
+    },
+    "otherCosts": [
+     {
+      "costKey": "COUNTER_ACTION",
+      "policy": "COUNTER_ACTION_COST",
+      "amount": 1
+     }
+    ],
+    "movementGrant": null,
+    "requiresTrigger": true,
+    "costOverridableByExplicitRule": true,
+    "rules": {},
+    "source": {
+     "locators": [
+      "s372"
+     ],
+     "conflicts": []
+    }
+   }
+  },
+  {
+   "canonicalKey": "benefit.martial.trained",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Martial — Trained",
+   "shortDescription": "Trained Martial: a save bonus, +5 HP, +1 To-Hit, Trained Maneuvers and Unarmed Combat, +1 Signature Maneuver; Block upgrade, Intercept, Opportunity Attack.",
+   "rulesText": "Saving Throw Bonus: choose +1 to Strength, Agility, or Constitution Save.\nStat / Resource Bonuses: +5 HP; +1 To-Hit.\nSubsystem Access: unlock Trained Maneuvers; gain +1 Signature Maneuver Ability; unlock Unarmed Combat (Light, Balanced, Heavy) as weapon options.\nSkill Actions: Block (spend +1 AP to apply your Armor bonus to an adjacent ally within 5 ft); Intercept (Counter Action); Opportunity Attack (Counter Action).\nUnarmed Combat (Trained Tier) and Duel-Wielding (two Light weapons, +2 Power) as written here differ from the Unarmed Moves and Dual Wield tables of the Weapons chapter (decision register W2-C06, W2-C07); the shipped weapons follow the Weapons chapter.\nApplied: +5 HP (Maximum HP), +1 to Attack Rolls, Trained Maneuvers and Unarmed Combat (the Martial rank the construction rule and weapons read).\nNot applied yet: the chosen save bonus (W2-G05), the extra Signature Maneuver slot (W2-G14); the Actions' effects are resolved at the table (W2-G08).",
+   "payload": {
+    "benefitKey": "MARTIAL_TRAINED",
+    "skill": {
+     "$ref": "skill.martial"
+    },
+    "minimumRankKey": "TRAINED",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.martial.intercept"
+     },
+     {
+      "$ref": "action.martial.opportunity_attack"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose +1 to Strength, Agility, or Constitution Save. +5 HP. +1 To-Hit. Unlock Trained Maneuvers. Gain +1 Signature Maneuver Ability. Unlock Unarmed Combat (Light, Balanced, Heavy). Block: spend +1 AP to apply your Armor bonus to an adjacent ally within 5 ft. Intercept (Counter Action). Opportunity Attack (Counter Action). Unarmed Combat (Trained Tier). Duel-Wielding two Light weapons.",
+    "source": {
+     "locators": [
+      "s355",
+      "s356",
+      "s357",
+      "s359",
+      "s360",
+      "s361",
+      "s362",
+      "s363"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "hp",
+      "appliesTo": "MAXIMUM_HP",
+      "amount": 5
+     },
+     {
+      "bonusKey": "to_hit",
+      "appliesTo": "ATTACK_ROLL",
+      "amount": 1
+     }
+    ]
+   }
+  },
+  {
+   "canonicalKey": "benefit.martial.expert",
+   "definitionKind": "SKILL_BENEFIT",
+   "schemaVersion": 2,
+   "displayName": "Martial — Expert",
+   "shortDescription": "Expert Martial: another save bonus, +10 HP, +1 To-Hit, –1 Power Rating (min 2), Expert Maneuvers and Unarmed Combat; Block as a Counter Action, Parry, Feint, Clash.",
+   "rulesText": "Saving Throw Bonus: choose an additional +1 to Strength, Agility, or Constitution Save.\nStat / Resource Bonuses: +10 HP; +1 To-Hit; –1 Power Rating (min 2).\nSubsystem Expansion: unlock Expert Maneuvers; unlock Expert Unarmed Combat; you may Duel-Wield Balanced weapons (requires 4 STR).\nSkill Actions: Block as a Counter Action; Parry (Counter Action or 2 AP); Feint (1 AP); Clash (Counter Action). Intercept: up to your total Movement. Opportunity Attack: one 2 AP Weapon Attack.\nUnarmed Combat (Expert Tier) Powers and the Balanced Duel-Wield STR requirement differ from the Weapons chapter (decision register W2-C06, W2-C07).\nApplied: +1 to Attack Rolls in addition to Trained's (total +2 — the rank sections list what each rank adds, as Athletics' \"+1 to Initiative (total +2)\" shows); Expert Maneuvers and Unarmed Combat.\nHeld: whether +10 HP is in addition to Trained's +5 (total +15) or the Expert total (every other Skill's Expert total is +10) is not stated — decision register W2-C08; no HP is added for Expert until it is decided.\nNot applied yet: the chosen save bonus (W2-G05), –1 Power Rating (W2-G14); the Actions' effects are resolved at the table (W2-G08).",
+   "payload": {
+    "benefitKey": "MARTIAL_EXPERT",
+    "skill": {
+     "$ref": "skill.martial"
+    },
+    "minimumRankKey": "EXPERT",
+    "contributions": [],
+    "grantedActions": [
+     {
+      "$ref": "action.martial.block_counter"
+     },
+     {
+      "$ref": "action.martial.parry"
+     },
+     {
+      "$ref": "action.martial.parry_counter"
+     },
+     {
+      "$ref": "action.martial.feint"
+     },
+     {
+      "$ref": "action.martial.clash"
+     }
+    ],
+    "prerequisiteGroups": [],
+    "writtenBenefit": "Choose an additional +1 to Strength, Agility, or Constitution Save. +10 HP. +1 To-Hit. –1 Power Rating (min 2). Unlock Expert Maneuvers. Unlock Expert Unarmed Combat. Duel-Wield Balanced weapons (requires 4 STR). Block as a Counter Action. Parry. Feint. Clash. Unarmed Combat (Expert Tier).",
+    "source": {
+     "locators": [
+      "s365",
+      "s366",
+      "s367",
+      "s369",
+      "s370",
+      "s371",
+      "s372",
+      "s373"
+     ],
+     "conflicts": []
+    },
+    "bonuses": [
+     {
+      "bonusKey": "to_hit",
+      "appliesTo": "ATTACK_ROLL",
+      "amount": 1
+     }
+    ]
+   }
+  }
+ ]
+}

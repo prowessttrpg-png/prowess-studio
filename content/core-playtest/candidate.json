@@ -12,6 +12,7 @@
     { "curated": "b1-reference.json" },
     { "curated": "b2-skill-athletics.json" },
     { "curated": "b2-skill-survival.json" },
+    { "curated": "b2-skill-martial.json" },
     { "curated": "b2-armor.json" },
     { "curated": "b2-core-revisions.json" }
   ],

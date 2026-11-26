@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
-  getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
+  getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
   saveCharacterCreation,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
@@ -19,7 +19,8 @@ import { preparePlaytestRelease } from "../../packages/prowess-db/tests/fixtures
  *            state and an encounter — recorded. Then the Core Playtest pack: preview writes nothing; a tampered copy is
  *            refused; install; an unchanged replay is "Already installed" and writes nothing. Characters are created on
  *            the installed Release (a Human, and a Dwarf whose sheet Armor is Strength Armor + 2 from Stone Build), and
- *            the older Release, its Character, play state and encounter read exactly as recorded.
+ *            the older Release, its Character, play state and encounter read exactly as recorded. The Dwarf equips a Long
+ *            Blade and Light Shield and wears Heavy Tactical Plate; the Human (below STR 5) is refused Heavy armor.
  *   resume   (a NEW process — restart — or a database restored from the receiver's backup): every Release, Character,
  *            sheet, play state and encounter reads identically and nothing is written.
  */
@@ -43,14 +44,15 @@ async function exportPack() {
 
 async function snapshot(id: string) {
   const sheet = await getCharacterSheet(id);
-  const [character, playState, resources, runtime, events] = await Promise.all([
+  const [character, playState, resources, runtime, events, wornArmor] = await Promise.all([
     prisma.character.findUnique({ where: { id } }),
     prisma.characterPlayState.findUnique({ where: { characterId: id } }),
     prisma.characterResourceState.findMany({ where: { characterId: id }, orderBy: { resourceKey: "asc" } }),
     prisma.characterPlayRuntime.findUnique({ where: { characterId: id } }),
     prisma.characterPlayEvent.findMany({ where: { characterId: id }, orderBy: { sequence: "asc" } }),
+    prisma.characterWornArmor.findUnique({ where: { characterId: id } }),
   ]);
-  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events })) as Record<string, unknown>;
+  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor })) as Record<string, unknown>;
 }
 const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
 
@@ -166,15 +168,36 @@ async function receiver() {
   const equipped = (await getCharacterSheet(dwarf.id)).mechanics as unknown as { combat: { armor: { value: number }; dodge: { value: number } } };
   assert.deepEqual([equipped.combat.armor.value, equipped.combat.dodge.value], [dwarf.strengthArmor + 2 + 1, dodgeBefore + 1], "Light Shield: +1 Armor and +1 Dodge on top of Strength Armor and Stone Build");
   const shielded = { armor: equipped.combat.armor.value, dodge: equipped.combat.dodge.value, dodgeBefore };
+  // W2-G10 worn Armor (s540–s556): the Human (STR below 5) is refused Heavy armor (s541) and nothing is stored; the Dwarf
+  // (STR 5) wears Heavy Tactical Plate: +5 Armor, Dodge counts AGI up to 5, –5 ft Movement, a Stealth Disadvantage signal.
+  const option = async (id: string, key: string) => { const o = (await getCharacterArmor(id)).options.find((a) => a.definition.canonicalKey === key); assert(o, `${key} is offered`); return o; };
+  assert.equal((await getCharacterArmor(dwarf.id)).options.length, 9, "the nine packet armors are offered");
+  assert(human.str < 5 && dwarf.str >= 5, `the worked Human is below STR 5 and the Dwarf is not (${human.str}, ${dwarf.str})`);
+  const heavyForHuman = await option(human.id, "armor.heavy_tactical_plate");
+  assert.equal(heavyForHuman.wearable, false, "Heavy armor needs STR 5");
+  const heavyRefused = await updateCharacterWornArmor(human.id, { expectedVersion: 0, armor: { entityId: heavyForHuman.definition.entityId, entityVersionId: heavyForHuman.definition.entityVersionId } }).then(() => null, (e: { code?: string }) => e.code ?? String(e));
+  assert.equal(heavyRefused, "CHARACTER.INVALID_LOADOUT", "Heavy armor below STR 5 is refused");
+  assert.equal(await prisma.characterWornArmor.count({ where: { characterId: human.id } }), 0, "the refusal stores nothing");
+  const unarmored = ((await getCharacterSheet(dwarf.id)).mechanics as unknown as { combat: { movement: { value: number } } }).combat.movement.value;
+  const plate = await option(dwarf.id, "armor.heavy_tactical_plate");
+  assert(plate.wearable, plate.reasons.join("; "));
+  await updateCharacterWornArmor(dwarf.id, { expectedVersion: 0, armor: { entityId: plate.definition.entityId, entityVersionId: plate.definition.entityVersionId } });
+  const armored = (await getCharacterSheet(dwarf.id)).mechanics as unknown as { stats: Array<{ stat: string; total: number }>; combat: { armor: { value: number }; dodge: { value: number }; movement: { value: number }; wornArmor?: { category: string; stealthDisadvantage: boolean } } };
+  const agi = armored.stats.find((x) => x.stat === "AGI")!.total;
+  assert.deepEqual([armored.combat.armor.value, armored.combat.dodge.value, armored.combat.movement.value], [shielded.armor + 5, shielded.dodge - Math.max(0, agi - 5), unarmored - 5], "Heavy Tactical Plate: +5 Armor; Dodge counts AGI up to 5; –5 ft Movement");
+  assert.deepEqual(armored.combat.wornArmor && [armored.combat.wornArmor.category, armored.combat.wornArmor.stealthDisadvantage], ["HEAVY", true]);
+  const wornArmor = { armor: armored.combat.armor.value, dodge: armored.combat.dodge.value, movement: armored.combat.movement.value, movementUnarmored: unarmored, agi, humanHeavyRefused: heavyRefused };
 
   // Both are Trained in Athletics: the Trained benefit is granted, the Expert benefit is not.
   for (const c of [human, dwarf]) {
     assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("ATHLETICS_")).sort(), [["ATHLETICS_EXPERT", "RANK_NOT_REACHED"], ["ATHLETICS_MASTER", "RANK_NOT_REACHED"], ["ATHLETICS_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
     // Both are Trained in Survival (a free Skill): the Trained benefit is granted, Expert and Master are not.
     assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("SURVIVAL_")).sort(), [["SURVIVAL_EXPERT", "RANK_NOT_REACHED"], ["SURVIVAL_MASTER", "RANK_NOT_REACHED"], ["SURVIVAL_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
-    // W2-G04: Athletics Trained (+5 HP, +5 ft) and Survival Trained (+5 HP) are applied: Maximum HP = Base HP + CON + 10,
-    // Movement = 5 ft × AGI + 5 (Medium).
-    assert.deepEqual([c.maximumHp, c.movement], [c.baseHp + c.con + 10, 5 * c.agi + 5], `HP / Movement with Skill benefit bonuses: ${JSON.stringify(c)}`);
+    // Both are Trained in Martial: Trained granted, Expert not (the packet has no Master Martial section).
+    assert.deepEqual(c.skillBenefits.filter(([k]) => k!.startsWith("MARTIAL_")).sort(), [["MARTIAL_EXPERT", "RANK_NOT_REACHED"], ["MARTIAL_TRAINED", "GRANTED"]], JSON.stringify(c.skillBenefits));
+    // W2-G04: Athletics Trained (+5 HP, +5 ft), Survival Trained (+5 HP) and Martial Trained (+5 HP) are applied:
+    // Maximum HP = Base HP + CON + 15, Movement = 5 ft × AGI + 5 (Medium).
+    assert.deepEqual([c.maximumHp, c.movement], [c.baseHp + c.con + 15, 5 * c.agi + 5], `HP / Movement with Skill benefit bonuses: ${JSON.stringify(c)}`);
     // Throw Distance: the stated Trained bonus only (+5 ft per STR); the base is not stated, so none is shown or assumed.
     assert.deepEqual(c.throwDistance && { baseStated: c.throwDistance.baseStated, base: c.throwDistance.base, total: c.throwDistance.total }, { baseStated: false, base: null, total: 5 * c.str });
   }
@@ -189,7 +212,7 @@ async function receiver() {
     snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, olderUnchanged: true }));
 }
 
 async function resume() {

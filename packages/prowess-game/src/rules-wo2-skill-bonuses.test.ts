@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCharacterMechanicalProfile, buildCharacterSheetMechanics, createProwessDefinitionBundle, validateStoredProwessDefinition, type CharacterMechanicalProfile } from "./index";
+import { buildCharacterMechanicalProfile, buildCharacterSheetMechanics, characterCoreOf, createProwessDefinitionBundle, validateStoredProwessDefinition, type CharacterMechanicalProfile } from "./index";
 import { BONUS_TARGETS } from "./vocabulary/core";
 import { skillBenefitBonusKey } from "./character/advancement";
 import { advancementFixture, type AdvancementFixture } from "./testing/advancement-fixtures.js";
@@ -90,6 +90,17 @@ describe("RULES-WO2 SKILL_BENEFIT version 2 — structured bonuses (W2-G04)", { 
     expect(derived(profileOf(f), "MOVEMENT")).toBe(derived(profileOf(base), "MOVEMENT") + 5);
   });
 
+  it("an ATTACK_ROLL bonus (Martial \"+1 To-Hit\", s356) reaches the play core's explicit bonuses and changes no derived statistic", () => {
+    const base = withHpBonusTerm(advancementFixture());
+    const f = withHpBonusTerm(advancementFixture({ extra: [row("MARTIAL_TRAINED", "TRAINED", [{ bonusKey: "to_hit", appliesTo: "ATTACK_ROLL", amount: 1 }])] }));
+    const before = profileOf(base);
+    const after = profileOf(f);
+    for (const d of before.derivedStatistics) expect(derived(after, d.statistic), d.statistic).toBe(d.value);
+    const core = characterCoreOf(after) as unknown as { explicitBonuses: Array<{ appliesTo: string; value: number }> };
+    expect(core.explicitBonuses.filter((b) => b.appliesTo === "ATTACK_ROLL").map((b) => b.value)).toEqual([1]);
+    expect((characterCoreOf(before) as unknown as { explicitBonuses: unknown[] }).explicitBonuses).toEqual([]);
+  });
+
   it("an older Release (version-1 benefits only) is byte-identical: no skillBenefitBonuses, the same profile and sheet", () => {
     const v1Row: FixtureRow = { canonicalKey: "test.rules_wo2.benefit.v1", definitionKind: "SKILL_BENEFIT", schemaVersion: 1, payload: (({ bonuses: _b, ...rest }) => (void _b, rest))(benefit("V1", "TRAINED", [])) as unknown as Record<string, unknown> };
     const f = advancementFixture({ extra: [v1Row] });
@@ -125,6 +136,8 @@ describe("RULES-WO2 regression — Skill-benefit bonus identifiers are bounded a
   it("the identifier is deterministic and depends on the Definition key, benefitKey and bonusKey", () => {
     expect(skillBenefitBonusKey("benefit.athletics.trained", "ATHLETICS_TRAINED", "hp")).toBe(skillBenefitBonusKey("benefit.athletics.trained", "ATHLETICS_TRAINED", "hp"));
     expect(skillBenefitBonusKey("benefit.athletics.trained", "ATHLETICS_TRAINED", "hp")).not.toBe(skillBenefitBonusKey("benefit.athletics.expert", "ATHLETICS_TRAINED", "hp"));
+    // A pinned vector: the digest is two 32-bit FNV-1a passes (seeds 0 and 0x5bd1e995) over the parts joined by U+0000.
+    expect(skillBenefitBonusKey("core.skill_benefit.survival", "HARDY", "hp")).toBe("sb_2f5588318dfe5710_hp");
   });
 });
 

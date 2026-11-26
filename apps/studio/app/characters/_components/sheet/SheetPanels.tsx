@@ -4,7 +4,7 @@ import { formatEnumLabel } from "@prowess/ui";
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import type { CharacterSheetDto, PossessionDto, SheetResourceDto, SheetValueDto } from "../../_lib/character-client";
 import { RuleLink } from "../CharacterReview";
-import { WeaponAttackRows, WeaponSlots } from "./WeaponPanels";
+import { ArmorSlot, WeaponAttackRows, WeaponSlots } from "./WeaponPanels";
 import { SignatureSpellRows } from "./SpellRows";
 import { SignatureManeuverRows } from "./ManeuverRows";
 import { BoltIcon, DiamondIcon, DropIcon, EffectsIcon, EquipmentFigure, GearIcon, PlusIcon, QuillIcon, RingIcon, SatchelIcon, ShieldIcon, SkillsIcon, StatsIcon, SwordsIcon, TriadIcon, WeightIcon } from "./SheetIcons";
@@ -496,12 +496,9 @@ export function EquipmentPanel({ sheet, onLoadoutSaved }: { sheet: CharacterShee
     <SheetSection id="equipment" title="Equipment & Gear" icon={<GearIcon />} collapsible>
       <div className="sheet-equipment" data-testid="sheet-equipment-slots" data-available={sheet.equipment.available}>
         <dl className="sheet-equipment__slots">
-          {/* M6-WO6: the Main-hand / Off-hand Weapon slots; Armor stays a later equipment update. */}
+          {/* M6-WO6: the Main-hand / Off-hand Weapon slots; RULES-WO2 (W2-G10): the worn Armor slot. */}
           <WeaponSlots sheet={sheet} onLoadoutSaved={onLoadoutSaved} />
-          <div>
-            <dt>Armor</dt>
-            <dd className="sheet-empty">Not equipped</dd>
-          </div>
+          <ArmorSlot sheet={sheet} onSaved={onLoadoutSaved} />
           <div>
             <dt>Accessories (Attunement)</dt>
             <dd className="sheet-empty" data-testid="sheet-accessory-slots">
@@ -511,7 +508,7 @@ export function EquipmentPanel({ sheet, onLoadoutSaved }: { sheet: CharacterShee
         </dl>
         <EquipmentFigure className="sheet-equipment__figure" />
       </div>
-      <p className="sheet-muted sheet-digital-only">{sheet.equipment.available ? "Weapons come from your exact Release. Armor and accessories arrive with a later equipment update." : "This Release has no Weapon Library yet. Armor and accessories arrive with a later equipment update."}</p>
+      <p className="sheet-muted sheet-digital-only">{sheet.equipment.available ? "Weapons and Armor come from your exact Release. Accessories arrive with a later equipment update." : "This Release has no Weapon Library yet. Armor comes from your exact Release when it defines any; accessories arrive with a later equipment update."}</p>
     </SheetSection>
   );
 }

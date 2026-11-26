@@ -347,6 +347,7 @@ model EntityVersion {
   characterAffinityAdvancements CharacterAffinityAdvancementChoice[] // M6-WO4 back-relation
   weaponLoadoutsAsMainHand    CharacterWeaponLoadout[] @relation("CharacterWeaponLoadoutMainHand") // M6-WO6 back-relation
   weaponLoadoutsAsOffHand     CharacterWeaponLoadout[] @relation("CharacterWeaponLoadoutOffHand") // M6-WO6 back-relation
+  wornArmorChoices            CharacterWornArmor[] @relation("CharacterWornArmorVersion") // RULES-WO2 back-relation
 
   @@unique([entityId, revisionNumber])
   /// Exists so RulesetManifestEntry can reference (id, entityId) together — a composite
@@ -2416,6 +2417,7 @@ model Character {
   sheetNotes           CharacterSheetNotes? // M6-WO5 back-relation
   portrait             CharacterPortrait? // M6-WO5 back-relation
   weaponLoadout        CharacterWeaponLoadout? // M6-WO6 back-relation
+  wornArmor            CharacterWornArmor? // RULES-WO2 back-relation
   signatureAbilities   CharacterSignatureAbility[] // M6-WO7 back-relation
   playRuntime          CharacterPlayRuntime? // M6-WO10 back-relation
   encounterMemberships EncounterParticipant[] // M7-WO1 back-relation
@@ -2932,3 +2934,23 @@ model EncounterEvent {
   @@map("encounter_events")
 }
 // <<< M7-WO1 Encounter foundation and roster
+
+// >>> RULES-WO2 Character worn armor (W2-G10) — registered in docs/architecture/m6-schema-changes.json
+/// The Character's worn-armor CHOICE: the exact ARMOR Definition (Entity + EntityVersion) of its own Release, or none.
+/// Nothing derived is stored — Armor, the Dodge cap, the Movement penalty and the Stealth signal are recomputed by the ONE
+/// Character profile on every read. Release membership and the Strength Requirement are validated by the service.
+model CharacterWornArmor {
+  characterId String    @id @map("character_id") @db.Uuid
+  character   Character @relation(fields: [characterId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  armorEntityId        String?        @map("armor_entity_id") @db.Uuid
+  armorEntityVersionId String?        @map("armor_entity_version_id") @db.Uuid
+  armorVersion         EntityVersion? @relation("CharacterWornArmorVersion", fields: [armorEntityVersionId, armorEntityId], references: [id, entityId], onDelete: Restrict, onUpdate: Restrict, map: "character_worn_armor_armor_fkey")
+
+  lockVersion Int      @default(1) @map("lock_version")
+  updatedAt   DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([armorEntityVersionId], map: "character_worn_armor_armor_entity_version_id_idx")
+  @@map("character_worn_armor")
+}
+// <<< RULES-WO2 Character worn armor

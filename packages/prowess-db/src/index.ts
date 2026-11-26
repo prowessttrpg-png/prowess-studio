@@ -282,6 +282,7 @@ export { getReferenceAttackLibrary, getReferenceWeaponLibrary } from "./weapon-l
 export type { ReferenceAttack, ReferenceTraitUse, ReferenceWeapon, ReferenceWeaponLibrary } from "./weapon-library/index.js";
 // PAS-10 M6-WO6 — Weapon & Attack Library (loadout choice; the Attack Library and shield bonuses are derived by @prowess/game).
 export { getCharacterAttacks, getCharacterWeapons, updateCharacterWeaponLoadout } from "./character/index.js";
+export { getCharacterArmor, updateCharacterWornArmor, type CharacterArmorView } from "./character/index.js";
 export type { CharacterAttacksView, CharacterWeaponOption, CharacterWeaponsView, EquippedSummary } from "./character/index.js";
 // PAS-10 M6-WO7 — Signature Spell Builder (Character-owned Spells; the M5 engine evaluates every read and write).
 export {

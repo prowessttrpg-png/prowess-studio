@@ -74,7 +74,7 @@ export interface CharacterReleaseWorld {
 }
 
 /** Seeds and publishes Release 1. Every stored canonical key is `${prefix}.<content key>_<tag>`. */
-export async function seedCharacterRelease(prefix: string, label = "R1", options: { characterContent?: boolean; advancement?: boolean; weapons?: boolean; spells?: boolean; maneuvers?: boolean; rulesetName?: string } = {}): Promise<CharacterReleaseWorld> {
+export async function seedCharacterRelease(prefix: string, label = "R1", options: { characterContent?: boolean; advancement?: boolean; weapons?: boolean; spells?: boolean; maneuvers?: boolean; armor?: boolean; rulesetName?: string } = {}): Promise<CharacterReleaseWorld> {
   let progress = 0;
   const tag = `${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const key = (k: string) => `${prefix}.${k.replace(/\./g, "_")}_${tag}`;
@@ -135,6 +135,20 @@ export async function seedCharacterRelease(prefix: string, label = "R1", options
         DISPLAY[d.canonicalKey] = d.displayName;
         await add(d.canonicalKey, d.definitionKind, 1, resolveContentRefs(d.payload, (k) => refOf(pins, k)));
       }
+  }
+
+  // RULES-WO2 (W2-G10) `armor: true`: three ARMOR Definitions (version 1) — Light, Heavy (STR 3, cap 1, −5 ft,
+  // Stealth Disadvantage) and one no test Character can wear (STR 99).
+  if (options.armor === true) {
+    const armor = (armorKey: string, p: Record<string, unknown>) => ({ armorKey, category: "LIGHT", armorValue: 1, strengthRequirement: null, maxAgiForDodge: null, movementPenaltyFeet: 0, stealth: "NORMAL", notes: [], source: { locators: ["s553"], conflicts: [] }, ...p });
+    for (const [k, name, payload] of [
+      ["armor.test_coat", "Test Coat", armor("TEST_COAT", { armorValue: 2 })],
+      ["armor.test_plate", "Test Plate", armor("TEST_PLATE", { category: "HEAVY", armorValue: 6, strengthRequirement: 3, maxAgiForDodge: 1, movementPenaltyFeet: 5, stealth: "DISADVANTAGE" })],
+      ["armor.test_titan", "Test Titan Plate", armor("TEST_TITAN", { category: "HEAVY", armorValue: 8, strengthRequirement: 99, maxAgiForDodge: 0, movementPenaltyFeet: 10, stealth: "DISADVANTAGE" })],
+    ] as const) {
+      DISPLAY[k] = name;
+      await add(k, "ARMOR", 1, payload);
+    }
   }
 
   // M6-WO8 isolated exact content, including the separately approved versioned policy and Performance fixture.
@@ -259,6 +273,8 @@ export async function cleanupCharacterWorlds(prefix: string): Promise<void> {
   await prisma.characterPortrait.deleteMany(sheetWhere);
   // M6-WO6: the Weapon loadout references the Character and the exact Weapon EntityVersions (RESTRICT).
   await prisma.characterWeaponLoadout.deleteMany(sheetWhere);
+  // RULES-WO2 (W2-G10): the worn-armor choice references the Character and the exact ARMOR EntityVersion (RESTRICT).
+  await prisma.characterWornArmor.deleteMany(sheetWhere);
   await cleanupSignatureAbilities(characterIds);
   await cleanupEncounters({ releaseIds, characterIds });
   await prisma.character.deleteMany({ where: { id: { in: characterIds } } });

@@ -64,7 +64,8 @@ export const KIND_CAPABILITIES: Readonly<Record<string, KindCapability>> = Objec
   WEAPON: live(["Weapon library", "Character sheet (equipment)", "Play"]),
   ATTACK: live(["Weapon library", "Play"]),
   EQUIPMENT_TRAIT: live(["Weapon library"]),
-  ARMOR: reference("The Character sheet does not equip worn Armor yet.", "REFERENCE_PREVIEW"),
+  // RULES-WO2 (W2-G10): worn Armor is applied by the one Character profile (sheet and play).
+  ARMOR: partial(["Character sheet (worn Armor: Armor, Dodge cap, Movement)", "Play (the same profile)"], "Heavy armor's Stealth Disadvantage is shown as a signal; Stealth checks are rolled at the table. A GM ruling past an unmet Strength Requirement (s541) is not recorded.", "REFERENCE_PREVIEW"),
   STATUS_CONDITION: reference("Play does not apply Conditions yet."),
   SUMMON_TYPE: reference("No Summon is created or played yet.", "REFERENCE_PREVIEW"),
   SUMMON_TRAIT: reference("No Summon is created or played yet."),

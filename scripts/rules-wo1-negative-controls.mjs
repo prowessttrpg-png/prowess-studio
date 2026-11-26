@@ -38,7 +38,8 @@ const rows = [
   ["09 a test value is shown on the sheet without its label", SHEET, [['TEST_ONLY: "Test value — not canon"', 'TEST_ONLY: "Test value"']], ui, /labelled by where they come from/],
   ["10 the installed build no longer passes its commit to Studio", CONTROLLER, [["PROWESS_BUILD_COMMIT: manifest.build.commit, ", ""]], gate, /build identity reaches Studio/],
   ["11 a Mission table may leave rolls uncovered", REFERENCE, [["        if (high === null || expect !== m4(\"last + 1\", { last: high })) p.add(", "        if (false as boolean) p.add("]], reference, /must cover every roll exactly once/],
-  ["12 worn Armor is claimed to be used in play", CAPABILITIES, [['  ARMOR: reference("The Character sheet does not equip worn Armor yet.", "REFERENCE_PREVIEW"),', '  ARMOR: live(["Character sheet"], "REFERENCE_PREVIEW"),']], capabilities, /reference families are reference only/],
+  // RULES-WO2 (W2-G10) made worn Armor PARTIAL; the control now claims it fully live (hiding the Stealth signal gap).
+  ["12 worn Armor is claimed fully live", CAPABILITIES, [['  ARMOR: partial(["Character sheet (worn Armor', '  ARMOR: live(["Character sheet (worn Armor']], capabilities, /reference families are reference only/],
   ["13 the source picker is replaced by typed section keys", "apps/studio/app/compendium/admin/_components/DefinitionEditor.tsx", [["          <SourceSectionPicker value={value} onChange={onChange} />", "          <input aria-label=\"Source sections (comma-separated, e.g. s20)\" />"]], gate, /chosen by title/],
 ];
 

@@ -37,7 +37,7 @@ const fn = (src: string, name: string) => {
 const UI = code("apps/studio/app/characters");
 // Routes registered by LATER Work Orders under the same folders (M6-WO4 advancement / access) are their gates' concern.
 const LATER_ROUTES = Object.entries(JSON.parse(read("docs/architecture/m6-api-routes.json")) as Record<string, unknown>)
-  .filter(([k, v]) => /^M\d+-WO\d+$/.test(k) && !["M6-WO1", "M6-WO2", "M6-WO3"].includes(k) && Array.isArray(v))
+  .filter(([k, v]) => /^(?:M\d+-WO\d+|RULES-WO2)$/.test(k) && !["M6-WO1", "M6-WO2", "M6-WO3"].includes(k) && Array.isArray(v)) // RULES-WO2: worn armor route
   .flatMap(([, v]) => v as string[]);
 const ROUTES = [...walk("apps/studio/app/api/characters"), ...walk("apps/studio/app/api/character-creation")].filter((f) => f.endsWith("route.ts") && !LATER_ROUTES.includes(f));
 const SERVICE = strip(read("packages/prowess-db/src/character/service.ts"));

@@ -372,6 +372,8 @@ export interface CharacterSheetDto {
       movement: SheetValueDto;
       range: SheetValueDto;
       concentration: { maximum: SheetValueDto };
+      /** RULES-WO2 (W2-G10): the worn armor the profile applies (absent when none is worn). */
+      wornArmor?: WornArmorSheetDto;
     };
     skills: SheetSkillDto[];
     affinities: SheetAffinityDto[];
@@ -513,6 +515,41 @@ export interface WeaponLoadoutInputDto {
   offHand: { entityId: string; entityVersionId: string } | null;
 }
 
+/** RULES-WO2 (W2-G10): the worn armor on the sheet — server-derived values, never edited here. */
+export interface WornArmorSheetDto {
+  definition: DefinitionRefDto;
+  category: string;
+  armorValue: number;
+  maxAgiForDodge: number | null;
+  agiCountedForDodge: number;
+  movementPenaltyFeet: number;
+  stealthDisadvantage: boolean;
+  /** The server's plain-language effects (Armor, Dodge cap, Movement, Stealth signal). */
+  effects: string[];
+}
+export interface ArmorOptionDto {
+  definition: DefinitionRefDto;
+  category: string;
+  armorValue: number;
+  strengthRequirement: number | null;
+  maxAgiForDodge: number | null;
+  movementPenaltyFeet: number;
+  stealth: string;
+  wearable: boolean;
+  reasons: string[];
+}
+export interface CharacterArmorDto {
+  character: { id: string; name: string };
+  version: number;
+  status: string;
+  issues: Array<{ code: string; message: string }>;
+  worn: ArmorOptionDto | null;
+  options: ArmorOptionDto[];
+  names: Record<string, string>;
+}
+export const getArmor = async (id: string) => (await request<CharacterArmorDto>("GET", `/api/characters/${enc(id)}/armor`)).data;
+/** Sends the worn-armor CHOICE only — an exact ARMOR pair or null. Armor, Dodge and Movement stay the server's. */
+export const updateWornArmor = async (id: string, expectedVersion: number, armor: { entityId: string; entityVersionId: string } | null) => (await request<CharacterArmorDto>("PUT", `/api/characters/${enc(id)}/armor`, { expectedVersion, armor })).data;
 export const getWeapons = async (id: string) => (await request<CharacterWeaponsDto>("GET", `/api/characters/${enc(id)}/weapons`)).data;
 /** Sends the loadout CHOICE only — exact Weapon pairs and the Versatile grip. Power, damage and bonuses stay the server's. */
 export const updateWeaponLoadout = async (id: string, expectedVersion: number, loadout: WeaponLoadoutInputDto) => (await request<CharacterWeaponsDto>("PUT", `/api/characters/${enc(id)}/weapon-loadout`, { expectedVersion, ...loadout })).data;

@@ -135,7 +135,8 @@ describe("RULES-WO1 gate — authored rules are M4-evaluated and read only by th
   });
 
   it("no play, combat or Active Magic module reads the Concentration rule or a reference family; previews state they do not apply in play", () => {
-    for (const f of GAME_CODE.filter((x) => /\/(play|ability|character|construction|equipment|card)\//.test(x) && !x.endsWith("concentration-preview.ts")))
+    // RULES-WO2 (W2-G10): equipment/worn-armor.ts is the one sanctioned reader of ARMOR Definitions (worn Armor).
+    for (const f of GAME_CODE.filter((x) => /\/(play|ability|character|construction|equipment|card)\//.test(x) && !x.endsWith("concentration-preview.ts") && !x.endsWith("equipment/worn-armor.ts")))
       expect(strip(read(f)), f).not.toMatch(/CONCENTRATION_RULE|previewConcentration|definitionKind === "ARMOR"|STATUS_CONDITION|SUMMON_TYPE|SUMMON_TRAIT|MISSION_RULE|METAMAGIC|JOB_TEMPLATE|REFERENCE_RULE|AMMUNITION|WEAPON_MODIFICATION|rules-reference-payload|reference\/preview/);
     for (const fn of ["previewArmor", "previewSummonCosts", "previewMissionTable", "previewThreatClock", "previewReload", "previewMageArtScaling", "previewSummonEconomy"]) expect(read(G + "reference/preview.ts")).toMatch(new RegExp(`export function ${fn}[\\s\\S]*?appliesInPlay: false as const`));
     expect(read("apps/studio/app/compendium/admin/_components/ReferencePreviewPanel.tsx")).toContain("Preview only — play does not use this rule yet.");

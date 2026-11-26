@@ -1,5 +1,5 @@
 {
-  "$comment": "Routes added after the certified M0\u2013M5 baseline, by Work Order. The frozen M5 route inventories (docs/architecture/m5-wo*-baseline.json) stay byte-identical; their static gates accept exactly baseline + these registered routes (apps/studio/tests/unit/later-milestone-routes.ts) and fail on any unregistered route. Pinned by apps/studio/tests/unit/m6-wo1-static.test.ts (M6-WO1) apps/studio/tests/unit/m6-wo2-static.test.ts (M6-WO2) apps/studio/tests/unit/m6-wo3-static.test.ts (M6-WO3) apps/studio/tests/unit/m6-wo4-static.test.ts (M6-WO4) apps/studio/tests/unit/m6-wo5-static.test.ts (M6-WO5) and apps/studio/tests/unit/m6-wo6-static.test.ts (M6-WO6).",
+  "$comment": "Routes added after the certified M0\u2013M5 baseline, by Work Order. The frozen M5 route inventories (docs/architecture/m5-wo*-baseline.json) stay byte-identical; their static gates accept exactly baseline + these registered routes (apps/studio/tests/unit/later-milestone-routes.ts) and fail on any unregistered route. Pinned by apps/studio/tests/unit/m6-wo1-static.test.ts (M6-WO1) apps/studio/tests/unit/m6-wo2-static.test.ts (M6-WO2) apps/studio/tests/unit/m6-wo3-static.test.ts (M6-WO3) apps/studio/tests/unit/m6-wo4-static.test.ts (M6-WO4) apps/studio/tests/unit/m6-wo5-static.test.ts (M6-WO5) and apps/studio/tests/unit/m6-wo6-static.test.ts (M6-WO6). RULES-WO2 adds the worn-armor route (pinned by apps/studio/tests/unit/rules-wo2-static.test.ts).",
   "M6-WO1": [
     "apps/studio/app/api/compendium-authoring/catalog/route.ts",
     "apps/studio/app/api/compendium-authoring/definition-references/route.ts",
@@ -109,5 +109,8 @@
     "apps/studio/app/api/compendium-rules/source-sections/route.ts",
     "apps/studio/app/api/keywords/[keywordId]/presentation/route.ts",
     "apps/studio/app/api/keywords/[keywordId]/usage/route.ts"
+  ],
+  "RULES-WO2": [
+    "apps/studio/app/api/characters/[characterId]/armor/route.ts"
   ]
 }

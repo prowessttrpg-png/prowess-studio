@@ -2023,12 +2023,13 @@
       "notYet": ""
     },
     "ARMOR": {
-      "execution": "REFERENCE_ONLY",
+      "execution": "PARTIAL",
       "consumers": [
-        "Rules Reference"
+        "Character sheet (worn Armor: Armor, Dodge cap, Movement)",
+        "Play (the same profile)"
       ],
       "preview": "REFERENCE_PREVIEW",
-      "notYet": "The Character sheet does not equip worn Armor yet."
+      "notYet": "Heavy armor's Stealth Disadvantage is shown as a signal; Stealth checks are rolled at the table. A GM ruling past an unmet Strength Requirement (s541) is not recorded."
     },
     "ATTACK": {
       "execution": "LIVE",

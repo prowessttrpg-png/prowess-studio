@@ -91,6 +91,18 @@ export interface CharacterSheetMechanics {
     readonly movement: SheetValue;
     readonly range: SheetValue;
     readonly concentration: { readonly maximum: SheetValue };
+    /** RULES-WO2 (W2-G10): the worn armor and what it changes (present ONLY while armor is worn). */
+    readonly wornArmor?: {
+      readonly definition: ProwessDefinitionRef;
+      readonly category: string;
+      readonly armorValue: number;
+      readonly maxAgiForDodge: number | null;
+      readonly agiCountedForDodge: number | null;
+      readonly movementPenaltyFeet: number;
+      readonly stealthDisadvantage: boolean;
+      /** What the worn armor changes, in plain words (the sheet shows these; Studio holds no armor wording). */
+      readonly effects: readonly string[];
+    };
   };
   readonly resources: readonly SheetResource[];
   readonly skills: readonly SheetSkill[];
@@ -283,6 +295,19 @@ export function buildCharacterSheetMechanics(request: { readonly bundle: Prowess
       movement: derived("MOVEMENT"),
       range: derived("BASE_RANGE"),
       concentration: { maximum: unavailable(`Concentration capacity: ${none}`) },
+      ...(profile.equipment?.wornArmor === undefined
+        ? {}
+        : (({ definition, category, armorValue, maxAgiForDodge, agiCountedForDodge, movementPenaltyFeet, stealthDisadvantage }) => ({
+            wornArmor: {
+              definition, category, armorValue, maxAgiForDodge, agiCountedForDodge, movementPenaltyFeet, stealthDisadvantage,
+              effects: [
+                `Armor +${armorValue}`,
+                ...(maxAgiForDodge === null ? [] : [`Dodge counts Agility up to ${maxAgiForDodge}`]),
+                ...(movementPenaltyFeet > 0 ? [`Movement −${movementPenaltyFeet} ft`] : []),
+                ...(stealthDisadvantage ? ["Disadvantage on Stealth checks"] : []),
+              ],
+            },
+          }))(profile.equipment.wornArmor)),
     },
     resources,
     skills,

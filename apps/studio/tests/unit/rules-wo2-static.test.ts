@@ -28,6 +28,8 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
         "definition/payload.ts", // passes the schema version to the character and rules-authoring readers
         "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses (version 1 unchanged)
+        "equipment/loadout.ts", // W2-G10: the equipment context gains an optional wornArmor
+        "index.ts", // W2-G10: exports the worn-armor API
         "m6-wo3-registry.test.ts",
         "m6-wo4-registry.test.ts",
         "m6-wo6-registry.test.ts",
@@ -38,7 +40,8 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "vocabulary/families.ts", // ANCESTRY and SKILL_BENEFIT schemaVersions [1] → [1, 2]
       ].map((f) => G + f),
     );
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-skill-bonuses.test.ts"]);
+    // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest.
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -66,6 +69,34 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     for (const f of ["character/sheet.ts", "play/engine.ts"]) expect(read(G + f), f).toContain("explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],");
     expect(advancement).toContain('const total = totals([{ key: "armor", base: strengthArmor.value }], contributions.map(');
     expect(advancement).toContain('profileArmor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };');
+  });
+});
+
+describe("RULES-WO2 gate — worn Armor (W2-G10)", () => {
+  it("the profile applies the worn ARMOR: its value joins the armor total, AGI counts toward Dodge only up to the cap, the Movement penalty is subtracted", () => {
+    const advancement = read(G + "character/advancement.ts");
+    expect(advancement).toContain('...(equipment.wornArmor === undefined ? [] : [{ definition: equipment.wornArmor.definition, modifierKey: "worn_armor", value: equipment.wornArmor.armorValue }]),');
+    expect(advancement).toContain("const capExcess = worn.maxAgiForDodge !== null && agi !== null ? (dodgeCap(agi, worn.maxAgiForDodge)?.excess ?? 0) : 0;");
+    expect(advancement).toContain('operation: "MIN", operand: cap,'); // MIN(AGI, cap) through M4, the excess by M4 SUBTRACT
+    expect(advancement).toContain('...(capExcess > 0 ? [{ bonusKey: "worn_armor_dodge_cap", appliesTo: "DODGE" as const, value: -capExcess,');
+    expect(advancement).toContain('...(worn.movementPenaltyFeet > 0 ? [{ bonusKey: "worn_armor_movement", appliesTo: "MOVEMENT" as const, value: -worn.movementPenaltyFeet,');
+    expect(advancement).toContain("if (worn === undefined) return weapons;");
+    const armor = read(G + "equipment/worn-armor.ts");
+    expect(armor).toContain('const envelope = bundle.definitions.find((d) => d.entityId === armor.entityId && d.entityVersionId === armor.entityVersionId && d.definitionKind === "ARMOR");');
+    expect(armor).toContain("if (meetsRequirement(str, c.strengthRequirement) !== true) {");
+    expect(armor).toContain('numericCompare(`stat.${ARMOR_REQUIREMENT_STAT}`, str, ">=", required)'); // the M4 Requirement engine
+    expect(armor).toContain('if (worn.status !== "VALID" || worn.armor === null) return context;');
+  });
+  it("only the worn-armor CHOICE is stored: one registered table and migration, one registered route; the services read it into the one profile", () => {
+    expect((JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual({ migrations: ["20261126010000_rules_wo2_character_worn_armor"], models: ["CharacterWornArmor"] });
+    expect((JSON.parse(read("docs/architecture/m6-api-routes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual(["apps/studio/app/api/characters/[characterId]/armor/route.ts"]);
+    const migration = read("packages/prowess-db/prisma/migrations/20261126010000_rules_wo2_character_worn_armor/migration.sql");
+    expect(migration).toMatch(/CREATE TABLE "character_worn_armor"/);
+    expect(migration).not.toMatch(/CASCADE|SET NULL|CREATE (OR REPLACE )?FUNCTION|CREATE TRIGGER|DROP |ALTER TABLE "(characters|entity_versions|character_\w+)" (ADD|ALTER|DROP) COLUMN/i);
+    const schema = read("packages/prowess-db/prisma/schema.prisma");
+    expect(schema.slice(schema.indexOf("// >>> RULES-WO2"), schema.indexOf("// <<< RULES-WO2")).replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/armorValue|maxAgi|movement|dodge|stealth/i); // the choice only
+    expect(read("packages/prowess-db/src/character/weapon-service.ts")).toContain("const equipment = withWornArmor(equipmentContextOf(resolved), wornArmor);");
+    expect(read("apps/studio/app/api/characters/[characterId]/armor/route.ts")).toContain('readStrictBody(request, ["expectedVersion", "armor"])');
   });
 });
 

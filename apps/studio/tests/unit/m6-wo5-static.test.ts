@@ -70,7 +70,7 @@ describe("M6-WO5 gate — registered schema change and migration (§102–§103,
 
   it("removing exactly the marked WO5 additions restores the M6-WO4 schema; the WO3 / WO4 migrations are untouched", () => {
     expect(BASELINE.baseCommit).toBe("d13efd8767a7a1dbef3debb53d879b23f7218446");
-    const registered = Object.keys(JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>).filter((k) => /^(?:M\d+-WO\d+|DIST-WO2)$/.test(k));
+    const registered = Object.keys(JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>).filter((k) => /^(?:M\d+-WO\d+|DIST-WO2|RULES-WO2)$/.test(k)); // RULES-WO2: worn armor (W2-G10)
     let without = SCHEMA;
     for (const wo of registered.slice(registered.indexOf("M6-WO5"))) {
       const w = wo.replace(/-/g, "\\-");

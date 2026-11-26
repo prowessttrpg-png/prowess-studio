@@ -125,7 +125,7 @@ export async function getCharacterSheet(id: string): Promise<CharacterSheetView>
   const maneuvers = await signatureManeuversForSheet(c.id);
   const portrait = state.portrait;
   const hasImage = portrait !== null && portrait.mimeType !== null && portrait.contentHash !== null;
-  const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs]);
+  const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs, ...(mechanics.combat.wornArmor === undefined ? [] : [mechanics.combat.wornArmor.definition])]);
   return {
     identity: { id: c.id, name: c.name, concept: c.concept, level: profile.level, maximumLevel: profile.maximumLevel, status: "CORE_COMPLETE", ancestry, primaryAffinity, companyPac: state.notes?.companyPac ?? null },
     release: await releaseSummary(c.rulesetReleaseId),

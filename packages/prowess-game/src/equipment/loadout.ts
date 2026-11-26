@@ -7,6 +7,7 @@ import type { CharacterMechanicalProfile } from "../character/advancement.js";
 import { numericCompare, rankAtLeast } from "../character/requirements.js";
 import { findLibraryWeapon, indexWeaponLibrary, type WeaponEntry, type WeaponLibraryIndex } from "./catalog.js";
 import { WEAPON_GRIPS, type WeaponGrip, type WeaponHand } from "../vocabulary/equipment.js";
+import type { WornArmorContext } from "./worn-armor.js";
 
 /**
  * Character Weapon loadout (PAS-10 M6-WO6 §68–§77): Main-hand and Off-hand hold exact Weapon Definitions of the
@@ -165,6 +166,8 @@ export function resolveWeaponLoadout(request: { readonly bundle: ProwessDefiniti
  */
 export interface CharacterEquipmentContext {
   readonly equipped: readonly { readonly hand: WeaponHand; readonly definition: ProwessDefinitionRef; readonly modifiers: readonly EquippedModifier[] }[];
+  /** RULES-WO2 (W2-G10): the worn ARMOR's values, when the Character wears armor (equipment/worn-armor.ts). */
+  readonly wornArmor?: WornArmorContext;
 }
 
 export function equipmentContextOf(loadout: ResolvedWeaponLoadout): CharacterEquipmentContext | null {

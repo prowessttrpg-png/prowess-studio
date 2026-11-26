@@ -730,6 +730,16 @@ export {
   type ResolvedWeaponLoadout,
   type WeaponLoadoutChoice,
 } from "./equipment/loadout.js";
+export {
+  WORN_ARMOR_ERROR_CODES,
+  resolveWornArmor,
+  withWornArmor,
+  wornArmorOptions,
+  type ResolvedWornArmor,
+  type WornArmorChoice,
+  type WornArmorContext,
+  type WornArmorOption,
+} from "./equipment/worn-armor.js";
 export { buildCharacterAttackLibrary, previewDualWieldSequence, type AttackHand, type AttackRange, type CharacterAttack, type CharacterAttackLibrary, type DualWieldSequence, type DualWieldStatus } from "./equipment/library.js";
 export { WEAPON_BRIDGE_ERROR_CODES, bindWeaponAttackToManeuver, type WeaponAttackBinding } from "./equipment/bridge.js";
 // PAS-10 M6-WO7 — Signature Spell Builder: the Character-owned Spell composition, its ONE adapter onto the M5 Spell

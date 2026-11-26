@@ -5,7 +5,8 @@
  * manual-resolution notice on once-per-Mission racial features (08), the exact registered M5 change (09) and the guided
  * version-2 Ancestry editor (10), no invented Throw Distance base (11), the application version Stone Build needs (12),
  * the granted Skill-benefit bonuses (13) and the candidate's Maximum HP bonuses term (14) — W2-G04 — and bounded,
- * collision-resistant bonus identifiers (15). */
+ * collision-resistant bonus identifiers (15); worn Armor (W2-G10): the Dodge cap (16), the Movement penalty (17), the
+ * Strength Requirement (18), the armor's value in the Armor total (19) and the services reading the stored choice (20). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -15,6 +16,7 @@ const options = { timeout: 600_000, ciEnv: false };
 const gate = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-static.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const editor = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-descriptors.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const game = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-ancestry.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const armor = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-worn-armor.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const bonuses = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-skill-bonuses.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
@@ -26,6 +28,7 @@ const PROFILE = "packages/prowess-game/src/character/advancement.ts";
 const FAMILIES = "packages/prowess-game/src/vocabulary/families.ts";
 const DESCRIPTORS = "apps/studio/app/compendium/admin/_lib/descriptors.ts";
 const ATHLETICS = "content/core-playtest/b2-skill-athletics.json";
+const WORN = "packages/prowess-game/src/equipment/worn-armor.ts";
 
 const rows = [
   ["01 Stone Build drifts from the source's +2 Armor", B1, [['      "grantKey": "stone_build",\n      "amount": 2', '      "grantKey": "stone_build",\n      "amount": 3']], content, /Stone Build \(s176\)/],
@@ -43,6 +46,11 @@ const rows = [
   ["13 a granted Skill-benefit bonus is ignored", PROFILE, [["  return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);", "  return first;"]], bonuses, /a GRANTED benefit adds/],
   ["14 the candidate's Maximum HP loses its bonuses term", "content/core-playtest/b2-core-revisions.json", [['"expression": "base_hp + con + bonuses"', '"expression": "base_hp + con"']], content, /revises Maximum HP/],
   ["15 the bonus identifier is the raw concatenation again", PROFILE, [["      const bonusKey = skillBenefitBonusKey(d.canonicalKey, payload.benefitKey, b.bonusKey);", "      const bonusKey = `${payload.benefitKey.toLowerCase()}_${b.bonusKey}`;"]], bonuses, /a maximal benefitKey/],
+  ["16 a worn armor's Dodge cap is ignored", PROFILE, [["    ...(capExcess > 0 ? [{", "    ...((false as boolean) ? [{"]], armor, /a Dodge cap counts AGI only up to the cap/],
+  ["17 a worn armor's Movement penalty is dropped", PROFILE, [["    ...(worn.movementPenaltyFeet > 0 ? [{", "    ...((false as boolean) ? [{"]], armor, /Heavy armor: –5 ft Movement/],
+  ["18 an unmet Strength Requirement is ignored", WORN, [["  if (meetsRequirement(str, c.strengthRequirement) !== true) {", "  if (false as boolean) {"]], armor, /an unmet Strength Requirement refuses the armor/],
+  ["19 the worn armor's value is left out of the Armor total", PROFILE, [['      ...(equipment.wornArmor === undefined ? [] : [{ definition: equipment.wornArmor.definition, modifierKey: "worn_armor", value: equipment.wornArmor.armorValue }]),', ""]], armor, /Light armor: Armor = Strength Armor/],
+  ["20 the services stop reading the stored worn armor", "packages/prowess-db/src/character/weapon-service.ts", [["  const equipment = withWornArmor(equipmentContextOf(resolved), wornArmor);", "  const equipment = equipmentContextOf(resolved); void withWornArmor;"]], gate, /only the worn-armor CHOICE is stored/],
 ];
 
 runControls({
