@@ -1706,7 +1706,7 @@ s363.b2,s363,B2,LIST_ITEM,811beffcb15f8510,36,UNRESOLVED_CANON,equipment.trait.d
 s363.b3,s363,B2,LIST_ITEM,21258d2c17d5e1e7,43,UNRESOLVED_CANON,equipment.trait.dual_wield benefit.martial.trained,W2-C07,REVIEWED
 s365.b1,s365,B2,PARAGRAPH,4282940663caf363,67,APPLICATION_GAP,benefit.martial.expert,W2-G05,REVIEWED
 s366.b1,s366,B2,LIST_ITEM,8223d574b478ecd7,7,UNRESOLVED_CANON,benefit.martial.expert,W2-C08,REVIEWED
-s366.b2,s366,B2,LIST_ITEM,6636b6757cbb0553,10,POPULATED,benefit.martial.expert core.resolution.attack_roll,,REVIEWED
+s366.b2,s366,B2,LIST_ITEM,6636b6757cbb0553,10,UNRESOLVED_CANON,benefit.martial.expert,P-02,REVIEWED
 s366.b3,s366,B2,LIST_ITEM,c95b5cbccb217421,24,APPLICATION_GAP,benefit.martial.expert,W2-G14,REVIEWED
 s367.b1,s367,B2,LIST_ITEM,e88a79c08a978d7a,24,POPULATED,benefit.martial.expert construction.ability_rules weapon.unarmed_expert,,REVIEWED
 s367.b2,s367,B2,LIST_ITEM,02e5a42592277025,29,POPULATED,benefit.martial.expert construction.ability_rules weapon.unarmed_expert,,REVIEWED
@@ -2736,7 +2736,7 @@ s540.t1r1,s540,B2,TABLE_ROW,0b1311c4a7142392,43,POPULATED,armor.reinforced_coat 
 s540.t1r2,s540,B2,TABLE_ROW,b49aa2ca92893268,61,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED
 s540.t1r3,s540,B2,TABLE_ROW,49d367ba7d3e3c10,76,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED
 s541.b1,s541,B2,PARAGRAPH,26157e2e417ac8b4,74,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED
-s541.b2,s541,B2,PARAGRAPH,d038edfd98106eba,84,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED
+s541.b2,s541,B2,PARAGRAPH,d038edfd98106eba,84,UNRESOLVED_CANON,armor.tactical_plating armor.heavy_tactical_plate,P-01,REVIEWED
 s541.t1r0,s541,B2,TABLE_FIRST_ROW,af0979e175a750cf,26,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED
 s541.t1r1,s541,B2,TABLE_ROW,cd6dab549107f065,16,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED
 s541.t1r2,s541,B2,TABLE_ROW,1a92d8a7c0e69f7d,28,POPULATED,armor.reinforced_coat armor.tactical_mesh armor.mana_weave_jacket armor.tactical_plating armor.reinforced_breastplate armor.armored_pac_uniform armor.heavy_tactical_plate armor.radiant_plate armor.dwarven_stoneplate,,REVIEWED

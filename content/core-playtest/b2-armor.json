@@ -91,7 +91,7 @@
    "schemaVersion": 1,
    "displayName": "Tactical Plating",
    "shortDescription": "Medium Armor granting 3 Armor.",
-   "rulesText": "Tactical Plating: 3 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge. A Character below STR 3 cannot wear it on the sheet (s541: the GM rules on any exception at the table).",
+   "rulesText": "Tactical Plating: 3 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge. Provisional (decision register P-01, not owner-approved): a Character below STR 3 cannot wear it on the sheet. s541 says the requirement must be met to wear the armor effectively and lets the GM rule that it cannot be worn effectively or that penalties apply.",
    "payload": {
     "armorKey": "TACTICAL_PLATING",
     "category": "MEDIUM",
@@ -119,7 +119,7 @@
    "schemaVersion": 1,
    "displayName": "Reinforced Breastplate",
    "shortDescription": "Medium Armor granting 4 Armor.",
-   "rulesText": "Reinforced Breastplate: 4 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge. A Character below STR 3 cannot wear it on the sheet (s541: the GM rules on any exception at the table).",
+   "rulesText": "Reinforced Breastplate: 4 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge. Provisional (decision register P-01, not owner-approved): a Character below STR 3 cannot wear it on the sheet. s541 says the requirement must be met to wear the armor effectively and lets the GM rule that it cannot be worn effectively or that penalties apply.",
    "payload": {
     "armorKey": "REINFORCED_BREASTPLATE",
     "category": "MEDIUM",
@@ -147,7 +147,7 @@
    "schemaVersion": 1,
    "displayName": "Armored PAC Uniform",
    "shortDescription": "Medium Armor granting 4 Armor.",
-   "rulesText": "Armored PAC Uniform: 4 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge. A Character below STR 3 cannot wear it on the sheet (s541: the GM rules on any exception at the table).",
+   "rulesText": "Armored PAC Uniform: 4 Armor. Medium Armor: STR 3; Max AGI contribution to Dodge 7; no Movement penalty; normal Stealth. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge. Provisional (decision register P-01, not owner-approved): a Character below STR 3 cannot wear it on the sheet. s541 says the requirement must be met to wear the armor effectively and lets the GM rule that it cannot be worn effectively or that penalties apply.",
    "payload": {
     "armorKey": "ARMORED_PAC_UNIFORM",
     "category": "MEDIUM",
@@ -175,7 +175,7 @@
    "schemaVersion": 1,
    "displayName": "Heavy Tactical Plate",
    "shortDescription": "Heavy Armor granting 5 Armor.",
-   "rulesText": "Heavy Tactical Plate: 5 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge, and subtract the Movement penalty. A Character below STR 5 cannot wear it on the sheet (s541: the GM rules on any exception at the table). Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application (W2-G10).",
+   "rulesText": "Heavy Tactical Plate: 5 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility the Release's Dodge formula counts, and subtract the Movement penalty. Provisional (decision register P-01, not owner-approved): a Character below STR 5 cannot wear it on the sheet. s541 says the requirement must be met to wear the armor effectively and lets the GM rule that it cannot be worn effectively or that penalties apply. Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application (W2-G10).",
    "payload": {
     "armorKey": "HEAVY_TACTICAL_PLATE",
     "category": "HEAVY",
@@ -203,7 +203,7 @@
    "schemaVersion": 1,
    "displayName": "Radiant Plate",
    "shortDescription": "Heavy Armor granting 6 Armor.",
-   "rulesText": "Radiant Plate: 6 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge, and subtract the Movement penalty. A Character below STR 5 cannot wear it on the sheet (s541: the GM rules on any exception at the table). Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application (W2-G10).",
+   "rulesText": "Radiant Plate: 6 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility the Release's Dodge formula counts, and subtract the Movement penalty. Provisional (decision register P-01, not owner-approved): a Character below STR 5 cannot wear it on the sheet. s541 says the requirement must be met to wear the armor effectively and lets the GM rule that it cannot be worn effectively or that penalties apply. Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application (W2-G10).",
    "payload": {
     "armorKey": "RADIANT_PLATE",
     "category": "HEAVY",
@@ -231,7 +231,7 @@
    "schemaVersion": 1,
    "displayName": "Dwarven Stoneplate",
    "shortDescription": "Heavy Armor granting 6 Armor.",
-   "rulesText": "Dwarven Stoneplate: 6 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility counted toward Dodge, and subtract the Movement penalty. A Character below STR 5 cannot wear it on the sheet (s541: the GM rules on any exception at the table). Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application (W2-G10).",
+   "rulesText": "Dwarven Stoneplate: 6 Armor. Heavy Armor: STR 5; Max AGI contribution to Dodge 5; –5 ft Movement (after Movement from Agility); Disadvantage on Stealth Checks. Armor from equipment stacks with Armor from Strength unless a rule says otherwise.\nApplied when worn (Equipment & Gear → Armor): the Character sheet and play add its Armor, cap the Agility the Release's Dodge formula counts, and subtract the Movement penalty. Provisional (decision register P-01, not owner-approved): a Character below STR 5 cannot wear it on the sheet. s541 says the requirement must be met to wear the armor effectively and lets the GM rule that it cannot be worn effectively or that penalties apply. Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application (W2-G10).",
    "payload": {
     "armorKey": "DWARVEN_STONEPLATE",
     "category": "HEAVY",

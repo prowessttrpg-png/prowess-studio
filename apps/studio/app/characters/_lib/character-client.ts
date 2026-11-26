@@ -524,6 +524,10 @@ export interface WornArmorSheetDto {
   agiCountedForDodge: number;
   movementPenaltyFeet: number;
   stealthDisadvantage: boolean;
+  /** How the Dodge cap / Movement penalty reached the Release's formulas, and why one was not applied (server values). */
+  dodgeCap?: "NONE" | "APPLIED" | "NOT_APPLICABLE" | "UNSUPPORTED";
+  movementPenalty?: "NONE" | "APPLIED" | "UNSUPPORTED";
+  reasons?: string[];
   /** The server's plain-language effects (Armor, Dodge cap, Movement, Stealth signal). */
   effects: string[];
 }

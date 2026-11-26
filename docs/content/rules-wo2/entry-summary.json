@@ -65,25 +65,25 @@
       "entries": 1634,
       "ledgerBlocksPlusTableRows": 1634,
       "entryStatus": {
-        "POPULATED": 356,
+        "POPULATED": 354,
         "RULED": 2,
         "TABLE_JUDGMENT": 9,
         "REFERENCE_ONLY": 368,
         "DUPLICATE": 29,
         "APPLICATION_GAP": 142,
-        "UNRESOLVED_CANON": 18,
+        "UNRESOLVED_CANON": 20,
         "UNIMPLEMENTED": 663,
         "UNIMPLEMENTED_LATER_BATCH": 22,
         "PROVISIONAL_REFERENCE_ONLY": 18,
         "PROVISIONAL_DUPLICATE": 7
       },
-      "resolved": 764,
-      "unresolved": 870,
+      "resolved": 762,
+      "unresolved": 872,
       "reviewedEntries": 951,
       "sections": 362,
       "sectionStatus": {
-        "COMPLETE": 107,
-        "PARTIAL": 34,
+        "COMPLETE": 106,
+        "PARTIAL": 35,
         "APPLICATION_GAP": 27,
         "UNRESOLVED_CANON": 3,
         "UNIMPLEMENTED": 135,
@@ -255,7 +255,7 @@
       "status": "PARTIAL",
       "entries": 48,
       "applicationGaps": 23,
-      "unresolved": 37
+      "unresolved": 38
     },
     {
       "record": "skill.medicine",

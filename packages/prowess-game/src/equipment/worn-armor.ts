@@ -14,8 +14,10 @@ import type { CharacterEquipmentContext } from "./loadout.js";
  *   - Dodge: Agility counts at most the armor's Max AGI contribution (Dodge = ½ Character Die + min(AGI, cap) + …);
  *   - Movement: the armor's Movement penalty is subtracted after Movement from Agility;
  *   - Stealth: a Disadvantage signal is shown with the worn armor (Stealth checks are rolled at the table).
- * The Strength Requirement is checked against the Character's Strength; an unmet requirement refuses the armor (the GM may
- * rule otherwise at the table, s541). No worn armor ⇒ nothing changes.
+ * The Strength Requirement is checked against the Character's Strength. PROVISIONAL (decision register P-01, not
+ * owner-approved): an unmet requirement refuses the armor. s541 b2 says the requirement must be met "to wear the armor
+ * effectively"; s541 b3 leaves the consequence to the GM (cannot be worn effectively, or penalties). No worn armor ⇒
+ * nothing changes.
  */
 export const WORN_ARMOR_ERROR_CODES = deepFreeze({
   INVALID_INPUT: "PROWESS_ARMOR.INVALID_INPUT",
@@ -97,7 +99,7 @@ export function resolveWornArmor(request: { readonly bundle: ProwessDefinitionBu
   const c = contextOf(envelope);
   const str = strengthOf(profile);
   if (meetsRequirement(str, c.strengthRequirement) !== true) {
-    return deepFreeze({ status: "INVALID" as const, armor: c, issues: [{ code: A.REQUIREMENT, message: `${c.definition.canonicalKey} requires STR ${c.strengthRequirement} (has ${str ?? "unknown"})` }] });
+    return deepFreeze({ status: "INVALID" as const, armor: c, issues: [{ code: A.REQUIREMENT, message: `${c.definition.canonicalKey} requires STR ${c.strengthRequirement} (has ${str ?? "unknown"}) — provisional rule P-01: s541 lets the GM rule otherwise at the table` }] });
   }
   return deepFreeze({ status: "VALID" as const, armor: c, issues: [] });
 }

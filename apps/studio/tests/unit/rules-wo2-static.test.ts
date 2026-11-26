@@ -76,10 +76,12 @@ describe("RULES-WO2 gate — worn Armor (W2-G10)", () => {
   it("the profile applies the worn ARMOR: its value joins the armor total, AGI counts toward Dodge only up to the cap, the Movement penalty is subtracted", () => {
     const advancement = read(G + "character/advancement.ts");
     expect(advancement).toContain('...(equipment.wornArmor === undefined ? [] : [{ definition: equipment.wornArmor.definition, modifierKey: "worn_armor", value: equipment.wornArmor.armorValue }]),');
-    expect(advancement).toContain("const capExcess = worn.maxAgiForDodge !== null && agi !== null ? (dodgeCap(agi, worn.maxAgiForDodge)?.excess ?? 0) : 0;");
-    expect(advancement).toContain('operation: "MIN", operand: cap,'); // MIN(AGI, cap) through M4, the excess by M4 SUBTRACT
-    expect(advancement).toContain('...(capExcess > 0 ? [{ bonusKey: "worn_armor_dodge_cap", appliesTo: "DODGE" as const, value: -capExcess,');
-    expect(advancement).toContain('...(worn.movementPenaltyFeet > 0 ? [{ bonusKey: "worn_armor_movement", appliesTo: "MOVEMENT" as const, value: -worn.movementPenaltyFeet,');
+    expect(advancement).toContain('operation: "MIN", operand: cap,'); // MIN(AGI, cap) through M4
+    // The cap re-evaluates the Release's own Dodge formula with the capped Agility — never a fixed AGI − cap subtraction.
+    expect(advancement).toContain('const capped = evaluateDerived({ ...statScores, AGI: counted }, "rules-wo2.worn-armor.dodge-cap");');
+    expect(advancement).toContain('derived = derived.map((d) => (d.statistic === "DODGE" ? dodge : d));');
+    expect(advancement).not.toContain("worn_armor_dodge_cap");
+    expect(advancement).toContain('...(movementPenaltySupported && worn.movementPenaltyFeet > 0 ? [{ bonusKey: "worn_armor_movement", appliesTo: "MOVEMENT" as const, value: -worn.movementPenaltyFeet,');
     expect(advancement).toContain("if (worn === undefined) return weapons;");
     const armor = read(G + "equipment/worn-armor.ts");
     expect(armor).toContain('const envelope = bundle.definitions.find((d) => d.entityId === armor.entityId && d.entityVersionId === armor.entityVersionId && d.definitionKind === "ARMOR");');

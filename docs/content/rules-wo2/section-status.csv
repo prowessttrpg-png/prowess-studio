@@ -352,7 +352,7 @@ s349,B2,EXPERT SKILL ACTIONS,0,0,0,0,0,STRUCTURAL,no,
 s350,B2,Deep Lore Analysis (2 AP) (1 per Lore Rank/Scene),8,0,0,0,8,UNIMPLEMENTED,no,
 s351,B2,Research & Compilation (Scene / Downtime),10,0,0,0,10,UNIMPLEMENTED,no,
 s352,B2,Pattern Recognition (2 AP) (Once per Scene),3,0,0,0,3,UNIMPLEMENTED,no,
-s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 37 of 48 entries in its span unresolved (23 application gaps)
+s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 38 of 48 entries in its span unresolved (23 application gaps)
 s354,B2,◈ TRAINED MARTIAL,0,0,0,0,0,STRUCTURAL,no,
 s355,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"+1 to a chosen STR, AGI or CON Save"
 s356,B2,Stat / Resource Bonuses,2,2,0,0,0,COMPLETE,yes,"+5 HP (b1) and +1 To-Hit (b2) — Skill benefit version 2 bonuses (MAXIMUM_HP, ATTACK_ROLL)"
@@ -365,7 +365,7 @@ s362,B2,Unarmed Combat (Trained Tier),6,0,0,1,6,PARTIAL,yes,"the Martial chapter
 s363,B2,Duel-Wielding,3,0,0,0,3,UNRESOLVED_CANON,yes,Duel-Wielding at Trained: two Light weapons with +2 Power here; the Dual Wield table (s536) gives Light +1 Power — the shipped rule follows s536
 s364,B2,◈ EXPERT MARTIAL,0,0,0,0,0,STRUCTURAL,no,
 s365,B2,Saving Throw Bonus,1,0,0,1,1,APPLICATION_GAP,yes,"an additional +1 to a chosen STR, AGI or CON Save"
-s366,B2,Stat / Resource Bonuses,3,1,0,1,2,PARTIAL,yes,"+1 To-Hit (b2), in addition to Trained's"
+s366,B2,Stat / Resource Bonuses,3,0,0,1,3,PARTIAL,yes,Expert: see entries
 s367,B2,Subsystem Expansion,3,2,0,0,1,PARTIAL,yes,Expert Maneuvers (b1) and Expert Unarmed Combat (b2) follow the Martial rank
 s368,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
 s369,B2,Block (Martial Action Upgrade) (Expert Upgrade),1,0,0,1,1,APPLICATION_GAP,yes,Block as a Counter Action: the Counter Action is spent; Block's effect is resolved at the table
@@ -540,7 +540,7 @@ s537,B2,Dual Wield Example,12,12,0,0,0,COMPLETE,yes,example
 s538,B2,WEAPON USE EXAMPLE,11,11,0,0,0,COMPLETE,yes,example
 s539,B2,ARMOR,9,9,0,0,0,COMPLETE,yes,armor overview
 s540,B2,WEARING ARMOR,5,5,0,0,0,COMPLETE,yes,"category rules in every ARMOR record; the worn armor's Strength Requirement, Armor, Dodge AGI cap and Movement penalty are applied by the Character profile (sheet and play). The Stealth column is the s555 rule (W2-G10 remainder)"
-s541,B2,STRENGTH REQUIREMENT,7,7,1,0,0,COMPLETE,yes,Strength Requirement: worn armor whose requirement the Character does not meet is not applied (b2: it must be met to wear the armor effectively); b3's consequences are the GM's ruling
+s541,B2,STRENGTH REQUIREMENT,7,6,1,0,1,PARTIAL,yes,Strength Requirement: worn armor whose requirement the Character does not meet is not applied (b2: it must be met to wear the armor effectively); b3's consequences are the GM's ruling
 s542,B2,ARMOR VALUE,3,3,0,0,0,COMPLETE,yes,Armor value ranges by category; the worn armor's value joins the Armor total
 s543,B2,Damage Reduction Example,5,5,0,0,0,COMPLETE,yes,example
 s544,B2,LIGHT ARMOR,5,5,0,0,0,COMPLETE,yes,category description

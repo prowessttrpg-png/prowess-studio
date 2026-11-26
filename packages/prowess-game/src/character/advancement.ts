@@ -13,7 +13,7 @@ import type { StatMasteryPayload } from "../definition/core-payload.js";
 import { definitionRefOf, type ProwessDefinitionEnvelope, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { deepFreeze } from "../internal/plain-data.js";
 import type { AffinityRank, AffinityRole } from "../vocabulary/affinity.js";
-import { DERIVED_STATISTICS, PROWESS_STATS, type ProwessStat } from "../vocabulary/core.js";
+import { DERIVED_STATISTICS, PROWESS_STATS, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
 import { getCharacterCreationCapability, validateCharacterCreation, type CharacterCreationCandidate, type CharacterCreationCapability, type CharacterDerivedValue } from "./creation.js";
 import { numericCompare, requirementMet } from "./requirements.js";
 import { accessChanges, type AccessChanges } from "./eligibility.js";
@@ -223,7 +223,20 @@ export interface ProfileEquipment {
   readonly armor: { readonly base: number; readonly total: number; readonly contributions: readonly { readonly definition: ProwessDefinitionRef; readonly modifierKey: string; readonly value: number }[] } | null;
   /** RULES-WO2 (W2-G10): the worn armor (its Armor is one of the contributions above; Dodge cap and Movement penalty are
    *  explicit bonuses; `stealthDisadvantage` is a signal for Stealth checks). Absent when no armor is worn. */
-  readonly wornArmor?: WornArmorContext & { readonly stealthDisadvantage: boolean; readonly agiCountedForDodge: number | null };
+  readonly wornArmor?: WornArmorContext & {
+    readonly stealthDisadvantage: boolean;
+    /** The Agility the Dodge formula counted (null when no cap was applied). */
+    readonly agiCountedForDodge: number | null;
+    /**
+     * How the armor's Dodge cap reached this Release's Dodge formula (s553–s554): NONE (no cap), APPLIED (the formula's own
+     * Agility term was evaluated with MIN(AGI, cap)), NOT_APPLICABLE (the formula has no Agility term — nothing to cap), or
+     * UNSUPPORTED (Agility reaches Dodge some other way; the cap is NOT applied and `reasons` says why).
+     */
+    readonly dodgeCap: "NONE" | "APPLIED" | "NOT_APPLICABLE" | "UNSUPPORTED";
+    /** The Movement penalty (s556): NONE, APPLIED (a MOVEMENT explicit bonus), or UNSUPPORTED (no bonuses term). */
+    readonly movementPenalty: "NONE" | "APPLIED" | "UNSUPPORTED";
+    readonly reasons: readonly string[];
+  };
 }
 
 export interface ProfileResult {
@@ -692,32 +705,77 @@ function affinityProfileOf(state: ProgressionState): unknown {
  * RULES-WO2 (W2-G10, s554) through M4: the Agility counted toward Dodge is MIN(AGI, cap); the excess removed from Dodge is
  * AGI − counted (zero when AGI is within the cap).
  */
-function dodgeCap(agi: number, cap: number): { readonly counted: number; readonly excess: number } | null {
+function dodgeCap(agi: number, cap: number): { readonly counted: number } | null {
   const response = evaluateModifiers({
     targets: [{ targetKey: "agi_counted", kind: "NUMERIC", value: agi }],
     modifiers: [{ modifierKey: "worn_armor.dodge_cap", targetKey: "agi_counted", operation: "MIN", operand: cap, phase: { phaseKey: "worn-armor", phaseOrder: 0 }, priority: 0, order: 0, condition: null, stacking: { policy: "STACK" }, source: { sourceType: "equipment.worn_armor", sourceKey: "worn_armor", sourceId: null }, provenance: null }],
   });
   if (!response.success || response.data === null) return null;
   const counted = response.data.finalTargets.find((t) => t.targetKey === "agi_counted");
-  if (counted === undefined || counted.kind !== "NUMERIC") return null;
-  const excess = totals([{ key: "agi_excess", base: agi }], [{ target: "agi_excess", amount: counted.value, sourceType: "equipment.worn_armor", sourceKey: "worn_armor" }], new Set(["agi_excess"]))?.get("agi_excess");
-  return excess === undefined ? null : { counted: counted.value, excess };
+  return counted === undefined || counted.kind !== "NUMERIC" ? null : { counted: counted.value };
 }
 
-function equipmentBonuses(equipment: ProfileEquipmentContext | null, agi: number | null = null): ExplicitBonus[] {
+/**
+ * How Agility reaches a derived statistic in THIS Release (read from the governed formulas, never assumed): `direct` when the
+ * formula has its own `STAT AGI` variable; `through` the derived statistics it reads that themselves read Agility
+ * (transitively), and `opaque` for variable kinds whose Stat cannot be known statically (a chosen Stat).
+ */
+/** The Stat s553–s554 cap: the armor limits how much Agility counts toward Dodge (the armor contract, not a branch). */
+const DODGE_CAP_STAT: ProwessStat = "AGI";
+
+function agilityReach(c: AdvancementContent, statistic: DerivedStatistic): { readonly direct: boolean; readonly through: readonly string[]; readonly opaque: boolean } {
+  const readsAgi = (stat: DerivedStatistic, seen: Set<string>): { agi: boolean; opaque: boolean } => {
+    if (seen.has(stat)) return { agi: false, opaque: false };
+    seen.add(stat);
+    let agi = false;
+    let opaque = false;
+    for (const v of c.core.derived[stat]?.payload.formula.variables ?? []) {
+      if (v.source.kind === "STAT" && v.source.stat === DODGE_CAP_STAT) agi = true;
+      else if (v.source.kind === "CHOSEN_STAT") opaque = true;
+      else if (v.source.kind === "DERIVED") {
+        const inner = readsAgi(v.source.statistic, seen);
+        agi = agi || inner.agi;
+        opaque = opaque || inner.opaque;
+      }
+    }
+    return { agi, opaque };
+  };
+  const variables = c.core.derived[statistic]?.payload.formula.variables ?? [];
+  const through: string[] = [];
+  let opaque = false;
+  for (const v of variables) {
+    if (v.source.kind === "CHOSEN_STAT") opaque = true;
+    if (v.source.kind !== "DERIVED") continue;
+    const r = readsAgi(v.source.statistic, new Set([statistic]));
+    if (r.agi) through.push(v.source.statistic);
+    opaque = opaque || r.opaque;
+  }
+  return { direct: variables.some((v) => v.source.kind === "STAT" && v.source.stat === DODGE_CAP_STAT), through, opaque };
+}
+
+/** The derived statistics of this Release that read `statistic` (transitively) — they would need its capped value too. */
+function readersOf(c: AdvancementContent, statistic: DerivedStatistic): string[] {
+  const reads = (stat: DerivedStatistic, seen: Set<string>): boolean => {
+    if (seen.has(stat)) return false;
+    seen.add(stat);
+    return (c.core.derived[stat]?.payload.formula.variables ?? []).some((v) => v.source.kind === "DERIVED" && (v.source.statistic === statistic || reads(v.source.statistic, seen)));
+  };
+  return DERIVED_STATISTICS.filter((s) => s !== statistic && c.core.derived[s] !== undefined && reads(s, new Set()));
+}
+
+function equipmentBonuses(equipment: ProfileEquipmentContext | null, movementPenaltySupported = false): ExplicitBonus[] {
   if (equipment === null) return [];
   const weapons = equipment.equipped.flatMap((e) =>
     e.modifiers.flatMap((m): ExplicitBonus[] => (m.target === "ARMOR" ? [] : [{ bonusKey: `equipment_${e.hand.toLowerCase()}_${m.modifierKey}`, appliesTo: m.target, value: m.value, category: "EQUIPMENT", sourceKey: e.definition.canonicalKey }])),
   );
   const worn = equipment.wornArmor;
   if (worn === undefined) return weapons;
-  // s554: Dodge counts AGI only up to the armor's cap — the excess is removed as a named bonus; s556: the Movement penalty
-  // applies after Movement from Agility (the Movement Formula adds its bonuses after base × AGI).
-  const capExcess = worn.maxAgiForDodge !== null && agi !== null ? (dodgeCap(agi, worn.maxAgiForDodge)?.excess ?? 0) : 0;
+  // s556: the Movement penalty applies after Movement from Agility — a MOVEMENT explicit bonus, added only when the
+  // Release's Movement formula declares its bonuses term (otherwise it is reported as unsupported, never dropped silently).
+  // The Dodge cap (s554) is NOT a bonus: it is applied to the Dodge formula's own Agility term (see wornArmorDodge).
   return [
     ...weapons,
-    ...(capExcess > 0 ? [{ bonusKey: "worn_armor_dodge_cap", appliesTo: "DODGE" as const, value: -capExcess, category: "EQUIPMENT", sourceKey: worn.definition.canonicalKey }] : []),
-    ...(worn.movementPenaltyFeet > 0 ? [{ bonusKey: "worn_armor_movement", appliesTo: "MOVEMENT" as const, value: -worn.movementPenaltyFeet, category: "EQUIPMENT", sourceKey: worn.definition.canonicalKey }] : []),
+    ...(movementPenaltySupported && worn.movementPenaltyFeet > 0 ? [{ bonusKey: "worn_armor_movement", appliesTo: "MOVEMENT" as const, value: -worn.movementPenaltyFeet, category: "EQUIPMENT", sourceKey: worn.definition.canonicalKey }] : []),
   ];
 }
 
@@ -813,29 +871,79 @@ function profileWith(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c
   });
   const skillRanks = state.skills.map((s) => ({ skillKey: s.skill.canonicalKey, rankKey: s.rankKey }));
   const statScores = Object.fromEntries(stats.map((s) => [s.stat, s.final])) as Partial<Record<ProwessStat, number>>;
-  const explicitBonuses = equipmentBonuses(equipment, statScores.AGI ?? null);
-  const character = { level: state.level, characterDie: { dieKey: die.dieKey }, stats: statScores, baseHp: state.baseHp, baseMp: state.baseMp, skillRanks, explicitBonuses: [...explicitBonuses, ...skillBonuses] };
-  const plan = compileCoreResolution({ contractVersion: PROWESS_COMPILATION_CONTRACT_VERSION, subject: { kind: "DERIVED_STATISTICS", subjectKey: "character-profile" }, definitions: bundle, ruleset, character });
-  const contexts = plan.ok ? buildCoreResolutionContexts({ definitions: bundle, character, plan: plan.value }) : null;
-  const response = plan.ok && contexts !== null && contexts.ok ? orchestrateRulesEvaluation({ evaluationKey: "m6-wo4.character-profile", contexts: { ruleset, actor: contexts.value.actor, runtime: contexts.value.runtime }, plan: plan.value.evaluationPlan }) : null;
-  if (!plan.ok || contexts === null || !contexts.ok || response === null || !response.success || response.data === null) {
-    const detail = !plan.ok ? plan.problems.map((p) => `${p.code} ${p.path}`).join("; ") : contexts !== null && !contexts.ok ? contexts.problems.map((p) => p.code).join("; ") : "the M4 evaluation did not succeed";
-    add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `the derived statistics could not be evaluated: ${detail}`);
-    return null;
-  }
-  const derived: CharacterDerivedValue[] = [];
-  for (const statistic of DERIVED_STATISTICS) {
-    const stepKey = plan.value.outputs.derived[statistic];
-    const entry = c.core.derived[statistic];
-    if (stepKey === undefined || entry === undefined) continue;
-    const step = response.data.steps.find((s) => s.stepKey === stepKey);
-    const data = step?.response?.data as { finalValue?: unknown } | null | undefined;
-    if (step?.executionStatus !== "EXECUTED" || typeof data?.finalValue !== "number") {
-      add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `${statistic} did not evaluate`, entry.ref);
+  const worn = equipment?.wornArmor;
+  // s556 reaches Movement only through the Movement formula's own bonuses term (validated: bonusTarget ⇔ that term).
+  const movementPenalty: NonNullable<ProfileEquipment["wornArmor"]>["movementPenalty"] = worn === undefined || worn.movementPenaltyFeet === 0 ? "NONE" : c.core.derived.MOVEMENT?.payload.bonusTarget === "MOVEMENT" ? "APPLIED" : "UNSUPPORTED";
+  const explicitBonuses = equipmentBonuses(equipment, movementPenalty === "APPLIED");
+  const evaluateDerived = (scores: Partial<Record<ProwessStat, number>>, evaluationKey: string): CharacterDerivedValue[] | null => {
+    const character = { level: state.level, characterDie: { dieKey: die.dieKey }, stats: scores, baseHp: state.baseHp, baseMp: state.baseMp, skillRanks, explicitBonuses: [...explicitBonuses, ...skillBonuses] };
+    const plan = compileCoreResolution({ contractVersion: PROWESS_COMPILATION_CONTRACT_VERSION, subject: { kind: "DERIVED_STATISTICS", subjectKey: "character-profile" }, definitions: bundle, ruleset, character });
+    const contexts = plan.ok ? buildCoreResolutionContexts({ definitions: bundle, character, plan: plan.value }) : null;
+    const response = plan.ok && contexts !== null && contexts.ok ? orchestrateRulesEvaluation({ evaluationKey, contexts: { ruleset, actor: contexts.value.actor, runtime: contexts.value.runtime }, plan: plan.value.evaluationPlan }) : null;
+    if (!plan.ok || contexts === null || !contexts.ok || response === null || !response.success || response.data === null) {
+      const detail = !plan.ok ? plan.problems.map((p) => `${p.code} ${p.path}`).join("; ") : contexts !== null && !contexts.ok ? contexts.problems.map((p) => p.code).join("; ") : "the M4 evaluation did not succeed";
+      add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `the derived statistics could not be evaluated: ${detail}`);
       return null;
     }
-    derived.push({ statistic, value: data.finalValue, unit: entry.payload.formula.unit ?? null, definition: entry.ref });
+    const out: CharacterDerivedValue[] = [];
+    for (const statistic of DERIVED_STATISTICS) {
+      const stepKey = plan.value.outputs.derived[statistic];
+      const entry = c.core.derived[statistic];
+      if (stepKey === undefined || entry === undefined) continue;
+      const step = response.data.steps.find((s) => s.stepKey === stepKey);
+      const data = step?.response?.data as { finalValue?: unknown } | null | undefined;
+      if (step?.executionStatus !== "EXECUTED" || typeof data?.finalValue !== "number") {
+        add(E.DERIVED_PREVIEW_FAILED, "ERROR", "", `${statistic} did not evaluate`, entry.ref);
+        return null;
+      }
+      out.push({ statistic, value: data.finalValue, unit: entry.payload.formula.unit ?? null, definition: entry.ref });
+    }
+    return out;
+  };
+  const first = evaluateDerived(statScores, "m6-wo4.character-profile");
+  if (first === null) return null;
+  let derived: CharacterDerivedValue[] = first;
+  // RULES-WO2 (W2-G10, s553–s554): the armor caps the Agility the Dodge formula COUNTS — "use the lower value between the
+  // character's AGI Score and the armor's Max AGI contribution, then calculate Dodge normally". The Release's own Dodge
+  // formula is evaluated again with that Agility (M4 MIN), whatever its coefficient; only DODGE is taken from that pass, so
+  // the Character's Agility and every other statistic are unchanged. When Agility reaches Dodge other than through the
+  // formula's own Agility term, the cap is not applied and the reason is reported.
+  let dodgeCapStatus: NonNullable<ProfileEquipment["wornArmor"]>["dodgeCap"] = "NONE";
+  let agiCountedForDodge: number | null = null;
+  const capReasons: string[] = [];
+  if (worn !== undefined && worn.maxAgiForDodge !== null) {
+    const reach = agilityReach(c, "DODGE");
+    const agi = statScores.AGI;
+    if (c.core.derived.DODGE === undefined) {
+      dodgeCapStatus = "NOT_APPLICABLE";
+      capReasons.push("this Release defines no Dodge statistic; the armor's Dodge cap has nothing to apply to");
+    } else if (agi === undefined) {
+      dodgeCapStatus = "UNSUPPORTED";
+      capReasons.push("the Character has no Agility score; the armor's Dodge cap is not applied");
+    } else if (readersOf(c, "DODGE").length > 0) {
+      dodgeCapStatus = "UNSUPPORTED";
+      capReasons.push(`this Release derives ${readersOf(c, "DODGE").join(", ")} from Dodge; the armor's Dodge cap is not applied`);
+    } else if (reach.through.length > 0 || reach.opaque) {
+      dodgeCapStatus = "UNSUPPORTED";
+      capReasons.push(reach.opaque ? "this Release's Dodge formula reads a chosen Stat; the armor's Dodge cap is not applied" : `this Release's Dodge formula reads Agility through ${reach.through.join(", ")}; the armor's Dodge cap is applied only to the formula's own Agility term, so it is not applied`);
+    } else if (!reach.direct) {
+      dodgeCapStatus = "NOT_APPLICABLE";
+      capReasons.push("this Release's Dodge formula has no Agility term; the armor's Dodge cap changes nothing");
+    } else {
+      const counted = dodgeCap(agi, worn.maxAgiForDodge)?.counted;
+      if (counted === undefined) {
+        add(E.DERIVED_PREVIEW_FAILED, "ERROR", "equipment", "the worn armor's Dodge cap could not be evaluated");
+        return null;
+      }
+      const capped = evaluateDerived({ ...statScores, AGI: counted }, "rules-wo2.worn-armor.dodge-cap");
+      const dodge = capped?.find((d) => d.statistic === "DODGE");
+      if (dodge === undefined) return null;
+      derived = derived.map((d) => (d.statistic === "DODGE" ? dodge : d));
+      dodgeCapStatus = "APPLIED";
+      agiCountedForDodge = counted;
+    }
   }
+  if (movementPenalty === "UNSUPPORTED") capReasons.push("this Release's Movement formula has no bonuses term; the armor's Movement penalty is not applied");
   const signature = derived.find((d) => d.statistic === "SIGNATURE_ABILITY_SLOTS");
   let profileEquipment: ProfileEquipment | null = null;
   if (equipment !== null) {
@@ -853,12 +961,11 @@ function profileWith(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, c
       }
       armor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };
     }
-    const worn = equipment.wornArmor;
     profileEquipment = {
       equipped: equipment.equipped,
       explicitBonuses,
       armor,
-      ...(worn === undefined ? {} : { wornArmor: { ...worn, stealthDisadvantage: worn.stealth === "DISADVANTAGE", agiCountedForDodge: worn.maxAgiForDodge === null || statScores.AGI === undefined ? (statScores.AGI ?? null) : (dodgeCap(statScores.AGI, worn.maxAgiForDodge)?.counted ?? null) } }),
+      ...(worn === undefined ? {} : { wornArmor: { ...worn, stealthDisadvantage: worn.stealth === "DISADVANTAGE", agiCountedForDodge, dodgeCap: dodgeCapStatus, movementPenalty, reasons: capReasons } }),
     };
   }
   let profileArmor: ProfileArmor | null = null;

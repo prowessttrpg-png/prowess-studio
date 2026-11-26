@@ -19,7 +19,7 @@ describe("CI gate inventory (M5-CLOSEOUT-03)", () => {
     expect(checkInventory(ROOT)).toEqual([]);
   });
 
-  it("keeps all 719 historical controls and adds DIST-WO2's four, PRE-M7-WO1's thirteen, M7-WO1's ten, RULES-WO1's thirteen and RULES-WO2's twenty controls", () => {
+  it("keeps all 719 historical controls and adds DIST-WO2's four, PRE-M7-WO1's thirteen, M7-WO1's ten, RULES-WO1's thirteen and RULES-WO2's twenty-two controls", () => {
     const counts = Object.fromEntries(inventory.gates.filter((g) => g.controls).map((g) => [g.controls!.script, g.controls!.count]));
     expect(counts).toEqual({
       "scripts/m4-final-negative-controls.mjs": 3,
@@ -52,9 +52,9 @@ describe("CI gate inventory (M5-CLOSEOUT-03)", () => {
       "scripts/pre-m7-wo1-negative-controls.mjs": 13,
       "scripts/m7-wo1-negative-controls.mjs": 10,
       "scripts/rules-wo1-negative-controls.mjs": 13,
-      "scripts/rules-wo2-negative-controls.mjs": 20,
+      "scripts/rules-wo2-negative-controls.mjs": 22,
     });
-    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(779);
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(781);
     expect(inventory.gates.length).toBe(49); // + RULES-WO1, RULES-WO2
   });
 

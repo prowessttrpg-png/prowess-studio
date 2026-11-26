@@ -535,7 +535,7 @@
     },
     "s366": {
       "status": "POPULATED",
-      "note": "+1 To-Hit (b2), in addition to Trained's",
+      "note": "Expert: see entries",
       "records": [
         "benefit.martial.expert",
         "core.resolution.attack_roll"
@@ -553,6 +553,14 @@
           "status": "APPLICATION_GAP",
           "gap": "W2-G14",
           "note": "–1 Power Rating (min 2) — no Skill-benefit Power adjustment",
+          "records": [
+            "benefit.martial.expert"
+          ]
+        },
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "P-02",
+          "note": "applied PROVISIONALLY: Expert +1 To-Hit added to Trained's — not owner-approved",
           "records": [
             "benefit.martial.expert"
           ]
@@ -1352,6 +1360,15 @@
         "armor.dwarven_stoneplate"
       ],
       "entries": {
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "P-01",
+          "note": "applied PROVISIONALLY: armor below its Strength Requirement is refused — not owner-approved",
+          "records": [
+            "armor.tactical_plating",
+            "armor.heavy_tactical_plate"
+          ]
+        },
         "b3": {
           "status": "TABLE_JUDGMENT",
           "note": "the GM rules on armor worn without its Strength Requirement"

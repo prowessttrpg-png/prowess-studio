@@ -100,6 +100,11 @@ export interface CharacterSheetMechanics {
       readonly agiCountedForDodge: number | null;
       readonly movementPenaltyFeet: number;
       readonly stealthDisadvantage: boolean;
+      /** How the Dodge cap and the Movement penalty reached this Release's formulas (see ProfileEquipment.wornArmor). */
+      readonly dodgeCap: "NONE" | "APPLIED" | "NOT_APPLICABLE" | "UNSUPPORTED";
+      readonly movementPenalty: "NONE" | "APPLIED" | "UNSUPPORTED";
+      /** Why a cap or penalty was not applied (empty when everything applied). */
+      readonly reasons: readonly string[];
       /** What the worn armor changes, in plain words (the sheet shows these; Studio holds no armor wording). */
       readonly effects: readonly string[];
     };
@@ -297,14 +302,15 @@ export function buildCharacterSheetMechanics(request: { readonly bundle: Prowess
       concentration: { maximum: unavailable(`Concentration capacity: ${none}`) },
       ...(profile.equipment?.wornArmor === undefined
         ? {}
-        : (({ definition, category, armorValue, maxAgiForDodge, agiCountedForDodge, movementPenaltyFeet, stealthDisadvantage }) => ({
+        : (({ definition, category, armorValue, maxAgiForDodge, agiCountedForDodge, movementPenaltyFeet, stealthDisadvantage, dodgeCap, movementPenalty, reasons }) => ({
             wornArmor: {
-              definition, category, armorValue, maxAgiForDodge, agiCountedForDodge, movementPenaltyFeet, stealthDisadvantage,
+              definition, category, armorValue, maxAgiForDodge, agiCountedForDodge, movementPenaltyFeet, stealthDisadvantage, dodgeCap, movementPenalty, reasons,
               effects: [
                 `Armor +${armorValue}`,
-                ...(maxAgiForDodge === null ? [] : [`Dodge counts Agility up to ${maxAgiForDodge}`]),
-                ...(movementPenaltyFeet > 0 ? [`Movement −${movementPenaltyFeet} ft`] : []),
+                ...(dodgeCap === "APPLIED" ? [`Dodge counts Agility up to ${maxAgiForDodge}`] : []),
+                ...(movementPenalty === "APPLIED" ? [`Movement −${movementPenaltyFeet} ft`] : []),
                 ...(stealthDisadvantage ? ["Disadvantage on Stealth checks"] : []),
+                ...reasons.map((r) => `Not applied: ${r}`),
               ],
             },
           }))(profile.equipment.wornArmor)),

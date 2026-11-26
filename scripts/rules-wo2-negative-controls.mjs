@@ -6,7 +6,8 @@
  * version-2 Ancestry editor (10), no invented Throw Distance base (11), the application version Stone Build needs (12),
  * the granted Skill-benefit bonuses (13) and the candidate's Maximum HP bonuses term (14) — W2-G04 — and bounded,
  * collision-resistant bonus identifiers (15); worn Armor (W2-G10): the Dodge cap (16), the Movement penalty (17), the
- * Strength Requirement (18), the armor's value in the Armor total (19) and the services reading the stored choice (20). */
+ * Strength Requirement (18), the armor's value in the Armor total (19), the services reading the stored choice (20), and
+ * the cap following the Release's own Dodge formula: none without an Agility term (21), none by guess (22). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -46,11 +47,13 @@ const rows = [
   ["13 a granted Skill-benefit bonus is ignored", PROFILE, [["  return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);", "  return first;"]], bonuses, /a GRANTED benefit adds/],
   ["14 the candidate's Maximum HP loses its bonuses term", "content/core-playtest/b2-core-revisions.json", [['"expression": "base_hp + con + bonuses"', '"expression": "base_hp + con"']], content, /revises Maximum HP/],
   ["15 the bonus identifier is the raw concatenation again", PROFILE, [["      const bonusKey = skillBenefitBonusKey(d.canonicalKey, payload.benefitKey, b.bonusKey);", "      const bonusKey = `${payload.benefitKey.toLowerCase()}_${b.bonusKey}`;"]], bonuses, /a maximal benefitKey/],
-  ["16 a worn armor's Dodge cap is ignored", PROFILE, [["    ...(capExcess > 0 ? [{", "    ...((false as boolean) ? [{"]], armor, /a Dodge cap counts AGI only up to the cap/],
-  ["17 a worn armor's Movement penalty is dropped", PROFILE, [["    ...(worn.movementPenaltyFeet > 0 ? [{", "    ...((false as boolean) ? [{"]], armor, /Heavy armor: –5 ft Movement/],
+  ["16 a worn armor's Dodge cap is ignored", PROFILE, [["      derived = derived.map((d) => (d.statistic === \"DODGE\" ? dodge : d));", "      void dodge;"]], armor, /a Dodge cap counts AGI only up to the cap/],
+  ["17 a worn armor's Movement penalty is dropped", PROFILE, [["    ...(movementPenaltySupported && worn.movementPenaltyFeet > 0 ? [{", "    ...((false as boolean) ? [{"]], armor, /Heavy armor: –5 ft Movement/],
   ["18 an unmet Strength Requirement is ignored", WORN, [["  if (meetsRequirement(str, c.strengthRequirement) !== true) {", "  if (false as boolean) {"]], armor, /an unmet Strength Requirement refuses the armor/],
   ["19 the worn armor's value is left out of the Armor total", PROFILE, [['      ...(equipment.wornArmor === undefined ? [] : [{ definition: equipment.wornArmor.definition, modifierKey: "worn_armor", value: equipment.wornArmor.armorValue }]),', ""]], armor, /Light armor: Armor = Strength Armor/],
   ["20 the services stop reading the stored worn armor", "packages/prowess-db/src/character/weapon-service.ts", [["  const equipment = withWornArmor(equipmentContextOf(resolved), wornArmor);", "  const equipment = equipmentContextOf(resolved); void withWornArmor;"]], gate, /only the worn-armor CHOICE is stored/],
+  ["21 the Dodge cap is applied to a Dodge formula without Agility", PROFILE, [["    } else if (!reach.direct) {", "    } else if (false as boolean) {"]], armor, /an edited formula without Agility/],
+  ["22 Agility reaching Dodge through another statistic is capped by guess", PROFILE, [["    } else if (reach.through.length > 0 || reach.opaque) {", "    } else if (false as boolean) {"]], armor, /reaching Dodge only through another statistic/],
 ];
 
 runControls({

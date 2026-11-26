@@ -8,7 +8,7 @@ skill.crafting,s299,s299-s305,18,0,14,PARTIAL,
 skill.influence,,s306-s319,73,0,73,PARTIAL,no Skill heading of its own
 skill.insight,s320,s320-s335,75,0,60,PARTIAL,
 skill.lore,s336,s336-s352,64,0,60,PARTIAL,
-skill.martial,s353,s353-s373,48,23,37,PARTIAL,
+skill.martial,s353,s353-s373,48,23,38,PARTIAL,
 skill.medicine,s374,s374-s386,49,0,46,PARTIAL,
 skill.pilot,s387,s387-s402,63,0,40,PARTIAL,
 skill.survival,s403,s403-s420,52,31,34,PARTIAL,

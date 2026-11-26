@@ -256,6 +256,7 @@ describe("RULES-WO2 B2 — Martial (s353–s373): Trained and Expert", () => {
     expect([p("benefit.martial.trained").minimumRankKey, p("benefit.martial.trained").bonuses]).toEqual(["TRAINED", [{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "to_hit", appliesTo: "ATTACK_ROLL", amount: 1 }]]);
     expect([p("benefit.martial.expert").minimumRankKey, p("benefit.martial.expert").bonuses]).toEqual(["EXPERT", [{ bonusKey: "to_hit", appliesTo: "ATTACK_ROLL", amount: 1 }]]);
     expect(text("benefit.martial.expert")).toMatch(/Held: whether \+10 HP is in addition to Trained's \+5[\s\S]*W2-C08/);
+    expect(text("benefit.martial.expert")).toMatch(/Applied provisionally \(decision register P-02, not owner-approved\)/);
     expect(MARTIAL.filter((d) => d.definitionKind === "SKILL_BENEFIT").map((d) => d.canonicalKey)).toEqual(["benefit.martial.trained", "benefit.martial.expert"]);
     // The Martial chapter's Unarmed and Duel-Wield tables are not chosen over the Weapons chapter's (W2-C06, W2-C07).
     for (const k of ["benefit.martial.trained", "benefit.martial.expert"]) expect(text(k), k).toMatch(/W2-C06, W2-C07/);
@@ -294,6 +295,7 @@ describe("RULES-WO2 B2 — weapons, shields and armor", () => {
     // Disadvantage is shown but not enforced (the remainder of W2-G10).
     for (const d of ARMOR) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Applied when worn \(Equipment & Gear → Armor\)/);
     for (const d of ARMOR) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).not.toMatch(/Not yet applied/);
+    for (const d of ARMOR.filter((x) => (x.payload as { strengthRequirement: number | null }).strengthRequirement !== null)) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Provisional \(decision register P-01, not owner-approved\)/);
     for (const d of ARMOR.filter((x) => (x.payload as { category: string }).category === "HEAVY")) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Stealth Disadvantage is shown with the worn armor; Skill-check rolls are not enforced by the application \(W2-G10\)/);
   });
   it("the DC guideline table (s15) is a written reference rule: Simple 3, Standard 6, Difficult 10, Severe 14, Extreme 18+", () => {
@@ -400,7 +402,11 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     const byId = (id: string) => entries.find((e) => e.entryId === id)!;
     const status = Object.fromEntries(csvRows("section-status.csv").map((r) => [r.key, r.status]));
     for (const s of ["s540", "s542", "s553", "s554", "s556", "s557"]) expect(status[s], s).toBe("COMPLETE");
-    expect(status.s541).toBe("COMPLETE"); // the requirement is applied; b3's consequences stay the GM's ruling
+    // s541 b2: refusing armor below its Strength Requirement is PROVISIONAL (P-01) — never counted as resolved; b3 stays
+    // the GM's ruling.
+    expect(status.s541).toBe("PARTIAL");
+    expect(byId("s541.b2")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "P-01" });
+    expect(byId("s541.b3").status).toBe("TABLE_JUDGMENT");
     for (const id of ["s549.b7", "s555.b1", "s555.t1r3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G10" });
     for (const id of ["s549.b4", "s549.b5", "s549.b6"]) expect(byId(id).status, id).toBe("POPULATED");
     expect(entries.filter((e) => e.ref === "W2-G10").every((e) => ["s549", "s555"].includes(e.section ?? ""))).toBe(true);
@@ -414,7 +420,9 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
 
   it("Martial: the entry review keeps conflicts (W2-C06–C08), gaps and applied bonuses apart", () => {
     const byId = (id: string) => entries.find((e) => e.entryId === id)!;
-    for (const id of ["s356.b1", "s356.b2", "s366.b2", "s357.b1", "s357.b3", "s367.b1", "s367.b2"]) expect(byId(id).status, id).toBe("POPULATED");
+    for (const id of ["s356.b1", "s356.b2", "s357.b1", "s357.b3", "s367.b1", "s367.b2"]) expect(byId(id).status, id).toBe("POPULATED");
+    // Expert +1 To-Hit stacking is applied PROVISIONALLY (P-02) and not counted as resolved.
+    expect(byId("s366.b2")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "P-02" });
     expect(byId("s366.b1")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C08" });
     for (const id of ["s362.t1r3", "s373.t1r3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C06" });
     for (const id of ["s363.b1", "s367.b3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C07" });

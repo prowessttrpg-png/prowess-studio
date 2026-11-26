@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { APIRequestContext } from "@playwright/test";
-import { post, put, seed, type Id, type Pin, type World } from "./m6-wo5-world";
+import { post, put, seed, type AddDefinition, type Id, type Pin, type World } from "./m6-wo5-world";
 
 /**
  * PAS-10 M6-WO6 — the E2E world for the Weapon & Attack specs (shared helper, not a spec): the M6-WO5 capable Release
@@ -27,7 +27,8 @@ function resolveRefs(value: unknown, pins: Map<string, Pin>): unknown {
   return value;
 }
 
-export async function seedWeapons(request: APIRequestContext): Promise<World> {
+/** `extra` (RULES-WO2) adds further test Definitions to the same Release after the Weapons. */
+export async function seedWeapons(request: APIRequestContext, extra?: (add: AddDefinition, pins: Map<string, Pin>) => Promise<void>): Promise<World> {
   const rows = (JSON.parse(readFileSync(CONTENT, "utf8")) as { definitions: Row[] }).definitions;
   const byKey = new Map(rows.map((r) => [r.canonicalKey, r]));
   const weapons = WEAPONS.map((k) => byKey.get(k)!);
@@ -37,6 +38,7 @@ export async function seedWeapons(request: APIRequestContext): Promise<World> {
     for (const t of rows.filter((r) => r.definitionKind === "EQUIPMENT_TRAIT")) await add(t.canonicalKey, t.definitionKind, resolveRefs(t.payload, pins), t.displayName);
     for (const a of rows.filter((r) => attackKeys.has(r.canonicalKey))) await add(a.canonicalKey, a.definitionKind, resolveRefs(a.payload, pins), a.displayName);
     for (const w of weapons) await add(w.canonicalKey, w.definitionKind, resolveRefs(w.payload, pins), w.displayName);
+    if (extra !== undefined) await extra(add, pins);
   });
 }
 

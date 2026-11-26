@@ -240,8 +240,8 @@
   "RULES-WO2": {
     "changedFiles": {
       "packages/prowess-game/src/character-creation.test.ts": "2c19e0509f9a6391d9aad651ef711a90c7b0a94bba3dfa69b6166135411eea8a",
-      "packages/prowess-game/src/character/advancement.ts": "eaf0e2387728ddc97e5c3c13a75b1eb1ba40f019cec5472cfb858f16dce019a9",
-      "packages/prowess-game/src/character/sheet.ts": "859aeccc768b311de877560eba0fd5c515ac8fd1c640157e9f376d260113f422",
+      "packages/prowess-game/src/character/advancement.ts": "44e8bf35224daee96adbbbe3898f2dc36adc3a434beeece19e6615b5dba94fdf",
+      "packages/prowess-game/src/character/sheet.ts": "534faf40456f852e4de2cdcfebb2afaf16381ffd8cffab6e7f0b45f595f2a3a3",
       "packages/prowess-game/src/core-contracts.test.ts": "f2d2d5b6ddc4eb34f6c6fa546f08229f18d0fea5a7a6e85abd6967f6cc00ba54",
       "packages/prowess-game/src/definition/character-payload.ts": "33089a66068ce7fb384a9d2db7ac1cc46ca8ac7c39ae2d7d8853691214ddf470",
       "packages/prowess-game/src/definition/payload.ts": "069c41bc431235053eeb898c118c35046f49818e6931bf5673853042a5a2ba3b",
@@ -258,11 +258,11 @@
       "packages/prowess-game/src/vocabulary/families.ts": "b9129a1c5ea19c41557f310142d03d7b49d480eba62edd017090a0d2ae6e0fa8"
     },
     "addedFiles": {
-      "packages/prowess-game/src/equipment/worn-armor.ts": "2e8581f09724214757949c867f5af4b9dfd726aedb1335d0eb96c981d60358d8",
+      "packages/prowess-game/src/equipment/worn-armor.ts": "524bb5d672b807204816aa68b205b30050f65bff9b4ea7ed105280b0140b0c78",
       "packages/prowess-game/src/internal/stable-id.ts": "d83c9857494b76b7bd2e1f7fe9ea720ff46cf3b9a8b1a17188c87c6dc117adba",
       "packages/prowess-game/src/rules-wo2-ancestry.test.ts": "251aa02bf97c584ffa7459762643316ac43f28d599fdc4121c2c1d3f8cec368f",
       "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "dcf7cf8b028361b1a9f2652e9e0121e5bfc32b29ae1b2b2fc9125c160fcb39b3",
-      "packages/prowess-game/src/rules-wo2-worn-armor.test.ts": "01888d53036c66235d04792d423d19d2d44161578935179736d84db6d61c9a0e"
+      "packages/prowess-game/src/rules-wo2-worn-armor.test.ts": "61379c851f99583852a2a96e50171f46a29fbe9f3ab7aeb6a9a4e958c517a5d9"
     }
   }
 }
