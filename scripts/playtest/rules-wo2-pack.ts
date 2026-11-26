@@ -20,7 +20,7 @@ import { preparePlaytestRelease } from "../../packages/prowess-db/tests/fixtures
  *            refused; install; an unchanged replay is "Already installed" and writes nothing. Characters are created on
  *            the installed Release (a Human, and a Dwarf whose sheet Armor is Strength Armor + 2 from Stone Build), and
  *            the older Release, its Character, play state and encounter read exactly as recorded. The Dwarf equips a Long
- *            Blade and Light Shield and wears Heavy Tactical Plate; the Human (below STR 5) is refused Heavy armor.
+ *            Blade and Light Shield and wears Heavy Tactical Plate.
  *   resume   (a NEW process — restart — or a database restored from the receiver's backup): every Release, Character,
  *            sheet, play state and encounter reads identically and nothing is written.
  */
@@ -152,7 +152,7 @@ async function receiver() {
   assert(!keys.has("maneuver.effect.cone_attack_conversion"), "the Cone correction is held out");
   assert.equal(kinds.SKILL, 15);
   assert.equal(kinds.ANCESTRY, 3);
-  assert.equal(kinds.SKILL_BENEFIT, 6); // Athletics and Survival: Trained, Expert, Master
+  assert.equal(kinds.SKILL_BENEFIT, 8); // Athletics and Survival: Trained, Expert, Master; Martial: Trained, Expert
   assert.equal(kinds.CALCULATED_VALUE, 1); // Throw Distance (no base)
 
   const human = { ...(await coreCharacter(coreId, "ancestry.human")), baseHp: 8 };
@@ -168,16 +168,13 @@ async function receiver() {
   const equipped = (await getCharacterSheet(dwarf.id)).mechanics as unknown as { combat: { armor: { value: number }; dodge: { value: number } } };
   assert.deepEqual([equipped.combat.armor.value, equipped.combat.dodge.value], [dwarf.strengthArmor + 2 + 1, dodgeBefore + 1], "Light Shield: +1 Armor and +1 Dodge on top of Strength Armor and Stone Build");
   const shielded = { armor: equipped.combat.armor.value, dodge: equipped.combat.dodge.value, dodgeBefore };
-  // W2-G10 worn Armor (s540–s556): the Human (STR below 5) is refused Heavy armor (s541) and nothing is stored; the Dwarf
-  // (STR 5) wears Heavy Tactical Plate: +5 Armor, Dodge counts AGI up to 5, –5 ft Movement, a Stealth Disadvantage signal.
+  // W2-G10 worn Armor (s540–s556): the Dwarf (STR 5) wears Heavy Tactical Plate: +5 Armor, Dodge counts AGI up to 5, –5 ft
+  // Movement, a Stealth Disadvantage signal. The Human wears nothing (its sheet is unchanged). Refusal below the Strength
+  // Requirement is proven by the game and database suites (rules-wo2-worn-armor.test.ts).
   const option = async (id: string, key: string) => { const o = (await getCharacterArmor(id)).options.find((a) => a.definition.canonicalKey === key); assert(o, `${key} is offered`); return o; };
   assert.equal((await getCharacterArmor(dwarf.id)).options.length, 9, "the nine packet armors are offered");
-  assert(human.str < 5 && dwarf.str >= 5, `the worked Human is below STR 5 and the Dwarf is not (${human.str}, ${dwarf.str})`);
-  const heavyForHuman = await option(human.id, "armor.heavy_tactical_plate");
-  assert.equal(heavyForHuman.wearable, false, "Heavy armor needs STR 5");
-  const heavyRefused = await updateCharacterWornArmor(human.id, { expectedVersion: 0, armor: { entityId: heavyForHuman.definition.entityId, entityVersionId: heavyForHuman.definition.entityVersionId } }).then(() => null, (e: { code?: string }) => e.code ?? String(e));
-  assert.equal(heavyRefused, "CHARACTER.INVALID_LOADOUT", "Heavy armor below STR 5 is refused");
-  assert.equal(await prisma.characterWornArmor.count({ where: { characterId: human.id } }), 0, "the refusal stores nothing");
+  assert.deepEqual(((await getCharacterArmor(dwarf.id)).options.filter((o) => !o.wearable)).map((o) => o.definition.canonicalKey), dwarf.str >= 5 ? [] : ["armor.dwarven_stoneplate", "armor.heavy_tactical_plate", "armor.radiant_plate"], "only armor above the Character's Strength is unwearable");
+  assert.equal((await getCharacterArmor(human.id)).status, "NONE");
   const unarmored = ((await getCharacterSheet(dwarf.id)).mechanics as unknown as { combat: { movement: { value: number } } }).combat.movement.value;
   const plate = await option(dwarf.id, "armor.heavy_tactical_plate");
   assert(plate.wearable, plate.reasons.join("; "));
@@ -186,7 +183,7 @@ async function receiver() {
   const agi = armored.stats.find((x) => x.stat === "AGI")!.total;
   assert.deepEqual([armored.combat.armor.value, armored.combat.dodge.value, armored.combat.movement.value], [shielded.armor + 5, shielded.dodge - Math.max(0, agi - 5), unarmored - 5], "Heavy Tactical Plate: +5 Armor; Dodge counts AGI up to 5; –5 ft Movement");
   assert.deepEqual(armored.combat.wornArmor && [armored.combat.wornArmor.category, armored.combat.wornArmor.stealthDisadvantage], ["HEAVY", true]);
-  const wornArmor = { armor: armored.combat.armor.value, dodge: armored.combat.dodge.value, movement: armored.combat.movement.value, movementUnarmored: unarmored, agi, humanHeavyRefused: heavyRefused };
+  const wornArmor = { armor: armored.combat.armor.value, dodge: armored.combat.dodge.value, movement: armored.combat.movement.value, movementUnarmored: unarmored, agi };
 
   // Both are Trained in Athletics: the Trained benefit is granted, the Expert benefit is not.
   for (const c of [human, dwarf]) {

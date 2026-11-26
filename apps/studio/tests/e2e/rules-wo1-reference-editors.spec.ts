@@ -88,10 +88,12 @@ test("RULES-WO1 P02 Armor: guided form, title source picker, Draft, truthful Ove
   await expect(page.getByText("armorValue", { exact: true })).toHaveCount(0);
   await validateAndCreate(page, name);
 
-  await expect(page.getByTestId("status-live")).toHaveAttribute("data-state", "REFERENCE_ONLY");
-  await expect(page.getByTestId("status-live")).toContainText("Reference only");
+  // RULES-WO2 (W2-G10): worn Armor is applied on the Character sheet and in play; the Overview and preview say so.
+  await expect(page.getByTestId("status-live")).toHaveAttribute("data-state", "PARTIAL");
+  await expect(page.getByTestId("status-live")).toContainText("Stealth Disadvantage is shown as a signal");
   const preview = page.getByTestId("reference-preview");
-  await expect(preview.getByTestId("reference-not-in-play")).toHaveText("Preview only — play does not use this rule yet.");
+  await expect(preview.getByTestId("reference-used-by")).toHaveText("Preview only — sample inputs. Characters use this rule in: Character sheet (worn Armor: Armor, Dodge cap, Movement); Play (the same profile).");
+  await expect(preview.getByTestId("reference-not-in-play")).toHaveCount(0);
   await preview.getByLabel("Sample AGI").fill("8");
   await preview.getByLabel("Sample STR").fill("4");
   await preview.getByTestId("reference-preview-run").click();

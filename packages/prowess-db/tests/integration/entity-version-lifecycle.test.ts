@@ -533,6 +533,10 @@ describe("EntityVersion lifecycle & mutation (prowess_studio_test only)", () => 
         "getReferenceAttackLibrary",
         "getReferenceWeaponLibrary",
         "updateCharacterWeaponLoadout",
+        // RULES-WO2 worn Armor (W2-G10): one Character read and the worn-armor CHOICE write to its OWN table (a lockVersion
+        // compare-and-set). Neither touches entity_versions.
+        "getCharacterArmor",
+        "updateCharacterWornArmor",
         // M6-WO7: Character-owned Signature Spell commands and exact-Release reads; no Canon mutation.
         "createCharacterSignatureSpell",
         "finalizeCharacterSignatureSpell",
@@ -596,7 +600,7 @@ describe("EntityVersion lifecycle & mutation (prowess_studio_test only)", () => 
     // M6-WO7: updateCharacterSignatureSpellDraft writes only
     // character_signature_abilities (compare-and-set on lockVersion;
     // proven from signature-spell-repository.ts).
-    expect(mutatorLike).toEqual(["updateAuthoredDraftDefinition", "updateCharacterPlayState", "updateCharacterPortraitFraming", "updateCharacterProfile", "updateCharacterSheetNotes", "updateCharacterSignatureManeuverDraft", "updateCharacterSignatureSpellDraft", "updateCharacterWeaponLoadout", "updateDraftEntityVersion"]);
+    expect(mutatorLike).toEqual(["updateAuthoredDraftDefinition", "updateCharacterPlayState", "updateCharacterPortraitFraming", "updateCharacterProfile", "updateCharacterSheetNotes", "updateCharacterSignatureManeuverDraft", "updateCharacterSignatureSpellDraft", "updateCharacterWeaponLoadout", "updateCharacterWornArmor", "updateDraftEntityVersion"]);
     const characterRepo = readFileSync(new URL("../../src/character/repository.ts", import.meta.url), "utf8");
     expect(characterRepo).not.toMatch(/entityVersion\.(create|update|upsert|delete)/);
     const advancementRepo = readFileSync(new URL("../../src/character/advancement-repository.ts", import.meta.url), "utf8");
@@ -605,6 +609,9 @@ describe("EntityVersion lifecycle & mutation (prowess_studio_test only)", () => 
     expect(sheetRepo).not.toMatch(/entityVersion\.(create|update|upsert|delete)/);
     const weaponRepo = readFileSync(new URL("../../src/character/weapon-repository.ts", import.meta.url), "utf8");
     expect(weaponRepo).not.toMatch(/entityVersion\.(create|update|upsert|delete)/);
+    // RULES-WO2: updateCharacterWornArmor writes only character_worn_armor.
+    const armorRepo = readFileSync(new URL("../../src/character/armor-repository.ts", import.meta.url), "utf8");
+    expect(armorRepo).not.toMatch(/\b(entity|entityVersion|ruleset|rulesetManifest|rulesetManifestEntry|rulesetRelease)\.(create|update|upsert|delete)/);
     const signatureSpellRepo = readFileSync(new URL("../../src/character/signature-spell-repository.ts", import.meta.url), "utf8");
     expect(signatureSpellRepo).not.toMatch(/\b(entity|entityVersion|ruleset|rulesetManifest|rulesetManifestEntry|rulesetRelease)\.(create|update|upsert|delete)/);
     // Both kinds keep retired history immutable and require an explicit rebuild before editing ACTIVE content.

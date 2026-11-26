@@ -403,7 +403,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     expect(status.s541).toBe("COMPLETE"); // the requirement is applied; b3's consequences stay the GM's ruling
     for (const id of ["s549.b7", "s555.b1", "s555.t1r3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G10" });
     for (const id of ["s549.b4", "s549.b5", "s549.b6"]) expect(byId(id).status, id).toBe("POPULATED");
-    expect(entries.filter((e) => e.ref === "W2-G10").every((e) => ["s549", "s555"].includes(e.section))).toBe(true);
+    expect(entries.filter((e) => e.ref === "W2-G10").every((e) => ["s549", "s555"].includes(e.section ?? ""))).toBe(true);
     // General weapon rules (s512–s538): every section reviewed; what play cannot execute is a named gap.
     for (let n = 512; n <= 538; n++) expect(csvRows("section-status.csv").find((r) => r.key === `s${n}`)!.reviewed, `s${n}`).toBe("yes");
     for (const s of ["s513", "s514", "s515", "s516", "s517", "s519", "s521", "s523", "s524", "s526", "s531", "s532"]) expect(status[s], s).toBe("COMPLETE");

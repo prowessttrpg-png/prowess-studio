@@ -321,7 +321,7 @@ build, one disposable database):
 | Upgrade: this build's migrations on the same database | 1 to apply (RULES-WO2 adds the empty `character_worn_armor` table) |
 | Candidate (0.1.4) reads everything the released build recorded | identical (Release, Character rows, play state, sheet, encounter) |
 | Candidate installs the pack; unchanged replay | Installed; replay writes nothing |
-| Dwarf on the installed Release | STR 5 → Armor 3 (1 + Stone Build 2) |
+| Dwarf on the installed Release | STR 5 → Armor 3 (1 + Stone Build 2); wearing a Reinforced Breastplate → Armor 7 |
 | After the install, and after a restart | the older state and the installed Release read identically |
 
 **Pack proof (this content).** 104 Definitions (15 Skills, 3 Races, 6 Skill benefits, 22 Actions, Throw Distance; no
@@ -394,6 +394,6 @@ rerolls (W2-G07) and the rules owned by later batches.
   (W2-G08), –1 Power Rating and +1 Signature Maneuver (**W2-G14**). The packet has no Master Martial section.
 - Not yet reviewed in B2: Arcana, Animal Handling, Awareness, Burglary, Crafting, Influence, Insight, Lore, Medicine and Pilot.
 
-**Pack.** 341 Definitions (application 0.1.4 only). Proofs: unchanged replay, independent install with an older Release,
+**Pack.** 350 Definitions (application 0.1.4 only; checkpoint 5 adds the 9 Martial records). Proofs: unchanged replay, independent install with an older Release,
 restart and backup restore; the released 0.1.3 refuses the pack and writes nothing; after the upgrade the candidate
 installs it and every earlier Release, Character, play state and encounter is unchanged.

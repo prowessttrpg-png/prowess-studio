@@ -63,7 +63,7 @@ describe("RULES-WO2 worn Armor (prowess_studio_test only)", () => {
     const coat = await updateCharacterWornArmor(c.id, { expectedVersion: 0, armor: A("armor.test_coat") });
     expect(coat).toMatchObject({ version: 1, status: "VALID", worn: { armorValue: 2, category: "LIGHT" } });
     const light = await combat(c.id);
-    expect(light.armor.value).toBe(before.armor.value + 2);
+    expect(light.armor.value).toBe((before.armor.value as number) + 2);
     expect([light.dodge.value, light.movement.value]).toEqual([before.dodge.value, before.movement.value]);
     expect(light.wornArmor).toMatchObject({ definition: { entityVersionId: A("armor.test_coat").entityVersionId }, effects: ["Armor +2"] });
     expect((await getCharacterSheet(c.id)).names[A("armor.test_coat").entityVersionId]).toBe("Test Coat");
@@ -73,7 +73,7 @@ describe("RULES-WO2 worn Armor (prowess_studio_test only)", () => {
     const heavy = await combat(c.id);
     const agi = (await getCharacterSheet(c.id)).mechanics.stats.find((s) => s.stat === "AGI")!.total;
     expect(agi).toBeGreaterThan(1);
-    expect(heavy.armor.value).toBe(before.armor.value + 6);
+    expect(heavy.armor.value).toBe((before.armor.value as number) + 6);
     expect(heavy.dodge.value).toBe((before.dodge.value as number) - (agi - 1)); // s554: only 1 AGI counts toward Dodge
     expect(heavy.movement.value).toBe((before.movement.value as number) - 5); // s556
     expect(heavy.wornArmor).toMatchObject({ category: "HEAVY", agiCountedForDodge: 1, movementPenaltyFeet: 5, stealthDisadvantage: true, effects: ["Armor +6", "Dodge counts Agility up to 1", "Movement −5 ft", "Disadvantage on Stealth checks"] });

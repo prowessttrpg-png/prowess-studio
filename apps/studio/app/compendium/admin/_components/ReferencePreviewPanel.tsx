@@ -7,14 +7,16 @@ import { asToken } from "../_lib/token-input";
 
 /**
  * RULES-WO1 Phase C — preview of a SAVED Armor, Summon engine or Mission rule for sample inputs. All numbers come from
- * the server (the M5 / M4 code of the contract). The panel always says that the rule is not used in play yet.
+ * the server (the M5 / M4 code of the contract). The panel says whether Characters use the rule: a reference-only family
+ * says play does not use it yet; a family the capability registry marks live or partly live (RULES-WO2: worn Armor) names
+ * where Characters use it — the preview itself is always only a sample.
  */
 const words = (v: unknown) => (typeof v === "string" ? v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ") : "—");
 const asRecord = (v: unknown): Record<string, unknown> => (v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const asList = (v: unknown): Array<Record<string, unknown>> => (Array.isArray(v) ? v.map(asRecord) : []);
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : "The preview could not be calculated.");
 
-export function ReferencePreviewPanel({ entityVersionId, sample, unsavedChanges, payload }: { entityVersionId: string; sample: "SHEET" | "TIERED_SHEET" | "ROLL_OR_CLOCK" | "AT_LEVEL" | "SAMPLE_WEAPON" | "DISTANCES"; unsavedChanges: boolean; /** The form's payload (Phase H: a Targeting's rank tables and size choices name the sample inputs). */ payload?: Record<string, unknown> }) {
+export function ReferencePreviewPanel({ entityVersionId, sample, unsavedChanges, payload, capability }: { entityVersionId: string; sample: "SHEET" | "TIERED_SHEET" | "ROLL_OR_CLOCK" | "AT_LEVEL" | "SAMPLE_WEAPON" | "DISTANCES"; unsavedChanges: boolean; /** The form's payload (Phase H: a Targeting's rank tables and size choices name the sample inputs). */ payload?: Record<string, unknown>; /** The family's capability (RULES-WO2): where Characters use the rule, when they do. */ capability?: { execution: string; consumers: string[] } | null }) {
   const [stats, setStats] = useState<Record<string, number>>(() => Object.fromEntries(COMPENDIUM_STAT_TOKENS.map((s) => [s, 4])));
   const [tierKey, setTierKey] = useState("");
   const [roll, setRoll] = useState(1);
@@ -58,6 +60,10 @@ export function ReferencePreviewPanel({ entityVersionId, sample, unsavedChanges,
       {sample === "DISTANCES" ? (
         <p className="gov-muted" role="note" data-testid="reference-same-as-builders">
           The Spell and Maneuver builders evaluate the same Formula, rank table and default choices for a Character.
+        </p>
+      ) : capability !== undefined && capability !== null && capability.execution !== "REFERENCE_ONLY" ? (
+        <p className="gov-muted" role="note" data-testid="reference-used-by">
+          Preview only — sample inputs. Characters use this rule in: {capability.consumers.join("; ")}.
         </p>
       ) : (
         <p className="gov-bad" role="note" data-testid="reference-not-in-play">

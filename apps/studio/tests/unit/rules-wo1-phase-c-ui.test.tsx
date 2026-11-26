@@ -64,7 +64,9 @@ describe("RULES-WO1 Phase C — every family has a guided editor", () => {
   });
   it("every capability in the catalog is stated, and reference families say they are not used in play", () => {
     for (const k of CATALOG.kinds) expect(CATALOG.capabilities?.[k.definitionKind], k.definitionKind).toBeDefined();
-    for (const k of ["ARMOR", "STATUS_CONDITION", "SUMMON_TYPE", "SUMMON_TRAIT", "MISSION_RULE", "METAMAGIC", "JOB_TEMPLATE", "MAGE_ART", "CONCENTRATION_RULE"]) expect(CATALOG.capabilities?.[k]?.execution, k).toBe("REFERENCE_ONLY");
+    for (const k of ["STATUS_CONDITION", "SUMMON_TYPE", "SUMMON_TRAIT", "MISSION_RULE", "METAMAGIC", "JOB_TEMPLATE", "MAGE_ART", "CONCENTRATION_RULE"]) expect(CATALOG.capabilities?.[k]?.execution, k).toBe("REFERENCE_ONLY");
+    // RULES-WO2 (W2-G10): worn Armor is applied by the Character profile; the Stealth signal is not enforced.
+    expect(CATALOG.capabilities?.ARMOR?.execution).toBe("PARTIAL");
   });
 });
 
@@ -117,7 +119,7 @@ describe("RULES-WO1 Phase C — Mission rules, Skill ranks and status", () => {
   });
   it("the Overview states validation, publication, preview, connections and live status from their real sources", async () => {
     reference.getRuleUsage.mockResolvedValue({ node: { role: "DEFINITION", token: "x" }, reads: [{ from: "STAT:STR", via: "FORMULA_VARIABLE", variable: "str" }], usedBy: [{ role: "DEFINITION", token: "y", displayName: "Half Load", depth: 1 }] });
-    render(<EntryOverview capability={CATALOG.capabilities!.ARMOR!} validationStatus="PASS" releaseId="r1" entityId="e1" purpose="A suit of worn Armor." />);
+    render(<EntryOverview capability={CATALOG.capabilities!.STATUS_CONDITION!} validationStatus="PASS" releaseId="r1" entityId="e1" purpose="A condition." />);
     expect(screen.getByTestId("status-validated").textContent).toContain("yes");
     expect(screen.getByTestId("status-live").textContent).toMatch(/Reference only — not used in play yet/);
     await waitFor(() => expect(screen.getByTestId("status-published").textContent).toContain("yes"));
