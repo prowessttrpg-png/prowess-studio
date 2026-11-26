@@ -14,6 +14,8 @@ import { asToken } from "../_lib/token-input";
 const words = (v: unknown) => (typeof v === "string" ? v.charAt(0) + v.slice(1).toLowerCase().replace(/_/g, " ") : "—");
 const asRecord = (v: unknown): Record<string, unknown> => (v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const asList = (v: unknown): Array<Record<string, unknown>> => (Array.isArray(v) ? v.map(asRecord) : []);
+/** Capability states in which Characters use the family (the registry's live states; reference-only is absent). */
+const USED_BY_CHARACTERS: Record<string, boolean> = { LIVE: true, PARTIAL: true };
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : "The preview could not be calculated.");
 
 export function ReferencePreviewPanel({ entityVersionId, sample, unsavedChanges, payload, capability }: { entityVersionId: string; sample: "SHEET" | "TIERED_SHEET" | "ROLL_OR_CLOCK" | "AT_LEVEL" | "SAMPLE_WEAPON" | "DISTANCES"; unsavedChanges: boolean; /** The form's payload (Phase H: a Targeting's rank tables and size choices name the sample inputs). */ payload?: Record<string, unknown>; /** The family's capability (RULES-WO2): where Characters use the rule, when they do. */ capability?: { execution: string; consumers: string[] } | null }) {
@@ -61,7 +63,7 @@ export function ReferencePreviewPanel({ entityVersionId, sample, unsavedChanges,
         <p className="gov-muted" role="note" data-testid="reference-same-as-builders">
           The Spell and Maneuver builders evaluate the same Formula, rank table and default choices for a Character.
         </p>
-      ) : capability !== undefined && capability !== null && capability.execution !== "REFERENCE_ONLY" ? (
+      ) : capability !== undefined && capability !== null && USED_BY_CHARACTERS[capability.execution] === true ? (
         <p className="gov-muted" role="note" data-testid="reference-used-by">
           Preview only — sample inputs. Characters use this rule in: {capability.consumers.join("; ")}.
         </p>
