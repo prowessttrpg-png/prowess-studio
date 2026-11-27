@@ -92,6 +92,14 @@ describe("RULES-WO2 SPELL_EFFECT version 2 — the stored contract", { timeout: 
     expect(shipped.schemaVersion).toBe(1);
     expect(messages(validate(1, JSON.parse(JSON.stringify(shipped.payload))))).toEqual([]);
   });
+  it("a version-2 Effect that uses no version-2 rule validates exactly like version 1 (an unfinished draft is not refused for it)", () => {
+    const shipped = f.bundle.definitions.find((d) => d.canonicalKey === "spell.effect.direct_damage")!;
+    const plain = JSON.parse(JSON.stringify(shipped.payload));
+    expect(messages(validate(2, plain))).toEqual(messages(validate(1, plain)));
+    // An incomplete Saving Throw Effect with no Saves yet: version 1 and version 2 give the same (structural) answer.
+    const draftLike = { ...plain, resolution: { mode: "SAVING_THROW", data: {} }, rules: { ...plain.rules, effect: { ...plain.rules.effect, attackType: null, saveProfile: { validSaves: [], selectionPolicy: "" }, duration: { allowed: [], default: null, sustainEligible: false, manaLockEligible: false } } } };
+    expect(messages(validate(2, draftLike))).toEqual(messages(validate(1, draftLike)));
+  });
   it("refuses a chosen resolution with its own resolution, attack type or a default choice", () => {
     expect(messages(validate(2, v2Payload({ resolution: { mode: "ATTACK_ROLL", data: {} } }))).join()).toMatch(/resolution unset/);
     const rules = v2Payload().rules as { effect: Record<string, unknown> };

@@ -92,7 +92,7 @@ describe("M6-WO1 Compendium authoring API (prowess_studio_test only)", () => {
       const r = await call(Catalog.GET, "GET", "/api/compendium-authoring/catalog");
       expect(r.status).toBe(200);
       const effect = r.data.kinds.find((k: { definitionKind: string }) => k.definitionKind === "SPELL_EFFECT");
-      expect(effect).toEqual({ definitionKind: "SPELL_EFFECT", systemFamily: "SPELL", branch: "SPELL", sharedContract: "EFFECT", allowedEntityTypes: ["SPELL_EFFECT"], supportedSchemaVersions: [1], authoringSchemaVersion: 1, authorable: true });
+      expect(effect).toEqual({ definitionKind: "SPELL_EFFECT", systemFamily: "SPELL", branch: "SPELL", sharedContract: "EFFECT", allowedEntityTypes: ["SPELL_EFFECT"], supportedSchemaVersions: [1, 2], authoringSchemaVersion: 2, authorable: true }); // RULES-WO2 (B3): SPELL_EFFECT version 2
       expect(r.data.kinds.find((k: { definitionKind: string }) => k.definitionKind === "SUMMON_ACTION_MODEL")).toMatchObject({ authorable: false, supportedSchemaVersions: [] }); // RULES-WO1 activated ARMOR; this kind stays reserved
       expect(r.data.vocabularies.resolutionModes).toContain("SAVING_THROW");
       expect(r.data.legacyTerms).toContainEqual({ legacyTerm: "Emission", canonicalTerm: "Evocation" });

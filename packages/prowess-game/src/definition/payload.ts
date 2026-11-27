@@ -272,6 +272,13 @@ function readCommon(r: Record<string, unknown>, at: readonly PathSegment[], p: P
   };
 }
 
+/** RULES-WO2: whether a SPELL_EFFECT payload uses a version-2 rule (resolutionChoice, damage, or a ranked access entry). */
+function usesSpellEffectV2(rules: JsonObject): boolean {
+  const effect = own(rules as Record<string, unknown>, "effect");
+  const construction = own(rules as Record<string, unknown>, "construction");
+  const access = isPlainObject(construction) ? own(construction, "affinityAccess") : undefined;
+  return (isPlainObject(effect) && (own(effect, "resolutionChoice") !== undefined || own(effect, "damage") !== undefined)) || (Array.isArray(access) && access.some((x) => isPlainObject(x) && own(x, "affinity") !== undefined));
+}
 /** RULES-WO2: the SPELL_EFFECT version-2 executable reading (rules.effect required; damage outcomes are derived, not authored). */
 function readSpellEffectV2(payload: EffectDefinitionPayload, at: readonly PathSegment[], p: Problems): void {
   const rules = payload.rules as Record<string, unknown>;
@@ -337,9 +344,10 @@ function readComponentPayload(contract: AbilityComponentContract, branch: "SPELL
           })
         : (p.add(C.INVALID_PAYLOAD, [...at, "outcomes"], "outcomes is an array"), []);
       payload = { ...readCommon(r, at, p), effectFamily, resolution, outcomes } satisfies Record<keyof EffectDefinitionPayload, unknown>;
-      // RULES-WO2: a version-2 Spell Effect is executable as stored — its typed rules, costs and construction rules are
-      // read here (version 1 keeps its structure-only reading, byte for byte).
-      if (schemaVersion >= 2 && branch === "SPELL" && effectFamily !== null) readSpellEffectV2(payload as unknown as EffectDefinitionPayload, at, p);
+      // RULES-WO2: a version-2 Spell Effect that USES a version-2 rule (a chosen resolution, a damage rule or a ranked
+      // Affinity access entry) is read as executable here — its typed rules, costs and construction rules. One that uses
+      // none keeps the version-1 structure-only reading, so an unfinished draft validates exactly as before.
+      if (schemaVersion >= 2 && branch === "SPELL" && effectFamily !== null && usesSpellEffectV2((payload as unknown as EffectDefinitionPayload).rules as JsonObject)) readSpellEffectV2(payload as unknown as EffectDefinitionPayload, at, p);
       break;
     }
     case "TRAIT": {

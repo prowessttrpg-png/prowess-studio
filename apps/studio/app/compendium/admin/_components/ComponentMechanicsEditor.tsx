@@ -1570,7 +1570,7 @@ export function EffectMechanicsEditor({
                 checked={choice !== null}
                 onChange={() => setResolution("chosen")}
               />{" "}
-              Chosen when the Spell is built: an Attack Roll, or a Saving Throw the builder picks
+              Chosen when the Spell is built — the builder picks Attack Roll or Saving Throw
             </label>
           ) : null}
           {maneuver ? (

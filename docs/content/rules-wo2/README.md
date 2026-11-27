@@ -448,7 +448,9 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   a resolution chosen when the Spell is built (an Attack Roll, or a Saving Throw from the Effect's listed Saves — no
   default); a damage rule whose success / failure outcomes are derived, never authored twice (FULL / HALF / NO_DAMAGE from
   the shared Damage outcome vocabulary); a default Damage Type from the shared Damage Type vocabulary with its exact
-  Keyword, converted only by a Damage Type Trait; Affinity access from a minimum rank, checked by M4.
+  Keyword, converted only by a Damage Type Trait; Affinity access from a minimum rank, checked by M4. A version-2 Effect that
+  uses none of these validates exactly like version 1, so new Spell Effects (authored as version 2) and unfinished drafts
+  behave as before.
 - **Authoring:** the Spell Effect editor offers "Chosen when the Spell is built", "Its damage" (dice, Damage Type and
   Keyword, the damage on each outcome) and a minimum rank on each Affinity access entry, in plain words.
 - **Builder and review:** the Effect asks for Attack Roll or Saving Throw and, for a Save, which Save; the review shows

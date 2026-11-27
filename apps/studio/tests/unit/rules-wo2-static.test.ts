@@ -58,7 +58,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     expect(effect).toContain('import { DAMAGE_OUTCOMES, DAMAGE_TYPES, type DamageOutcome, type DamageType } from "../vocabulary/equipment.js";');
     expect(effect).toContain('const v2 = schemaVersion >= 2 && branch === "SPELL";');
     expect(effect).toContain('...(v2 ? ["resolutionChoice", "damage"] : [])');
-    expect(read(G + "definition/payload.ts")).toContain("if (schemaVersion >= 2 && branch === \"SPELL\" && effectFamily !== null) readSpellEffectV2(");
+    expect(read(G + "definition/payload.ts")).toContain("if (schemaVersion >= 2 && branch === \"SPELL\" && effectFamily !== null && usesSpellEffectV2((payload as unknown as EffectDefinitionPayload).rules as JsonObject)) readSpellEffectV2(");
     const compile = read(G + "effect/compile.ts");
     expect(compile).toContain("amount, applied: false");
     expect(compile).toContain("readEffectRules(rawEffectRules, payload.effectFamily, branch, payload.resolution, [...eAt, \"rules\", \"effect\"], p, envelope.schemaVersion)");
