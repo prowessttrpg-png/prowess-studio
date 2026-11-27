@@ -84,3 +84,33 @@ export function compactSpellLine(entry: SignatureSpellEntryDto, names: Record<st
 export const tagsFromText = (text: string): string[] => text.split(",").map((t) => t.trim()).filter((t) => t !== "");
 
 export const stepOf = (key: string): BuilderStep => (SPELL_STEPS.some((s) => s.key === key) ? (key as BuilderStep) : "REVIEW");
+
+/** RULES-WO2: a Saving Throw in the Release's own words — its STAT Definition's name (the server keys it `stat:<STAT>`). */
+export const statWords = (stat: string, names: Record<string, string>): string => {
+  const name = names[`stat:${stat}`];
+  return name === undefined ? stat : name.includes(`(${stat})`) ? name : `${name} (${stat})`;
+};
+/** RULES-WO2: what the success / failure outcome is called for each resolution. */
+export const RESOLUTION_OUTCOME_WORDS: Readonly<Record<string, readonly [string, string]>> = { ATTACK_ROLL: ["Hit", "Miss"], SAVING_THROW: ["Failed Save", "Successful Save"] };
+/** RULES-WO2: a resolution's name. */
+export const RESOLUTION_WORDS: Readonly<Record<string, string>> = { ATTACK_ROLL: "Attack Roll", SAVING_THROW: "Saving Throw" };
+/** RULES-WO2: how much damage an outcome deals, in the Release's shared damage-outcome words. */
+export const DAMAGE_AMOUNT_WORDS: Readonly<Record<string, string>> = { FULL: "full damage", HALF: "half damage", NO_DAMAGE: "no damage" };
+const NO_DAMAGE_WORDS: Readonly<Record<string, true>> = { NO_DAMAGE: true };
+/** RULES-WO2: the construction-time choice problems an Effect can still have, in plain words. */
+const EFFECT_PROBLEM_WORDS: Readonly<Record<string, string>> = { "resolution.choice": "choose Attack Roll or Saving Throw", "resolution.save_choice": "choose which Saving Throw the target makes" };
+export const effectProblemText = (key: string): string => EFFECT_PROBLEM_WORDS[key] ?? key;
+type EvaluatedEffect = NonNullable<SpellEvaluationDto["effects"]>[number];
+/**
+ * RULES-WO2: the calculated outcome lines of a version-2 Damage Effect ("Hit: full damage (2 Character Dice, Bludgeoning)").
+ * These describe what the Release says the outcome is; play does not change HP.
+ */
+export function damageOutcomeLines(e: EvaluatedEffect): string[] {
+  if (!e.damage || !e.resolution) return [];
+  const amounts = e.damage.outcomes[e.resolution];
+  if (!amounts) return [];
+  const what = `${e.damage.dice ?? "?"} Character ${e.damage.dice === 1 ? "Die" : "Dice"}, ${formatEnumLabel(e.damage.damageType)}`;
+  const line = (label: string, amount: string) => `${label}: ${DAMAGE_AMOUNT_WORDS[amount] ?? formatEnumLabel(amount)}${NO_DAMAGE_WORDS[amount] ? "" : ` (${what})`}`;
+  const [success, failure] = RESOLUTION_OUTCOME_WORDS[e.resolution] ?? ["Applies", "Otherwise"];
+  return [line(success, amounts.SUCCESS), line(failure, amounts.FAILURE)];
+}

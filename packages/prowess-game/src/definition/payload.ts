@@ -28,7 +28,8 @@ import { isActionImprovementPayloadKind, readActionImprovementPayload } from "./
 import { readMageArtPayload, readMageArtV2Payload } from "./mage-art-payload.js";
 import { isRulesAuthoringPayloadKind, readRulesAuthoringPayload } from "./rules-authoring-payload.js";
 import { isRulesReferencePayloadKind, readRulesReferencePayload } from "./rules-reference-payload.js";
-import { readAbilityConstructionRulePayload } from "./ability-construction-payload.js";
+import { readAbilityConstructionRulePayload, readComponentConstructionRules } from "./ability-construction-payload.js";
+import { EFFECT_ERROR_CODES, readEffectCosts, readEffectOutcomes, readEffectRules } from "./effect-payload.js";
 import { readTraitRules, readTraitCosts } from "./trait-payload.js";
 import { readAuthoredAbilityPayload } from "./authored-ability-payload.js";
 import { readTargetingCosts, readTargetingRules } from "./targeting-payload.js";
@@ -271,8 +272,21 @@ function readCommon(r: Record<string, unknown>, at: readonly PathSegment[], p: P
   };
 }
 
+/** RULES-WO2: the SPELL_EFFECT version-2 executable reading (rules.effect required; damage outcomes are derived, not authored). */
+function readSpellEffectV2(payload: EffectDefinitionPayload, at: readonly PathSegment[], p: Problems): void {
+  const rules = payload.rules as Record<string, unknown>;
+  const raw = own(rules, "effect");
+  if (raw === undefined) { p.add(EFFECT_ERROR_CODES.EFFECT_RULE_MISSING, [...at, "rules", "effect"], "a version-2 Spell Effect states its typed rules.effect"); return; }
+  const effect = readEffectRules(raw, payload.effectFamily, "SPELL", payload.resolution, [...at, "rules", "effect"], p, 2);
+  if (effect !== null) readEffectCosts(payload.costContributions, effect, [...at, "costContributions"], p);
+  if (effect?.damage && payload.outcomes.length > 0) p.add(EFFECT_ERROR_CODES.INVALID_OUTCOMES, [...at, "outcomes"], "a Damage Effect with a damage rule derives its success and failure outcomes from that rule; none are authored separately");
+  if (effect !== null && !effect.damage) readEffectOutcomes(payload.outcomes, [...at, "outcomes"], p);
+  if (effect?.damage && !payload.keywords.includes(effect.damage.damageType.keyword)) p.add(C.INVALID_PAYLOAD, [...at, "keywords"], "the Effect lists its default Damage Type Keyword (s836: exactly one Damage Type Keyword; a converting Trait replaces it)");
+  readComponentConstructionRules(payload.rules, [...at, "rules"], p, { rankedAffinityAccess: true });
+}
+
 /** Validates a version-1 payload of `contract` (structure only). Returns the canonicalized payload, or null. */
-function readComponentPayload(contract: AbilityComponentContract, branch: "SPELL" | "MANEUVER" | null, value: unknown, at: readonly PathSegment[], p: Problems): JsonObject | null {
+function readComponentPayload(contract: AbilityComponentContract, branch: "SPELL" | "MANEUVER" | null, value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): JsonObject | null {
   const r = readRecord(value, at, p, C.INVALID_PAYLOAD, PAYLOAD_FIELDS[contract], PAYLOAD_REQUIRED[contract]);
   if (r === null) return null;
   const before = p.count;
@@ -323,6 +337,9 @@ function readComponentPayload(contract: AbilityComponentContract, branch: "SPELL
           })
         : (p.add(C.INVALID_PAYLOAD, [...at, "outcomes"], "outcomes is an array"), []);
       payload = { ...readCommon(r, at, p), effectFamily, resolution, outcomes } satisfies Record<keyof EffectDefinitionPayload, unknown>;
+      // RULES-WO2: a version-2 Spell Effect is executable as stored — its typed rules, costs and construction rules are
+      // read here (version 1 keeps its structure-only reading, byte for byte).
+      if (schemaVersion >= 2 && branch === "SPELL" && effectFamily !== null) readSpellEffectV2(payload as unknown as EffectDefinitionPayload, at, p);
       break;
     }
     case "TRAIT": {
@@ -384,7 +401,7 @@ export function readDefinitionPayload(kind: ProwessDefinitionKind, contract: Abi
     p.add(C.LEGACY_TERM_AS_CANONICAL, use.path, `"${use.term}" is legacy source terminology; canonical structured content uses ${use.canonical}`);
   }
   let payload: JsonObject | null = null;
-  if (contract !== null) payload = readComponentPayload(contract, PROWESS_DEFINITION_KINDS[kind].branch, value, at, p);
+  if (contract !== null) payload = readComponentPayload(contract, PROWESS_DEFINITION_KINDS[kind].branch, value, at, p, schemaVersion);
   else if (isCorePayloadKind(kind)) payload = readCorePayload(kind, value, at, p);
   else if (isRuntimePayloadKind(kind)) payload = readRuntimePayload(kind, value, at, p);
   else if (isAffinityPayloadKind(kind)) payload = readAffinityPayload(kind, value, at, p);

@@ -14,6 +14,12 @@ import type {
 import { asToken } from "../_lib/token-input";
 import {
   ATTACK_TYPE_WORDS,
+  CHOICE_MODE_SHAPES,
+  DAMAGE_AMOUNT_SHAPES,
+  DAMAGE_AMOUNT_WORDS,
+  DAMAGE_CONVERSION_SHAPES,
+  DAMAGE_FAMILY_SHAPES,
+  DEFAULT_DAMAGE_TYPE_SHAPES,
   COST_SHAPES,
   COST_SHAPE_WORDS,
   DIRECTIONS,
@@ -1074,16 +1080,21 @@ export function RefList({
   value,
   onChange,
   testId,
+  rankOptions = null,
 }: {
   label: string;
   kind: string;
   value: unknown;
   onChange: (v: Array<Record<string, unknown>>) => void;
   testId: string;
+  /** RULES-WO2: when given, each entry may name a minimum rank ({ affinity, minimumRank }); "Any rank" keeps the plain reference. */
+  rankOptions?: readonly string[] | null;
 }) {
   const [picking, setPicking] = useState(false);
   const list = asArray(value);
-  const nameOf = (r: Record<string, unknown>) => {
+  const refOf = (r: Record<string, unknown>) => (r.affinity !== undefined && typeof r.affinity === "object" && r.affinity !== null ? (r.affinity as Record<string, unknown>) : r);
+  const nameOf = (entry: Record<string, unknown>) => {
+    const r = refOf(entry);
     const key =
       typeof r.canonicalKey === "string"
         ? r.canonicalKey
@@ -1100,6 +1111,21 @@ export function RefList({
         {list.map((r, i) => (
           <li key={i}>
             {nameOf(r)}{" "}
+            {rankOptions ? (
+              <select
+                aria-label={`Minimum rank for ${nameOf(r)}`}
+                data-testid={`${testId}-rank-${i}`}
+                value={typeof r.minimumRank === "string" ? r.minimumRank : ""}
+                onChange={(e) => onChange(list.map((x, j) => (j !== i ? x : e.target.value === "" ? refOf(x) : { affinity: refOf(x), minimumRank: e.target.value })))}
+              >
+                <option value="">Any rank</option>
+                {rankOptions.map((o) => (
+                  <option key={o} value={o}>
+                    From {tokenWords(o)}
+                  </option>
+                ))}
+              </select>
+            ) : null}{" "}
             <button
               type="button"
               className="gov-link-button"
@@ -1142,12 +1168,15 @@ export function ConstructionEditor({
   catalog,
   kinds,
   testId,
+  rankedAffinityAccess = false,
 }: {
   construction: unknown;
   onChange: (v: Record<string, unknown> | undefined) => void;
   catalog: AuthoringCatalogDto;
   kinds: MechanicsKinds;
   testId: string;
+  /** RULES-WO2 (Spell Effect version 2): each Affinity access entry may name the minimum rank it needs. */
+  rankedAffinityAccess?: boolean;
 }) {
   const c = asObject(construction);
   const pre = asArray(c.prerequisites);
@@ -1352,6 +1381,7 @@ export function ConstructionEditor({
         value={c.affinityAccess}
         onChange={(v) => put({ affinityAccess: v })}
         testId={`${testId}-affinity-access`}
+        rankOptions={rankedAffinityAccess ? affinityRanks.filter((r) => r !== affinityRanks[0]) : null}
       />
     </Section>
   );
@@ -1366,6 +1396,7 @@ export function EffectMechanicsEditor({
   onPayloadChange,
   catalog,
   kinds,
+  schemaVersion = 1,
 }: {
   branch: string;
   maneuver: boolean;
@@ -1373,7 +1404,10 @@ export function EffectMechanicsEditor({
   onPayloadChange: (p: Payload) => void;
   catalog: AuthoringCatalogDto;
   kinds: MechanicsKinds;
+  /** RULES-WO2: a version-2 Spell Effect also offers the construction-time choice, the damage rule and ranked access. */
+  schemaVersion?: number;
 }) {
+  const v2 = schemaVersion >= 2 && !maneuver;
   const policies = vocab(catalog, "effectResolutionPolicies");
   const ownPolicy =
     policies.find((p) => shapeOf(RESOLUTION_POLICY_SHAPES, p) === "own") ??
@@ -1413,17 +1447,46 @@ export function EffectMechanicsEditor({
     typeof payload.parameters === "object" &&
     payload.parameters !== null &&
     Object.keys(payload.parameters).length > 0;
-  const setResolution = (next: { mode: string } | "inherit") => {
-    if (next === "inherit")
-      return putEffect(
-        {
-          resolutionPolicy: inheritPolicy,
-          attackType: null,
-          saveProfile: null,
+  const choice = effect.resolutionChoice == null ? null : asObject(effect.resolutionChoice);
+  const withoutChoice = () => {
+    if (choice === null) return {};
+    const names = [choice.parameter, asObject(choice.save).parameter];
+    const { resolutionChoice: _omit, ...rest } = effect;
+    void _omit;
+    return { ...rest, parameters: asArray(effect.parameters).filter((q) => !names.includes(q.parameter)) };
+  };
+  // A damage rule keeps outcomes only for the resolution the Effect can still use (the reader refuses any other).
+  const onlyOutcomesFor = (mode: string) => {
+    if (effect.damage == null) return {};
+    const damage = asObject(effect.damage);
+    const outcomes = asObject(damage.outcomes);
+    return { damage: { ...damage, outcomes: outcomes[mode] === undefined ? {} : { [mode]: outcomes[mode] } } };
+  };
+  const setResolution = (next: { mode: string } | "inherit" | "chosen") => {
+    if (next === "chosen") {
+      const stats = [...vocab(catalog, "prowessStats")];
+      const others = asArray(effect.parameters).filter((q) => q.parameter !== "resolution" && q.parameter !== "save");
+      return onPayloadChange({
+        ...payload,
+        resolution: null,
+        rules: {
+          ...rules,
+          effect: {
+            ...effect,
+            resolutionPolicy: ownPolicy,
+            attackType: null,
+            saveProfile: null,
+            parameters: [...others, { parameter: "resolution", kind: tokenOf(PARAMETER_SHAPES, "list"), allowed: CHOICE_MODES, default: null }, { parameter: "save", kind: tokenOf(PARAMETER_SHAPES, "list"), allowed: stats, default: null }],
+            resolutionChoice: { parameter: "resolution", attack: { attackType: vocab(catalog, "effectAttackTypes")[0] ?? null }, save: { validSaves: stats, parameter: "save" } },
+          },
         },
-        { resolution: null },
-      );
+      });
+    }
+    if (next === "inherit")
+      return onPayloadChange({ ...payload, resolution: null, rules: { ...rules, effect: { ...(choice === null ? effect : withoutChoice()), resolutionPolicy: inheritPolicy, attackType: null, saveProfile: null } } });
     const shape = shapeOf(MODE_SHAPES, next.mode);
+    if (choice !== null)
+      return onPayloadChange({ ...payload, resolution: { mode: next.mode, data: {} }, rules: { ...rules, effect: { ...withoutChoice(), ...onlyOutcomesFor(next.mode), resolutionPolicy: ownPolicy, attackType: null, saveProfile: shape === "save" ? { validSaves: [], selectionPolicy: "" } : null } } });
     putEffect(
       {
         resolutionPolicy: ownPolicy,
@@ -1492,12 +1555,24 @@ export function EffectMechanicsEditor({
                 type="radio"
                 name="effect-resolution"
                 data-testid={`effect-resolution-${shapeOf(MODE_SHAPES, m) ?? m}`}
-                checked={!inherits && resolution?.mode === m}
+                checked={!inherits && choice === null && resolution?.mode === m}
                 onChange={() => setResolution({ mode: m })}
               />{" "}
               {words(m, MODE_WORDS)}
             </label>
           ))}
+          {v2 ? (
+            <label className="prowess-authoring__check">
+              <input
+                type="radio"
+                name="effect-resolution"
+                data-testid="effect-resolution-chosen"
+                checked={choice !== null}
+                onChange={() => setResolution("chosen")}
+              />{" "}
+              Chosen when the Spell is built: an Attack Roll, or a Saving Throw the builder picks
+            </label>
+          ) : null}
           {maneuver ? (
             <label className="prowess-authoring__check">
               <input
@@ -1511,6 +1586,7 @@ export function EffectMechanicsEditor({
             </label>
           ) : null}
         </div>
+        {choice !== null ? <ChosenResolutionEditor choice={choice} effect={effect} catalog={catalog} onChange={(patch) => putEffect(patch)} /> : null}
         {modeShape === "attack" ? (
           <Select
             label="Kind of attack"
@@ -1595,6 +1671,16 @@ export function EffectMechanicsEditor({
         onChange={(v) => onPayloadChange({ ...payload, costContributions: v })}
       />
 
+      {v2 && shapeOf(DAMAGE_FAMILY_SHAPES, payload.effectFamily) === "damage" ? (
+        <DamageRuleEditor
+          effect={effect}
+          keywords={Array.isArray(payload.keywords) ? (payload.keywords as string[]) : []}
+          modes={choice !== null ? CHOICE_MODES : resolution ? [String(resolution.mode)] : []}
+          catalog={catalog}
+          onChange={(damage) => onPayloadChange({ ...payload, ...(damage === null ? {} : { outcomes: [] }), rules: { ...rules, effect: damage === null ? (() => { const { damage: _d, ...rest } = effect; void _d; return rest; })() : { ...effect, damage } } })}
+        />
+      ) : null}
+      {effect.damage == null ? (
       <Section
         title="What happens"
         help="What the Effect does on a success and on a failure. Each line reads the choices above."
@@ -1674,6 +1760,7 @@ export function EffectMechanicsEditor({
           </p>
         ) : null}
       </Section>
+      ) : null}
 
       <Section title="How long it lasts" testId="effect-duration">
         <Checks
@@ -1749,6 +1836,7 @@ export function EffectMechanicsEditor({
         catalog={catalog}
         kinds={kinds}
         testId="effect-construction"
+        rankedAffinityAccess={v2}
         onChange={(v) =>
           onPayloadChange({
             ...payload,
@@ -2442,5 +2530,91 @@ function TraitKeyList({
         </button>
       )}
     </div>
+  );
+}
+
+// ---- RULES-WO2 (Spell Effect version 2): the construction-time choice and the damage rule --------------------------
+
+const CHOICE_MODES = Object.keys(CHOICE_MODE_SHAPES);
+const DAMAGE_OUTCOME_WORDS = DAMAGE_AMOUNT_WORDS;
+
+/** The attack type and the Saves a builder may choose, for an Effect whose resolution is chosen when the Spell is built. */
+function ChosenResolutionEditor({ choice, effect, catalog, onChange }: { choice: Record<string, unknown>; effect: Record<string, unknown>; catalog: AuthoringCatalogDto; onChange: (patch: Record<string, unknown>) => void }) {
+  const attack = asObject(choice.attack);
+  const save = asObject(choice.save);
+  const saves = Array.isArray(save.validSaves) ? (save.validSaves as string[]) : [];
+  const saveParameter = String(save.parameter ?? "save");
+  return (
+    <div data-testid="effect-resolution-choice">
+      <p className="gov-muted">The builder picks one when making the Spell; nothing is chosen by default.</p>
+      <Select
+        label="If it is an Attack Roll: kind of attack"
+        value={attack.attackType ?? ""}
+        options={vocab(catalog, "effectAttackTypes").map((a) => ({ value: a, label: words(a, ATTACK_TYPE_WORDS) }))}
+        testId="effect-choice-attack-type"
+        path="payload.rules.effect.resolutionChoice.attack.attackType"
+        onChange={(v) => onChange({ resolutionChoice: { ...choice, attack: { attackType: v } } })}
+      />
+      <Checks
+        label="If it is a Saving Throw: the Saves the builder may choose from"
+        values={vocab(catalog, "prowessStats")}
+        chosen={saves}
+        testId="effect-choice-saves"
+        path="payload.rules.effect.resolutionChoice.save.validSaves"
+        wordMap={Object.fromEntries(vocab(catalog, "prowessStats").map((x) => [x, x]))}
+        onChange={(v) =>
+          onChange({
+            resolutionChoice: { ...choice, save: { ...save, validSaves: v } },
+            parameters: asArray(effect.parameters).map((q) => (q.parameter === saveParameter ? { ...q, allowed: v } : q)),
+          })
+        }
+      />
+    </div>
+  );
+}
+
+/** The damage a Damage Effect deals on each outcome, its dice and its governed default Damage Type (s835–s840). */
+function DamageRuleEditor({ effect, keywords, modes, catalog, onChange }: { effect: Record<string, unknown>; keywords: readonly string[]; modes: readonly string[]; catalog: AuthoringCatalogDto; onChange: (damage: Record<string, unknown> | null) => void }) {
+  const damage = effect.damage == null ? null : asObject(effect.damage);
+  const counts = asArray(effect.parameters).filter((q) => shapeOf(PARAMETER_SHAPES, q.kind) === "number").map((q) => String(q.parameter));
+  const types = vocab(catalog, "damageTypes");
+  const amounts = vocab(catalog, "damageOutcomes");
+  const type = asObject(damage?.damageType);
+  const outcomes = asObject(damage?.outcomes);
+  const set = (patch: Record<string, unknown>) => onChange({ ...(damage ?? {}), ...patch });
+  const amount = (shape: string) => amounts.find((a) => shapeOf(DAMAGE_AMOUNT_SHAPES, a) === shape) ?? "";
+  // A starting point only (the author changes any of it): s839 hit full / miss none, s840 failed Save full / success half.
+  const start = () =>
+    onChange({
+      diceParameter: counts[0] ?? "",
+      damageType: { default: types.find((t) => shapeOf(DEFAULT_DAMAGE_TYPE_SHAPES, t) === "default") ?? types[0] ?? "", keyword: keywords.find((k) => /bludgeon/.test(k)) ?? "", conversion: tokenOf(DAMAGE_CONVERSION_SHAPES, "trait") },
+      outcomes: Object.fromEntries(modes.map((m) => [m, shapeOf(MODE_SHAPES, m) === "save" ? { SUCCESS: amount("full"), FAILURE: amount("half") } : { SUCCESS: amount("full"), FAILURE: amount("none") }])),
+    });
+  const modeLabel = (m: string): [string, string] => (shapeOf(MODE_SHAPES, m) === "attack" ? ["On a hit", "On a miss"] : shapeOf(MODE_SHAPES, m) === "save" ? ["When the target fails its Save", "When the target succeeds on its Save"] : ["When it applies", "Otherwise"]);
+  return (
+    <Section title="Its damage" help="Damage follows the Damage rules: dice, a Damage Type, and the damage dealt on each outcome. The outcomes are calculated by the app; play does not change HP." testId="effect-damage">
+      <label className="prowess-authoring__check">
+        <input type="checkbox" checked={damage !== null} onChange={(e) => (e.target.checked ? start() : onChange(null))} data-testid="effect-damage-on" /> This Effect deals damage by the Damage rules (its outcomes come from here)
+      </label>
+      {damage !== null ? (
+        <>
+          <Select label="The number of Character Dice is the choice" value={damage.diceParameter ?? ""} options={counts.map((c) => ({ value: c, label: parameterWords(c) }))} testId="effect-damage-dice" path="payload.rules.effect.damage.diceParameter" onChange={(v) => set({ diceParameter: v })} />
+          <Select label="Damage Type unless a Trait converts it" value={type.default ?? ""} options={types.map((t) => ({ value: t, label: tokenWords(t) }))} testId="effect-damage-type" path="payload.rules.effect.damage.damageType.default" onChange={(v) => set({ damageType: { ...type, default: v } })} />
+          <Select label="Its Damage Type Keyword (one of the Effect's Keywords)" value={type.keyword ?? ""} options={keywords.map((k) => ({ value: k, label: tokenWords(k.replace(/^keyword\./, "").toUpperCase()) }))} testId="effect-damage-keyword" path="payload.rules.effect.damage.damageType.keyword" onChange={(v) => set({ damageType: { ...type, keyword: v, conversion: tokenOf(DAMAGE_CONVERSION_SHAPES, "trait") } })} />
+          {modes.length === 0 ? <p className="gov-muted">Choose how it resolves first.</p> : null}
+          {modes.map((m) => {
+            const o = asObject(outcomes[m]);
+            const [success, failure] = modeLabel(m);
+            return (
+              <div key={m} data-testid={`effect-damage-outcomes-${m.toLowerCase()}`} role="group" aria-label={words(m, MODE_WORDS)}>
+                <p>{words(m, MODE_WORDS)}</p>
+                <Select label={success} value={o.SUCCESS ?? ""} options={amounts.map((a) => ({ value: a, label: DAMAGE_OUTCOME_WORDS[a] ?? tokenWords(a) }))} testId={`effect-damage-${m.toLowerCase()}-success`} path={`payload.rules.effect.damage.outcomes.${m}.SUCCESS`} onChange={(v) => set({ outcomes: { ...outcomes, [m]: { ...o, SUCCESS: v } } })} />
+                <Select label={failure} value={o.FAILURE ?? ""} options={amounts.map((a) => ({ value: a, label: DAMAGE_OUTCOME_WORDS[a] ?? tokenWords(a) }))} testId={`effect-damage-${m.toLowerCase()}-failure`} path={`payload.rules.effect.damage.outcomes.${m}.FAILURE`} onChange={(v) => set({ outcomes: { ...outcomes, [m]: { ...o, FAILURE: v } } })} />
+              </div>
+            );
+          })}
+        </>
+      ) : null}
+    </Section>
   );
 }

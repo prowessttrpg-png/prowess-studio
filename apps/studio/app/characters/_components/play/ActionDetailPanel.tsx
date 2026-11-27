@@ -462,7 +462,7 @@ function AbilityFacts({ selection, names }: { selection: Extract<Selection, { ki
 
 function OutcomeView({ result }: { result: { outcome: PlayOutcomeDto; committed: boolean; replayed: boolean } }) {
   const o = result.outcome;
-  const resolution = o.trace.resolution as { outcomes?: { targetKey: string; effectKey: string; result: string; outcomeKey: string; operations: { kind: string }[]; applied: boolean }[]; hit?: boolean; total?: number | null; natural?: number | null; criticalHit?: boolean | null; groups?: { groupKey: string; targets: { targetKey: string; resolution: { result: string | null } }[] }[] } | undefined;
+  const resolution = o.trace.resolution as { outcomes?: { targetKey: string; effectKey: string; result: string; outcomeKey: string; operations: { kind: string; data?: { amount?: unknown } }[]; applied: boolean }[]; hit?: boolean; total?: number | null; natural?: number | null; criticalHit?: boolean | null; groups?: { groupKey: string; targets: { targetKey: string; resolution: { result: string | null } }[] }[] } | undefined;
   const outcome = o.trace.outcome as { kind: string; profile?: { damageType: string; final: { expression?: string } | null }; onMiss?: string | null } | undefined;
   const changed = o.resourcesAfter?.filter((a) => o.resourcesBefore.find((b) => b.resourceKey === a.resourceKey)?.current !== a.current) ?? [];
   return (
@@ -503,7 +503,7 @@ function OutcomeView({ result }: { result: { outcome: PlayOutcomeDto; committed:
         <ul data-testid="play-result-outcomes">
           {resolution.outcomes.map((x, i) => (
             <li key={i} data-result={x.result}>
-              {x.targetKey} · {x.effectKey}: Effect {x.result === "SUCCESS" ? "succeeded" : "failed"} → {x.operations.map((op) => op.kind.replace(/_/g, " ").toLowerCase()).join(", ") || "no operation"} <strong>(not applied)</strong>
+              {x.targetKey} · {x.effectKey}: Effect {x.result === "SUCCESS" ? "succeeded" : "failed"} → {x.operations.map((op) => `${op.kind.replace(/_/g, " ").toLowerCase()}${typeof op.data?.amount === "string" ? ` (${op.data.amount.replace(/_/g, " ").toLowerCase()})` : ""}`).join(", ") || "no operation"} <strong>(not applied)</strong>
             </li>
           ))}
         </ul>

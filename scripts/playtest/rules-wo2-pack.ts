@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
   getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
-  saveCharacterCreation,
+  saveCharacterCreation, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
 import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
@@ -52,20 +52,34 @@ async function snapshot(id: string) {
     prisma.characterPlayEvent.findMany({ where: { characterId: id }, orderBy: { sequence: "asc" } }),
     prisma.characterWornArmor.findUnique({ where: { characterId: id } }),
   ]);
-  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor })) as Record<string, unknown>;
+  const abilities = await getCharacterAbilities(id);
+  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor, abilities })) as Record<string, unknown>;
 }
 const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
 
-async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf") {
-  const c = await createCharacter({ name: `RULES-WO2 ${ancestryKey}`, rulesetReleaseId: releaseId });
+async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf", caster = false) {
+  const c = await createCharacter({ name: `RULES-WO2 ${ancestryKey}${caster ? " caster" : ""}`, rulesetReleaseId: releaseId });
   const ctx = await getCharacterCreationContext(c.id);
   const sel = (list: ReadonlyArray<{ ref: { canonicalKey: string; entityId: string; entityVersionId: string } }>, key: string) => {
     const o = list.find((x) => x.ref.canonicalKey === key);
     assert(o, `${key} is offered by the installed Release`);
     return { entityId: o.ref.entityId, entityVersionId: o.ref.entityVersionId };
   };
-  const statAllocations = { STR: 3, AGI: 3, CON: 4, PER: 2, RES: 2, PRO: 1 };
-  const candidate = ancestryKey === "ancestry.human"
+  const statAllocations = caster ? { STR: 2, AGI: 2, CON: 3, PER: 3, RES: 1, PRO: 4 } : { STR: 3, AGI: 3, CON: 4, PER: 2, RES: 2, PRO: 1 };
+  const candidate = caster
+    ? {
+      ancestry: sel(ctx.ancestries, "ancestry.human"),
+      ancestryStatChoices: [{ grantKey: "human_versatility", stat: "STR" }, { grantKey: "human_versatility", stat: "CON" }, { grantKey: "human_versatility", stat: "PRO" }],
+      statAllocations,
+      skills: [
+        { skill: sel(ctx.skills, "skill.martial"), sourceKind: "ANCESTRY", sourceGrantKey: "human_adaptive_training" },
+        { skill: sel(ctx.skills, "skill.athletics"), sourceKind: "ANCESTRY", sourceGrantKey: "human_adaptive_training" },
+        { skill: sel(ctx.skills, "skill.arcana"), sourceKind: "FREE", sourceGrantKey: null },
+        { skill: sel(ctx.skills, "skill.awareness"), sourceKind: "FREE", sourceGrantKey: null },
+      ],
+      primaryAffinity: sel(ctx.affinities, "affinity.evocation"),
+    }
+    : ancestryKey === "ancestry.human"
     ? {
       ancestry: sel(ctx.ancestries, "ancestry.human"),
       ancestryStatChoices: [{ grantKey: "human_versatility", stat: "STR" }, { grantKey: "human_versatility", stat: "CON" }, { grantKey: "human_versatility", stat: "PRO" }],
@@ -120,6 +134,9 @@ async function receiver() {
   const olderBefore = { release: await releaseSnapshot(world.release.id), character: await snapshot(oldId), encounter: JSON.parse(JSON.stringify(await getEncounter(enc.id))) as unknown };
 
   const bytes = await readFile(PACK);
+  // The older workspace already defines the shared Keyword keyword.damage (its WO12 world); Direct Damage carries it too.
+  const sharedBefore = await prisma.keywordDefinition.findUnique({ where: { canonicalKey: "keyword.damage" } });
+  assert(sharedBefore, "the older workspace defines keyword.damage");
   // Preview writes nothing.
   const beforePreview = await counts();
   const preview = await previewContentPack(bytes);
@@ -145,6 +162,9 @@ async function receiver() {
   assert.equal((await installContentPack(bytes, again.previewFingerprint)).state, "Already installed");
   assert.deepEqual(await counts(), afterInstall, "an unchanged replay writes nothing");
 
+  // RULES-WO2: a Keyword is its canonical key (M1). The workspace's keyword.damage is kept exactly; the pack's assignment
+  // of it to Direct Damage is attached to that same Keyword (no second keyword.damage, no conflict).
+  assert.deepEqual(await prisma.keywordDefinition.findUnique({ where: { canonicalKey: "keyword.damage" } }), sharedBefore, "the shared Keyword is unchanged");
   const coreId = readContentPack(bytes).manifest.release.releaseId;
   const core = await getRulesetRelease(coreId);
   const bundle = (await materializeProwessDefinitionsFromRelease(coreId)).bundle;
@@ -160,6 +180,8 @@ async function receiver() {
   // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
+  assert.equal(kinds.SPELL_EFFECT, 1); // checkpoint 9: Direct Damage (version 2); Area / Line / Cone / Chain held (W2-C16, W2-C17)
+  assert.equal(kinds.SPELL_DURATION, 1); // Instant
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
   const projectileBase = (def("spell.targeting.projectile").costContributions as Array<{ contributionKey: string; data: { kind: string; amount?: number } }>).find((c) => c.contributionKey === "targeting.base")!.data;
   assert.deepEqual(projectileBase, { kind: "BASE", amount: 3 }, "Projectile Base MP 3 (M5-SC-039)");
@@ -215,25 +237,73 @@ async function receiver() {
   assert.deepEqual([human.awarenessRange?.base, human.awarenessRange?.total], [15 * human.per, 15 * human.per + 5], JSON.stringify(human.awarenessRange));
   assert.deepEqual([dwarf.awarenessRange?.base, dwarf.awarenessRange?.total], [15 * dwarf.per, 15 * dwarf.per], JSON.stringify(dwarf.awarenessRange));
 
+  // B3 (checkpoint 9): the first Spell construction journey on the INSTALLED pack. An Arcana-Trained Human (PRO 5) builds
+  // Direct Damage twice — Attack Roll (2 dice, Single Target) and Saving Throw (3 dice, chosen Save AGI) — and finalizes
+  // both. Costs follow s842 (4 MP per die) + s628 (Single Target 3 MP); AP = max(1, floor(MP / PRO)) (s650). The outcomes
+  // are calculated (hit full / miss none; failed Save full / successful Save half); play applies no damage.
+  const caster = await coreCharacter(coreId, "ancestry.human", true);
+  const pin = (k: string) => { const d = bundle.definitions.find((x) => x.canonicalKey === k); assert(d, `${k} is in the installed Release`); return { entityId: d.entityId, entityVersionId: d.entityVersionId, canonicalKey: d.canonicalKey, definitionKind: d.definitionKind, systemFamily: d.systemFamily }; };
+  const spellDraft = (name: string, parameters: Record<string, unknown>) => ({
+    schemaVersion: 1, concept: { name, description: "", visualDescription: "", notes: "", narrativeTags: [] }, authority: "ARCANE_AUTHORITY", affinity: null,
+    targeting: { definition: pin("spell.targeting.single_target"), parameters: {} }, effects: [{ componentKey: "effect1", order: 1, definition: pin("spell.effect.direct_damage"), parameters }],
+    effectChain: null, traits: [], duration: { definition: pin("spell.duration.instant"), parameters: {} }, castingConditions: [], constructionOptions: { effectSlotsTradedForTraits: 0 }, additionalAffinityTraits: [],
+  });
+  const build = async (name: string, parameters: Record<string, unknown>) => {
+    const created = await createCharacterSignatureSpell(caster.id, { name });
+    const saved = await updateCharacterSignatureSpellDraft(caster.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft: spellDraft(name, parameters) });
+    const done = await finalizeCharacterSignatureSpell(caster.id, created.spell.id, { expectedVersion: saved.spell.lockVersion });
+    return JSON.parse(JSON.stringify(await getCharacterSignatureSpell(caster.id, done.spell.id))) as { spell: { id: string; status: string; current: { evaluation: { state: string; cost: { finalMpCost: number; finalApCost: number }; effects: Array<{ resolution: string; validSaves: string[]; damage: { dice: number; damageType: string }; outcomes: Array<{ outcomeKey: string; operations: Array<{ data: { amount: string; applied: boolean } }> }> }> } } } };
+  };
+  const outcomeAmounts = (d: Awaited<ReturnType<typeof build>>) => d.spell.current.evaluation.effects[0]!.outcomes.map((o) => [o.outcomeKey, o.operations[0]!.data.amount, o.operations[0]!.data.applied]);
+  const attack = await build("Raw Mana Bolt", { dice: 2, resolution: "ATTACK_ROLL" });
+  const save = await build("Crushing Pressure", { dice: 3, resolution: "SAVING_THROW", save: "AGI" });
+  for (const d of [attack, save]) assert.equal(d.spell.status, "ACTIVE", JSON.stringify(d.spell.current.evaluation).slice(0, 2000));
+  const pro = (await getCharacterSheet(caster.id)).mechanics.stats.find((x) => x.stat === "PRO")!.total;
+  const ap = (mp: number) => Math.max(1, Math.floor(mp / pro));
+  assert.deepEqual([attack.spell.current.evaluation.cost.finalMpCost, attack.spell.current.evaluation.cost.finalApCost], [11, ap(11)], "Attack: 2 × 4 + 3 = 11 MP; AP = max(1, floor(11 / PRO))");
+  assert.deepEqual([save.spell.current.evaluation.cost.finalMpCost, save.spell.current.evaluation.cost.finalApCost], [15, ap(15)], "Save: 3 × 4 + 3 = 15 MP; AP = max(1, floor(15 / PRO))");
+  assert.deepEqual([attack.spell.current.evaluation.effects[0]!.resolution, save.spell.current.evaluation.effects[0]!.resolution, save.spell.current.evaluation.effects[0]!.validSaves], ["ATTACK_ROLL", "SAVING_THROW", ["AGI"]]);
+  assert.deepEqual(outcomeAmounts(attack), [["SUCCESS", "FULL", false], ["FAILURE", "NO_DAMAGE", false]]);
+  assert.deepEqual(outcomeAmounts(save), [["SUCCESS", "FULL", false], ["FAILURE", "HALF", false]]);
+  assert.deepEqual([attack.spell.current.evaluation.effects[0]!.damage.damageType, attack.spell.current.evaluation.effects[0]!.damage.dice], ["BLUDGEONING", 2]);
+  const spells = { pro, attack: { mp: 11, ap: ap(11) }, save: { mp: 15, ap: ap(15), save: "AGI" } };
+
   // The older Release, its Character, play state and encounter are exactly as recorded before the install.
   assert.deepEqual(await releaseSnapshot(world.release.id), olderBefore.release, "the older Release is unchanged");
   assert.deepEqual(await snapshot(oldId), olderBefore.character, "the older Character, sheet and play state are unchanged");
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(enc.id))), olderBefore.encounter, "the older encounter is unchanged");
 
   const state = {
-    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id }, encounter: enc.id,
-    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), encounter: olderBefore.encounter },
+    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id }, encounter: enc.id,
+    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, spells, olderUnchanged: true }));
+}
+
+/**
+ * RULES-WO2 browser journey (rules-wo2-spells.spec.ts): installs the exported candidate pack into a FRESH workspace
+ * database exactly as a receiver does (preview, then install with its fingerprint) and creates one Arcana-Trained Human
+ * there. Prints the installed Release and the Character; the spells are then built through the real UI.
+ */
+async function e2eInstall() {
+  assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable workspace database");
+  const bytes = await readFile(PACK);
+  const preview = await previewContentPack(bytes);
+  assert.equal(preview.state, "Ready", JSON.stringify(preview.conflicts));
+  assert.equal((await installContentPack(bytes, preview.previewFingerprint)).state, "Installed");
+  const coreId = readContentPack(bytes).manifest.release.releaseId;
+  const caster = await coreCharacter(coreId, "ancestry.human", true);
+  const pro = (await getCharacterSheet(caster.id)).mechanics.stats.find((x) => x.stat === "PRO")!.total;
+  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
 }
 
 async function resume() {
-  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string }; encounter: string; snapshots: Record<string, unknown> };
+  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string }; encounter: string; snapshots: Record<string, unknown> };
   const before = await counts();
   assert.deepEqual(await releaseSnapshot(state.releases.older), state.snapshots.olderRelease, "the older Release reads identically");
   assert.deepEqual(await releaseSnapshot(state.releases.core), state.snapshots.coreRelease, "the Core Playtest Release reads identically");
-  for (const k of ["older", "human", "dwarf"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
+  for (const k of ["older", "human", "dwarf", "caster"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(state.encounter))), state.snapshots.encounter, "the encounter reads identically");
   assert.deepEqual(await counts(), before, "reading writes nothing");
   console.log(JSON.stringify({ stage: "resume", database: new URL(process.env.DATABASE_URL!).pathname.slice(1), unchanged: true }));
@@ -243,6 +313,7 @@ try {
   if (role === "export") await exportPack();
   else if (role === "receiver") await receiver();
   else if (role === "resume") await resume();
+  else if (role === "e2e-install") await e2eInstall();
   else throw new Error(`unknown role ${role}`);
 } finally {
   await prisma.$disconnect();

@@ -4,7 +4,7 @@ import { formatEnumLabel } from "@prowess/ui";
 import Link from "next/link";
 import { entryHref } from "../../../compendium/rulesets/_lib/reference-urls";
 import type { DefinitionRefDto, ReleaseSummaryDto, SignatureSpellDraftDto, SpellEvaluationDto } from "../../_lib/character-client";
-import { authorityLabel, costText, costUnresolvedReason, keywordLabel, rangeText, refName, resolvedCost, STATE_LABELS } from "../../_lib/spell-format";
+import { authorityLabel, costText, costUnresolvedReason, damageOutcomeLines, effectProblemText, keywordLabel, rangeText, refName, RESOLUTION_WORDS, resolvedCost, STATE_LABELS, statWords } from "../../_lib/spell-format";
 
 /**
  * The Signature Spell review and cost inspector (PAS-10 M6-WO7 §69–§73, §96–§98). It shows the server's M5 evaluation
@@ -129,6 +129,38 @@ export function CostInspector({ evaluation, release, names }: { evaluation: Spel
   );
 }
 
+/** "prerequisite.effect1.ARCANA_TRAINED" → "Arcana Trained" (the authored prerequisite key in plain words). */
+const prerequisiteWords = (ruleKey: string): string => (ruleKey.split(".").at(-1) ?? ruleKey).split("_").filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+
+/**
+ * RULES-WO2 — a version-2 Effect's resolution as built (Attack Roll, or the chosen Saving Throw) and its CALCULATED outcomes.
+ * The outcome is what the Release states; play does not apply damage to HP (RULES-WO3).
+ */
+export function EffectOutcome({ effect, names }: { effect: SpellEvaluationDto["effects"][number] | null; names: Record<string, string> }) {
+  if (!effect || (effect.resolutionChoice === undefined && effect.damage === undefined)) return null;
+  const lines = damageOutcomeLines(effect);
+  // A chosen Saving Throw is the one Save left in the compiled Save list.
+  const save = effect.resolutionChoice?.chosenSave ?? null;
+  const resolution = effect.resolution === null ? null : (RESOLUTION_WORDS[effect.resolution] ?? effect.resolution);
+  return (
+    <div className="prowess-spell-review__outcome" data-testid="spell-review-outcome" data-resolution={effect.resolution ?? "NONE"}>
+      <span data-testid="spell-review-resolution">
+        {resolution === null ? "Resolution not chosen" : save !== null ? `${resolution}: ${statWords(save, names)}` : effect.validSaves && effect.validSaves.length > 0 ? `${resolution}: not chosen` : resolution}
+      </span>
+      {effect.damage ? <span data-testid="spell-review-damage-type"> · Damage Type {formatEnumLabel(effect.damage.damageType)}{effect.damage.convertedBy ? " (converted by a Trait)" : " (default)"}</span> : null}
+      {lines.length > 0 ? (
+        <ul data-testid="spell-review-outcome-lines">
+          {lines.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      ) : null}
+      {effect.problems.length > 0 ? <p className="gov-error">Still to do: {effect.problems.map(effectProblemText).join("; ")}</p> : null}
+      <p className="gov-muted" data-testid="spell-review-not-applied">Calculated outcome only — play does not apply this damage to HP yet.</p>
+    </div>
+  );
+}
+
 /** The full review (§69) — used by the builder's Review step and the Spell detail page. */
 export function SpellReview({ draft, evaluation, release, names }: { draft: SignatureSpellDraftDto; evaluation: SpellEvaluationDto | null; release: ReleaseSummaryDto; names: Record<string, string> }) {
   const sig = evaluation?.construction?.signature ?? null;
@@ -217,6 +249,7 @@ export function SpellReview({ draft, evaluation, release, names }: { draft: Sign
                       {node.branch ? ` (success → ${effectName(String(node.branch.success ?? "—"))}, failure → ${effectName(String(node.branch.failure ?? "—"))})` : ""}
                     </span>
                   ) : null}
+                  <EffectOutcome effect={evaluation?.effects.find((x) => x.componentKey === e.componentKey) ?? null} names={names} />
                 </li>
               );
             })}
@@ -244,8 +277,8 @@ export function SpellReview({ draft, evaluation, release, names }: { draft: Sign
           <h4 id="spell-review-prereq">Prerequisites and Affinity</h4>
           <ul>
             {evaluation.construction.prerequisites.map((p) => (
-              <li key={`${p.componentKey}/${p.ruleKey}`}>
-                {p.componentKey}: {p.ruleKey} — {p.satisfied ? "met" : "NOT met"}
+              <li key={`${p.componentKey}/${p.ruleKey}`} data-testid="spell-review-prerequisite" data-met={p.satisfied ? "true" : "false"}>
+                {p.componentKey.startsWith("effect") ? effectName(p.componentKey) : p.componentKey}: {prerequisiteWords(p.ruleKey)} — {p.satisfied ? "met" : "NOT met"}
               </li>
             ))}
             {evaluation.construction.affinityAccess.map((a, i) => (

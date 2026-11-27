@@ -7,7 +7,10 @@
  * the granted Skill-benefit bonuses (13) and the candidate's Maximum HP bonuses term (14) — W2-G04 — and bounded,
  * collision-resistant bonus identifiers (15); worn Armor (W2-G10): the Dodge cap (16), the Movement penalty (17), the
  * Strength Requirement (18), the armor's value in the Armor total (19), the services reading the stored choice (20), and
- * the cap following the Release's own Dodge formula: none without an Agility term (21), none by guess (22). */
+ * the cap following the Release's own Dodge formula: none without an Agility term (21), none by guess (22); SPELL_EFFECT
+ * version 2 (B3, Direct Damage): an open Attack / Save choice is never valid (23), a Save Effect's outcomes stay full /
+ * half (24), authored outcomes beside a damage rule are refused (25), ranked Affinity access is enforced (26), the
+ * converted Damage Type replaces the default Keyword (27), and the candidate's Direct Damage keeps its source cost (28). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -19,6 +22,7 @@ const editor = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-descripto
 const game = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-ancestry.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const armor = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-worn-armor.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const bonuses = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-skill-bonuses.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const spell = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-spell-effect-v2.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -30,6 +34,10 @@ const FAMILIES = "packages/prowess-game/src/vocabulary/families.ts";
 const DESCRIPTORS = "apps/studio/app/compendium/admin/_lib/descriptors.ts";
 const ATHLETICS = "content/core-playtest/b2-skill-athletics.json";
 const WORN = "packages/prowess-game/src/equipment/worn-armor.ts";
+const COMPILE = "packages/prowess-game/src/effect/compile.ts";
+const LEGALITY = "packages/prowess-game/src/construction/legality.ts";
+const PAYLOAD = "packages/prowess-game/src/definition/payload.ts";
+const DIRECT = "content/core-playtest/b3-spell-direct-damage.json";
 
 const rows = [
   ["01 Stone Build drifts from the source's +2 Armor", B1, [['      "grantKey": "stone_build",\n      "amount": 2', '      "grantKey": "stone_build",\n      "amount": 3']], content, /Stone Build \(s176\)/],
@@ -54,6 +62,12 @@ const rows = [
   ["20 the services stop reading the stored worn armor", "packages/prowess-db/src/character/weapon-service.ts", [["  const equipment = withWornArmor(equipmentContextOf(resolved), wornArmor);", "  const equipment = equipmentContextOf(resolved); void withWornArmor;"]], gate, /only the worn-armor CHOICE is stored/],
   ["21 the Dodge cap is applied to a Dodge formula without Agility", PROFILE, [["    } else if (!reach.direct) {", "    } else if (false as boolean) {"]], armor, /an edited formula without Agility/],
   ["22 Agility reaching Dodge through another statistic is capped by guess", PROFILE, [["    } else if (reach.through.length > 0 || reach.opaque) {", "    } else if (false as boolean) {"]], armor, /reaching Dodge only through another statistic/],
+  ["23 an open Attack / Save choice compiles as a valid Effect", COMPILE, [["input.targeting.valid && choiceProblems(input.plan.outputs.resolutionChoice).length === 0;", "input.targeting.valid;"]], spell, /an open choice is an incomplete Effect/],
+  ["24 a Save outcome is read from the attack row", COMPILE, [["  const amounts = mode === null ? undefined : rule.outcomes[mode];", "  const amounts = mode === null ? undefined : rule.outcomes.ATTACK_ROLL;"]], spell, /successful Save = half/],
+  ["25 authored outcomes are accepted beside the damage rule", PAYLOAD, [["  if (effect?.damage && payload.outcomes.length > 0) p.add(", "  if ((false as boolean) && effect?.damage && payload.outcomes.length > 0) p.add("]], spell, /damage outcomes are derived/],
+  ["26 a ranked Affinity access entry grants access at any rank", LEGALITY, [["      const componentAccess = listed && requiredRank === null ? [target] : [];", "      const componentAccess = listed ? [target] : [];"]], spell, /refused at Trained, granted at Expert/],
+  ["27 a converted Effect keeps its default Damage Type Keyword", COMPILE, [["const effectKeywords = conversion === null ? payload.keywords :", "const effectKeywords = (true as boolean) ? payload.keywords :"]], spell, /the default Keyword is replaced/],
+  ["28 the candidate's Direct Damage drifts from 4 MP per Character Die", DIRECT, [['       "amount": 4,', '       "amount": 5,']], content, /Direct Damage \(s842\)/],
 ];
 
 runControls({

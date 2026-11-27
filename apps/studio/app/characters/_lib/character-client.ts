@@ -654,7 +654,14 @@ export interface SpellEvaluationDto {
     compatibility: Array<{ componentKey: string; status: string; allow: string[]; definition: DefinitionRefDto | null }>;
     deferred: Array<Record<string, unknown>>;
   } | null;
-  effects: Array<{ componentKey: string; valid: boolean; family: string; resolution: string | null; targetingStatus: string; parameters: Array<{ parameter: string; value: unknown; explicit: boolean }>; problems: string[] }>;
+  effects: Array<{
+    componentKey: string; valid: boolean; family: string; resolution: string | null; targetingStatus: string; parameters: Array<{ parameter: string; value: unknown; explicit: boolean }>; problems: string[];
+    /** RULES-WO2 (Spell Effect version 2 only): the choice made, the Save, the damage and its CALCULATED outcomes (never applied). */
+    resolutionChoice?: { parameter: string; chosen: string | null; savingThrowParameter: string; chosenSave: string | null; validSaves: string[] } | null;
+    validSaves?: string[];
+    damage?: { dice: number | null; damageType: string; keyword: string | null; convertedBy: string | null; outcomes: Record<string, { SUCCESS: string; FAILURE: string }> } | null;
+    outcomes?: Array<{ outcomeKey: string; operations: Array<{ kind: string; data: Record<string, unknown> }> }>;
+  }>;
   cost: {
     contributions: Array<{ source: string; componentKey: string; contributionKey: string; operation: string; rule: string; value: number; definition: DefinitionRefDto }>;
     baseMp: number;
@@ -734,7 +741,11 @@ export interface SpellComponentOptionDto {
   futureRuntime: { sustain: boolean; manaLock: boolean; concentration: string } | null;
   description: string | null;
   eligibility: { status: "ELIGIBLE" | "INELIGIBLE" | "UNRESOLVED"; requirements: Array<{ kind: string; prerequisiteKey: string; satisfied: boolean | null; required: Record<string, unknown>; actual: Record<string, unknown> | null }>; unresolved: Array<Record<string, unknown>> } | null;
-  alignment: Array<{ affinity: DefinitionRefDto; strengthKeys: string[]; weaknessKeys: string[]; explicitAccess: boolean }>;
+  alignment: Array<{ affinity: DefinitionRefDto; strengthKeys: string[]; weaknessKeys: string[]; explicitAccess: boolean; explicitAccessMinimumRank?: string }>;
+  /** RULES-WO2 (Spell Effect version 2): the parameters carrying the construction-time Attack / Save choice. */
+  resolutionChoice?: { parameter: string; savingThrowParameter: string; attackType: string | null; validSaves: string[] };
+  /** RULES-WO2 (Spell Effect version 2, Damage): dice parameter, default Damage Type, authored outcomes per resolution. */
+  damage?: { diceParameter: string; defaultDamageType: string | null; outcomes: Record<string, { SUCCESS: string; FAILURE: string }> };
 }
 export interface SpellCatalogDto {
   targeting: SpellComponentOptionDto[];

@@ -131,7 +131,8 @@ const DEFINITION_KIND_TABLE = {
   MANEUVER_DEFINITION: active("MANEUVER"),
   SHARED_TRAIT: { family: "ABILITY", branch: null, contract: "TRAIT", entityTypes: ["GENERIC_RULE"], schemaVersions: [1] },
   SPELL_TARGETING: component("SPELL", "TARGETING", ["TARGETING"]),
-  SPELL_EFFECT: component("SPELL", "EFFECT", ["SPELL_EFFECT"]),
+  // RULES-WO2: version 2 adds the construction-time resolution choice, the damage rule and ranked Affinity access.
+  SPELL_EFFECT: { ...component("SPELL", "EFFECT", ["SPELL_EFFECT"]), schemaVersions: [1, 2] },
   SPELL_TRAIT: component("SPELL", "TRAIT", ["SPELL_TRAIT"]),
   SPELL_CASTING_CONDITION: component("SPELL", "ABILITY_CONDITION", ["GENERIC_RULE"]),
   SPELL_DURATION: component("SPELL", "DURATION", ["GENERIC_RULE"]),

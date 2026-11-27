@@ -113,7 +113,8 @@ describe("structured Definition editor (§12–13, §28)", () => {
     fireEvent.change(family, { target: { value: "UTILITY" } });
     expect(changes.at(-1)?.payload.effectFamily).toBe("UTILITY");
     const modes = within(screen.getByRole("radiogroup", { name: "How it resolves" })).getAllByRole("radio");
-    expect(modes).toHaveLength(CATALOG.vocabularies.resolutionModes!.length);
+    // RULES-WO2 (B3): a version-2 Spell Effect also offers "chosen when the Spell is built".
+    expect(modes).toHaveLength(CATALOG.vocabularies.resolutionModes!.length + 1);
     fireEvent.click(screen.getByLabelText("A Saving Throw by the target"));
     expect(changes.at(-1)?.payload.resolution).toEqual({ mode: "SAVING_THROW", data: {} });
     fireEvent.change(within(screen.getByTestId("effect-outcome-SUCCESS")).getByLabelText("Add what happens"), { target: { value: "NO_EFFECT" } });

@@ -4,7 +4,7 @@ import { ownedAffinity } from "../affinity/profile.js";
 import type { ProwessDefinitionBundle } from "../bundle/bundle.js";
 import { componentContractOf } from "../construction/contracts.js";
 import { indexCoreDefinitions } from "../core/definitions.js";
-import { readComponentConstructionRules, type AbilityConstructionRulePayload, type ConstructionPrerequisite } from "../definition/ability-construction-payload.js";
+import { componentConstructionReadOptions, readComponentConstructionRules, type AbilityConstructionRulePayload, type ConstructionPrerequisite } from "../definition/ability-construction-payload.js";
 import { definitionRefOf, type ProwessDefinitionEnvelope, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { Problems } from "../internal/problems.js";
 import { deepFreeze } from "../internal/plain-data.js";
@@ -145,7 +145,7 @@ function evaluate(ctx: Ctx, envelope: ProwessDefinitionEnvelope): ComponentEligi
   if (componentContractOf(envelope.definitionKind as ProwessDefinitionKind) === null) unresolved.push(`${envelope.definitionKind} is not an Ability component kind; it has no construction access requirements`);
   const rules = (envelope.payload as { rules?: JsonObject }).rules ?? {};
   const p = new Problems();
-  const read = readComponentConstructionRules(rules, ["payload", "rules"], p);
+  const read = readComponentConstructionRules(rules, ["payload", "rules"], p, componentConstructionReadOptions(envelope));
   if (read === null) unresolved.push(...p.list.map((x) => x.message));
   if (ctx.ladder === null) unresolved.push("the Release's Skill rank ladder could not be read");
   if (!ctx.affinity.ok) unresolved.push("the Release's Affinity rules could not be read");

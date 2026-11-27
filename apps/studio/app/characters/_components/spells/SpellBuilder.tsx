@@ -18,7 +18,8 @@ import {
   type SpellOrderedUseDto,
   type SpellTraitUseDto,
 } from "../../_lib/character-client";
-import { authorityLabel, isFinalizable, refName, SPELL_STEPS, stepOf, tagsFromText, type BuilderStep } from "../../_lib/spell-format";
+import { authorityLabel, effectProblemText, isFinalizable, refName, SPELL_STEPS, stepOf, tagsFromText, type BuilderStep } from "../../_lib/spell-format";
+import { EffectChoiceFields, withoutChoiceParameters } from "./EffectChoiceFields";
 import { ComponentPicker, ParameterFields } from "./SpellComponents";
 import { RuntimeWarnings, SpellCost, SpellReview, SpellStateBadge } from "./SpellReview";
 
@@ -425,7 +426,7 @@ export function SpellBuilder({ characterId, spellId }: { characterId: string; sp
                       Effect {i + 1}: {refName(names, e.definition)}
                     </strong>{" "}
                     <span className="gov-muted">({e.componentKey})</span>
-                    {result && !result.valid ? <span className="gov-error"> Invalid: {result.problems.join("; ") || "see problems"}</span> : null}
+                    {result && !result.valid ? <span className="gov-error" data-testid="spell-effect-problems"> Invalid: {result.problems.map(effectProblemText).join("; ") || "see problems"}</span> : null}
                     {result ? <span className="gov-muted"> · {formatEnumLabel(result.family)} · {formatEnumLabel(result.targetingStatus)}</span> : null}
                     <span className="gov-actions">
                       <button type="button" className="gov-button" disabled={i === 0} onClick={() => move(-1)} aria-label={`Move ${refName(names, e.definition)} earlier`} data-testid="spell-effect-up">
@@ -438,7 +439,8 @@ export function SpellBuilder({ characterId, spellId }: { characterId: string; sp
                         Remove
                       </button>
                     </span>
-                    {o ? <ParameterFields label={`Effect ${i + 1}`} declared={o.parameters} values={e.parameters} onChange={(p) => update((d) => ({ ...d, effects: d.effects.map((x) => (x.componentKey === e.componentKey ? { ...x, parameters: p } : x)) }))} /> : null}
+                    {o ? <EffectChoiceFields option={o} values={e.parameters} names={names} onChange={(p) => update((d) => ({ ...d, effects: d.effects.map((x) => (x.componentKey === e.componentKey ? { ...x, parameters: p } : x)) }))} /> : null}
+                    {o ? <ParameterFields label={`Effect ${i + 1}`} declared={withoutChoiceParameters(o)} values={e.parameters} onChange={(p) => update((d) => ({ ...d, effects: d.effects.map((x) => (x.componentKey === e.componentKey ? { ...x, parameters: p } : x)) }))} /> : null}
                   </li>
                 );
               })}

@@ -235,8 +235,16 @@ async function plan(tx: Tx, incoming: Incoming) {
   if (receipt && receipt.contentDigest !== manifest.contentDigest) {
     conflicts.push(`Release ${manifest.release.releaseId} already has a different pack receipt`);
   }
+  // RULES-WO2: a Keyword's identity is its canonical key (M1). A pack Keyword Category or Keyword whose canonical key the
+  // workspace already defines under another id is that same Keyword: the workspace's record is kept unchanged, and the
+  // pack's Keyword assignments are attached to it. Nothing else is remapped; every other identity still conflicts.
+  const sharedIds = new Map<string, string>();
+  const remap = (kind: StoredRecordKind, row: Row): Row =>
+    kind === "keyword-definitions" && typeof row.categoryId === "string" && sharedIds.has(row.categoryId) ? { ...row, categoryId: sharedIds.get(row.categoryId)! }
+      : (kind === "entity-keywords" || kind === "entity-version-keywords") && typeof row.keywordId === "string" && sharedIds.has(row.keywordId) ? { ...row, keywordId: sharedIds.get(row.keywordId)! }
+        : row;
   for (const kind of kinds) {
-    const rows = incoming.records.get(kind) ?? [];
+    const rows = (incoming.records.get(kind) ?? []).map((row) => remap(kind, row));
     if (rows.length === 0) continue;
     const disjunction = rows.flatMap((row) => uniqueKeys(kind, row).map(([, where]) => where));
     const found = new Map<string, Row>();
@@ -251,6 +259,13 @@ async function plan(tx: Tx, incoming: Incoming) {
       const current = new Set(uniqueKeys(kind, row).map(([id]) => found.get(id)).filter((value) => value !== undefined));
       if (current.size === 0) {
         missing.push(row);
+        continue;
+      }
+      const shared = (kind === "keyword-categories" || kind === "keyword-definitions") && current.size === 1 ? [...current][0]! : null;
+      if (shared !== null && shared.canonicalKey === row.canonicalKey && shared.id !== row.id) {
+        observed.push([kind, rowKey(kind, shared), protectedPayload(kind, shared)]);
+        sharedIds.set(row.id as string, shared.id as string);
+        reused++;
         continue;
       }
       let compatible = false;

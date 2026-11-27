@@ -285,12 +285,22 @@ export interface ComponentConstructionRules {
   readonly prerequisites: readonly ConstructionPrerequisite[];
   readonly stacking: { readonly stackable: false } | { readonly stackable: true; readonly limit: StackLimit };
   readonly affinityAccess: readonly ProwessDefinitionRef[];
+  /**
+   * RULES-WO2 (SPELL_EFFECT version 2 only): the minimum rank of the governing Affinity an explicit access entry needs
+   * ("Native Affinity Access: Manipulation Expert"), keyed by the Affinity's exact EntityVersion id. An entry without a
+   * rank (every version-1 component) grants access at any owned rank, exactly as before.
+   */
+  readonly affinityAccessRanks?: Readonly<Record<string, AffinityRank>>;
 }
 
 export const NO_COMPONENT_CONSTRUCTION_RULES: ComponentConstructionRules = Object.freeze({ prerequisites: Object.freeze([]), stacking: Object.freeze({ stackable: false as const }), affinityAccess: Object.freeze([]) });
+/** Options of the construction sub-contract reader: `rankedAffinityAccess` admits `{ affinity, minimumRank }` entries. */
+export interface ComponentConstructionReadOptions { readonly rankedAffinityAccess?: boolean }
+/** RULES-WO2: the construction reading a component Definition's own kind and schema version admit (SPELL_EFFECT v2: ranked access). */
+export const componentConstructionReadOptions = (d: { readonly definitionKind: string; readonly schemaVersion: number }): ComponentConstructionReadOptions => (d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true } : {});
 
 /** Reads `rules.construction` of a component payload. Errors are Definition defects (§41), never INVALID constructions. */
-export function readComponentConstructionRules(rules: JsonObject, at: readonly PathSegment[], p: Problems): ComponentConstructionRules | null {
+export function readComponentConstructionRules(rules: JsonObject, at: readonly PathSegment[], p: Problems, options: ComponentConstructionReadOptions = {}): ComponentConstructionRules | null {
   const raw = own(rules as Record<string, unknown>, "construction");
   if (raw === undefined) return NO_COMPONENT_CONSTRUCTION_RULES;
   const cat = [...at, "construction"];
@@ -360,14 +370,26 @@ export function readComponentConstructionRules(rules: JsonObject, at: readonly P
   }
 
   const affinityAccess: ProwessDefinitionRef[] = [];
+  const affinityAccessRanks: Record<string, AffinityRank> = {};
   const rawAccess = own(r, "affinityAccess") ?? [];
   if (!Array.isArray(rawAccess)) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...cat, "affinityAccess"], "affinityAccess is an array of exact AFFINITY Definition references");
   else
     rawAccess.forEach((x: unknown, i: number) => {
-      const ref = readDefinitionRef(x, [...cat, "affinityAccess", i], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES);
+      const aat = [...cat, "affinityAccess", i];
+      const ranked = options.rankedAffinityAccess === true && isPlainObject(x) && own(x, "affinity") !== undefined;
+      const entry = ranked ? readRecord(x, aat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["affinity", "minimumRank"], ["affinity", "minimumRank"]) : null;
+      if (ranked && entry === null) return;
+      const ref = readDefinitionRef(entry === null ? x : own(entry, "affinity"), entry === null ? aat : [...aat, "affinity"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES);
       if (ref === null) return;
-      if (ref.definitionKind !== "AFFINITY") p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...cat, "affinityAccess", i, "definitionKind"], "Affinity access names exact AFFINITY Definitions");
-      else affinityAccess.push(ref);
+      if (ref.definitionKind !== "AFFINITY") { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...aat, "definitionKind"], "Affinity access names exact AFFINITY Definitions"); return; }
+      if (options.rankedAffinityAccess === true && affinityAccess.some((y) => y.entityId === ref.entityId)) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, aat, "each Affinity is listed once in the access list"); return; }
+      if (entry !== null) {
+        const minimumRank = readEnum(own(entry, "minimumRank"), AFFINITY_RANKS, [...aat, "minimumRank"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "Affinity Rank");
+        if (minimumRank === null) return;
+        if (minimumRank === AFFINITY_RANKS[0]) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...aat, "minimumRank"], "a ranked access entry names an owned rank (Trained or higher)"); return; }
+        affinityAccessRanks[ref.entityVersionId] = minimumRank;
+      }
+      affinityAccess.push(ref);
     });
-  return p.count > before ? null : { prerequisites, stacking, affinityAccess };
+  return p.count > before ? null : { prerequisites, stacking, affinityAccess, ...(options.rankedAffinityAccess === true ? { affinityAccessRanks } : {}) };
 }

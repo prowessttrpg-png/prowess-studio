@@ -413,6 +413,66 @@ describe("RULES-WO2 B3 — Spell and Maneuver Targeting (s628–s632, s750–s77
   });
 });
 
+describe("RULES-WO2 B3 — Direct Damage (s842) and the Instant Duration: the first complete Spell construction journey", () => {
+  const FILE = read("content/core-playtest/b3-spell-direct-damage.json") as { definitions: Def[]; keywords: Array<{ canonicalKey: string; category?: string }>; keywordCategory: { canonicalKey: string } };
+  const DIRECT = FILE.definitions.find((d) => d.canonicalKey === "spell.effect.direct_damage")!;
+  const INSTANT = FILE.definitions.find((d) => d.canonicalKey === "spell.duration.instant")!;
+  const AFFINITIES = read("packages/prowess-game/src/content/core-playtest-v0.1/affinity.json").definitions as Def[];
+  type Effect = { parameters: Array<{ parameter: string; kind: string; allowed?: string[]; default: unknown; maximum?: unknown; minimum?: number }>; resolutionChoice: { parameter: string; attack: { attackType: string }; save: { validSaves: string[]; parameter: string } }; damage: { diceParameter: string; damageType: { default: string; keyword: string; conversion: string }; outcomes: Record<string, { SUCCESS: string; FAILURE: string }> }; duration: { allowed: string[]; sustainEligible: boolean } };
+  const effect = (DIRECT.payload.rules as { effect: Effect }).effect;
+  const refs = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(refs);
+    if (v !== null && typeof v === "object") {
+      const r = v as Record<string, unknown>;
+      if (Object.keys(r).length === 1 && typeof r.$ref === "string") return { entityId: fakeId(r.$ref, 1), entityVersionId: fakeId(r.$ref, 2), canonicalKey: r.$ref, definitionKind: AFFINITIES.find((a) => a.canonicalKey === r.$ref)!.definitionKind, systemFamily: "AFFINITY" };
+      return Object.fromEntries(Object.entries(r).map(([k, x]) => [k, refs(x)]));
+    }
+    return v;
+  };
+
+  it("Direct Damage (s842) is a SPELL_EFFECT version 2 accepted by the real M5 reader; it and the Instant Duration are in the candidate", () => {
+    expect([DIRECT.schemaVersion, DIRECT.definitionKind]).toEqual([2, "SPELL_EFFECT"]);
+    for (const d of [DIRECT, INSTANT]) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const o = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: refs(d.payload) } } });
+      expect(o.ok, `${d.canonicalKey}: ${JSON.stringify(o.ok ? null : o.problems)}`).toBe(true);
+    }
+    expect(CANDIDATE.sources).toContainEqual({ curated: "b3-spell-direct-damage.json" });
+  });
+  it("Direct Damage (s842): 4 MP per Character Die, dice up to the caster's Prowess (s834), Arcana Trained, Single Target / Touch / Projectile, Instant only, no Sustain", () => {
+    expect(DIRECT.payload.costContributions).toEqual([{ contributionKey: "effect.direct_damage.dice", currency: "MP", data: { kind: "PER_UNIT", parameter: "dice", amount: 4, includedUnits: 0 } }]);
+    expect(effect.parameters.find((q) => q.parameter === "dice")).toMatchObject({ kind: "COUNT", minimum: 1, maximum: { kind: "STAT", stat: "PRO" } });
+    expect((DIRECT.payload.rules as { construction: { prerequisites: unknown[] } }).construction.prerequisites).toEqual([{ prerequisiteKey: "ARCANA_TRAINED", kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: "TRAINED" }]);
+    expect(DIRECT.payload.compatibility).toEqual([{ relation: "TARGETING", allow: ["PROJECTILE", "SINGLE_TARGET", "TOUCH"] }]);
+    expect([effect.duration.allowed, effect.duration.sustainEligible]).toEqual([["INSTANT"], false]);
+  });
+  it("Direct Damage (s842): Attack Roll or a Saving Throw chosen when the Spell is built (s838) — no default; hit full / miss none (s839); failed Save full / successful Save half (s840)", () => {
+    expect(effect.resolutionChoice).toEqual({ parameter: "resolution", attack: { attackType: "ABILITY_ATTACK" }, save: { validSaves: ["STR", "AGI", "CON", "PRO", "PER", "RES"], parameter: "save" } });
+    for (const k of ["resolution", "save"]) expect(effect.parameters.find((q) => q.parameter === k)!.default, k).toBeNull();
+    expect(effect.damage.outcomes).toEqual({ ATTACK_ROLL: { SUCCESS: "FULL", FAILURE: "NO_DAMAGE" }, SAVING_THROW: { SUCCESS: "FULL", FAILURE: "HALF" } });
+    expect(DIRECT.payload.outcomes).toEqual([]); // derived from the damage rule, never authored twice
+    expect(DIRECT.payload.resolution).toBeNull();
+  });
+  it("Direct Damage (s842): Bludgeoning by default with exactly one Damage Type Keyword (s835–s836), converted only by a Damage Type Trait", () => {
+    expect(effect.damage.damageType).toEqual({ default: "BLUDGEONING", keyword: "keyword.bludgeoning", conversion: "DAMAGE_TYPE_TRAIT" });
+    const damageTypeKeywords = FILE.keywords.filter((k) => k.category === FILE.keywordCategory.canonicalKey).map((k) => k.canonicalKey);
+    expect(damageTypeKeywords).toEqual(["keyword.bludgeoning"]);
+    expect((DIRECT.payload.keywords as string[]).filter((k) => damageTypeKeywords.includes(k))).toEqual(["keyword.bludgeoning"]);
+  });
+  it("Direct Damage (s842): native Affinity access by rank — Emission (Evocation) and Transmutation from Trained, Manipulation and Conjuration from Expert", () => {
+    const access = (DIRECT.payload.rules as { construction: { affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> } }).construction.affinityAccess;
+    expect(access.map((a) => [a.affinity.$ref, a.minimumRank])).toEqual([["affinity.evocation", "TRAINED"], ["affinity.transmutation", "TRAINED"], ["affinity.manipulation", "EXPERT"], ["affinity.conjuration", "EXPERT"]]);
+  });
+  it("held, not populated: Area, Line, Cone and Chain Damage (F5 / F6 rulings) and Ongoing Damage; no Spell Chain Targeting is invented", () => {
+    const keys = new Set<string>();
+    for (const s of CANDIDATE.sources) { const file = s.module ? `packages/prowess-game/src/content/core-playtest-v0.1/${s.module}` : `content/core-playtest/${s.curated}`; for (const d of read(file).definitions as Def[]) keys.add(d.canonicalKey); }
+    for (const k of ["spell.effect.area_damage", "spell.effect.line_damage", "spell.effect.cone_damage", "spell.effect.chain_damage", "spell.effect.ongoing_damage", "spell.targeting.chain"]) expect(keys.has(k), k).toBe(false);
+  });
+  it("the Instant Duration is the shipped M5-WO9 Duration unchanged (s657–s658)", () => {
+    expect(INSTANT.payload).toMatchObject({ durationConcept: "INSTANT", costContributions: [], rules: { duration: { branch: "SPELL", availability: "EXECUTABLE", costStatus: "UNLISTED", futureRuntime: { sustain: false, manaLock: false, concentration: "NONE", persists: false } } } });
+  });
+});
+
 describe("RULES-WO2 entry ledger — section coverage is kept apart from individual-rule completion", () => {
   const DOCS = "docs/content/rules-wo2";
   /** RFC 4180 rows (the generated CSVs quote cells holding commas, quotes or newlines). */
@@ -493,7 +553,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     // closed rather than decide).
     // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
     // must answer", "the GM approves", "unless the GM rules", "GM-defined").
-    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573"]);
+    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840"]); // s840 b3 (B3): which listed Save fits the spell
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));

@@ -1,8 +1,12 @@
-# RULES-WO2 B3 — Spell Effects: what the current contract can and cannot carry (checkpoint 8)
+# RULES-WO2 B3 — Spell Effects: what the contract can carry (checkpoint 8; updated checkpoint 9)
 
 Read before populating the Spell Effect library. It compares the packet's Damage branch (s832–s848, the "baseline model
 for all offensive spell design", s842 b21) with the M5 Effect contract the Spell builder and play read
-(`definition/effect-payload.ts`, `vocabulary/effect.ts`, `ability/effect-execution.ts`). Nothing here is applied yet.
+(`definition/effect-payload.ts`, `vocabulary/effect.ts`, `ability/effect-execution.ts`).
+
+**Checkpoint 9 status.** F1–F4 are implemented as SPELL_EFFECT version 2 (version 1 unchanged) and Direct Damage is
+populated with them. F5 and F6 are registered as W2-C16 and W2-C17 and their Effects are held. F2's application to HP
+is W2-G21 (RULES-WO3).
 
 The shipped `effects.ts` is **representative M5-WO7 grammar, not packet content** (its header says so): its Direct Damage
 always uses an Attack Roll, offers PHYSICAL / FIRE / ICE / LIGHTNING / ARCANE with ARCANE by default and has no Affinity
@@ -25,12 +29,12 @@ access. It is not copied into the candidate.
 
 | # | Packet rule | Contract today | Needed | Kind |
 | --- | --- | --- | --- | --- |
-| F1 | Direct Damage: "choose at spell creation: Attack Roll or Saving Throw" (s838, s842 b11–b14) | one `resolution.mode` per Effect | a construction-time resolution choice (Attack Roll *or* a Save from the profile) | contract change |
-| F2 | Save success = **half** damage, failure = full (s840, s843–s846); Ongoing: success = no effect (s847) | SUCCESS / FAILURE outcomes with free-form operation data; play routes the outcome but **applies nothing** (outcomes are inert) | a damage fraction on the outcome, read the same way by preview and play; applying damage to HP is play runtime | contract change (fraction); application **RULES-WO3** |
-| F3 | Default damage type **Bludgeoning**; exactly one Damage Type keyword; Traits convert it (s835, s836) | `damageType` is a free TOKEN parameter; `DAMAGE_TYPES` (equipment) is SLASHING … ELEMENTAL; Traits may convert via `DAMAGE_TYPE` modifications | a Spell damage-type vocabulary matching s862–s874 (Fire, Lightning, Ice, Acid, Poison, Psychic, Illusion, Earth, Water, Wind, Metal, Light, Dark) with Bludgeoning fixed by default; the conversion Traits (B3) | contract change + Trait records |
-| F4 | Native Affinity access **by rank** (Emission Trained, Manipulation Expert …; s842 t2, s846 t3) | `affinityAccess` lists Affinities with no rank | a required Affinity rank per access entry | contract change |
-| F5 | Area Damage "+5 ft Radius +3 MP"; Line / Cone Damage "+5 ft length +2 MP" | Targeting carries its own steps: Line / Cone +10 ft for +3 MP (s631); radius expansion superseded by Widen Area (M5-SC-024) | which scaling applies when an Effect and its Targeting both price the area | **canon question** |
-| F6 | Chain Damage: Targeting "Chain", jump range 5 ft × PRO, +5 MP per jump, no target twice (s846) | no **Spell** Chain Targeting Type (Chain is Maneuver-only, M5-WO6); the packet's Spell Targeting list (s628, s751) has no Chain either | a Spell Chain Targeting or a ruling that Chain Damage carries its own jumps | **canon question** |
+| F1 | Direct Damage: "choose at spell creation: Attack Roll or Saving Throw" (s838, s842 b11–b14) | one `resolution.mode` per Effect | a construction-time resolution choice (Attack Roll *or* a Save from the profile) | **done** (v2 `resolutionChoice`) |
+| F2 | Save success = **half** damage, failure = full (s840, s843–s846); Ongoing: success = no effect (s847) | SUCCESS / FAILURE outcomes with free-form operation data; play routes the outcome but **applies nothing** (outcomes are inert) | a damage fraction on the outcome, read the same way by preview and play; applying damage to HP is play runtime | **done** (v2 `damage.outcomes`, FULL / HALF / NO_DAMAGE); application W2-G21 |
+| F3 | Default damage type **Bludgeoning**; exactly one Damage Type keyword; Traits convert it (s835, s836) | `damageType` is a free TOKEN parameter; `DAMAGE_TYPES` (equipment) is SLASHING … ELEMENTAL; Traits may convert via `DAMAGE_TYPE` modifications | Bludgeoning fixed by default with its Keyword; conversion only by a Damage Type Trait, to the shared Damage Types; the remaining packet types (s862–s874) join that shared vocabulary with their conversion Traits (B3) | **done** for the default and conversion rule; vocabulary growth with the Traits |
+| F4 | Native Affinity access **by rank** (Emission Trained, Manipulation Expert …; s842 t2, s846 t3) | `affinityAccess` lists Affinities with no rank | a required Affinity rank per access entry | **done** (v2 `{ affinity, minimumRank }`) |
+| F5 | Area Damage "+5 ft Radius +3 MP"; Line / Cone Damage "+5 ft length +2 MP" | Targeting carries its own steps: Line / Cone +10 ft for +3 MP (s631); radius expansion superseded by Widen Area (M5-SC-024) | which scaling applies when an Effect and its Targeting both price the area | **canon question W2-C16** |
+| F6 | Chain Damage: Targeting "Chain", jump range 5 ft × PRO, +5 MP per jump, no target twice (s846) | no **Spell** Chain Targeting Type (Chain is Maneuver-only, M5-WO6); the packet's Spell Targeting list (s628, s751) has no Chain either | a Spell Chain Targeting or a ruling that Chain Damage carries its own jumps | **canon question W2-C17** |
 | F7 | Ongoing Damage: duration bought in rounds (+3 MP / round), damage at the start of the target's turn (s847) | Rounds Duration exists (M5-WO9); per-round damage timing is play runtime | Duration records (s656–s662); start-of-turn damage: **RULES-WO3** with active magic | records + later execution |
 | F8 | Attack Roll = Character Dice + Perception + bonuses vs Evasion (s839) | `core.resolution.attack_roll` totals natural + PER + Accuracy (floor(PRO / 3), M5-SC-009) + bonuses | confirm s839 is that roll (Accuracy read as one of its bonuses) when the Damage entries are reviewed | review against B1 |
 

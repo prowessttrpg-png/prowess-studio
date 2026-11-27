@@ -824,7 +824,7 @@ function FieldControl({ field, value, onChange, catalog, issues, payload, onCrea
         <Shell field={field} issues={issues} composite>
           <MechanicsIssues.Provider value={issues}>
             {field.contract === "effect" ? (
-              <EffectMechanicsEditor branch={field.branch ?? ""} maneuver={maneuver} payload={payload ?? {}} onPayloadChange={onChange} catalog={catalog} kinds={kinds} />
+              <EffectMechanicsEditor branch={field.branch ?? ""} maneuver={maneuver} payload={payload ?? {}} onPayloadChange={onChange} catalog={catalog} kinds={kinds} schemaVersion={field.schemaVersion ?? 1} />
             ) : field.contract === "trait" ? (
               <TraitMechanicsEditor family={traitFamilyFor(field.branch)} maneuver={maneuver} traitKind={field.definitionKind ?? ""} payload={payload ?? {}} onPayloadChange={onChange} catalog={catalog} kinds={kinds} />
             ) : field.contract === "targeting" ? (

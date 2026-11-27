@@ -3,9 +3,10 @@ import { validateFormulaProgram } from "@prowess/rules";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
 import type { CostContribution, EffectDefinitionPayload } from "./payload.js";
 import { isPlainObject, type PathSegment } from "../internal/plain-data.js";
-import { Problems, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
-import { DURATION_CONCEPTS, type DurationConcept, type ResolutionMode } from "../vocabulary/construction.js";
+import { Problems, isExactCanonicalKey, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
+import { DURATION_CONCEPTS, RESOLUTION_MODES, type DurationConcept, type ResolutionMode } from "../vocabulary/construction.js";
 import { PROWESS_STATS, type ProwessStat } from "../vocabulary/core.js";
+import { DAMAGE_OUTCOMES, DAMAGE_TYPES, type DamageOutcome, type DamageType } from "../vocabulary/equipment.js";
 import type { TargetCategory } from "../vocabulary/targeting.js";
 import {
   EFFECT_ATTACK_TYPES,
@@ -45,7 +46,21 @@ export type EffectFormulaVariable = { readonly variable: string; readonly source
 export interface EffectFormula { readonly formulaKey: string; readonly expression: string; readonly rounding: "NONE" | "FLOOR" | "CEIL"; readonly minimum: number | null; readonly unit: string | null; readonly variables: readonly EffectFormulaVariable[]; }
 export interface EffectSaveProfile { readonly validSaves: readonly ProwessStat[]; readonly selectionPolicy: EffectSaveSelectionPolicy; }
 export interface EffectDurationPolicy { readonly allowed: readonly DurationConcept[]; readonly default: DurationConcept | null; readonly sustainEligible: boolean; readonly manaLockEligible: boolean; }
-export interface EffectRules { readonly branch: "SPELL" | "MANEUVER"; readonly effectSubfamily: EffectSubfamily | null; readonly targetCategories: readonly TargetCategory[]; readonly resolutionPolicy: EffectResolutionPolicy; readonly attackType: EffectAttackType | null; readonly saveProfile: EffectSaveProfile | null; readonly parameters: readonly EffectParameterRule[]; readonly formulas: readonly EffectFormula[]; readonly duration: EffectDurationPolicy; readonly targetingConversion: { readonly destination: ProwessDefinitionRef } | null; readonly restrictions: readonly string[]; }
+export interface EffectRules { readonly branch: "SPELL" | "MANEUVER"; readonly effectSubfamily: EffectSubfamily | null; readonly targetCategories: readonly TargetCategory[]; readonly resolutionPolicy: EffectResolutionPolicy; readonly attackType: EffectAttackType | null; readonly saveProfile: EffectSaveProfile | null; readonly parameters: readonly EffectParameterRule[]; readonly formulas: readonly EffectFormula[]; readonly duration: EffectDurationPolicy; readonly targetingConversion: { readonly destination: ProwessDefinitionRef } | null; readonly restrictions: readonly string[]; readonly resolutionChoice: EffectResolutionChoice | null; readonly damage: EffectDamageRule | null; }
+/**
+ * RULES-WO2 (SPELL_EFFECT version 2): the resolution is chosen when the Spell is built (s838, s842 b11–b14). Two TOKEN
+ * parameters of the Effect carry the choice: `parameter` (Attack Roll or Saving Throw) and `save.parameter` (one of the
+ * listed Saves, only for a Saving Throw). The compiled Effect then has exactly that resolution and a FIXED Save.
+ */
+export interface EffectResolutionChoice { readonly parameter: string; readonly attack: { readonly attackType: EffectAttackType }; readonly save: { readonly validSaves: readonly ProwessStat[]; readonly parameter: string } }
+/**
+ * RULES-WO2 (SPELL_EFFECT version 2, Damage family): the damage an outcome deals, per resolution, in the shared Damage
+ * outcome vocabulary (FULL / HALF / NO_DAMAGE — the Weapon Attack contract's own words), the dice parameter, and the
+ * governed damage type: a default from the shared Damage Type vocabulary with its exact Keyword (s835–s836), converted
+ * only by a Damage Type Trait applied to the Effect. The outcomes are derived from this rule, never authored twice.
+ */
+export interface EffectDamageRule { readonly diceParameter: string; readonly damageType: { readonly default: DamageType; readonly keyword: string; readonly conversion: "DAMAGE_TYPE_TRAIT" }; readonly outcomes: Readonly<Partial<Record<ResolutionMode, { readonly SUCCESS: DamageOutcome; readonly FAILURE: DamageOutcome }>>> }
+export const EFFECT_DAMAGE_TYPE_CONVERSIONS = Object.freeze(["DAMAGE_TYPE_TRAIT"] as const);
 /** M5-WO11: an Effect-specific flat reduction by the caster's highest rank in one of the exact listed relevant Affinities,
  * never below the component's own authored minimum. Maneuver Effects only; never a global Affinity percentage. */
 export interface EffectAffinityReduction { readonly affinities: readonly ProwessDefinitionRef[]; readonly byRank: Readonly<Record<string, number>>; readonly minimum: number; }
@@ -124,8 +139,57 @@ function saves(v: unknown, at: readonly PathSegment[], p: Problems): EffectSaveP
   return selectionPolicy ? { validSaves, selectionPolicy } : null;
 }
 
-export function readEffectRules(v: unknown, effectFamily: string, branch: "SPELL" | "MANEUVER", resolution: EffectDefinitionPayload["resolution"], at: readonly PathSegment[], p: Problems): EffectRules | null {
-  const before = p.count; const fields = ["branch", "effectSubfamily", "targetCategories", "resolutionPolicy", "attackType", "saveProfile", "parameters", "formulas", "duration", "targetingConversion", "restrictions"];
+const CHOICE_MODES = ["ATTACK_ROLL", "SAVING_THROW"] as const;
+const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x));
+function readResolutionChoice(v: unknown, ps: readonly EffectParameterRule[], attackType: EffectAttackType | null, saveProfile: EffectSaveProfile | null, at: readonly PathSegment[], p: Problems): EffectResolutionChoice | null {
+  const before = p.count;
+  const r = readRecord(v, at, p, E.INVALID_EFFECT_RULES, ["parameter", "attack", "save"], ["parameter", "attack", "save"]); if (!r) return null;
+  if (attackType !== null || saveProfile !== null) p.add(E.INVALID_EFFECT_RULES, at, "a chosen resolution carries its attack type and Saves itself; the Effect's own attack type and Save Profile stay unset");
+  const token = (name: unknown, allowed: readonly string[], path: readonly PathSegment[], what: string) => {
+    const q = typeof name === "string" ? ps.find((x) => x.parameter === name) : undefined;
+    if (!q || q.kind !== "TOKEN" || !sameSet(q.allowed, allowed) || q.default !== null) { p.add(E.INVALID_EFFECT_RULES, path, `${what} is a declared list parameter offering exactly ${allowed.join(", ")}, with no default (it is chosen when the Spell is built)`); return null; }
+    return q.parameter;
+  };
+  const parameter = token(own(r, "parameter"), CHOICE_MODES, [...at, "parameter"], "the resolution choice");
+  const a = readRecord(own(r, "attack"), [...at, "attack"], p, E.INVALID_EFFECT_RULES, ["attackType"], ["attackType"]);
+  const chosenAttack = a ? readEnum(own(a, "attackType"), EFFECT_ATTACK_TYPES, [...at, "attack", "attackType"], p, E.INVALID_EFFECT_RULES, "attack type") : null;
+  const sv = readRecord(own(r, "save"), [...at, "save"], p, E.INVALID_EFFECT_RULES, ["validSaves", "parameter"], ["validSaves", "parameter"]);
+  const list = sv ? own(sv, "validSaves") : undefined;
+  const validSaves = Array.isArray(list) ? list.map((e, i) => readEnum(e, PROWESS_STATS, [...at, "save", "validSaves", i], p, E.INVALID_EFFECT_RULES, "Save")).filter((e): e is ProwessStat => e !== null) : [];
+  if (!Array.isArray(list) || validSaves.length === 0 || new Set(validSaves).size !== validSaves.length) p.add(E.INVALID_EFFECT_RULES, [...at, "save", "validSaves"], "non-empty unique Saves");
+  const throwParameter = sv ? token(own(sv, "parameter"), validSaves, [...at, "save", "parameter"], "the Save choice") : null;
+  if (parameter !== null && throwParameter !== null && parameter === throwParameter) p.add(E.INVALID_EFFECT_RULES, [...at, "save", "parameter"], "the Save choice is its own parameter");
+  return p.count > before || parameter === null || chosenAttack === null || throwParameter === null ? null : { parameter, attack: { attackType: chosenAttack }, save: { validSaves, parameter: throwParameter } };
+}
+function readDamageRule(v: unknown, ps: readonly EffectParameterRule[], modes: readonly ResolutionMode[], at: readonly PathSegment[], p: Problems): EffectDamageRule | null {
+  const before = p.count;
+  const r = readRecord(v, at, p, E.INVALID_EFFECT_RULES, ["diceParameter", "damageType", "outcomes"], ["diceParameter", "damageType", "outcomes"]); if (!r) return null;
+  const dice = own(r, "diceParameter"); const dq = typeof dice === "string" ? ps.find((x) => x.parameter === dice) : undefined;
+  if (!dq || dq.kind !== "COUNT") p.add(E.INVALID_EFFECT_RULES, [...at, "diceParameter"], "the dice are a declared number parameter");
+  const t = readRecord(own(r, "damageType"), [...at, "damageType"], p, E.INVALID_EFFECT_RULES, ["default", "keyword", "conversion"], ["default", "keyword", "conversion"]);
+  const def = t ? readEnum(own(t, "default"), DAMAGE_TYPES, [...at, "damageType", "default"], p, E.INVALID_EFFECT_RULES, "default Damage Type") : null;
+  const keyword = t ? own(t, "keyword") : undefined;
+  if (t && (!isExactCanonicalKey(keyword) || !String(keyword).startsWith("keyword."))) p.add(E.INVALID_EFFECT_RULES, [...at, "damageType", "keyword"], "the default Damage Type names its exact Keyword");
+  const conversion = t ? readEnum(own(t, "conversion"), EFFECT_DAMAGE_TYPE_CONVERSIONS, [...at, "damageType", "conversion"], p, E.INVALID_EFFECT_RULES, "damage type conversion") : null;
+  const o = readRecord(own(r, "outcomes"), [...at, "outcomes"], p, E.INVALID_EFFECT_RULES, [...RESOLUTION_MODES], []);
+  const outcomes: Partial<Record<ResolutionMode, { SUCCESS: DamageOutcome; FAILURE: DamageOutcome }>> = {};
+  if (o) {
+    for (const m of Object.keys(o)) if (!modes.includes(m as ResolutionMode)) p.add(E.INVALID_EFFECT_RULES, [...at, "outcomes", m], "damage outcomes are given only for a resolution the Effect can use");
+    for (const m of modes) {
+      const x = readRecord(own(o, m), [...at, "outcomes", m], p, E.INVALID_EFFECT_RULES, ["SUCCESS", "FAILURE"], ["SUCCESS", "FAILURE"]);
+      if (!x) continue;
+      const success = readEnum(own(x, "SUCCESS"), DAMAGE_OUTCOMES, [...at, "outcomes", m, "SUCCESS"], p, E.INVALID_EFFECT_RULES, "damage outcome");
+      const failure = readEnum(own(x, "FAILURE"), DAMAGE_OUTCOMES, [...at, "outcomes", m, "FAILURE"], p, E.INVALID_EFFECT_RULES, "damage outcome");
+      if (success && failure) outcomes[m] = { SUCCESS: success, FAILURE: failure };
+    }
+  }
+  return p.count > before || !dq || !def || !conversion ? null : { diceParameter: dq.parameter, damageType: { default: def, keyword: keyword as string, conversion }, outcomes };
+}
+
+export function readEffectRules(v: unknown, effectFamily: string, branch: "SPELL" | "MANEUVER", resolution: EffectDefinitionPayload["resolution"], at: readonly PathSegment[], p: Problems, schemaVersion = 1): EffectRules | null {
+  const v2 = schemaVersion >= 2 && branch === "SPELL";
+  const before = p.count; const fields = ["branch", "effectSubfamily", "targetCategories", "resolutionPolicy", "attackType", "saveProfile", "parameters", "formulas", "duration", "targetingConversion", "restrictions", ...(v2 ? ["resolutionChoice", "damage"] : [])];
+  const chosen = v2 && isPlainObject(v) && own(v, "resolutionChoice") != null;
   const r = readRecord(v, at, p, E.INVALID_EFFECT_RULES, fields, ["branch", "resolutionPolicy", "parameters", "formulas", "duration"]); if (!r) return null;
   const authoredBranch = readEnum(own(r, "branch"), ["SPELL", "MANEUVER"] as const, [...at, "branch"], p, E.INVALID_EFFECT_RULES, "branch"); if (authoredBranch && authoredBranch !== branch) p.add(E.INVALID_EFFECT_RULES, [...at, "branch"], "branch matches Definition kind");
   if (branch === "SPELL" && !(SPELL_EFFECT_FAMILIES as readonly string[]).includes(effectFamily)) p.add(E.INVALID_EFFECT_RULES, at, `Spell Effect family is one of ${SPELL_EFFECT_FAMILIES.join(", ")}`);
@@ -135,15 +199,22 @@ export function readEffectRules(v: unknown, effectFamily: string, branch: "SPELL
   if (branch === "SPELL" && effectSubfamily === "FORCED_MOVEMENT" && effectFamily !== "CONTROL") p.add(E.INVALID_EFFECT_RULES, [...at, "effectSubfamily"], "FORCED_MOVEMENT is CONTROL");
   const ta = own(r, "targetCategories"); const targetCategories = ta == null ? [] : Array.isArray(ta) ? ta.map((e, i) => readEnum(e, TARGETS, [...at, "targetCategories", i], p, E.INVALID_EFFECT_RULES, "target category")).filter((e): e is TargetCategory => e !== null) : [];
   const resolutionPolicy = readEnum(own(r, "resolutionPolicy"), EFFECT_RESOLUTION_POLICIES, [...at, "resolutionPolicy"], p, E.INVALID_EFFECT_RULES, "resolution policy");
-  if (branch === "SPELL" && resolution === null) p.add(E.SPELL_EFFECT_RESOLUTION_REQUIRED, [...at, "resolutionPolicy"], "executable Spell Effect has resolution");
+  if (branch === "SPELL" && resolution === null && !chosen) p.add(E.SPELL_EFFECT_RESOLUTION_REQUIRED, [...at, "resolutionPolicy"], "executable Spell Effect has resolution");
+  if (chosen && resolution !== null) p.add(E.INVALID_EFFECT_RULES, [...at, "resolutionChoice"], "a resolution chosen when the Spell is built leaves the Effect's own resolution unset");
   if (resolutionPolicy === "INHERIT_ABILITY" && (branch !== "MANEUVER" || resolution !== null)) p.add(E.INVALID_INHERITED_RESOLUTION, [...at, "resolutionPolicy"], "inherit is explicit Maneuver-only with null structural resolution");
-  if (resolutionPolicy === "OWN" && resolution === null) p.add(E.INVALID_INHERITED_RESOLUTION, [...at, "resolutionPolicy"], "OWN requires resolution");
+  if (resolutionPolicy === "OWN" && resolution === null && !chosen) p.add(E.INVALID_INHERITED_RESOLUTION, [...at, "resolutionPolicy"], "OWN requires resolution");
+  if (chosen && resolutionPolicy !== "OWN") p.add(E.INVALID_EFFECT_RULES, [...at, "resolutionPolicy"], "a Spell Effect with a chosen resolution resolves on its own (OWN)");
   const ar = own(r, "attackType"); const attackType = ar == null ? null : readEnum(ar, EFFECT_ATTACK_TYPES, [...at, "attackType"], p, E.INVALID_EFFECT_RULES, "attack type"); const saveProfile = saves(own(r, "saveProfile"), [...at, "saveProfile"], p); const mode: ResolutionMode | null = resolution?.mode ?? null;
   if (mode === "ATTACK_ROLL" && attackType === null) p.add(E.INVALID_EFFECT_RULES, [...at, "attackType"], "Attack Effect identifies attack type"); if (mode !== "ATTACK_ROLL" && attackType !== null) p.add(E.INVALID_EFFECT_RULES, [...at, "attackType"], "attackType only on ATTACK_ROLL"); if (mode === "SAVING_THROW" && !saveProfile) p.add(E.INVALID_EFFECT_RULES, [...at, "saveProfile"], "Save Effect owns Save Profile"); if (mode !== "SAVING_THROW" && saveProfile) p.add(E.INVALID_EFFECT_RULES, [...at, "saveProfile"], "Save Profile only on SAVING_THROW");
   const ps = readEffectParameterRules(own(r, "parameters"), [...at, "parameters"], p); const fs = formulas(own(r, "formulas"), ps, [...at, "formulas"], p); const du = duration(own(r, "duration"), [...at, "duration"], p);
   let targetingConversion: { destination: ProwessDefinitionRef } | null = null; const cv = own(r, "targetingConversion"); if (cv != null) { const q = readRecord(cv, [...at, "targetingConversion"], p, E.INVALID_EFFECT_RULES, ["destination"], ["destination"]); const ref = q ? readDefinitionRef(own(q, "destination"), [...at, "targetingConversion", "destination"], p, E.INVALID_EFFECT_RULES) : null; if (branch !== "MANEUVER" || effectSubfamily !== "TARGETING_CONVERSION" || (ref && ref.definitionKind !== "MANEUVER_TARGETING")) p.add(E.INVALID_EFFECT_RULES, [...at, "targetingConversion"], "Maneuver Targeting Conversion owns exact MANEUVER_TARGETING destination"); else if (ref) targetingConversion = { destination: ref }; }
   const rr = own(r, "restrictions"); const restrictions = rr == null ? [] : Array.isArray(rr) ? rr.filter((e): e is string => isToken(e)) : []; if (rr != null && (!Array.isArray(rr) || restrictions.length !== rr.length || new Set(restrictions).size !== restrictions.length)) p.add(E.INVALID_EFFECT_RULES, [...at, "restrictions"], "unique restriction tokens");
-  return p.count > before || !authoredBranch || !resolutionPolicy || !du ? null : { branch: authoredBranch, effectSubfamily, targetCategories, resolutionPolicy, attackType, saveProfile, parameters: ps, formulas: fs, duration: du, targetingConversion, restrictions };
+  const resolutionChoice = chosen ? readResolutionChoice(own(r, "resolutionChoice"), ps, attackType, saveProfile, [...at, "resolutionChoice"], p) : null;
+  const rawDamage = v2 ? own(r, "damage") : undefined;
+  if (rawDamage != null && effectFamily !== "DAMAGE") p.add(E.INVALID_EFFECT_RULES, [...at, "damage"], "only a Damage Effect has a damage rule");
+  const modes: readonly ResolutionMode[] = resolutionChoice ? ["ATTACK_ROLL", "SAVING_THROW"] : mode ? [mode] : [];
+  const damage = rawDamage != null && effectFamily === "DAMAGE" ? readDamageRule(rawDamage, ps, modes, [...at, "damage"], p) : null;
+  return p.count > before || !authoredBranch || !resolutionPolicy || !du ? null : { branch: authoredBranch, effectSubfamily, targetCategories, resolutionPolicy, attackType, saveProfile, parameters: ps, formulas: fs, duration: du, targetingConversion, restrictions, resolutionChoice, damage };
 }
 
 export function readEffectCosts(value: readonly CostContribution[], rules: EffectRules, at: readonly PathSegment[], p: Problems): EffectCostRule[] {

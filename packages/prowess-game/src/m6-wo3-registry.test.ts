@@ -33,7 +33,8 @@ describe("M6-WO3 registry characterization (§10, §84)", () => {
       // Activated by a LATER Work Order and characterized by its own registry test (M6-WO6: m6-wo6-registry.test.ts).
       if (kind === "WEAPON" || kind === "EQUIPMENT_TRAIT") continue;
       if (kind === "MAGE_ART") continue; // Activated by a LATER Work Order (PRE-M7-WO1: pre-m7-wo1-mage-art.test.ts).
-      if (RULES_WO1_ACTIVATED.includes(kind)) {
+      // RULES-WO2 (a LATER Work Order) adds SPELL_EFFECT version 2 beside version 1 (rules-wo2-spell-effect-v2.test.ts).
+      if (RULES_WO1_ACTIVATED.includes(kind) || kind === "SPELL_EFFECT") {
         expect({ ...current[kind], schemaVersions: spec.schemaVersions }, kind).toEqual(spec);
         continue;
       }

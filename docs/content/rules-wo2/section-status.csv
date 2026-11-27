@@ -655,9 +655,9 @@ s652,B4,CHANNELING SPELLS,2,0,0,0,2,UNIMPLEMENTED,no,
 s653,B4,Channeling Rules,6,0,0,0,6,UNIMPLEMENTED,no,
 s654,B4,Channeling Example,8,0,0,0,8,PROVISIONAL,no,
 s655,B4,Interrupting Channeling,6,0,0,0,6,UNIMPLEMENTED,no,
-s656,B3,DURATION,2,0,0,0,2,UNIMPLEMENTED,no,
-s657,B3,Duration Types,9,0,0,0,9,UNRESOLVED_CANON,no,
-s658,B3,INSTANT SPELLS,11,0,0,0,11,UNIMPLEMENTED,no,
+s656,B3,DURATION,2,2,0,0,0,COMPLETE,yes,a Spell without a Duration is incomplete in the builder
+s657,B3,Duration Types,9,2,0,0,7,PARTIAL,yes,Durations other than Instant are not in the candidate yet (B3)
+s658,B3,INSTANT SPELLS,11,11,0,0,0,COMPLETE,yes,
 s659,B3,TIMED SPELLS,8,0,0,0,8,UNIMPLEMENTED,no,
 s660,B3,SUSTAINED SPELLS,6,0,0,0,6,UNIMPLEMENTED,no,
 s661,B3,Sustain Formula,6,0,0,0,6,UNIMPLEMENTED,no,
@@ -833,21 +833,21 @@ s830,B3,EXAMPLE TRAIT ENTRY,0,0,0,0,0,STRUCTURAL,no,
 s831,B3,Trigger Glyph,1,0,0,0,1,UNIMPLEMENTED,no,
 s832,B3,DAMAGE SPELL EFFECTS,4,0,0,0,4,UNIMPLEMENTED,no,
 s833,B3,Core Damage Rules,0,0,0,0,0,STRUCTURAL,no,
-s834,B3,Character Dice Limit,3,0,0,0,3,UNIMPLEMENTED,no,
-s835,B3,Default Damage Type,3,0,0,0,3,UNIMPLEMENTED,no,
-s836,B3,Required Damage Type Keyword,10,0,0,0,10,UNIMPLEMENTED,no,
-s837,B3,Damage Does Not Add Conditions Automatically,3,0,0,0,3,UNIMPLEMENTED,no,
-s838,B3,DAMAGE RESOLUTION,6,0,0,0,6,UNIMPLEMENTED,no,
-s839,B3,Attack Roll Damage,7,0,0,0,7,UNIMPLEMENTED,no,
-s840,B3,Saving Throw Damage,11,0,0,0,11,UNIMPLEMENTED,no,
+s834,B3,Character Dice Limit,3,3,0,0,0,COMPLETE,yes,"dice parameter maximum = the caster's PRO, per Damage Effect"
+s835,B3,Default Damage Type,3,3,0,0,0,COMPLETE,yes,Bludgeoning by default; a Damage Type Trait converts it (the conversion Traits s861–s875 are not in the candidate yet)
+s836,B3,Required Damage Type Keyword,10,10,0,0,0,COMPLETE,yes,exactly one Damage Type Keyword; a converting Trait replaces it
+s837,B3,Damage Does Not Add Conditions Automatically,3,3,0,0,0,COMPLETE,yes,the damage rule adds no Condition
+s838,B3,DAMAGE RESOLUTION,6,6,0,0,0,COMPLETE,yes,Attack Roll or Saving Throw chosen when the Spell is built; shown on the card
+s839,B3,Attack Roll Damage,7,5,0,2,2,PARTIAL,yes,
+s840,B3,Saving Throw Damage,11,8,1,2,3,PARTIAL,yes,
 s841,B3,DAMAGE EFFECT LIST,0,0,0,0,0,STRUCTURAL,no,
-s842,B3,I. DIRECT DAMAGE,29,0,0,0,29,UNIMPLEMENTED,no,
-s843,B3,II. AREA DAMAGE,25,0,0,0,25,UNIMPLEMENTED,no,
-s844,B3,III. LINE DAMAGE,23,0,0,0,23,UNIMPLEMENTED,no,
-s845,B3,IV. CONE DAMAGE,23,0,0,0,23,UNIMPLEMENTED,no,
-s846,B3,V. CHAIN DAMAGE,32,0,0,0,32,UNIMPLEMENTED,no,
-s847,B3,VI. ONGOING DAMAGE,25,0,0,0,25,UNIMPLEMENTED,no,
-s848,B3,DAMAGE EFFECT SUMMARY TABLE,7,0,0,0,7,PROVISIONAL,no,
+s842,B3,I. DIRECT DAMAGE,29,27,0,2,2,PARTIAL,yes,SPELL_EFFECT version 2
+s843,B3,II. AREA DAMAGE,25,0,0,0,25,UNRESOLVED_CANON,yes,Area Damage held: its radius scaling and the Targeting's
+s844,B3,III. LINE DAMAGE,23,0,0,0,23,UNRESOLVED_CANON,yes,Line Damage held: its length scaling and the Targeting's
+s845,B3,IV. CONE DAMAGE,23,0,0,0,23,UNRESOLVED_CANON,yes,Cone Damage held: its length scaling and the Targeting's
+s846,B3,V. CHAIN DAMAGE,32,0,0,0,32,UNRESOLVED_CANON,yes,Chain Damage held: no Spell Chain Targeting
+s847,B3,VI. ONGOING DAMAGE,25,0,0,0,25,UNIMPLEMENTED,yes,Ongoing Damage: needs the Rounds Duration (s656–s662) and per-round damage timing (play runtime)
+s848,B3,DAMAGE EFFECT SUMMARY TABLE,7,2,0,0,5,PARTIAL,yes,summary table
 s849,B3,DAMAGE DESIGN NOTES,0,0,0,0,0,STRUCTURAL,no,
 s850,B3,Damage Is the Baseline,3,0,0,0,3,UNIMPLEMENTED,no,
 s851,B3,Damage Must Be Explicit,8,0,0,0,8,UNIMPLEMENTED,no,

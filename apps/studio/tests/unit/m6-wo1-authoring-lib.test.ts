@@ -54,7 +54,9 @@ describe("authoring descriptors (M6-I002 UI never owns mechanics)", () => {
 
   it("a new candidate takes kind, family and the authoring schema version from the catalog row, with empty author values", () => {
     const effect = CATALOG.kinds.find((k) => k.definitionKind === "SPELL_EFFECT")!;
-    expect(newCandidate(effect)).toEqual({ schemaVersion: 1, systemFamily: "SPELL", definitionKind: "SPELL_EFFECT", payload: initialPayload(descriptorFor(effect, 1)) });
+    // RULES-WO2 (B3): the catalog row's authoring version for SPELL_EFFECT is 2 (version 1 stays readable and editable).
+    expect(effect.authoringSchemaVersion).toBe(2);
+    expect(newCandidate(effect)).toEqual({ schemaVersion: 2, systemFamily: "SPELL", definitionKind: "SPELL_EFFECT", payload: initialPayload(descriptorFor(effect, 2)) });
     expect(newCandidate(effect).payload).toMatchObject({ effectFamily: "", resolution: null, outcomes: [], keywords: [], costContributions: [], rules: { effect: { branch: "SPELL", targetCategories: [], parameters: [], formulas: [], restrictions: [] } } });
     expect(initialPayload(GENERIC_DESCRIPTOR)).toEqual({});
   });

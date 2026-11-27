@@ -441,3 +441,28 @@ changes or canon questions F1–F8 needed before the library is populated).
 **Next in B3:** the Spell Effect library (s734–s749, s832–s1145) from the packet, with Durations (s656–s662), Casting
 Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then the Maneuver Effects and Conditions
 (s1978–s2119). The shipped representative Effects (`effects.ts`) are not packet content and are not copied.
+
+## 13. Checkpoint 9 — the first complete Spell construction journey (Direct Damage)
+
+- **SPELL_EFFECT version 2** (registered M5 change `RULES-WO2`; version 1 and every earlier Release read unchanged):
+  a resolution chosen when the Spell is built (an Attack Roll, or a Saving Throw from the Effect's listed Saves — no
+  default); a damage rule whose success / failure outcomes are derived, never authored twice (FULL / HALF / NO_DAMAGE from
+  the shared Damage outcome vocabulary); a default Damage Type from the shared Damage Type vocabulary with its exact
+  Keyword, converted only by a Damage Type Trait; Affinity access from a minimum rank, checked by M4.
+- **Authoring:** the Spell Effect editor offers "Chosen when the Spell is built", "Its damage" (dice, Damage Type and
+  Keyword, the damage on each outcome) and a minimum rank on each Affinity access entry, in plain words.
+- **Builder and review:** the Effect asks for Attack Roll or Saving Throw and, for a Save, which Save; the review shows
+  the chosen Save, the calculated outcomes and the prerequisites, and says that play does not apply the damage (W2-G21).
+- **Content:** Direct Damage (s842) and the Instant Duration (s657–s658) are in the candidate; with Single Target, Touch
+  and Projectile Targeting they make complete Spells. Held: Area, Line and Cone Damage (W2-C16, area scaling) and Chain
+  Damage (W2-C17, no Spell Chain Targeting); Ongoing Damage waits on the Rounds Duration. New questions W2-C18 (the
+  "Direct Damage" Affinity Keyword) and W2-C19 (Native Access beside Strengths / Weaknesses); W2-C15 restated as a
+  publication decision.
+- **Pack transfer:** a pack Keyword whose canonical key the workspace already defines is that same Keyword (M1 identity):
+  the workspace's record is kept unchanged and the pack's assignments attach to it, instead of a conflict. Every other
+  identity still conflicts.
+- **Proofs:** an Attack-based (2 dice, 11 MP) and a Save-based (3 dice, Agility, 15 MP) Direct Damage Spell are built and
+  finalized through the real UI from an installed candidate pack and kept after reloads (`rules-wo2-spells.spec.ts`), and
+  again in the pack proof's receiver workspace.
+- **Pack.** 446 Definitions.
+- **B2** stays not complete; chosen Saving Throw bonuses (W2-G05) are the next B2 deliverable (`b2-capability-gaps.md`).

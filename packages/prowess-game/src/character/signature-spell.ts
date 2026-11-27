@@ -88,6 +88,20 @@ const TEXT_LIMIT = 4000;
 const NAME_LIMIT = 120;
 const RESERVED_KEYS = ["targeting", "duration", "affinity"];
 
+/**
+ * RULES-WO2: what a SPELL_EFFECT version-2 use adds to the evaluation — the resolution and Save chosen when the Spell was
+ * built, the governed damage (dice, Damage Type, conversion) and its CALCULATED success / failure outcomes. These are
+ * outcomes the server computed from the Release; play does not apply damage to HP. Version-1 Effects add nothing.
+ */
+export interface SignatureSpellEffectV2 {
+  readonly resolutionChoice: NonNullable<AuthoredAbilityResult["effects"][number]["result"]["resolutionChoice"]> | null;
+  readonly validSaves: readonly string[];
+  readonly damage: NonNullable<AuthoredAbilityResult["effects"][number]["result"]["damage"]> | null;
+  readonly outcomes: AuthoredAbilityResult["effects"][number]["result"]["outcomes"];
+}
+const effectV2 = (r: AuthoredAbilityResult["effects"][number]["result"]): Partial<SignatureSpellEffectV2> =>
+  r.resolutionChoice === undefined && r.damage === undefined ? {} : { resolutionChoice: r.resolutionChoice ?? null, validSaves: r.validSaves, damage: r.damage ?? null, outcomes: r.outcomes };
+
 export function emptySignatureSpellDraft(name: string): SignatureSpellDraft {
   return deepFreeze({ schemaVersion: SIGNATURE_SPELL_SCHEMA_VERSION, concept: { name, description: "", visualDescription: "", notes: "", narrativeTags: [] }, authority: null, affinity: null, targeting: null, effects: [], effectChain: null, traits: [], duration: null, castingConditions: [], constructionOptions: { effectSlotsTradedForTraits: 0 }, additionalAffinityTraits: [] });
 }
@@ -465,7 +479,7 @@ export interface SignatureSpellSummary {
     readonly traitCapacity: AuthoredAbilityResult["traitCapacity"];
   } | null;
   readonly targeting: { readonly range: AuthoredAbilityResult["targeting"]["range"]; readonly geometry: AuthoredAbilityResult["targeting"]["geometry"]; readonly targetCount: AuthoredAbilityResult["targeting"]["targetCount"]; readonly compatibility: AuthoredAbilityResult["targeting"]["compatibility"]; readonly deferred: AuthoredAbilityResult["targeting"]["deferred"] } | null;
-  readonly effects: readonly { readonly componentKey: string; readonly valid: boolean; readonly family: string; readonly resolution: string | null; readonly targetingStatus: string; readonly parameters: AuthoredAbilityResult["effects"][number]["result"]["parameters"]; readonly problems: readonly string[] }[];
+  readonly effects: readonly ({ readonly componentKey: string; readonly valid: boolean; readonly family: string; readonly resolution: string | null; readonly targetingStatus: string; readonly parameters: AuthoredAbilityResult["effects"][number]["result"]["parameters"]; readonly problems: readonly string[] } & Partial<SignatureSpellEffectV2>)[];
   readonly cost: {
     readonly contributions: readonly { readonly source: string; readonly componentKey: string; readonly contributionKey: string; readonly operation: string; readonly rule: string; readonly value: number; readonly definition: ProwessDefinitionRef }[];
     readonly baseMp: number;
@@ -496,7 +510,7 @@ export function summarizeSignatureSpell(e: SignatureSpellEvaluation): SignatureS
       components: e.components,
       construction: a === null ? null : { valid: a.construction.valid, access: a.construction.access, capacity: a.construction.capacity, usage: a.construction.usage, signature: a.construction.signature, affinityAccess: a.construction.affinityAccess, prerequisites: a.construction.prerequisites, traitCapacity: a.traitCapacity },
       targeting: a === null ? null : { range: a.targeting.range, geometry: a.targeting.geometry, targetCount: a.targeting.targetCount, compatibility: a.targeting.compatibility, deferred: a.targeting.deferred },
-      effects: a === null ? [] : a.effects.map((x) => ({ componentKey: x.result.componentKey, valid: x.result.valid, family: String(x.result.effect.family), resolution: x.result.resolution, targetingStatus: x.result.targetingStatus, parameters: x.result.parameters, problems: x.result.problems })),
+      effects: a === null ? [] : a.effects.map((x) => ({ componentKey: x.result.componentKey, valid: x.result.valid, family: String(x.result.effect.family), resolution: x.result.resolution, targetingStatus: x.result.targetingStatus, parameters: x.result.parameters, problems: x.result.problems, ...effectV2(x.result) })),
       cost:
         c === null
           ? null

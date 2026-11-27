@@ -10,7 +10,7 @@ import type { CompilationFragmentBinding, ProwessCompilationSourceMap } from "..
 import { PROWESS_COMPILATION_CONTRACT_VERSION, SUPPORTED_PROWESS_COMPILATION_CONTRACT_VERSIONS, type ProwessCompilationContractVersion } from "../contract-version.js";
 import { program } from "../core/compile.js";
 import { indexCoreDefinitions, type CoreDefinitionIndex, type CoreEntry } from "../core/definitions.js";
-import { readComponentConstructionRules, type AbilityConstructionRulePayload, type ComponentConstructionRules, type TraitExchangeRule, type ConstructionFormulaSlot } from "../definition/ability-construction-payload.js";
+import { componentConstructionReadOptions, readComponentConstructionRules, type AbilityConstructionRulePayload, type ComponentConstructionRules, type TraitExchangeRule, type ConstructionFormulaSlot } from "../definition/ability-construction-payload.js";
 import { AFFINITY_ERROR_CODES as A, COMPILATION_ERROR_CODES as X, CONSTRUCTION_ERROR_CODES as K, DEFINITION_ERROR_CODES as C } from "../definition/codes.js";
 import { definitionRefOf, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { CONSTRUCTION_ORDER } from "../internal/order.js";
@@ -137,6 +137,8 @@ const AFFINITY_RULE = "construction.affinity_rank_rule";
 const GOVERNING = "construction.governing_affinity";
 const GRANTS_FACT = "construction.access_grants";
 const COMPONENT_ACCESS_FACT = "construction.component_affinity_access";
+/** RULES-WO2: components whose explicit access entry for the governing Affinity names a minimum rank (SPELL_EFFECT v2). */
+const RANKED_ACCESS_FACT = "construction.component_affinity_access_ranked";
 const EXEMPTIONS_FACT = "construction.signature_exemptions";
 /** A member that never names an authored exemption token (tokens are SCREAMING_SNAKE): an EXEMPT candidate naming none. */
 const NO_EXEMPTION_NAMED = "none";
@@ -364,7 +366,9 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
     if (c.slot === "affinity") continue;
     const payload = componentPayload(bundle, c.use.definition, maneuverContext, c.use.componentKey);
     const rules = payload === null ? {} : ((payload as { rules?: JsonObject }).rules ?? {});
-    const read = readComponentConstructionRules(rules, ["definitions", c.use.definition.canonicalKey, "payload", "rules"], p);
+    // RULES-WO2: ranked Affinity access entries are part of the SPELL_EFFECT version-2 contract only.
+    const envelope = findBundleDefinition(bundle, c.use.definition);
+    const read = readComponentConstructionRules(rules, ["definitions", c.use.definition.canonicalKey, "payload", "rules"], p, envelope === null ? {} : componentConstructionReadOptions(envelope));
     if (read !== null) componentRules.set(c.use.componentKey, read);
   }
 
@@ -602,7 +606,17 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
       });
       children.push({ kind: "SET_CONTAINS", factKey: COMPONENT_ACCESS_FACT, member: target, provenance: null });
       children.push({ kind: "SET_CONTAINS", factKey: GRANTS_FACT, member: target, provenance: null });
-      const componentAccess = (componentRules.get(target)?.affinityAccess ?? []).some((ref) => ref.entityId === g.ref.entityId && ref.entityVersionId === g.ref.entityVersionId) ? [target] : [];
+      const listed = (componentRules.get(target)?.affinityAccess ?? []).some((ref) => ref.entityId === g.ref.entityId && ref.entityVersionId === g.ref.entityVersionId);
+      const requiredRank = listed ? (componentRules.get(target)?.affinityAccessRanks?.[g.ref.entityVersionId] ?? null) : null;
+      // An unranked entry grants access at any owned rank (as before); a ranked one only from its minimum rank, compared by M4.
+      const componentAccess = listed && requiredRank === null ? [target] : [];
+      const rankedAccess = requiredRank === null ? [] : [target];
+      const governingRank = owned(g.ref);
+      if (requiredRank !== null && governingRank !== null) {
+        const required = rankEntry(index, requiredRank);
+        children.push({ kind: "ALL", children: [{ kind: "SET_CONTAINS", factKey: RANKED_ACCESS_FACT, member: target, provenance: null }, { kind: "RANK_AT_LEAST", factKey: affinityFactKey(g.ref), requiredRankKey: required.rank, requiredOrder: required.order, provenance: affinityProv }], provenance: null });
+      }
+      const rankFacts = requiredRank !== null && governingRank !== null ? [{ key: affinityFactKey(g.ref), rankKey: governingRank.rank, order: rankEntry(index, governingRank.rank).order, provenance: affinityProv }] : [];
       const granted = grants.filter((x) => x.componentKey === target).map((x) => x.componentKey);
       requirement(
         `affinity_access.${target}`,
@@ -611,7 +625,7 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
         CONSTRUCTION_ORDER.AFFINITY_ACCESS,
         {
           requirement: { kind: "ANY", children, provenance: provenanceJson(g.provenance) },
-          facts: { ...emptyFacts(), sets: [{ key: COMPONENT_ACCESS_FACT, members: componentAccess, provenance: null }, { key: GRANTS_FACT, members: granted, provenance: null }] },
+          facts: { ...emptyFacts(), ranks: rankFacts, sets: [{ key: COMPONENT_ACCESS_FACT, members: componentAccess, provenance: null }, { key: GRANTS_FACT, members: granted, provenance: null }, ...(requiredRank === null ? [] : [{ key: RANKED_ACCESS_FACT, members: rankedAccess, provenance: null }])] },
         },
         [fromFragment("/facts/keywords", keywordStep, "/data")],
         [GOVERNING, ...contributors.map((x) => x.componentKey).filter((k, i, all) => all.indexOf(k) === i)],

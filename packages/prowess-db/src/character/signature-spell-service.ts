@@ -93,7 +93,16 @@ export interface CharacterAbilitiesView {
 }
 
 async function namesFor(ctx: SpellContext, drafts: readonly (SignatureSpellDraft | null)[], extra: readonly ProwessDefinitionRef[] = []): Promise<Record<string, string>> {
-  return namesOf([...drafts.flatMap((d) => (d === null ? [] : signatureSpellComponentRefs(d))), ...extra]);
+  return { ...(await namesOf([...drafts.flatMap((d) => (d === null ? [] : signatureSpellComponentRefs(d))), ...extra])), ...(await statNamesOf(ctx)) };
+}
+/**
+ * RULES-WO2: the display names of the Release's own STAT Definitions, keyed `stat:<STAT>` (for example `stat:AGI` →
+ * "Agility"), so a chosen Saving Throw reads in the Release's words. Keys are distinct from the EntityVersion ids.
+ */
+async function statNamesOf(ctx: SpellContext): Promise<Record<string, string>> {
+  const stats = ctx.bundle.definitions.filter((d) => d.definitionKind === "STAT");
+  const names = await namesOf(stats.map((d) => ({ entityId: d.entityId, entityVersionId: d.entityVersionId, canonicalKey: d.canonicalKey, definitionKind: d.definitionKind, systemFamily: d.systemFamily }) as ProwessDefinitionRef));
+  return Object.fromEntries(stats.flatMap((d) => { const stat = (d.payload as { stat?: unknown }).stat; const name = names[d.entityVersionId]; return typeof stat === "string" && name ? [[`stat:${stat}`, name]] : []; }));
 }
 
 export async function getCharacterAbilities(characterId: string): Promise<CharacterAbilitiesView> {

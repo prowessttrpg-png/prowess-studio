@@ -587,9 +587,10 @@
         "SPELL_EFFECT"
       ],
       "supportedSchemaVersions": [
-        1
+        1,
+        2
       ],
-      "authoringSchemaVersion": 1,
+      "authoringSchemaVersion": 2,
       "authorable": true
     },
     {

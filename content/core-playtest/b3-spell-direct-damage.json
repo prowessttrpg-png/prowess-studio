@@ -1,0 +1,236 @@
+{
+ "$comment": "RULES-WO2 B3 — the first complete Spell construction journey: Direct Damage (s842, with the Damage rules s834–s840) as a SPELL_EFFECT version-2 record, and the Instant Duration (s657–s658, copied unchanged from the shipped M5-WO9 module duration-conditions.ts). Compatible Targeting (Single Target, Touch, Projectile) is the shipped catalog (targeting.json, b3-targeting-amendments.json). Held, not populated: Area, Line, Cone (F5 / W2-C16) and Chain Damage (F6 / W2-C17); Ongoing Damage waits on the Rounds Duration and per-round damage. Keyword mapping: 'Instant' is the existing Keyword keyword.instant_effect (the Affinity tables' 'Instant Effect'); Bludgeoning, Single Target and Scaling are new Keywords. The 'Direct Damage' Affinity Strength Keyword (keyword.direct_damage) is NOT added (W2-C18).",
+ "keywordCategory": {
+  "canonicalKey": "keyword_category.damage_type",
+  "name": "Damage Type",
+  "description": "The Damage Type Keyword every Damage Effect carries exactly once (s836). Bludgeoning is the default; a Damage Type Trait replaces it."
+ },
+ "keywords": [
+  {
+   "canonicalKey": "keyword.bludgeoning",
+   "name": "Bludgeoning",
+   "category": "keyword_category.damage_type"
+  },
+  {
+   "canonicalKey": "keyword.single_target",
+   "name": "Single Target"
+  },
+  {
+   "canonicalKey": "keyword.scaling",
+   "name": "Scaling"
+  }
+ ],
+ "definitions": [
+  {
+   "canonicalKey": "spell.effect.direct_damage",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Direct Damage",
+   "shortDescription": "Damage — Direct (s842): X Character Dice of damage to one valid target; 4 MP per Character Die; Bludgeoning unless a Trait converts it.",
+   "rulesText": "Direct Damage (s842). Deal X Character Dice of damage to one valid target (creatures, objects and other things that can take damage). Targeting: Single Target, Touch or Projectile (Projectile delivers as a Single Target). Cost: 4 MP per Character Die; dice cannot exceed the caster's Prowess (s834). Resolution, chosen when the Spell is built (s838): an Attack Roll — hit: full damage, miss: no damage (s839) — or a Saving Throw with one chosen Save — failed Save: full damage, successful Save: half damage (s840). Damage Type: Bludgeoning by default; a Damage Type Trait converts it (s835–s836). Duration Instant; Sustain not allowed. Access: Arcana Trained. Native Affinity access: Emission (Evocation) Trained, Transmutation Trained, Manipulation Expert, Conjuration Expert (meaning beside the Strength / Weakness access rule: W2-C19).\nThe app calculates the outcome; play does not apply damage to HP (RULES-WO3).",
+   "payload": {
+    "effectFamily": "DAMAGE",
+    "resolution": null,
+    "outcomes": [],
+    "keywords": [
+     "keyword.bludgeoning",
+     "keyword.damage",
+     "keyword.instant_effect",
+     "keyword.scaling",
+     "keyword.single_target"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "PROJECTILE",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.direct_damage.dice",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "dice",
+       "amount": 4,
+       "includedUnits": 0
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.evocation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.conjuration"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "DIRECT",
+      "targetCategories": [
+       "CREATURE",
+       "OBJECT"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "dice",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "STAT",
+         "stat": "PRO"
+        },
+        "increment": 1,
+        "default": 1
+       },
+       {
+        "parameter": "resolution",
+        "kind": "TOKEN",
+        "allowed": [
+         "ATTACK_ROLL",
+         "SAVING_THROW"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "STR",
+         "AGI",
+         "CON",
+         "PRO",
+         "PER",
+         "RES"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "resolutionChoice": {
+       "parameter": "resolution",
+       "attack": {
+        "attackType": "ABILITY_ATTACK"
+       },
+       "save": {
+        "validSaves": [
+         "STR",
+         "AGI",
+         "CON",
+         "PRO",
+         "PER",
+         "RES"
+        ],
+        "parameter": "save"
+       }
+      },
+      "damage": {
+       "diceParameter": "dice",
+       "damageType": {
+        "default": "BLUDGEONING",
+        "keyword": "keyword.bludgeoning",
+        "conversion": "DAMAGE_TYPE_TRAIT"
+       },
+       "outcomes": {
+        "ATTACK_ROLL": {
+         "SUCCESS": "FULL",
+         "FAILURE": "NO_DAMAGE"
+        },
+        "SAVING_THROW": {
+         "SUCCESS": "FULL",
+         "FAILURE": "HALF"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.duration.instant",
+   "definitionKind": "SPELL_DURATION",
+   "schemaVersion": 1,
+   "displayName": "Instant",
+   "shortDescription": "Instant (s657–s658): the Spell resolves once and ends; no Concentration, no Sustain.",
+   "rulesText": "Instant (s657, s658). The Spell resolves immediately and ends; it needs no Concentration or Sustain and does not remain active. No listed cost. Copied unchanged from the shipped M5-WO9 Duration.",
+   "payload": {
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [],
+    "rules": {
+     "duration": {
+      "branch": "SPELL",
+      "availability": "EXECUTABLE",
+      "deferralKey": null,
+      "requirements": {
+       "kind": "NUMERIC_COMPARE",
+       "factKey": "mechanic.present",
+       "operator": "==",
+       "expected": 1
+      },
+      "costStatus": "UNLISTED",
+      "futureRuntime": {
+       "sustain": false,
+       "manaLock": false,
+       "concentration": "NONE",
+       "persists": false
+      }
+     }
+    },
+    "durationConcept": "INSTANT"
+   }
+  }
+ ]
+}

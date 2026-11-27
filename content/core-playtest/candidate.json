@@ -27,7 +27,8 @@
     { "curated": "b2-armor.json" },
     { "curated": "b2-core-revisions.json" },
     { "curated": "b3-targeting-amendments.json" },
-    { "curated": "b3-construction-revision.json" }
+    { "curated": "b3-construction-revision.json" },
+    { "curated": "b3-spell-direct-damage.json" }
   ],
   "overrides": {
     "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)",

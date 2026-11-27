@@ -44,6 +44,8 @@ export interface AffinityAlignment {
   readonly strengthKeys: readonly string[];
   readonly weaknessKeys: readonly string[];
   readonly explicitAccess: boolean;
+  /** RULES-WO2: the minimum rank of this Affinity the explicit access needs (SPELL_EFFECT version 2), or null. */
+  readonly explicitAccessMinimumRank?: string;
 }
 export interface SpellComponentOption {
   readonly ref: ProwessDefinitionRef;
@@ -57,6 +59,10 @@ export interface SpellComponentOption {
   readonly compatibility: readonly { readonly relation: string; readonly allow: readonly string[] }[];
   /** EXECUTABLE / DEFERRED for Durations and Casting Conditions (a DEFERRED component is shown, never offered as usable). */
   readonly availability: string | null;
+  /** RULES-WO2 (SPELL_EFFECT version 2 only): the parameters that carry the construction-time Attack / Save choice. */
+  readonly resolutionChoice?: { readonly parameter: string; readonly savingThrowParameter: string; readonly attackType: string | null; readonly validSaves: readonly string[] };
+  /** RULES-WO2 (SPELL_EFFECT version 2 Damage only): the dice parameter, default Damage Type and the authored outcomes. */
+  readonly damage?: { readonly diceParameter: string; readonly defaultDamageType: string | null; readonly outcomes: Readonly<Record<string, { readonly SUCCESS: string; readonly FAILURE: string }>> };
   /** Effects: the Duration concepts the Effect allows. */
   readonly durationsAllowed: readonly string[];
   /** Traits: scope and the Effect families they may modify. */
@@ -153,6 +159,17 @@ export function buildSignatureSpellCatalog(request: { readonly bundle: ProwessDe
       rankRule: row ? { strengthDiscountPercent: num(own(row, "strengthDiscountPercent")), effectCapacity: num(dig(row, ["authority", "effectCapacity"])), traitCapacity: num(dig(row, ["authority", "traitCapacity"])) } : null,
     };
   });
+  // An access entry is an exact Affinity reference, or (SPELL_EFFECT version 2) { affinity, minimumRank }.
+  const sameAffinity = (x: Record<string, unknown>, ref: ProwessDefinitionRef) => { const r = isPlainObject(own(x, "affinity")) ? (own(x, "affinity") as Record<string, unknown>) : x; return own(r, "entityId") === ref.entityId && own(r, "entityVersionId") === ref.entityVersionId; };
+  const effectV2Option = (d: ProwessDefinitionEnvelope, kind: SpellComponentKind, effect: unknown) => {
+    if (kind !== "SPELL_EFFECT" || d.schemaVersion < 2 || !isPlainObject(effect)) return {};
+    const choice = own(effect, "resolutionChoice"), damage = own(effect, "damage");
+    return {
+      ...(isPlainObject(choice) ? { resolutionChoice: { parameter: String(own(choice, "parameter")), savingThrowParameter: String(dig(choice, ["save", "parameter"])), attackType: str(dig(choice, ["attack", "attackType"])), validSaves: strings(dig(choice, ["save", "validSaves"])) } } : {}),
+      ...(isPlainObject(damage) ? { damage: { diceParameter: String(own(damage, "diceParameter")), defaultDamageType: str(dig(damage, ["damageType", "default"])), outcomes: clonePlainData((own(damage, "outcomes") ?? {}) as Record<string, { SUCCESS: string; FAILURE: string }>) } } : {}),
+    };
+  };
+  const rankOf = (x: Record<string, unknown> | undefined) => { const r = x === undefined ? null : str(own(x, "minimumRank")); return r === null ? {} : { explicitAccessMinimumRank: r }; };
   const option = (d: ProwessDefinitionEnvelope, kind: SpellComponentKind): SpellComponentOption => {
     const payload = d.payload as Record<string, unknown>;
     const keywords = strings(own(payload, "keywords"));
@@ -177,12 +194,14 @@ export function buildSignatureSpellCatalog(request: { readonly bundle: ProwessDe
       effectFamilies: kind === "SPELL_TRAIT" || kind === "SHARED_TRAIT" ? strings(dig(rules("trait"), ["effectFamilies"])) : [],
       futureRuntime: isPlainObject(future) ? { sustain: own(future, "sustain") === true, manaLock: own(future, "manaLock") === true, concentration: String(own(future, "concentration")) } : null,
       description: str(dig(rules("trait"), ["description"])),
+      ...effectV2Option(d, kind, rules("effect")),
       eligibility: eligibility.get(d.entityVersionId) ?? null,
       alignment: affinities.map((a) => ({
         affinity: a.affinity,
         strengthKeys: a.strengths.filter((s) => s.matchAny.some((k) => keywords.includes(k))).map((s) => s.strengthKey),
         weaknessKeys: a.weaknesses.filter((w) => w.matchAny.some((k) => keywords.includes(k))).map((w) => w.weaknessKey),
-        explicitAccess: access.some((x) => own(x, "entityId") === a.affinity.entityId && own(x, "entityVersionId") === a.affinity.entityVersionId),
+        explicitAccess: access.some((x) => sameAffinity(x, a.affinity)),
+        ...rankOf(access.find((x) => sameAffinity(x, a.affinity))),
       })),
     };
   };

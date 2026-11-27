@@ -211,7 +211,8 @@ describe("M6-WO4 gate — @prowess/game advancement (§6–§38)", () => {
   });
 
   it("M6-I040 M6-I041 M6-I042 eligibility reuses M5's structured prerequisites only — no new kind, no unlock table, no Rules Text", () => {
-    expect(ELIGIBILITY).toMatch(/const read = readComponentConstructionRules\(rules, \["payload", "rules"\], p\);/);
+    // RULES-WO2 (B3): the same M5 reader, with the reading options of the component's own kind and version (SPELL_EFFECT v2: ranked access).
+    expect(ELIGIBILITY).toMatch(/const read = readComponentConstructionRules\(rules, \["payload", "rules"\], p, componentConstructionReadOptions\(envelope\)\);/);
     expect(ELIGIBILITY).toMatch(/readonly kind: "SKILL_RANK_AT_LEAST" \| "AFFINITY_RANK_AT_LEAST";/);
     expect(ELIGIBILITY).toMatch(/kind: "ENTITY_OWNED"/);
     for (const src of [ADVANCEMENT, ELIGIBILITY, PAYLOAD, REQUIREMENTS, SERVICE]) {

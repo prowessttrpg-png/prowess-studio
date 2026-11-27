@@ -621,3 +621,15 @@ export function componentRulesSummary(payload: Record<string, unknown>, contract
   }
   return lines;
 }
+
+/** RULES-WO2: the resolutions a Spell Effect may let the builder choose between (Spell Effect version 2). */
+export const CHOICE_MODE_SHAPES = { ATTACK_ROLL: "attack", SAVING_THROW: "save" } as const;
+/** RULES-WO2: the Effect family whose outcomes may follow the damage rule. */
+export const DAMAGE_FAMILY_SHAPES = { DAMAGE: "damage" } as const;
+/** RULES-WO2: the Damage Type a Damage Effect deals unless a Trait converts it (s835). */
+export const DEFAULT_DAMAGE_TYPE_SHAPES = { BLUDGEONING: "default" } as const;
+/** RULES-WO2: how a damage rule's type is converted (only by a Damage Type Trait). */
+export const DAMAGE_CONVERSION_SHAPES = { DAMAGE_TYPE_TRAIT: "trait" } as const;
+/** RULES-WO2: the damage an outcome deals, in the Release's shared damage-outcome vocabulary. */
+export const DAMAGE_AMOUNT_SHAPES = { FULL: "full", HALF: "half", NO_DAMAGE: "none" } as const;
+export const DAMAGE_AMOUNT_WORDS: Readonly<Record<string, string>> = { FULL: "Full damage", HALF: "Half damage", NO_DAMAGE: "No damage" };

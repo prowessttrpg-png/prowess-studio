@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) and the Maneuver Targeting geometry (s2001–s2004, s2006); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) and the Instant Duration (s656–s658); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B3",
   "sections": {
     "s628": {
@@ -609,6 +609,279 @@
       "entries": {
         "t1r0": {
           "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s656": {
+      "status": "POPULATED",
+      "records": [
+        "spell.duration.instant"
+      ],
+      "note": "a Spell without a Duration is incomplete in the builder"
+    },
+    "s657": {
+      "status": "UNIMPLEMENTED",
+      "note": "Durations other than Instant are not in the candidate yet (B3)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.instant"
+          ]
+        },
+        "t1r8": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-045",
+          "note": "Permanent: special rules only, deferred by ruling"
+        }
+      }
+    },
+    "s658": {
+      "status": "POPULATED",
+      "records": [
+        "spell.duration.instant"
+      ],
+      "entries": {
+        "b5-b11": {
+          "status": "REFERENCE_ONLY",
+          "note": "examples"
+        }
+      }
+    },
+    "s834": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "note": "dice parameter maximum = the caster's PRO, per Damage Effect",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s835": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "note": "Bludgeoning by default; a Damage Type Trait converts it (the conversion Traits s861–s875 are not in the candidate yet)",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s836": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "note": "exactly one Damage Type Keyword; a converting Trait replaces it",
+      "entries": {
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s837": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "note": "the damage rule adds no Condition",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s838": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "note": "Attack Roll or Saving Throw chosen when the Spell is built; shown on the card",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s839": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b2": {
+          "status": "RULED",
+          "ruling": "M5-SC-009",
+          "records": [
+            "core.resolution.attack_roll"
+          ],
+          "note": "the Attack Roll adds Accuracy (floor(PRO / 3)) as a named bonus"
+        },
+        "b3": {
+          "status": "RULED",
+          "ruling": "M5-SC-005",
+          "records": [
+            "core.derived.dodge"
+          ],
+          "note": "Evasion is Dodge"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1-t1r2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.direct_damage"
+          ],
+          "note": "the outcome is calculated and shown; play does not change HP"
+        }
+      }
+    },
+    "s840": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "TABLE_JUDGMENT",
+          "note": "which listed Save fits the spell is the author's / GM's judgment"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r1-t2r2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.direct_damage"
+          ],
+          "note": "the outcome is calculated and shown; play does not change HP"
+        },
+        "b5": {
+          "status": "UNIMPLEMENTED",
+          "note": "Damage Type Traits that restrict Saves (B3 Traits)"
+        }
+      }
+    },
+    "s842": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_damage"
+      ],
+      "note": "SPELL_EFFECT version 2",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.direct_damage"
+          ],
+          "note": "Instant = keyword.instant_effect; keyword.direct_damage not added (W2-C18)"
+        },
+        "b7": {
+          "status": "RULED",
+          "ruling": "M5-SC-016",
+          "records": [
+            "spell.effect.direct_damage",
+            "spell.targeting.projectile"
+          ]
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b15-b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.direct_damage"
+          ],
+          "note": "the outcome is calculated and shown; play does not change HP"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r1-t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.direct_damage"
+          ],
+          "note": "ranked access; meaning beside Strengths / Weaknesses: W2-C19"
+        },
+        "b21": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s843": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C16",
+      "note": "Area Damage held: its radius scaling and the Targeting's"
+    },
+    "s844": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C16",
+      "note": "Line Damage held: its length scaling and the Targeting's"
+    },
+    "s845": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C16",
+      "note": "Cone Damage held: its length scaling and the Targeting's"
+    },
+    "s846": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C17",
+      "note": "Chain Damage held: no Spell Chain Targeting"
+    },
+    "s847": {
+      "status": "UNIMPLEMENTED",
+      "note": "Ongoing Damage: needs the Rounds Duration (s656–s662) and per-round damage timing (play runtime)"
+    },
+    "s848": {
+      "status": "REFERENCE_ONLY",
+      "note": "summary table",
+      "entries": {
+        "t1r1": {
+          "status": "DUPLICATE",
+          "of": "s842",
+          "records": [
+            "spell.effect.direct_damage"
+          ]
+        },
+        "t1r2-t1r4": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C16"
+        },
+        "t1r5": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C17"
+        },
+        "t1r6": {
+          "status": "UNIMPLEMENTED",
+          "note": "Ongoing Damage (s847)"
         }
       }
     }

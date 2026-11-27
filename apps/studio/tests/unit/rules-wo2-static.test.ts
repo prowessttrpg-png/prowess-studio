@@ -24,9 +24,16 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
         "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses
+        "character/eligibility.ts", // B3: reads ranked Affinity access of a SPELL_EFFECT version 2
+        "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank
+        "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes
+        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity
         "core-contracts.test.ts",
+        "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries (SPELL_EFFECT version 2 only)
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
-        "definition/payload.ts", // passes the schema version to the character and rules-authoring readers
+        "definition/effect-payload.ts", // B3: the version-2 resolution choice and damage rule (version 1 unchanged)
+        "definition/payload.ts", // passes the schema version to the character and rules-authoring readers; SPELL_EFFECT v2 reading
+        "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type and derived damage outcomes
         "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses (version 1 unchanged)
         "equipment/loadout.ts", // W2-G10: the equipment context gains an optional wornArmor
         "index.ts", // W2-G10: exports the worn-armor API
@@ -37,12 +44,25 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "play/engine.ts", // play reads skillBenefitBonuses with the equipment bonuses
         "rules-wo1-authoring.test.ts", // SKILL_BENEFIT is version [1, 2]
         "vocabulary/core.ts", // bonus targets gain MAXIMUM_HP
-        "vocabulary/families.ts", // ANCESTRY and SKILL_BENEFIT schemaVersions [1] → [1, 2]
-      ].map((f) => G + f),
+        "vocabulary/families.ts", // ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
+      ].map((f) => G + f).sort(),
     );
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
+  });
+
+  it("B3: SPELL_EFFECT gains version 2 (version 1 unchanged); damage types and outcomes come from the shared vocabularies; play applies no damage", () => {
+    expect(read(G + "vocabulary/families.ts")).toContain('SPELL_EFFECT: { ...component("SPELL", "EFFECT", ["SPELL_EFFECT"]), schemaVersions: [1, 2] },');
+    const effect = read(G + "definition/effect-payload.ts");
+    expect(effect).toContain('import { DAMAGE_OUTCOMES, DAMAGE_TYPES, type DamageOutcome, type DamageType } from "../vocabulary/equipment.js";');
+    expect(effect).toContain('const v2 = schemaVersion >= 2 && branch === "SPELL";');
+    expect(effect).toContain('...(v2 ? ["resolutionChoice", "damage"] : [])');
+    expect(read(G + "definition/payload.ts")).toContain("if (schemaVersion >= 2 && branch === \"SPELL\" && effectFamily !== null) readSpellEffectV2(");
+    const compile = read(G + "effect/compile.ts");
+    expect(compile).toContain("amount, applied: false");
+    expect(compile).toContain("readEffectRules(rawEffectRules, payload.effectFamily, branch, payload.resolution, [...eAt, \"rules\", \"effect\"], p, envelope.schemaVersion)");
+    expect(read(G + "definition/ability-construction-payload.ts")).toContain('d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true } : {}');
   });
 
   it("only ANCESTRY and SKILL_BENEFIT gain a version (version 1 unchanged); the bonus targets gain only MAXIMUM_HP", () => {

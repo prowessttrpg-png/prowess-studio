@@ -255,7 +255,7 @@ export type FieldDescriptor =
   /** RULES-WO1 Phase F: a whole Effect or Trait payload (key ""), edited in game language: what it does, how it
    *  resolves, the choices made when it is used, its costs, outcomes and construction rules. `branch` and
    *  `definitionKind` are filled in from the kind by descriptorFor. */
-  | (FieldBase & { readonly input: "componentMechanics"; readonly contract: MechanicsContract; readonly kinds?: { readonly affinity: string; readonly maneuverTargeting: string }; readonly branch?: string | null; readonly definitionKind?: string });
+  | (FieldBase & { readonly input: "componentMechanics"; readonly contract: MechanicsContract; readonly kinds?: { readonly affinity: string; readonly maneuverTargeting: string }; readonly branch?: string | null; readonly definitionKind?: string; /** RULES-WO2: the payload schema version being edited. */ readonly schemaVersion?: number });
 /** The named lists the authoring-options service offers (RULES-WO1). */
 export type ContentTokenOptions = "skillRanks" | "calculatedValues" | "rankLadders" | "allRanks" | "weaponFamilies" | "skills" | "maneuverComponents";
 
@@ -1284,7 +1284,7 @@ export function descriptorFor(kind: { definitionKind: string; sharedContract: st
   if (kind.sharedContract !== null && CONTRACT_DESCRIPTORS[kind.sharedContract] !== undefined) {
     const d = CONTRACT_DESCRIPTORS[kind.sharedContract] as ContractDescriptor;
     // The guided component editor needs the kind's own branch and kind (Spell / Maneuver / shared) — never inferred.
-    return d.fields.some((f) => f.input === "componentMechanics") ? { ...d, fields: d.fields.map((f) => (f.input === "componentMechanics" ? { ...f, branch: kind.branch ?? null, definitionKind: kind.definitionKind, kinds: MECHANICS_KINDS } : f)) } : d;
+    return d.fields.some((f) => f.input === "componentMechanics") ? { ...d, fields: d.fields.map((f) => (f.input === "componentMechanics" ? { ...f, branch: kind.branch ?? null, definitionKind: kind.definitionKind, kinds: MECHANICS_KINDS, ...(schemaVersion !== null && schemaVersion >= 2 ? { schemaVersion } : {}) } : f)) } : d;
   }
   if (schemaVersion === 1 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] !== undefined) return CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] as ContractDescriptor;
   if (schemaVersion === 2 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] === ANCESTRY_BASE) return ANCESTRY_V2;
