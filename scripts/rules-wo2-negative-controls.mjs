@@ -10,7 +10,9 @@
  * the cap following the Release's own Dodge formula: none without an Agility term (21), none by guess (22); SPELL_EFFECT
  * version 2 (B3, Direct Damage): an open Attack / Save choice is never valid (23), a Save Effect's outcomes stay full /
  * half (24), authored outcomes beside a damage rule are refused (25), ranked Affinity access is enforced (26), the
- * converted Damage Type replaces the default Keyword (27), and the candidate's Direct Damage keeps its source cost (28). */
+ * converted Damage Type replaces the default Keyword (27), and the candidate's Direct Damage keeps its source cost (28);
+ * content-pack Keyword sharing: the Category is part of a Keyword's meaning (29, 30), and a re-exported Release is the
+ * installed one only when Keyword identity is all that differs (31, 32). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -22,6 +24,7 @@ const editor = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-descripto
 const game = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-ancestry.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const armor = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-worn-armor.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const bonuses = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-skill-bonuses.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const sharing = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-keyword-sharing.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const spell = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-spell-effect-v2.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
@@ -38,6 +41,8 @@ const COMPILE = "packages/prowess-game/src/effect/compile.ts";
 const LEGALITY = "packages/prowess-game/src/construction/legality.ts";
 const PAYLOAD = "packages/prowess-game/src/definition/payload.ts";
 const DIRECT = "content/core-playtest/b3-spell-direct-damage.json";
+const SHARING = "packages/prowess-db/src/content-pack/sharing.ts";
+const PACKS = "packages/prowess-db/src/content-pack/service.ts";
 
 const rows = [
   ["01 Stone Build drifts from the source's +2 Armor", B1, [['      "grantKey": "stone_build",\n      "amount": 2', '      "grantKey": "stone_build",\n      "amount": 3']], content, /Stone Build \(s176\)/],
@@ -68,6 +73,10 @@ const rows = [
   ["26 a ranked Affinity access entry grants access at any rank", LEGALITY, [["      const componentAccess = listed && requiredRank === null ? [target] : [];", "      const componentAccess = listed ? [target] : [];"]], spell, /refused at Trained, granted at Expert/],
   ["27 a converted Effect keeps its default Damage Type Keyword", COMPILE, [["const effectKeywords = conversion === null ? payload.keywords :", "const effectKeywords = (true as boolean) ? payload.keywords :"]], spell, /the default Keyword is replaced/],
   ["28 the candidate's Direct Damage drifts from 4 MP per Character Die", DIRECT, [['       "amount": 4,', '       "amount": 5,']], content, /Direct Damage \(s842\)/],
+  ["29 a shared Keyword's Category is ignored", SHARING, [['[row.canonicalKey, row.categoryId ?? null]', '[row.canonicalKey]']], sharing, /a different Category, or a Category on one side only|a Keyword is its canonical key and its \(mapped\) Category/],
+  ["30 a Category conflict is reused instead of refused", PACKS, [["if (sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {", "if ((true as boolean) || sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {"]], gate, /protected meaning \(canonical key and mapped Category\)/],
+  ["31 any other digest for an installed Release is accepted", PACKS, [["&& onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {", "&& (true as boolean))) {"]], gate, /only Keyword identity differs/],
+  ["32 a changed non-Keyword record file passes as Keyword identity", SHARING, [['    if (a.get(name) !== b.get(name)) return false;', '    void name;']], sharing, /any other record file, an asset/],
 ];
 
 runControls({

@@ -140,3 +140,15 @@ describe("RULES-WO2 gate — the application update that Stone Build requires", 
   });
 });
 
+describe("RULES-WO2 gate — content-pack Keyword sharing is narrow", () => {
+  const service = read("packages/prowess-db/src/content-pack/service.ts");
+  it("a shared Keyword is reused only when its protected meaning (canonical key and mapped Category) agrees; otherwise a conflict", () => {
+    expect(service).toContain("if (sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {");
+    expect(service).toContain("} else conflicts.push(`Conflicting ${kind} identity ${key}: ${String(row.canonicalKey)} already exists here with a different Keyword Category`);");
+  });
+  it("another digest for an installed Release is accepted only when nothing is added, nothing conflicts and only Keyword identity differs", () => {
+    expect(service).toContain("if (receipt && receipt.contentDigest !== manifest.contentDigest && !(conflicts.length === 0 && added === 0 && onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {");
+    expect(read("packages/prowess-db/src/content-pack/sharing.ts")).toContain('const KEYWORD_IDENTITY_FILES: ReadonlySet<string> = new Set(["keyword-categories", "keyword-definitions", "entity-keywords", "entity-version-keywords"]);');
+  });
+});
+

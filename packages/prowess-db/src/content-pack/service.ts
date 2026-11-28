@@ -6,6 +6,7 @@ import { readContentPack, sha256, writeContentPack } from "./archive.js";
 import { catalog, kinds, parseRecord, rowKey, type Records, type Row, type StoredRecordKind } from "./catalog.js";
 import { ancestryOrder, countRecords, inspectPackJson, links, releaseHeader, sortedRows, uniqueKeys, validateGraph } from "./graph.js";
 import { ContentPackManifestError, readPackJson, type ContentPackManifest, type ContentPackRecordKind, type ManifestBody } from "./manifest.js";
+import { onlyKeywordIdentityDiffers, sharedSemantics } from "./sharing.js";
 
 type Tx = Prisma.TransactionClient;
 type Filters = Record<string, unknown>;
@@ -232,12 +233,12 @@ async function plan(tx: Tx, incoming: Incoming) {
   const conflicts: string[] = [];
   let reused = 0;
   const receipt = await tx.contentPackReceipt.findUnique({ where: { releaseId: manifest.release.releaseId } });
-  if (receipt && receipt.contentDigest !== manifest.contentDigest) {
-    conflicts.push(`Release ${manifest.release.releaseId} already has a different pack receipt`);
-  }
   // RULES-WO2: a Keyword's identity is its canonical key (M1). A pack Keyword Category or Keyword whose canonical key the
-  // workspace already defines under another id is that same Keyword: the workspace's record is kept unchanged, and the
-  // pack's Keyword assignments are attached to it. Nothing else is remapped; every other identity still conflicts.
+  // workspace already defines under another id is that same Keyword ONLY when its protected semantics agree after the
+  // category ids are mapped: a Category by its canonical key; a Keyword by its canonical key and its Category (both
+  // unset, or the same Category once mapped). Then the workspace's record is kept unchanged and the pack's Keyword
+  // assignments are attached to it. A Keyword whose Category differs is a conflict, and nothing is written. Nothing else
+  // is remapped; every other identity still conflicts.
   const sharedIds = new Map<string, string>();
   const remap = (kind: StoredRecordKind, row: Row): Row =>
     kind === "keyword-definitions" && typeof row.categoryId === "string" && sharedIds.has(row.categoryId) ? { ...row, categoryId: sharedIds.get(row.categoryId)! }
@@ -264,8 +265,10 @@ async function plan(tx: Tx, incoming: Incoming) {
       const shared = (kind === "keyword-categories" || kind === "keyword-definitions") && current.size === 1 ? [...current][0]! : null;
       if (shared !== null && shared.canonicalKey === row.canonicalKey && shared.id !== row.id) {
         observed.push([kind, rowKey(kind, shared), protectedPayload(kind, shared)]);
-        sharedIds.set(row.id as string, shared.id as string);
-        reused++;
+        if (sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {
+          sharedIds.set(row.id as string, shared.id as string);
+          reused++;
+        } else conflicts.push(`Conflicting ${kind} identity ${key}: ${String(row.canonicalKey)} already exists here with a different Keyword Category`);
         continue;
       }
       let compatible = false;
@@ -303,6 +306,14 @@ async function plan(tx: Tx, incoming: Incoming) {
   }
   const added = [...toInsert.values()].reduce((total, rows) => total + rows.length, locations.length + missingAssets.length);
   if (receipt?.contentDigest === manifest.contentDigest && added > 0) conflicts.push("Installed pack is missing records or assets");
+  // A Release has one pack receipt. A pack with another digest for an installed Release is a conflict, EXCEPT the one
+  // difference Keyword sharing creates (RULES-WO2): a Release re-exported from a workspace that reused its own equivalent
+  // Keywords carries that workspace's Keyword ids. It is the same installed Release only when every other record file and
+  // asset is byte-identical to the receipt's, the Release header and compatibility are identical, and every incoming record
+  // (Keywords included, after mapping) is already present and equivalent — nothing to add, nothing in conflict.
+  if (receipt && receipt.contentDigest !== manifest.contentDigest && !(conflicts.length === 0 && added === 0 && onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {
+    conflicts.unshift(`Release ${manifest.release.releaseId} already has a different pack receipt`);
+  }
   const state = conflicts.length > 0 ? "Conflict" : receipt ? "Already installed" : "Ready";
   const payload = [manifest.contentDigest, archiveSha256, receipt?.contentDigest ?? null, observed, added, reused, conflicts];
   const preview: ContentPackPreview = {
