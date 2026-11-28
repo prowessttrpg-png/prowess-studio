@@ -125,9 +125,10 @@ describe("RULES-WO1 gate — authored rules are M4-evaluated and read only by th
   it("only the payload reader, the index, the evaluator, the preview and the sheet read the new contracts", () => {
     const readers = (needle: string) => GAME_CODE.filter((f) => strip(read(f)).includes(needle)).sort();
     // RULES-WO2 (W2-G04) adds the profile, which reads the version-2 Skill-benefit bonuses (type) and their GRANTED status.
-    expect(readers("rules-authoring-payload")).toEqual([G + "ability/concentration-preview.ts", G + "character/advancement.ts", G + "character/calculated-values.ts", G + "character/skill-benefits.ts", G + "definition/payload.ts", G + "definition/rules-reference-payload.ts", G + "index.ts", G + "reference/preview.ts"]);
+    expect(readers("rules-authoring-payload")).toEqual([G + "ability/concentration-preview.ts", G + "character/advancement.ts", G + "character/calculated-values.ts", G + "character/saving-throw-bonuses.ts", G + "character/skill-benefits.ts", G + "definition/payload.ts", G + "definition/rules-reference-payload.ts", G + "index.ts", G + "reference/preview.ts"]); // saving-throw-bonuses: RULES-WO2 W2-G05 (the Saving Throw bonuses of a version-2 benefit)
     // Phase D: Skill-benefit evaluation is read by the value evaluator, the sheet and the Action Directory card only.
-    expect(readers("skill-benefits")).toEqual([G + "card/action.ts", G + "character/advancement.ts", G + "character/calculated-values.ts", G + "character/sheet.ts", G + "index.ts"]);
+    // RULES-WO2 (W2-G05): the Saving Throw bonus reader reads which benefits are GRANTED.
+    expect(readers("skill-benefits")).toEqual([G + "card/action.ts", G + "character/advancement.ts", G + "character/calculated-values.ts", G + "character/saving-throw-bonuses.ts", G + "character/sheet.ts", G + "index.ts"]);
     expect(readers("rules-reference-payload")).toEqual([G + "definition/mage-art-payload.ts", G + "definition/payload.ts", G + "index.ts"]);
     expect(readers("reference/preview")).toEqual([G + "index.ts"]);
     expect(readers("concentration-preview")).toEqual([G + "index.ts"]);

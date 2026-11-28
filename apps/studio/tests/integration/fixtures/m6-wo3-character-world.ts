@@ -260,6 +260,7 @@ export async function cleanupCharacterWorlds(prefix: string): Promise<void> {
   await prisma.characterWeaponLoadout.deleteMany(sheetWhere);
   // RULES-WO2 (W2-G10): the worn-armor choice references the Character and the exact ARMOR EntityVersion (RESTRICT).
   await prisma.characterWornArmor.deleteMany(sheetWhere);
+  await prisma.characterSavingThrowChoice.deleteMany(sheetWhere); // RULES-WO2 (W2-G05)
   // M6-WO7: Signature Spell revisions are append-only (database guard); teardown lifts it for its own rows only,
   // removing revisions newest first (each names its predecessor, RESTRICT).
   const abilityIds = (await prisma.characterSignatureAbility.findMany(sheetWhere)).map((a: { id: string }) => a.id);

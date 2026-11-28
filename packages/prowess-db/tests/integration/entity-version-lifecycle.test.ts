@@ -537,6 +537,10 @@ describe("EntityVersion lifecycle & mutation (prowess_studio_test only)", () => 
         // compare-and-set). Neither touches entity_versions.
         "getCharacterArmor",
         "updateCharacterWornArmor",
+        // RULES-WO2 chosen Saving Throw bonuses (W2-G05): one Character read and the CHOICE insert to its OWN table
+        // (recorded once). Neither touches entity_versions.
+        "getCharacterSavingThrows",
+        "recordCharacterSavingThrowChoice",
         // M6-WO7: Character-owned Signature Spell commands and exact-Release reads; no Canon mutation.
         "createCharacterSignatureSpell",
         "finalizeCharacterSignatureSpell",

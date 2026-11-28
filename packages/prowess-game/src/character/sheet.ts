@@ -11,6 +11,8 @@ import { PROWESS_STATS, type DerivedStatistic, type ProwessStat } from "../vocab
 import type { CharacterMechanicalProfile } from "./advancement.js";
 import { calculatedValuesForCharacter, type CalculatedValueResult } from "./calculated-values.js";
 import { skillBenefitsForCharacter, type SkillBenefitSummary } from "./skill-benefits.js";
+import { releaseHasSavingThrowBonuses, savingThrowBonusesFor, savingThrowExplicitBonuses, type SavingThrowBonusesResult, type SavingThrowChoice } from "./saving-throw-bonuses.js";
+import type { ExplicitBonus } from "../core/character.js";
 import { characterAccessSummary } from "./eligibility.js";
 import { numericCompare, rankAtLeast } from "./requirements.js";
 
@@ -124,6 +126,12 @@ export interface CharacterSheetMechanics {
    * Actions it grants. Present ONLY when the Release publishes at least one — otherwise the sheet is byte-identical.
    */
   readonly skillBenefits?: readonly SkillBenefitSummary[];
+  /**
+   * RULES-WO2 (W2-G05): the Skill-benefit Saving Throw bonuses — fixed or recorded choices, each added to its Save's total
+   * through the Release's SAVING_THROW procedure; a choice still to be made is listed and not applied. Present ONLY when
+   * the Release defines such a bonus — otherwise the sheet is byte-identical.
+   */
+  readonly savingThrowBonuses?: SavingThrowBonusesResult;
   readonly signatureCapacity: number | null;
   readonly issues: readonly { readonly code: string; readonly path: string; readonly message: string }[];
 }
@@ -131,7 +139,7 @@ export interface CharacterSheetMechanics {
 const unavailable = (reason: string): SheetValue => ({ value: null, unit: null, unavailable: reason, source: null });
 
 /** The input @prowess/game's core resolution takes, rebuilt from the profile (the profile is the only source). */
-function characterOf(profile: CharacterMechanicalProfile) {
+function characterOf(profile: CharacterMechanicalProfile, extra: readonly ExplicitBonus[] = []) {
   return {
     level: profile.level,
     characterDie: { dieKey: profile.characterDie.dieKey },
@@ -140,7 +148,7 @@ function characterOf(profile: CharacterMechanicalProfile) {
     baseMp: profile.baseMp,
     skillRanks: profile.constructionContext.skillRanks,
     // M6-WO6: equipped Weapons' derived bonuses travel with the profile (absent when nothing is equipped).
-    explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],
+    explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? []), ...extra],
   };
 }
 
@@ -148,8 +156,8 @@ function characterOf(profile: CharacterMechanicalProfile) {
  * The non-die part of a published roll total: compile the procedure, run it in M4 with a valid natural result, and
  * take (total − natural) through M4's modifier engine. Null when the Release defines no such procedure.
  */
-function rollModifier(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, profile: CharacterMechanicalProfile, procedure: "SAVING_THROW" | "INITIATIVE", stat: ProwessStat | null): number | null {
-  const character = characterOf(profile);
+function rollModifier(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, profile: CharacterMechanicalProfile, procedure: "SAVING_THROW" | "INITIATIVE", stat: ProwessStat | null, extra: readonly ExplicitBonus[] = []): number | null {
+  const character = characterOf(profile, extra);
   const subject = { kind: "CORE_RESOLUTION" as const, subjectKey: `sheet.${procedure.toLowerCase()}${stat === null ? "" : `.${stat.toLowerCase()}`}`, procedure, mode: "NORMAL" as const, ...(stat === null ? {} : { stat }) };
   const plan = compileCoreResolution({ contractVersion: PROWESS_COMPILATION_CONTRACT_VERSION, subject, definitions: bundle, ruleset, character });
   if (!plan.ok) return null;
@@ -189,8 +197,10 @@ function rollModifier(bundle: ProwessDefinitionBundle, ruleset: RulesetContext, 
 }
 
 /** The mechanical sheet of one Character, from its profile and exact Release. Pure and deterministic. */
-export function buildCharacterSheetMechanics(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile }): CharacterSheetMechanics {
+export function buildCharacterSheetMechanics(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile; readonly savingThrowChoices?: readonly SavingThrowChoice[] }): CharacterSheetMechanics {
   const { bundle, ruleset, profile } = request;
+  // RULES-WO2 (W2-G05): only a Release with Skill-benefit Saving Throw bonuses reads them; otherwise nothing changes.
+  const savingThrowApplied = releaseHasSavingThrowBonuses(bundle) ? savingThrowBonusesFor({ bundle, profile, choices: request.savingThrowChoices ?? [] }) : null;
   const issues: { code: string; path: string; message: string }[] = [];
   const core = indexCoreDefinitions(bundle);
   const derived = (statistic: DerivedStatistic): SheetValue => {
@@ -201,7 +211,7 @@ export function buildCharacterSheetMechanics(request: { readonly bundle: Prowess
   const modifier = (procedure: "SAVING_THROW" | "INITIATIVE", stat: ProwessStat | null): SheetValue => {
     const source = procedureSource(procedure);
     if (source === null) return unavailable(`this Release defines no ${procedure} procedure`);
-    const value = rollModifier(bundle, ruleset, profile, procedure, stat);
+    const value = rollModifier(bundle, ruleset, profile, procedure, stat, procedure === "SAVING_THROW" && stat !== null && savingThrowApplied !== null ? savingThrowExplicitBonuses(savingThrowApplied, stat) : []);
     if (value === null) {
       issues.push({ code: E.EVALUATION_FAILED, path: `${procedure}${stat === null ? "" : `.${stat}`}`, message: `${source.canonicalKey} could not be evaluated for this Character` });
       return unavailable(`${source.canonicalKey} could not be evaluated`);
@@ -322,6 +332,7 @@ export function buildCharacterSheetMechanics(request: { readonly bundle: Prowess
     carry: { currentWeight: unavailable(`Carry & Weight: ${none}`), maximumLoad: carryMax },
     ...(calculated.values.length > 0 ? { calculatedValues: calculated.values } : {}),
     ...(skillBenefits.length > 0 ? { skillBenefits } : {}),
+    ...(savingThrowApplied === null ? {} : { savingThrowBonuses: savingThrowApplied }),
     signatureCapacity: profile.signatureCapacity,
     issues,
   });

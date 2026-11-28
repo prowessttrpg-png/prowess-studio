@@ -217,9 +217,8 @@
       }
     },
     "s188": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.arcana.trained"
       ]
@@ -281,9 +280,8 @@
       }
     },
     "s196": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.arcana.expert"
       ]
@@ -352,9 +350,8 @@
       "note": "Skill quote and scope (identity: skill.animal_handling)"
     },
     "s203": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.animal_handling.trained"
       ]
@@ -564,9 +561,8 @@
       "note": "Skill quote and scope (identity: skill.athletics)"
     },
     "s225": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "+1 to a chosen STR, CON or AGI Save",
+      "status": "POPULATED",
+      "note": "+1 to a chosen STR, CON or AGI Save — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.athletics.trained"
       ]
@@ -613,9 +609,8 @@
       }
     },
     "s231": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "another +1 to a chosen STR, CON or AGI Save",
+      "status": "POPULATED",
+      "note": "another +1 to a chosen STR, CON or AGI Save — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.athletics.expert"
       ]
@@ -733,9 +728,8 @@
       }
     },
     "s243": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "+1 Perception Save — a single-Stat save bonus",
+      "status": "POPULATED",
+      "note": "+1 Perception Save — a single-Stat save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.awareness.trained"
       ]
@@ -784,9 +778,8 @@
       ]
     },
     "s251": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "+1 Perception Save (total +2)",
+      "status": "POPULATED",
+      "note": "+1 Perception Save (total +2) — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.awareness.expert"
       ]
@@ -904,9 +897,8 @@
       }
     },
     "s268": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.burglary.trained"
       ]
@@ -987,9 +979,8 @@
       ]
     },
     "s279": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.burglary.expert"
       ]
@@ -1064,9 +1055,8 @@
       ]
     },
     "s290": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.burglary.master"
       ]
@@ -1141,9 +1131,8 @@
       "note": "Skill quote and scope (identity: skill.crafting)"
     },
     "s301": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.crafting.trained"
       ]
@@ -1175,9 +1164,8 @@
       }
     },
     "s304": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.crafting.expert"
       ]
@@ -1209,9 +1197,8 @@
       }
     },
     "s307": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.influence.trained"
       ]
@@ -1268,9 +1255,8 @@
       ]
     },
     "s314": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.influence.expert"
       ]
@@ -1364,9 +1350,8 @@
       "note": "design principles"
     },
     "s323": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.insight.trained"
       ]
@@ -1405,9 +1390,8 @@
       }
     },
     "s329": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.insight.expert"
       ]
@@ -1457,9 +1441,8 @@
       "note": "design principles and mechanical overview"
     },
     "s339": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.lore.trained"
       ]
@@ -1512,9 +1495,8 @@
       }
     },
     "s346": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.lore.expert"
       ]
@@ -1572,9 +1554,8 @@
       "note": "Skill quote and scope (identity: skill.martial)"
     },
     "s355": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "+1 to a chosen STR, AGI or CON Save",
+      "status": "POPULATED",
+      "note": "+1 to a chosen STR, AGI or CON Save — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.martial.trained"
       ]
@@ -1663,9 +1644,8 @@
       ]
     },
     "s365": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "an additional +1 to a chosen STR, AGI or CON Save",
+      "status": "POPULATED",
+      "note": "an additional +1 to a chosen STR, AGI or CON Save — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.martial.expert"
       ]
@@ -1790,9 +1770,8 @@
       "note": "design principles"
     },
     "s377": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.medicine.trained"
       ],
@@ -1839,9 +1818,8 @@
       ]
     },
     "s382": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.medicine.expert"
       ]
@@ -1898,9 +1876,8 @@
       "note": "mechanical overview (each item is its own entry)"
     },
     "s390": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.pilot.trained"
       ]
@@ -1941,9 +1918,8 @@
       ]
     },
     "s397": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G05",
-      "note": "chosen save bonus",
+      "status": "POPULATED",
+      "note": "chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)",
       "records": [
         "benefit.pilot.expert"
       ]

@@ -12,7 +12,11 @@
  * half (24), authored outcomes beside a damage rule are refused (25), ranked Affinity access is enforced (26), the
  * converted Damage Type replaces the default Keyword (27), and the candidate's Direct Damage keeps its source cost (28);
  * content-pack Keyword sharing: the Category is part of a Keyword's meaning (29, 30), and a re-exported Release is the
- * installed one only when Keyword identity is all that differs (31, 32). */
+ * installed one only when Keyword identity is all that differs (31, 32); chosen Saving Throw bonuses (W2-G05): the sheet
+ * adds an applied bonus (33), a pending choice applies nothing (34), a benefit not granted adds nothing (35), only a
+ * listed Save may be chosen (36), a Release without such bonuses keeps its sheet (37), the curated list keeps the
+ * section's Saves (38), the service validates before it records (39), a recorded choice is never updated (40), and the
+ * editor offers the field (41). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -26,6 +30,7 @@ const armor = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-worn-ar
 const bonuses = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-skill-bonuses.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const sharing = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-keyword-sharing.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const spell = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-spell-effect-v2.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const saves = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-saving-throws.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -43,6 +48,8 @@ const PAYLOAD = "packages/prowess-game/src/definition/payload.ts";
 const DIRECT = "content/core-playtest/b3-spell-direct-damage.json";
 const SHARING = "packages/prowess-db/src/content-pack/sharing.ts";
 const PACKS = "packages/prowess-db/src/content-pack/service.ts";
+const SAVES = "packages/prowess-game/src/character/saving-throw-bonuses.ts";
+const SAVES_MIGRATION = "packages/prowess-db/prisma/migrations/20261127010000_rules_wo2_character_saving_throw_choices/migration.sql";
 
 const rows = [
   ["01 Stone Build drifts from the source's +2 Armor", B1, [['      "grantKey": "stone_build",\n      "amount": 2', '      "grantKey": "stone_build",\n      "amount": 3']], content, /Stone Build \(s176\)/],
@@ -77,6 +84,15 @@ const rows = [
   ["30 a Category conflict is reused instead of refused", PACKS, [["if (sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {", "if ((true as boolean) || sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {"]], gate, /protected meaning \(canonical key and mapped Category\)/],
   ["31 any other digest for an installed Release is accepted", PACKS, [["&& onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {", "&& (true as boolean))) {"]], gate, /only Keyword identity differs/],
   ["32 a changed non-Keyword record file passes as Keyword identity", SHARING, [['    if (a.get(name) !== b.get(name)) return false;', '    void name;']], sharing, /any other record file, an asset/],
+  ["33 the sheet ignores an applied Saving Throw bonus", SHEET, [["savingThrowExplicitBonuses(savingThrowApplied, stat) : []", "[] : []"]], saves, /a fixed bonus: \+1 to the Perception Save only/],
+  ["34 a pending Saving Throw choice is applied to its first Save", SAVES, [['stat: choice?.stat ?? null, status: choice ? "APPLIED" : "CHOICE_NEEDED" });', 'stat: choice?.stat ?? options[0]!, status: "APPLIED" });']], saves, /a choice not yet made is listed and applies nothing/],
+  ["35 a Skill benefit not granted adds its Saving Throw bonus", SAVES, [["    if (!granted.has(d.entityVersionId)) continue;", "    void granted;"]], saves, /a benefit whose rank is not reached adds nothing/],
+  ["36 a Save the benefit does not list may be chosen", SAVES, [['  if (!b.stats.includes(choice.stat)) return `this bonus applies to one of ${b.stats.join(", ")}`;', ""]], saves, /only a GRANTED choice of the Character's own Release/],
+  ["37 a Release without Saving Throw bonuses gets them on its sheet", SHEET, [["releaseHasSavingThrowBonuses(bundle) ? savingThrowBonusesFor(", "(true as boolean) ? savingThrowBonusesFor("]], saves, /Release isolation/],
+  ["38 a curated benefit drifts from its section's Save list", "content/core-playtest/b2-skill-animal-handling.json", [['       "RES",\n       "CON",', '       "RES",\n       "PRO",']], content, /carries exactly that \+1 list/],
+  ["39 the service records a choice without validating it", "packages/prowess-db/src/character/saving-throw-service.ts", [["  if (problem !== null) throw fail(", "  if ((false as boolean) && problem !== null) throw fail("]], gate, /only the CHOICE is stored, once/],
+  ["40 a recorded Saving Throw choice may be updated", SAVES_MIGRATION, [['CREATE TRIGGER "character_saving_throw_choices_no_update" BEFORE UPDATE', 'CREATE TRIGGER "character_saving_throw_choices_no_update" AFTER INSERT']], gate, /only the CHOICE is stored, once/],
+  ["41 the editor does not offer Saving Throw bonuses", DESCRIPTORS, [['    { key: "savingThrowBonuses", label: "Saving Throw bonuses",', '    { key: "savingThrowBonusesX", label: "Saving Throw bonuses",']], editor, /W2-G05: Saving Throw bonuses are optional rows/],
 ];
 
 runControls({

@@ -525,6 +525,7 @@ export type { CompiledDurationConditions, DurationConditionResult } from "./abil
 
 // M5-WO10: final Spell cost, percentage netting and AP derivation — composes with compileAbilityDefinition.
 export { SPELL_COST_ERROR_CODES, compileSpellCost, readSpellCostRun, evaluateSpellCost, type ProwessSpellCostCompiledPlan, type SpellCostResult, type SpellCostContributionPlan, type SpellCostPercentPlan, type SpellCostSource, type SpellCostOperation } from "./ability/spell-cost.js";
+export { releaseHasSavingThrowBonuses, savingThrowBonusesFor, savingThrowChoiceProblem, savingThrowExplicitBonuses, type SavingThrowBonusReading, type SavingThrowBonusesResult, type SavingThrowChoice } from "./character/saving-throw-bonuses.js";
 export { SPELL_COST_POLICY } from "./content/core-playtest-v0.1/spell-cost.js";
 
 // M5-WO11: final Maneuver cost, attack floors and Signature reduction — composes with compileAbilityDefinition.

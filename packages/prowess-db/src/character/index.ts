@@ -42,6 +42,7 @@ export {
 export { PORTRAIT_MAX_BYTES, PORTRAIT_MIME_TYPES, checkPortraitImage, sniffPortraitType } from "./portrait-image.js";
 // PAS-10 M6-WO6 — Weapon & Attack Library: loadout, Character Attack Library.
 export { getCharacterArmor, updateCharacterWornArmor, type CharacterArmorView } from "./armor-service.js";
+export { getCharacterSavingThrows, recordCharacterSavingThrowChoice, type CharacterSavingThrowsView } from "./saving-throw-service.js";
 export { getCharacterAttacks, getCharacterWeapons, updateCharacterWeaponLoadout, type CharacterAttacksView, type CharacterWeaponOption, type CharacterWeaponsView, type EquippedSummary } from "./weapon-service.js";
 // PAS-10 M6-WO7 — Signature Spell Builder: Character-owned Signature Spells (drafts, append-only revisions, roster).
 export {

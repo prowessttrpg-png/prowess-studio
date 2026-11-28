@@ -15,7 +15,9 @@ import { inspectBackup, loadBackup, makeBackup } from "./desktop/backup.mjs";
  *                 script again (an unchanged replay must create nothing and keep the same Release) → export the pack
  *   receiver DB → an older Release with a Character, play state and encounter; then the pack: preview writes nothing,
  *                 a tampered copy is refused, install, unchanged replay; Human and Dwarf Characters (Stone Build +2
- *                 Armor); the older Release, Character, play state and encounter unchanged
+ *                 Armor; recorded Saving Throw choices, W2-G05); the older Release, Character, play state and
+ *                 encounter unchanged
+ *   conflict    → a workspace whose shared Keywords have a different Category (none): the pack is refused, nothing written
  *   restart     → a new process re-reads the receiver: identical
  *   restore     → the receiver's workspace backup (this build's backup code) loaded into a third fresh DB: identical
  *
@@ -69,7 +71,7 @@ const start = Date.now();
 await mkdir(output, { recursive: true });
 await client.connect();
 try {
-  for (const role of ["source", "receiver", "restored"]) {
+  for (const role of ["source", "receiver", "restored", "conflict"]) {
     const name = `prowess_${run}_${role}_test`;
     await client.query(`CREATE DATABASE "${name}"`);
     databases.push(name);
@@ -107,6 +109,7 @@ try {
   records.push({ stage: "prepare", definitions: first.definitions, created: first.created, replayCreated: second.created, release: first.release, contentDigest: first.contentDigest });
   stage("export", urls.source, [first.release.releaseId]);
   stage("receiver", urls.receiver);
+  stage("conflict", urls.conflict); // a genuine Keyword Category conflict on the same pack: refused, nothing written
   stage("resume", urls.receiver); // restart: a new process, same database
 
   const spec = await withDb(urls.receiver, async (c) => ({
@@ -121,7 +124,10 @@ try {
   stage("resume", urls.restored);
 
   assert(records.some((r) => r.stage === "receiver" && r.dwarf.stoneBuild === 2 && r.replayUnchanged && r.olderUnchanged), "Missing receiver proof");
+  // W2-G05: recorded Saving Throw choices add exactly +1 to the chosen Save (and survive restart and restore via resume).
+  assert(records.some((r) => r.stage === "receiver" && r.savingThrows && r.savingThrows.dwarf.recorded.CON === r.savingThrows.dwarf.pending.CON + 1 && r.savingThrows.human.recorded.AGI === r.savingThrows.human.pending.AGI + 1), "Missing Saving Throw choice proof");
   assert.equal(records.filter((r) => r.stage === "resume" && r.unchanged).length, 2, "Missing restart and restore proofs");
+  assert(records.some((r) => r.stage === "conflict" && r.state === "Conflict" && r.refused && r.unchanged), "Missing Keyword conflict proof");
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   await writeFile(path.join(output, "rules-wo2-pack-evidence.json"), JSON.stringify({ gate: "RULES-WO2", commit, elapsedMilliseconds: Date.now() - start, databases, records }, null, 2) + "\n");
   console.log(JSON.stringify({ stage: "done", output, elapsedMilliseconds: Date.now() - start }));

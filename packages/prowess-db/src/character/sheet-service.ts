@@ -1,4 +1,5 @@
 import { CHARACTER_ERROR_CODES } from "@prowess/model";
+import { selectSavingThrowChoices } from "./saving-throw-repository.js";
 import { buildCharacterAttackLibrary, buildCharacterSheetMechanics, validateSheetPlayState, type CharacterAttack, type CharacterSheetMechanics, type ProwessDefinitionRef, type SheetResource } from "@prowess/game";
 import { checkPortraitImage, PORTRAIT_MAX_BYTES } from "./portrait-image.js";
 import { libraryRefs, loadEquippedCharacter, loadoutSummary, type CharacterWeaponsView } from "./weapon-service.js";
@@ -100,7 +101,8 @@ async function loadSheet(id: string) {
   // M6-WO6: the ONE profile, with the equipped Weapons' additive equipment context (unequipped ⇒ the M6-WO5 profile).
   const state = await loadEquippedCharacter(id);
   const { c, bundle, ruleset, history, profile } = state;
-  const mechanics = buildCharacterSheetMechanics({ bundle, ruleset, profile });
+  // RULES-WO2 (W2-G05): the Character's recorded Saving Throw choices (read only; a Release without such bonuses ignores them).
+  const mechanics = buildCharacterSheetMechanics({ bundle, ruleset, profile, savingThrowChoices: await selectSavingThrowChoices(c.id) });
   return { c, bundle, profile, mechanics, history, state };
 }
 
@@ -125,7 +127,7 @@ export async function getCharacterSheet(id: string): Promise<CharacterSheetView>
   const maneuvers = await signatureManeuversForSheet(c.id);
   const portrait = state.portrait;
   const hasImage = portrait !== null && portrait.mimeType !== null && portrait.contentHash !== null;
-  const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs, ...(mechanics.combat.wornArmor === undefined ? [] : [mechanics.combat.wornArmor.definition])]);
+  const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs, ...(mechanics.combat.wornArmor === undefined ? [] : [mechanics.combat.wornArmor.definition]), ...(mechanics.savingThrowBonuses?.bonuses.map((b) => b.benefit) ?? [])]);
   return {
     identity: { id: c.id, name: c.name, concept: c.concept, level: profile.level, maximumLevel: profile.maximumLevel, status: "CORE_COMPLETE", ancestry, primaryAffinity, companyPac: state.notes?.companyPac ?? null },
     release: await releaseSummary(c.rulesetReleaseId),

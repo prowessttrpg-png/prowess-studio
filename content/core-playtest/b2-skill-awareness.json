@@ -246,7 +246,7 @@
    "schemaVersion": 2,
    "displayName": "Awareness — Trained",
    "shortDescription": "+1 to Perception Saves. +5 ft Awareness Range. +1 Initiative. Awareness Skill Actions in combat; active searching; identify obvious tampering, tracks and disturbance. Scan; Investigate Area; Mark Target.",
-   "rulesText": "+1 to Perception Saves. +5 ft Awareness Range. +1 Initiative. Awareness Skill Actions in combat; active searching; identify obvious tampering, tracks and disturbance. Scan; Investigate Area; Mark Target.\nApplied: +1 Initiative (Skill benefit version 2); +5 ft Awareness Range (a contribution to the Awareness Range value); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: +1 Perception Save (a single-Stat save bonus, W2-G05); the passives (W2-G18).",
+   "rulesText": "+1 to Perception Saves. +5 ft Awareness Range. +1 Initiative. Awareness Skill Actions in combat; active searching; identify obvious tampering, tracks and disturbance. Scan; Investigate Area; Mark Target.\nApplied: +1 Initiative (Skill benefit version 2); +5 ft Awareness Range (a contribution to the Awareness Range value); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18).\nApplied: +1 Perception Save (W2-G05).",
    "payload": {
     "benefitKey": "AWARENESS_TRAINED",
     "skill": {
@@ -299,6 +299,15 @@
       "appliesTo": "INITIATIVE",
       "amount": 1
      }
+    ],
+    "savingThrowBonuses": [
+     {
+      "bonusKey": "perception_save",
+      "amount": 1,
+      "stats": [
+       "PER"
+      ]
+     }
     ]
    }
   },
@@ -308,7 +317,7 @@
    "schemaVersion": 2,
    "displayName": "Awareness — Expert",
    "shortDescription": "+1 Perception Save (total +2). +5 ft Awareness Range (total +10 ft). +1 Initiative (total +2). No Disadvantage on Initiative when Surprised; reliable under chaos; call out threats; classify detected threats. Scan, Investigate Area and Mark ",
-   "rulesText": "+1 Perception Save (total +2). +5 ft Awareness Range (total +10 ft). +1 Initiative (total +2). No Disadvantage on Initiative when Surprised; reliable under chaos; call out threats; classify detected threats. Scan, Investigate Area and Mark Target upgrades; Read the Line; Read Mana Signature; Perceptive Reflex; See It Coming.\nApplied: +1 Initiative and +5 ft Awareness Range in addition to Trained's (the section states the totals +2 and +10 ft); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the Perception Save bonus (W2-G05); the Surprised-Initiative rule and other passives (W2-G18).",
+   "rulesText": "+1 Perception Save (total +2). +5 ft Awareness Range (total +10 ft). +1 Initiative (total +2). No Disadvantage on Initiative when Surprised; reliable under chaos; call out threats; classify detected threats. Scan, Investigate Area and Mark Target upgrades; Read the Line; Read Mana Signature; Perceptive Reflex; See It Coming.\nApplied: +1 Initiative and +5 ft Awareness Range in addition to Trained's (the section states the totals +2 and +10 ft); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the Surprised-Initiative rule and other passives (W2-G18).\nApplied: +1 Perception Save, in addition to Trained's (W2-G05).",
    "payload": {
     "benefitKey": "AWARENESS_EXPERT",
     "skill": {
@@ -367,6 +376,15 @@
       "bonusKey": "initiative",
       "appliesTo": "INITIATIVE",
       "amount": 1
+     }
+    ],
+    "savingThrowBonuses": [
+     {
+      "bonusKey": "perception_save",
+      "amount": 1,
+      "stats": [
+       "PER"
+      ]
      }
     ]
    }

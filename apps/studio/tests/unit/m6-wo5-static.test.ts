@@ -111,7 +111,9 @@ describe("M6-WO5 gate — registered schema change and migration (§102–§103,
 
 describe("M6-WO5 gate — the read model consumes the profile (§79–§80, M6-I045 M6-I046 M6-I052)", () => {
   it("one sheet builder in @prowess/game reads only the bundle, ruleset and the CharacterMechanicalProfile", () => {
-    expect(GAME_SHEET).toMatch(/export function buildCharacterSheetMechanics\(request: \{ readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile \}\): CharacterSheetMechanics \{/);
+    // RULES-WO2 (W2-G05, pinned by rules-wo2-static) adds the Character's recorded Saving Throw choices — stored Character
+    // data like the profile, passed in by the service; the builder still reads no database.
+    expect(GAME_SHEET).toMatch(/export function buildCharacterSheetMechanics\(request: \{ readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile; readonly savingThrowChoices\?: readonly SavingThrowChoice\[\] \}\): CharacterSheetMechanics \{/);
     expect(GAME_SHEET).not.toMatch(/notes|Notes|portrait|companyPac|playState/);
     expect(GAME_SHEET).not.toMatch(/buildCharacterMechanicalProfile|previewCharacterAdvancement|validateCharacterCreation/); // consumes, never rebuilds
     expect(GAME_SHEET).toMatch(/const d = profile\.derivedStatistics\.find\(\(x\) => x\.statistic === statistic\);/);
@@ -125,7 +127,8 @@ describe("M6-WO5 gate — the read model consumes the profile (§79–§80, M6-I
     const get = fn(SERVICE, "getCharacterSheet");
     // Since PAS-10 M6-WO6 the ONE profile is loaded with the equipped Weapons' additive context (loadEquippedCharacter
     // builds it from the Character's own Release through profileOf — pinned by m6-wo6-static).
-    expect(SERVICE).toMatch(/const state = await loadEquippedCharacter\(id\);\n\s+const \{ c, bundle, ruleset, history, profile \} = state;\n\s+const mechanics = buildCharacterSheetMechanics\(\{ bundle, ruleset, profile \}\);/);
+    // RULES-WO2 (W2-G05): the service also passes the recorded Saving Throw choices (a read).
+    expect(SERVICE).toMatch(/const state = await loadEquippedCharacter\(id\);\n\s+const \{ c, bundle, ruleset, history, profile \} = state;\n\s+const mechanics = buildCharacterSheetMechanics\(\{ bundle, ruleset, profile, savingThrowChoices: await selectSavingThrowChoices\(c\.id\) \}\);/);
     expect(SERVICE).not.toMatch(/latest|newest|findFirst|current\w*Release|rulesetId:|prisma\.|\$queryRaw|\$executeRaw/i);
     expect(get).not.toMatch(/write\w*\(|clearPortrait|update\w*\(/);
     expect(get).toMatch(/identity: \{ id: c\.id, name: c\.name, concept: c\.concept, level: profile\.level, maximumLevel: profile\.maximumLevel,/);
@@ -207,7 +210,7 @@ describe("M6-WO5 gate — Studio presents, never decides (§17–§45, §77–§
       expect(src, f).not.toMatch(/from "(@prowess\/(db|game|rules)|@prisma\/client)[^"]*"/);
       if (!f.endsWith("_lib/character-client.ts")) expect(strip(src), f).not.toMatch(/\bfetch\(/);
     }
-    expect(SHEET_UI.map((f) => path.basename(f)).sort()).toEqual(["CharacterSheet.tsx", "ManeuverRows.tsx", "PortraitFrame.tsx", "SheetIcons.tsx", "SheetPanels.tsx", "SpellRows.tsx", "WeaponPanels.tsx", "portrait-framing.ts"]); // WeaponPanels: M6-WO6; SpellRows: M6-WO7
+    expect(SHEET_UI.map((f) => path.basename(f)).sort()).toEqual(["CharacterSheet.tsx", "ManeuverRows.tsx", "PortraitFrame.tsx", "SavingThrowChoices.tsx", "SheetIcons.tsx", "SheetPanels.tsx", "SpellRows.tsx", "WeaponPanels.tsx", "portrait-framing.ts"]); // WeaponPanels: M6-WO6; SpellRows: M6-WO7; SavingThrowChoices: RULES-WO2 (W2-G05)
   });
 
   it("no mechanical arithmetic or formula text in the sheet: every number is the server's, formatted only", () => {

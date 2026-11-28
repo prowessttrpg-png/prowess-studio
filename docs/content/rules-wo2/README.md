@@ -468,3 +468,30 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   again in the pack proof's receiver workspace.
 - **Pack.** 446 Definitions.
 - **B2** stays not complete; chosen Saving Throw bonuses (W2-G05) are the next B2 deliverable (`b2-capability-gaps.md`).
+
+## 14. Checkpoint 10 — shared Keywords mean the same thing; chosen Saving Throw bonuses (W2-G05)
+
+- **Shared Keywords (commit `b2c2d96`).** A pack Keyword whose canonical key the workspace already defines is reused only
+  when its protected meaning matches after Category-id mapping (canonical key + the Category's canonical key); the
+  workspace's record is never modified. A different Category — including a Category on one side only — is a conflict,
+  refused atomically. A re-exported Release whose pack differs from the original only in Keyword identity files is the
+  installed Release ("Already installed"); any other difference keeps the "different pack receipt" conflict. Database
+  integration: equivalent reuse with different ids, conflicting Categories, preview / failed install write nothing,
+  idempotent repeats, onward transfer of the re-export in both orders.
+- **Consequence (W2-C21, open).** The M6-WO12 world behind the installer's Demo sample pack defines `keyword.damage` and
+  `keyword.instant_effect` uncategorized; the candidate defines them in Affinity Alignment. The candidate is therefore a
+  Conflict in a workspace holding the Demo pack (proven: pack proof `conflict` stage), very likely the owner's live
+  workspace, and the CI `windows-upgrade` proof is expected to fail until W2-C21 is decided. The pack and upgrade proofs
+  now prepare the shared Keywords as the released Core module defines them.
+- **W2-G05 applied.** SKILL_BENEFIT version 2 gains optional `savingThrowBonuses` ({ bonusKey, amount, stats }). 24
+  curated benefits carry them (Arcana, Animal Handling Trained, Athletics, Awareness — fixed +1 Perception Save —,
+  Burglary, Crafting, Influence, Insight, Lore, Martial, Medicine, Pilot); the v1 benefits among them move to version 2
+  with no flat bonuses. Held: Animal Handling Expert ("Influence", W2-C10) and Survival (W2-C03). The Character records
+  each choice once on the sheet; the sheet adds +1 to the chosen Save through the Release's SAVING_THROW procedure; a
+  pending choice applies nothing; a Release without such bonuses reads byte-identically. One table and migration, one
+  route, the editor field. New question **W2-C20** (may a recorded choice be changed?).
+- **Ledger.** The 24 Saving Throw Bonus sections are POPULATED (37 entries); B2 now has 440 POPULATED and 648
+  APPLICATION_GAP entries; 151 sections COMPLETE.
+- **Spell prices** shown by the Direct Damage journey reflect the candidate's current Keyword choices; W2-C18 and W2-C19
+  stay open and the prices are not settled across Affinities.
+- **B2** stays not complete (`b2-capability-gaps.md`).

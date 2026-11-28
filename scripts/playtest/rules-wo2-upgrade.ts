@@ -14,10 +14,11 @@ import { pathToFileURL } from "node:url";
  *   previous  (released build, fresh workspace): an older Release with a completed Character, saved play state and an
  *             encounter — recorded. The candidate pack is previewed: the released build REFUSES it (its ANCESTRY reader
  *             knows version 1 only; the Dwarf's Stone Build is version 2) and writes nothing.
- *   candidate (this build, the SAME database — the upgrade; RULES-WO2 adds one migration, the empty
- *             character_worn_armor table): everything recorded reads identically and the older Character wears nothing;
+ *   candidate (this build, the SAME database — the upgrade; RULES-WO2 adds two migrations, the empty
+ *             character_worn_armor and character_saving_throw_choices tables): everything recorded reads identically and the older Character wears nothing;
  *             the pack previews Ready, installs, and an unchanged replay writes nothing; a Dwarf Character's sheet Armor
- *             is Strength Armor + 2, and + 4 more when it wears a Reinforced Breastplate; the older Release, Character,
+ *             is Strength Armor + 2, and + 4 more when it wears a Reinforced Breastplate; its recorded Athletics Save choice
+ *             adds +1 to that Save only (W2-G05); the older Release, Character,
  *             play state and encounter are still identical after the install.
  *   resume    (this build, a new process): the older state and the installed Release read identically; nothing is written.
  */
@@ -60,6 +61,12 @@ async function releaseRows(id: string) {
 
 async function previous() {
   assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable database");
+  // The shared Keywords exist as the released Core Playtest module defines them (categorized Affinity Alignment), so the
+  // candidate's equivalent Keywords are reused. A workspace whose keyword.damage is uncategorized (the WO12 / Demo sample
+  // world alone) is a genuine Keyword Category conflict and refuses the candidate — proven by the pack proof's `conflict`
+  // stage; whether that should stay a conflict is open (W2-C21).
+  const category = await db.createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
+  for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.instant_effect", "Instant Effect"]]) await db.createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
   const { world } = await preparePlaytestRelease(runId!);
   const old = await db.createCharacter({ name: "RULES-WO2 released-build Character", rulesetReleaseId: world.release.id });
   const saved = await db.saveCharacterCreation(old.id, { expectedLockVersion: old.lockVersion, candidate: workedChoices(world.pins) });
@@ -102,6 +109,9 @@ async function candidate() {
   await assertOlderUnchanged(state, "after the upgrade");
   assert.equal(await prisma.characterWornArmor.count(), 0, "the upgrade adds an empty worn-armor table");
   assert.deepEqual([(await db.getCharacterArmor(state.ids.character)).status, (await db.getCharacterArmor(state.ids.character)).version], ["NONE", 0], "the older Character wears nothing");
+  // W2-G05: the upgrade adds the empty Saving Throw choice table; the older Release defines no Saving Throw bonuses.
+  assert.equal(await prisma.characterSavingThrowChoice.count(), 0, "the upgrade adds an empty Saving Throw choice table");
+  assert.deepEqual((await db.getCharacterSavingThrows(state.ids.character)).bonuses, [], "the older Character has no Saving Throw bonus");
 
   const bytes = await readFile(packFile!);
   const before = await counts();
@@ -139,10 +149,17 @@ async function candidate() {
   await db.updateCharacterWornArmor(dwarfId, { expectedVersion: 0, armor: { entityId: plate.definition.entityId, entityVersionId: plate.definition.entityVersionId } });
   const armored = (await db.getCharacterSheet(dwarfId)).mechanics;
   assert.equal(armored.combat.armor.value, Math.floor(str / 3) + 2 + 4, "the worn Reinforced Breastplate adds 4 Armor");
+  // W2-G05: the Dwarf (Athletics and Crafting Trained) records its Athletics choice (CON); only that Save gains +1.
+  const saveOf = (m: Any) => Object.fromEntries(m.stats.map((x: Any) => [x.stat, x.savingThrow.value]));
+  const athletics = (await db.getCharacterSavingThrows(dwarfId)).bonuses.find((b: Any) => b.benefit.canonicalKey === "benefit.athletics.trained");
+  assert.equal(athletics?.status, "CHOICE_NEEDED");
+  await db.recordCharacterSavingThrowChoice(dwarfId, { benefit: { entityId: athletics.benefit.entityId, entityVersionId: athletics.benefit.entityVersionId }, bonusKey: athletics.bonusKey, stat: "CON" });
+  const chosen = (await db.getCharacterSheet(dwarfId)).mechanics;
+  assert.deepEqual(saveOf(chosen), { ...saveOf(armored), CON: saveOf(armored).CON + 1 }, "the recorded choice adds +1 to the CON Save only");
   await assertOlderUnchanged(state, "after the pack install");
-  state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(armored), installedRelease: await releaseRows(coreId) };
+  state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(chosen), installedRelease: await releaseRows(coreId) };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "candidate", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3), wornArmor: armored.combat.armor.value - sheet.combat.armor.value }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "candidate", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3), wornArmor: armored.combat.armor.value - sheet.combat.armor.value, conSaveBefore: saveOf(armored).CON, conSaveChosen: saveOf(chosen).CON }, olderUnchanged: true }));
 }
 
 async function resume() {

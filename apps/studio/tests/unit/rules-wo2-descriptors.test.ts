@@ -47,10 +47,17 @@ describe("RULES-WO2 Skill benefit version 2 editor (W2-G04)", () => {
     const v1 = descriptorFor(skillBenefit, 1);
     const v2 = descriptorFor(skillBenefit, 2);
     expect(v1.fields.map((f) => f.key)).not.toContain("bonuses");
-    expect(v2.fields.map((f) => f.key)).toEqual([...v1.fields.map((f) => f.key).slice(0, -1), "bonuses", ...v1.fields.map((f) => f.key).slice(-1)]);
+    // W2-G05 adds the optional Saving Throw bonuses after the Flat bonuses.
+    expect(v2.fields.map((f) => f.key)).toEqual([...v1.fields.map((f) => f.key).slice(0, -1), "bonuses", "savingThrowBonuses", ...v1.fields.map((f) => f.key).slice(-1)]);
     const bonuses = v2.fields.find((f) => f.key === "bonuses")! as unknown as { label: string; item: Array<{ key: string; label: string; vocabulary?: string }> };
     expect(bonuses.label).toBe("Flat bonuses");
     expect(bonuses.item.map((i) => [i.key, i.label, i.vocabulary ?? null])).toEqual([["bonusKey", "Bonus name", null], ["appliesTo", "Adds to", "bonusTargets"], ["amount", "Amount", null]]);
+  });
+  it("W2-G05: Saving Throw bonuses are optional rows of a name, an amount and the Saves ticked — one is fixed, several are the Character's choice", () => {
+    const f = descriptorFor(skillBenefit, 2).fields.find((x) => x.key === "savingThrowBonuses")! as unknown as { label: string; required: boolean; item: Array<{ key: string; label: string; input: string; vocabulary?: string; help?: string }> };
+    expect([f.label, f.required]).toEqual(["Saving Throw bonuses", false]);
+    expect(f.item.map((i) => [i.key, i.label, i.input, i.vocabulary ?? null])).toEqual([["bonusKey", "Bonus name", "token", null], ["amount", "Amount", "integer", null], ["stats", "Applies to the Save of", "multiSelect", "prowessStats"]]);
+    expect(f.item[2]!.help).toMatch(/Tick one Save for a fixed bonus.*Tick several when the Character chooses/);
   });
   it("every key of the curated Athletics benefits is a field of the editor for its version", () => {
     for (const d of athletics) {

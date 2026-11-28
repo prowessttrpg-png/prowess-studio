@@ -14,9 +14,12 @@ import path from "node:path";
  *   PROWESS_RW2_PACK            the candidate .prowesspack (from verify-rules-wo2-pack.mjs)
  *
  *   one fresh DB, migrated with the RELEASED build's migrations
- *     → released build: older Release, Character, play state, encounter; the pack is refused, nothing written
- *     → upgrade: this build's migrations are applied to the same DB (RULES-WO2 adds the empty worn-armor table), this build's code runs
- *     → candidate: everything recorded reads identically; the pack installs; replay writes nothing; Dwarf Armor + 2, + 4 worn
+ *     → released build: the shared Keywords as the released Core module defines them (W2-C21), older Release, Character,
+ *       play state, encounter; the pack is refused, nothing written
+ *     → upgrade: this build's migrations are applied to the same DB (RULES-WO2 adds the empty worn-armor and Saving Throw
+ *       choice tables), this build's code runs
+ *     → candidate: everything recorded reads identically; the pack installs; replay writes nothing; Dwarf Armor + 2, + 4 worn;
+ *       a recorded Athletics Save choice adds +1 to that Save
  *     → restart: a new process reads everything identically
  *
  * Only a disposable `*_test` database on a loopback host is created and dropped here.
@@ -71,7 +74,7 @@ try {
   stage(root, "candidate");
   stage(root, "resume");
   assert(records.some((r) => r.stage === "previous" && r.refused), "Missing the released build's refusal");
-  assert(records.some((r) => r.stage === "candidate" && r.installed && r.dwarf.stoneBuild === 2 && r.dwarf.wornArmor === 4 && r.olderUnchanged), "Missing the upgraded install");
+  assert(records.some((r) => r.stage === "candidate" && r.installed && r.dwarf.stoneBuild === 2 && r.dwarf.wornArmor === 4 && r.dwarf.conSaveChosen === r.dwarf.conSaveBefore + 1 && r.olderUnchanged), "Missing the upgraded install");
   assert(records.some((r) => r.stage === "resume" && r.unchanged), "Missing the restart");
   const evidence = { gate: "RULES-WO2", proof: "pack after upgrade from the released build", previous: { commit: baseline.commit, appVersion: baseline.appVersion }, candidate: git(root, "rev-parse", "HEAD"), elapsedMilliseconds: Date.now() - start, records };
   await writeFile(path.join(output, "rules-wo2-upgrade-evidence.json"), JSON.stringify(evidence, null, 2) + "\n");

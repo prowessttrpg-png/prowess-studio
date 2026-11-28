@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
   getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
-  saveCharacterCreation, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
+  saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
 import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
@@ -20,12 +20,14 @@ import { preparePlaytestRelease } from "../../packages/prowess-db/tests/fixtures
  *            refused; install; an unchanged replay is "Already installed" and writes nothing. Characters are created on
  *            the installed Release (a Human, and a Dwarf whose sheet Armor is Strength Armor + 2 from Stone Build), and
  *            the older Release, its Character, play state and encounter read exactly as recorded. The Dwarf equips a Long
- *            Blade and Light Shield and wears Heavy Tactical Plate.
+ *            Blade and Light Shield and wears Heavy Tactical Plate. Both record their chosen Saving Throw bonuses (W2-G05).
+ *   conflict (another fresh DB holding the WO12 world, whose shared Keywords are uncategorized): the same pack is a
+ *            Conflict; install is refused and writes nothing.
  *   resume   (a NEW process — restart — or a database restored from the receiver's backup): every Release, Character,
  *            sheet, play state and encounter reads identically and nothing is written.
  */
 const [role, runId, directory, releaseArg] = process.argv.slice(2);
-assert(role && runId && directory, "Usage: rules-wo2-pack.ts export|receiver|resume <run-id> <directory> [releaseId]");
+assert(role && runId && directory, "Usage: rules-wo2-pack.ts export|receiver|resume|conflict|e2e-install <run-id> <directory> [releaseId]");
 assertRunningAgainstTestDatabase(process.env.DATABASE_URL!);
 const PACK = path.join(directory, "prowess-core-candidate.prowesspack");
 const STATE = path.join(directory, "rules-wo2-state.json");
@@ -44,16 +46,17 @@ async function exportPack() {
 
 async function snapshot(id: string) {
   const sheet = await getCharacterSheet(id);
-  const [character, playState, resources, runtime, events, wornArmor] = await Promise.all([
+  const [character, playState, resources, runtime, events, wornArmor, savingThrowChoices] = await Promise.all([
     prisma.character.findUnique({ where: { id } }),
     prisma.characterPlayState.findUnique({ where: { characterId: id } }),
     prisma.characterResourceState.findMany({ where: { characterId: id }, orderBy: { resourceKey: "asc" } }),
     prisma.characterPlayRuntime.findUnique({ where: { characterId: id } }),
     prisma.characterPlayEvent.findMany({ where: { characterId: id }, orderBy: { sequence: "asc" } }),
     prisma.characterWornArmor.findUnique({ where: { characterId: id } }),
+    prisma.characterSavingThrowChoice.findMany({ where: { characterId: id }, orderBy: [{ benefitEntityVersionId: "asc" }, { bonusKey: "asc" }] }),
   ]);
   const abilities = await getCharacterAbilities(id);
-  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor, abilities })) as Record<string, unknown>;
+  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor, savingThrowChoices, abilities })) as Record<string, unknown>;
 }
 const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
 
@@ -120,8 +123,18 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
   return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits, throwDistance, awarenessRange, per: stat("PER"), con: stat("CON"), agi: stat("AGI"), maximumHp, movement: movementValue, initiative: mech.combat.initiative };
 }
 
+/** The shared Keywords as the released Core Playtest module defines them (affinity.json): categorized Affinity Alignment. */
+async function releasedSharedKeywords() {
+  const category = await createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
+  for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.instant_effect", "Instant Effect"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
+}
+
 async function receiver() {
   assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable receiver database");
+  // The workspace already defines the shared Keywords exactly as the released Core Playtest module does (categorized
+  // Affinity Alignment); the pack's equivalent Keywords are reused, never rewritten. (A workspace whose keyword.damage has
+  // a different Category — or none — is a genuine conflict: the `conflict` role proves the refusal on this same pack.)
+  await releasedSharedKeywords();
   // An OLDER Release already in this workspace, with a Character, saved play state and an encounter.
   const { world } = await preparePlaytestRelease(runId!);
   const old = await createCharacter({ name: "RULES-WO2 older Release", rulesetReleaseId: world.release.id });
@@ -233,6 +246,40 @@ async function receiver() {
     // Throw Distance: the stated Trained bonus only (+5 ft per STR); the base is not stated, so none is shown or assumed.
     assert.deepEqual(c.throwDistance && { baseStated: c.throwDistance.baseStated, base: c.throwDistance.base, total: c.throwDistance.total }, { baseStated: false, base: null, total: 5 * c.str });
   }
+  // W2-G05 chosen Saving Throw bonuses on the INSTALLED pack. The Human is Trained in Athletics (s225: choose +1 STR, CON
+  // or AGI), Martial (s355: STR, AGI or CON) and Awareness (s243: a fixed +1 Perception Save); the Dwarf in Athletics,
+  // Crafting (s301: RES or PER) and Martial. Survival's list is held (W2-C03) and adds nothing. A fixed bonus applies at
+  // once; a choice applies nothing until it is recorded, then exactly +1 to the chosen Save; it is recorded once.
+  const savesOf = async (id: string) => Object.fromEntries((await getCharacterSheet(id)).mechanics.stats.map((x) => [x.stat, x.savingThrow.value as number]));
+  const bonusesOf = async (id: string) => (await getCharacterSavingThrows(id)).bonuses.map((b) => [b.benefit.canonicalKey, b.kind, b.stat ?? "-", b.status, b.options.join("/")].join(" ")).sort();
+  const choose = async (id: string, key: string, stat: string) => {
+    const b = (await getCharacterSavingThrows(id)).bonuses.find((x) => x.benefit.canonicalKey === key)!;
+    return recordCharacterSavingThrowChoice(id, { benefit: { entityId: b.benefit.entityId, entityVersionId: b.benefit.entityVersionId }, bonusKey: b.bonusKey, stat });
+  };
+  const refusal = async (f: () => Promise<unknown>) => { try { await f(); return false; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
+  assert.deepEqual(await bonusesOf(human.id), ["benefit.athletics.trained CHOSEN - CHOICE_NEEDED STR/AGI/CON", "benefit.awareness.trained FIXED PER APPLIED PER", "benefit.martial.trained CHOSEN - CHOICE_NEEDED STR/AGI/CON"]);
+  assert.deepEqual(await bonusesOf(dwarf.id), ["benefit.athletics.trained CHOSEN - CHOICE_NEEDED STR/AGI/CON", "benefit.crafting.trained CHOSEN - CHOICE_NEEDED PER/RES", "benefit.martial.trained CHOSEN - CHOICE_NEEDED STR/AGI/CON"]);
+  const humanPending = await savesOf(human.id), dwarfPending = await savesOf(dwarf.id);
+  const rowsBefore = await prisma.characterSavingThrowChoice.count();
+  for (const [why, f] of [
+    ["a Save the benefit does not offer", () => choose(human.id, "benefit.athletics.trained", "PRO")],
+    ["a fixed bonus", () => choose(human.id, "benefit.awareness.trained", "PER")],
+    ["a benefit the Character lacks", () => choose(human.id, "benefit.crafting.trained", "RES")],
+    ["a total instead of a choice", () => recordCharacterSavingThrowChoice(human.id, { benefit: { entityId: randomUUID(), entityVersionId: randomUUID() }, bonusKey: "save", stat: "AGI", total: 9 })],
+  ] as const) assert.notEqual(await refusal(f), false, `refused: ${why}`);
+  assert.equal(await prisma.characterSavingThrowChoice.count(), rowsBefore, "refused choices write nothing");
+  await choose(human.id, "benefit.athletics.trained", "AGI");
+  await choose(human.id, "benefit.martial.trained", "STR");
+  await choose(dwarf.id, "benefit.athletics.trained", "CON");
+  await choose(dwarf.id, "benefit.crafting.trained", "PER");
+  assert.notEqual(await refusal(() => choose(dwarf.id, "benefit.athletics.trained", "STR")), false, "a recorded choice is not changed (W2-C20 open)");
+  assert.deepEqual(await savesOf(human.id), { ...humanPending, AGI: humanPending.AGI! + 1, STR: humanPending.STR! + 1 }, "Human: +1 AGI (Athletics), +1 STR (Martial)");
+  assert.deepEqual(await savesOf(dwarf.id), { ...dwarfPending, CON: dwarfPending.CON! + 1, PER: dwarfPending.PER! + 1 }, "Dwarf: +1 CON (Athletics), +1 PER (Crafting)");
+  assert.equal(await bonusesOf(dwarf.id).then((x) => x.filter((l) => l.includes("CHOICE_NEEDED")).length), 1, "the Dwarf's Martial choice is still pending");
+  // Release isolation: the older Release defines no Saving Throw bonuses — its Character has none and its sheet is unchanged.
+  assert.deepEqual((await getCharacterSavingThrows(oldId)).bonuses, []);
+  const savingThrows = { human: { pending: humanPending, recorded: await savesOf(human.id) }, dwarf: { pending: dwarfPending, recorded: await savesOf(dwarf.id) } };
+
   // Awareness Range = 15 ft × PER + the rank bonus: the Human is Trained in Awareness (+5 ft); the Dwarf is not.
   assert.deepEqual([human.awarenessRange?.base, human.awarenessRange?.total], [15 * human.per, 15 * human.per + 5], JSON.stringify(human.awarenessRange));
   assert.deepEqual([dwarf.awarenessRange?.base, dwarf.awarenessRange?.total], [15 * dwarf.per, 15 * dwarf.per], JSON.stringify(dwarf.awarenessRange));
@@ -278,7 +325,29 @@ async function receiver() {
     snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, spells, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, spells, olderUnchanged: true }));
+}
+
+/**
+ * A workspace whose keyword.damage and keyword.instant_effect are UNCATEGORIZED (the WO12 test world's own Keywords) gives
+ * the same key a different meaning: the candidate pack is a Conflict on preview, install is refused, and nothing is written.
+ */
+async function conflict() {
+  assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable workspace database");
+  await preparePlaytestRelease(runId!);
+  const bytes = await readFile(PACK);
+  const keywordsBefore = await prisma.keywordDefinition.findMany({ orderBy: { canonicalKey: "asc" } });
+  const before = await counts();
+  const preview = await previewContentPack(bytes);
+  assert.equal(preview.state, "Conflict");
+  const conflicts = [...preview.conflicts].sort();
+  assert.deepEqual(conflicts.map((c) => c.replace(/\[[^\]]*\]/, "[…]")), ["Conflicting keyword-definitions identity […]: keyword.damage already exists here with a different Keyword Category", "Conflicting keyword-definitions identity […]: keyword.instant_effect already exists here with a different Keyword Category"]);
+  let refused = false;
+  try { await installContentPack(bytes, preview.previewFingerprint); } catch { refused = true; }
+  assert(refused, "install is refused");
+  assert.deepEqual(await counts(), before, "a refused install writes nothing");
+  assert.deepEqual(await prisma.keywordDefinition.findMany({ orderBy: { canonicalKey: "asc" } }), keywordsBefore, "the workspace's Keywords are untouched");
+  console.log(JSON.stringify({ stage: "conflict", state: preview.state, conflicts: conflicts.length, refused, unchanged: true }));
 }
 
 /**
@@ -314,6 +383,7 @@ try {
   else if (role === "receiver") await receiver();
   else if (role === "resume") await resume();
   else if (role === "e2e-install") await e2eInstall();
+  else if (role === "conflict") await conflict();
   else throw new Error(`unknown role ${role}`);
 } finally {
   await prisma.$disconnect();

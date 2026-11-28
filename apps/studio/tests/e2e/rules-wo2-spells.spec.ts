@@ -10,6 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
  * An Arcana-Trained Human (created on the installed Release) builds Direct Damage (s842) twice and finalizes both:
  *   1. Attack Roll, 2 Character Dice, Single Target: 2 × 4 + 3 = 11 MP; outcome hit = full, miss = none.
  *   2. Saving Throw (Agility chosen), 3 dice: 3 × 4 + 3 = 15 MP; failed Save = full, successful Save = half.
+ * A third journey (W2-G05) records a chosen Saving Throw bonus for the same Character on its sheet.
  * AP = max(1, floor(MP ÷ PRO)) (s650). The review shows the chosen Save, the outcomes and the Arcana Trained prerequisite,
  * and says the outcome is calculated, not applied. Each Spell keeps its cost and choices after a reload.
  */
@@ -122,4 +123,52 @@ test("RULES-WO2 a Save-based Direct Damage Spell (Agility chosen) is built, fina
   await page.goto(`${BASE}/characters/${world.casterId}?view=abilities`);
   await expect(page.getByTestId("abilities-spell-row").filter({ hasText: "Raw Mana Bolt" }).getByTestId("abilities-spell-mp")).toHaveText("11");
   await expect(page.getByTestId("abilities-spell-row").filter({ hasText: "Crushing Pressure" }).getByTestId("abilities-spell-mp")).toHaveText("15");
+});
+
+// RULES-WO2 (W2-G05) — chosen Saving Throw bonuses on the SAME installed candidate pack. The caster is Trained in Athletics
+// (s225: choose +1 STR, CON or AGI), Martial (s355), Arcana (s188: PRO, RES or PER) and Awareness (s243: a fixed +1
+// Perception Save). The sheet shows the fixed bonus applied and each choice pending (not applied); the player records the
+// Athletics choice (Agility) through the sheet; only the AGI Save changes, by +1, as the server computes; after a reload
+// the choice is shown as recorded and can no longer be changed (W2-C20 is open).
+type SheetJson = { mechanics: { stats: Array<{ stat: string; savingThrow: { value: number } }>; savingThrowBonuses: { bonuses: Array<{ benefit: { entityVersionId: string; canonicalKey: string }; bonusKey: string; status: string; stat: string | null }> } } };
+const sheetOf = async () => (await (await fetch(`${BASE}/api/characters/${world.casterId}/sheet`)).json()).data as SheetJson;
+const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
+
+test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only that Save gains +1, as the server computes, after a reload", async ({ page }) => {
+  test.setTimeout(180_000);
+  const before = await sheetOf();
+  const bonus = (s: SheetJson, key: string) => s.mechanics.savingThrowBonuses.bonuses.find((b) => b.benefit.canonicalKey === key)!;
+  const save = (s: SheetJson, stat: string) => s.mechanics.stats.find((x) => x.stat === stat)!.savingThrow.value;
+  expect([bonus(before, "benefit.awareness.trained").status, bonus(before, "benefit.athletics.trained").status, bonus(before, "benefit.martial.trained").status, bonus(before, "benefit.arcana.trained").status]).toEqual(["APPLIED", "CHOICE_NEEDED", "CHOICE_NEEDED", "CHOICE_NEEDED"]);
+  const athletics = bonus(before, "benefit.athletics.trained");
+  const id = `sheet-save-choice-${athletics.benefit.entityVersionId}-${athletics.bonusKey}`;
+
+  await page.goto(`${BASE}/characters/${world.casterId}`);
+  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible();
+  const awareness = bonus(before, "benefit.awareness.trained");
+  await expect(page.getByTestId(`sheet-save-bonus-${awareness.benefit.entityVersionId}-${awareness.bonusKey}`)).toHaveAttribute("data-applied", "true");
+  await expect(page.getByTestId(`sheet-save-bonus-${awareness.benefit.entityVersionId}-${awareness.bonusKey}`)).toContainText("+1 PER Save");
+  const row = page.getByTestId(`sheet-save-bonus-${athletics.benefit.entityVersionId}-${athletics.bonusKey}`);
+  await expect(row).toHaveAttribute("data-applied", "false");
+  await expect(row).toContainText("not chosen yet; not applied");
+  for (const stat of ["STR", "AGI", "CON", "PER", "RES", "PRO"]) await expect(page.getByTestId(`sheet-save-${stat}`)).toHaveText(signed(save(before, stat)));
+  // The guided control offers exactly the Saves the benefit lists; nothing is chosen by default.
+  await expect(page.getByTestId(`${id}-select`).locator("option")).toHaveText(["Not chosen", "STR Save", "AGI Save", "CON Save"]);
+  await expect(page.getByTestId(`${id}-save`)).toBeDisabled();
+  await page.getByTestId(`${id}-select`).selectOption("AGI");
+  await page.getByTestId(`${id}-save`).click();
+  await expect(row).toHaveAttribute("data-applied", "true");
+  await expect(row).toContainText("+1 AGI Save (chosen)");
+
+  const after = await sheetOf();
+  expect(Object.fromEntries(after.mechanics.stats.map((s) => [s.stat, s.savingThrow.value]))).toEqual({ ...Object.fromEntries(before.mechanics.stats.map((s) => [s.stat, s.savingThrow.value])), AGI: save(before, "AGI") + 1 });
+  await expect(page.getByTestId("sheet-save-AGI")).toHaveText(signed(save(after, "AGI")));
+  await page.reload();
+  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible();
+  await expect(row).toContainText("+1 AGI Save (chosen)");
+  await expect(page.getByTestId(`${id}-form`)).toHaveCount(0); // recorded once
+  for (const stat of ["STR", "AGI", "CON", "PER", "RES", "PRO"]) await expect(page.getByTestId(`sheet-save-${stat}`)).toHaveText(signed(save(after, stat)));
+  // The server refuses a second choice for the same bonus.
+  const again = await fetch(`${BASE}/api/characters/${world.casterId}/saving-throws`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: JSON.stringify({ benefit: { entityId: (after.mechanics.savingThrowBonuses.bonuses.find((b) => b.benefit.canonicalKey === "benefit.athletics.trained")!.benefit as unknown as { entityId: string }).entityId, entityVersionId: athletics.benefit.entityVersionId }, bonusKey: athletics.bonusKey, stat: "STR" }) });
+  expect(again.status).toBe(422);
 });

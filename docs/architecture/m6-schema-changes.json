@@ -1,5 +1,5 @@
 {
-  "$comment": "Schema / migration additions after the certified M0\u2013M5 baseline, by Work Order. Each addition is MARKED in packages/prowess-db/prisma/schema.prisma (back-relation lines end with `// <WO> back-relation`; new models sit between `// >>> <WO>` and `// <<< <WO>`). The frozen M1\u2013M6-WO2 gates compare the schema with exactly these marked additions removed (apps/studio/tests/unit/later-milestone-schema.ts) and the migration chain without exactly these registered migrations \u2014 so the certified baseline stays byte-identical and any UNREGISTERED schema edit or migration still fails every earlier gate. Each Work Order's own gate pins its entry (M6-WO3: apps/studio/tests/unit/m6-wo3-static.test.ts). RULES-WO2 (owner-directed Content Population, W2-G10): one table for the Character's worn-armor choice.",
+  "$comment": "Schema / migration additions after the certified M0\u2013M5 baseline, by Work Order. Each addition is MARKED in packages/prowess-db/prisma/schema.prisma (back-relation lines end with `// <WO> back-relation`; new models sit between `// >>> <WO>` and `// <<< <WO>`). The frozen M1\u2013M6-WO2 gates compare the schema with exactly these marked additions removed (apps/studio/tests/unit/later-milestone-schema.ts) and the migration chain without exactly these registered migrations \u2014 so the certified baseline stays byte-identical and any UNREGISTERED schema edit or migration still fails every earlier gate. Each Work Order's own gate pins its entry (M6-WO3: apps/studio/tests/unit/m6-wo3-static.test.ts). RULES-WO2 (owner-directed Content Population, W2-G10): one table for the Character's worn-armor choice; (W2-G05) one table for the Character's Saving Throw choices.",
   "M6-WO3": {
     "migrations": [
       "20261029010000_m6_wo3_character_foundation"
@@ -92,10 +92,12 @@
   },
   "RULES-WO2": {
     "migrations": [
-      "20261126010000_rules_wo2_character_worn_armor"
+      "20261126010000_rules_wo2_character_worn_armor",
+      "20261127010000_rules_wo2_character_saving_throw_choices"
     ],
     "models": [
-      "CharacterWornArmor"
+      "CharacterWornArmor",
+      "CharacterSavingThrowChoice"
     ]
   }
 }

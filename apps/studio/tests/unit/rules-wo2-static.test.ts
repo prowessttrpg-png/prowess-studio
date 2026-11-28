@@ -23,7 +23,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
       [
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
-        "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses
+        "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses; W2-G05 applied Save bonuses
         "character/eligibility.ts", // B3: reads ranked Affinity access of a SPELL_EFFECT version 2
         "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank
         "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes
@@ -34,9 +34,9 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "definition/effect-payload.ts", // B3: the version-2 resolution choice and damage rule (version 1 unchanged)
         "definition/payload.ts", // passes the schema version to the character and rules-authoring readers; SPELL_EFFECT v2 reading
         "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type and derived damage outcomes
-        "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses (version 1 unchanged)
+        "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses and (W2-G05) savingThrowBonuses (version 1 unchanged)
         "equipment/loadout.ts", // W2-G10: the equipment context gains an optional wornArmor
-        "index.ts", // W2-G10: exports the worn-armor API
+        "index.ts", // W2-G10: exports the worn-armor API; W2-G05: the Saving Throw bonus API
         "m6-wo3-registry.test.ts",
         "m6-wo4-registry.test.ts",
         "m6-wo6-registry.test.ts",
@@ -47,8 +47,9 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "vocabulary/families.ts", // ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
       ].map((f) => G + f).sort(),
     );
-    // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
+    // W2-G05 adds character/saving-throw-bonuses.ts.
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/saving-throw-bonuses.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -86,7 +87,9 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     // W2-G04: the second evaluation happens ONLY when a GRANTED version-2 benefit carries bonuses.
     expect(advancement).toContain("return skillBonuses.length === 0 ? first : profileWith(bundle, ruleset, c, state, add, equipment, skillBonuses);");
     expect(advancement).toContain("...(skillBonuses.length === 0 ? {} : { skillBenefitBonuses: skillBonuses }),");
-    for (const f of ["character/sheet.ts", "play/engine.ts"]) expect(read(G + f), f).toContain("explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],");
+    expect(read(G + "play/engine.ts")).toContain("explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? [])],");
+    // W2-G05: the sheet appends the applied Saving Throw bonuses of one Save (`extra`, empty for every other procedure).
+    expect(read(G + "character/sheet.ts")).toContain("explicitBonuses: [...(profile.equipment?.explicitBonuses ?? []), ...(profile.skillBenefitBonuses ?? []), ...extra],");
     expect(advancement).toContain('const total = totals([{ key: "armor", base: strengthArmor.value }], contributions.map(');
     expect(advancement).toContain('profileArmor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };');
   });
@@ -110,15 +113,49 @@ describe("RULES-WO2 gate — worn Armor (W2-G10)", () => {
     expect(armor).toContain('if (worn.status !== "VALID" || worn.armor === null) return context;');
   });
   it("only the worn-armor CHOICE is stored: one registered table and migration, one registered route; the services read it into the one profile", () => {
-    expect((JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual({ migrations: ["20261126010000_rules_wo2_character_worn_armor"], models: ["CharacterWornArmor"] });
-    expect((JSON.parse(read("docs/architecture/m6-api-routes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual(["apps/studio/app/api/characters/[characterId]/armor/route.ts"]);
+    // W2-G05 adds the Saving Throw choice table and route beside it (pinned below).
+    expect((JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual({ migrations: ["20261126010000_rules_wo2_character_worn_armor", "20261127010000_rules_wo2_character_saving_throw_choices"], models: ["CharacterWornArmor", "CharacterSavingThrowChoice"] });
+    expect((JSON.parse(read("docs/architecture/m6-api-routes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual(["apps/studio/app/api/characters/[characterId]/armor/route.ts", "apps/studio/app/api/characters/[characterId]/saving-throws/route.ts"]);
     const migration = read("packages/prowess-db/prisma/migrations/20261126010000_rules_wo2_character_worn_armor/migration.sql");
     expect(migration).toMatch(/CREATE TABLE "character_worn_armor"/);
     expect(migration).not.toMatch(/CASCADE|SET NULL|CREATE (OR REPLACE )?FUNCTION|CREATE TRIGGER|DROP |ALTER TABLE "(characters|entity_versions|character_\w+)" (ADD|ALTER|DROP) COLUMN/i);
     const schema = read("packages/prowess-db/prisma/schema.prisma");
-    expect(schema.slice(schema.indexOf("// >>> RULES-WO2"), schema.indexOf("// <<< RULES-WO2")).replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/armorValue|maxAgi|movement|dodge|stealth/i); // the choice only
+    expect(schema.slice(schema.indexOf("// >>> RULES-WO2"), schema.indexOf("// RULES-WO2 Character Saving Throw choices")).replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/armorValue|maxAgi|movement|dodge|stealth/i); // the choice only
     expect(read("packages/prowess-db/src/character/weapon-service.ts")).toContain("const equipment = withWornArmor(equipmentContextOf(resolved), wornArmor);");
     expect(read("apps/studio/app/api/characters/[characterId]/armor/route.ts")).toContain('readStrictBody(request, ["expectedVersion", "armor"])');
+  });
+});
+
+describe("RULES-WO2 gate — chosen Saving Throw bonuses (W2-G05)", () => {
+  it("SKILL_BENEFIT version 2 may list Saving Throw bonuses; version 1 is unchanged; the sheet adds only applied bonuses, only when the Release has any", () => {
+    const payload = read(G + "definition/rules-authoring-payload.ts");
+    expect(payload).toContain('"savingThrowBonuses"');
+    const saves = read(G + "character/saving-throw-bonuses.ts");
+    expect(saves).toContain('if (options.length === 1) { bonuses.push({ ...base, kind: "FIXED", stat: options[0]!, status: "APPLIED" }); continue; }');
+    expect(saves).toContain('bonuses.push({ ...base, kind: "CHOSEN", stat: choice?.stat ?? null, status: choice ? "APPLIED" : "CHOICE_NEEDED" });');
+    expect(saves).toContain('.filter((b) => b.status === "APPLIED" && b.stat === stat)');
+    expect(saves).toContain('if (!granted.has(d.entityVersionId)) continue;');
+    expect(saves).not.toMatch(/prisma|fetch\(|Date\.now|Math\.random/);
+    const sheet = read(G + "character/sheet.ts");
+    expect(sheet).toContain("releaseHasSavingThrowBonuses");
+  });
+  it("only the CHOICE is stored, once: one table (insert-only), one route; the sheet service reads it; play is unchanged", () => {
+    const migration = read("packages/prowess-db/prisma/migrations/20261127010000_rules_wo2_character_saving_throw_choices/migration.sql");
+    expect(migration).toMatch(/CREATE TABLE "character_saving_throw_choices"/);
+    expect(migration).toContain('CREATE TRIGGER "character_saving_throw_choices_no_update" BEFORE UPDATE ON "character_saving_throw_choices"');
+    expect(migration).toContain(`CHECK ("stat" IN ('STR', 'AGI', 'CON', 'PER', 'RES', 'PRO'))`);
+    expect(migration).not.toMatch(/CASCADE|SET NULL|DROP |ALTER TABLE "(characters|entity_versions|character_(?!saving)\w+)" /i);
+    const schema = read("packages/prowess-db/prisma/schema.prisma");
+    // One RULES-WO2 schema block (the frozen schema gates remove exactly one marked block per Work Order).
+    expect(schema.match(/^\/\/ >>> RULES-WO2/gm)).toHaveLength(1);
+    const block = schema.slice(schema.indexOf("// RULES-WO2 Character Saving Throw choices (W2-G05)"), schema.indexOf("// <<< RULES-WO2"));
+    expect(block).toContain("model CharacterSavingThrowChoice");
+    expect(block.replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/total|amount|modifier/i); // the choice only, nothing derived
+    expect(read("packages/prowess-db/src/character/sheet-service.ts")).toContain("selectSavingThrowChoices");
+    expect(read("packages/prowess-db/src/character/play-service.ts")).not.toContain("SavingThrowChoice");
+    expect(read("apps/studio/app/api/characters/[characterId]/saving-throws/route.ts")).toContain('readStrictBody(request, ["benefit", "bonusKey", "stat"])');
+    // The service validates every choice against the Character's own Release and profile before the one insert.
+    expect(read("packages/prowess-db/src/character/saving-throw-service.ts")).toContain("if (problem !== null) throw fail(CHARACTER_ERROR_CODES.INVALID_SAVING_THROW_CHOICE, `This Save cannot be chosen: ${problem}`);");
   });
 });
 

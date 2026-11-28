@@ -1,6 +1,7 @@
 "use client";
 
 import { formatEnumLabel } from "@prowess/ui";
+import { SavingThrowChoices } from "./SavingThrowChoices";
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import type { CharacterSheetDto, PossessionDto, SheetResourceDto, SheetValueDto } from "../../_lib/character-client";
 import { RuleLink } from "../CharacterReview";
@@ -115,7 +116,7 @@ export function PersonnelHeader({ sheet, mode, companyPac, onCompanyPac }: { she
   );
 }
 
-export function StatsPanel({ sheet }: { sheet: CharacterSheetDto }) {
+export function StatsPanel({ sheet, onSaved }: { sheet: CharacterSheetDto; onSaved?: () => void }) {
   return (
     <SheetSection id="stats" title="Stats" icon={<StatsIcon />}>
       <table className="sheet-table sheet-table--stats">
@@ -139,6 +140,7 @@ export function StatsPanel({ sheet }: { sheet: CharacterSheetDto }) {
           ))}
         </tbody>
       </table>
+      <SavingThrowChoices sheet={sheet} onSaved={onSaved} />
     </SheetSection>
   );
 }

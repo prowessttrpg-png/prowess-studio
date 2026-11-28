@@ -1231,10 +1231,12 @@ const ANCESTRY_BASE = CHARACTER_KIND_DESCRIPTORS.ANCESTRY as ContractDescriptor;
 const SKILL_BENEFIT_BASE = RULES_AUTHORING_DESCRIPTORS.SKILL_BENEFIT as ContractDescriptor;
 const SKILL_BENEFIT_V2: ContractDescriptor = {
   ...SKILL_BENEFIT_BASE,
-  purpose: `${SKILL_BENEFIT_BASE.purpose} Version 2 adds flat bonuses (for example +5 HP or +1 Initiative) applied while the benefit is granted.`,
+  purpose: `${SKILL_BENEFIT_BASE.purpose} Version 2 adds flat bonuses (for example +5 HP or +1 Initiative) and Saving Throw bonuses — fixed, or chosen by the Character — applied while the benefit is granted.`,
   fields: [
     ...SKILL_BENEFIT_BASE.fields.slice(0, -1),
     { key: "bonuses", label: "Flat bonuses", group: "Benefit", input: "list", itemLabel: "Bonus", required: true, item: [tok("bonusKey", "Bonus name", "In plain words, for example hp or initiative."), sel("appliesTo", "Adds to", "bonusTargets"), { key: "amount", label: "Amount", group: "", input: "integer", required: true }], help: "Added to the Character's explicit bonuses while the benefit is granted. Maximum HP, Maximum MP and Mana Efficiency take them only when the Release's formula for that value has a bonuses term." },
+    // RULES-WO2 (W2-G05): Saving Throw bonuses — one Save ticked is a fixed bonus; several are a choice the Character records.
+    { key: "savingThrowBonuses", label: "Saving Throw bonuses", group: "Benefit", input: "list", itemLabel: "Saving Throw bonus", required: false, item: [tok("bonusKey", "Bonus name", "In plain words, for example save or perception save."), { key: "amount", label: "Amount", group: "", input: "integer", required: true }, { key: "stats", label: "Applies to the Save of", group: "", input: "multiSelect", vocabulary: "prowessStats", required: true, help: "Tick one Save for a fixed bonus (\"+1 to Perception Saves\"). Tick several when the Character chooses one of them (\"choose +1 to a Strength, Constitution or Agility Save\"); the Character records the choice on the sheet." }], help: "Added to that Save's total on the Character sheet while the benefit is granted." },
     ...SKILL_BENEFIT_BASE.fields.slice(-1),
   ],
 };

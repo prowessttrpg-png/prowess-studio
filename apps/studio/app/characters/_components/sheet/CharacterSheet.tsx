@@ -141,7 +141,7 @@ export function CharacterSheet({ characterId, mode = "digital" }: { characterId:
             <PersonnelHeader sheet={sheet} mode={mode} companyPac={notes.companyPac ?? ""} onCompanyPac={(v) => editNotes({ companyPac: v })} />
           </div>
           <div className="sheet-p1-grid">
-            <StatsPanel sheet={sheet} />
+            <StatsPanel sheet={sheet} onSaved={() => void getSheet(characterId).then((next) => accept(next, false))} />
             <CoreValuesPanel sheet={sheet} />
             <ResourcesPanel sheet={sheet} mode={mode} busy={resourceBusy} message={resourceMessage} onSet={setResource} />
           </div>

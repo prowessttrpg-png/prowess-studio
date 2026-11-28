@@ -383,6 +383,8 @@ export interface CharacterSheetDto {
     calculatedValues?: SheetCalculatedValueDto[];
     /** RULES-WO1 (R08): published Skill benefits evaluated for this Character (absent when none). */
     skillBenefits?: SheetSkillBenefitDto[];
+    /** RULES-WO2 (W2-G05): Skill-benefit Saving Throw bonuses (absent when the Release defines none). */
+    savingThrowBonuses?: { bonuses: SavingThrowBonusDto[]; unmatched: Array<{ choice: SavingThrowChoiceDto; reason: string }> };
     signatureCapacity: number | null;
     issues: Array<{ code: string; path: string; message: string }>;
   };
@@ -551,6 +553,20 @@ export interface CharacterArmorDto {
   options: ArmorOptionDto[];
   names: Record<string, string>;
 }
+/** RULES-WO2 (W2-G05): one Skill-benefit Saving Throw bonus — fixed (one Save) or chosen (several); stat null = still to choose. */
+export interface SavingThrowBonusDto {
+  benefit: DefinitionRefDto;
+  benefitKey: string;
+  bonusKey: string;
+  amount: number;
+  options: string[];
+  kind: string;
+  stat: string | null;
+  status: string;
+}
+export interface SavingThrowChoiceDto { benefit: { entityId: string; entityVersionId: string }; bonusKey: string; stat: string }
+/** Records ONE Saving Throw choice (once). Every Save's total stays the server's. */
+export const recordSavingThrowChoice = async (id: string, choice: SavingThrowChoiceDto) => (await request<{ bonuses: SavingThrowBonusDto[] }>("POST", `/api/characters/${enc(id)}/saving-throws`, choice)).data;
 export const getArmor = async (id: string) => (await request<CharacterArmorDto>("GET", `/api/characters/${enc(id)}/armor`)).data;
 /** Sends the worn-armor CHOICE only — an exact ARMOR pair or null. Armor, Dodge and Movement stay the server's. */
 export const updateWornArmor = async (id: string, expectedVersion: number, armor: { entityId: string; entityVersionId: string } | null) => (await request<CharacterArmorDto>("PUT", `/api/characters/${enc(id)}/armor`, { expectedVersion, armor })).data;

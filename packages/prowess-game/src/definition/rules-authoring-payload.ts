@@ -104,6 +104,18 @@ export interface SkillBenefitPayload {
   readonly source: CoreDefinitionSource;
   /** Version 2 (RULES-WO2, W2-G04): flat additions to the Character's explicit bonuses while the benefit is GRANTED. */
   readonly bonuses?: readonly SkillBenefitBonus[];
+  /**
+   * Version 2, optional (RULES-WO2, W2-G05): Saving Throw bonuses while the benefit is GRANTED. One listed Save is a fixed
+   * bonus to that Save ("+1 to Perception Saves"); several are a choice the Character records once ("choose +1 to a
+   * Strength, Constitution or Agility Save"). Absent on every earlier version-2 benefit, which reads unchanged.
+   */
+  readonly savingThrowBonuses?: readonly SkillBenefitSavingThrowBonus[];
+}
+/** One Saving Throw bonus of a version-2 Skill benefit: +amount to the Save of one of `stats` (one Save = fixed; several = chosen). */
+export interface SkillBenefitSavingThrowBonus {
+  readonly bonusKey: string;
+  readonly amount: number;
+  readonly stats: readonly ProwessStat[];
 }
 /** One flat bonus a version-2 Skill benefit adds (Maximum HP, Movement, Initiative … — the core bonus targets). */
 export interface SkillBenefitBonus {
@@ -285,9 +297,32 @@ export function readPrerequisiteGroups(rawG: unknown, at: readonly PathSegment[]
   return prerequisiteGroups;
 }
 
+/** RULES-WO2 (W2-G05): [{ bonusKey, amount, stats }] — a unique lower_snake key, a non-zero whole amount, 1–6 distinct Saves. */
+function readSavingThrowBonuses(v: unknown, at: readonly PathSegment[], p: Problems): SkillBenefitSavingThrowBonus[] {
+  const out: SkillBenefitSavingThrowBonus[] = [];
+  if (!Array.isArray(v)) { p.add(C.INVALID_PAYLOAD, at, "savingThrowBonuses is an array of { bonusKey, amount, stats }"); return out; }
+  v.forEach((x: unknown, i: number) => {
+    const bat = [...at, i];
+    const b = readRecord(x, bat, p, C.INVALID_PAYLOAD, ["bonusKey", "amount", "stats"], ["bonusKey", "amount", "stats"]);
+    if (b === null) return;
+    const bonusKey = own(b, "bonusKey");
+    const keyOk = typeof bonusKey === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(bonusKey) && !out.some((y) => y.bonusKey === bonusKey);
+    if (!keyOk) p.add(C.INVALID_PAYLOAD, [...bat, "bonusKey"], "bonusKey is a unique lower_snake token (at most 41 characters)");
+    const amount = own(b, "amount");
+    const amountOk = typeof amount === "number" && Number.isInteger(amount) && amount !== 0;
+    if (!amountOk) p.add(C.INVALID_PAYLOAD, [...bat, "amount"], "amount is a non-zero integer");
+    const raw = own(b, "stats");
+    const stats = Array.isArray(raw) ? raw.map((s: unknown, j: number) => readEnum(s, PROWESS_STATS, [...bat, "stats", j], p, C.INVALID_PAYLOAD, "Saving Throw (a Stat)")).filter((s): s is ProwessStat => s !== null) : [];
+    if (!Array.isArray(raw) || stats.length === 0 || stats.length !== raw.length || new Set(stats).size !== stats.length) p.add(C.INVALID_PAYLOAD, [...bat, "stats"], "stats lists the Stats whose Saving Throw the bonus applies to: one or more, distinct");
+    if (keyOk && amountOk && stats.length > 0) out.push({ bonusKey: bonusKey as string, amount: amount as number, stats });
+  });
+  return out;
+}
+
 function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): SkillBenefitPayload | null {
   const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];
-  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, FIELDS, FIELDS);
+  // RULES-WO2 (W2-G05): version 2 also ALLOWS savingThrowBonuses (optional; every earlier version-2 benefit lacks it).
+  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses"] : FIELDS, FIELDS);
   if (r === null) return null;
   const before = p.count;
   const benefitKey = own(r, "benefitKey");
@@ -351,8 +386,10 @@ function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problem
         if (typeof bonusKey === "string" && appliesTo !== null && typeof amount === "number" && Number.isInteger(amount) && amount !== 0) bonuses.push({ bonusKey, appliesTo, amount });
       });
   }
+  const rawSaves = schemaVersion === 2 ? own(r, "savingThrowBonuses") : undefined;
+  const savingThrowBonuses = rawSaves === undefined ? null : readSavingThrowBonuses(rawSaves, [...at, "savingThrowBonuses"], p);
   if (p.count > before || skill === null || writtenBenefit === null || source === null) return null;
-  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}) };
+  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }) };
 }
 
 function readConcentrationRule(value: unknown, at: readonly PathSegment[], p: Problems): ConcentrationRulePayload | null {

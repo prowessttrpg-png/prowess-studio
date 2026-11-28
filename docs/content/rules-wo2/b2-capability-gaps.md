@@ -1,4 +1,4 @@
-# RULES-WO2 — B2 remaining application gaps, by capability (checkpoint 9)
+# RULES-WO2 — B2 remaining application gaps, by capability (checkpoint 10)
 
 Every B2 section has an entry-level review (`entry-reviews/b2.json`). **B2 is not complete.** Reviewing a section records
 what it says and where it stands; it does not make the rule work. This summary groups the open gaps of the decision
@@ -25,7 +25,7 @@ until the owner accepts the proposal.
 | # | Capability | Gaps | What already works | What remains unsupported | Proposed owner (scope reference) | Evidence that closes it |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **Flat Skill-benefit bonuses** | W2-G04 (closed), W2-G15 (part) | Authoring, sheet and play: +HP, +MP, +Mana Efficiency, +Initiative, +Movement, +To-Hit when the rank is GRANTED (SKILL_BENEFIT v2; Maximum HP / MP / Base Mana Efficiency formulas carry bonuses terms). Expert totals applied only where the section states them | Concentration (Arcana Expert); Attunement (Crafting); situational / conditional bonuses (Friendly Contractor, Pack Tactics, path-specific Crafting checks) | **WO2 now**: Concentration through the B4 Concentration rule (owner override OV-01–OV-03); Attunement needs an Attunement rule, which this Release does not define. Conditional bonuses at the moment of the roll: **RULES-WO3** (§8 remaining integration) | Bonus target + formula term + profile test + pack proof showing the value; for conditional bonuses, a play test applying them only when the condition holds |
-| 2 | **Chosen Saving Throw bonuses** | W2-G05 | Authoring: every benefit states its choice | No per-Stat save bonus target; no Character choice recorded when the rank is gained; sheet saves unchanged | **WO2 now** (a sheet calculation of a settled rule; Survival's size waits on W2-C03) | Per-Stat SAVING_THROW target; persisted choice (governed schema change, older Characters unchanged); creation / advancement UI; game, DB and browser tests; pack + upgrade proofs |
+| 2 | **Chosen Saving Throw bonuses** | W2-G05 (applied, checkpoint 10) | Authoring, sheet and pack transfer: 24 benefits carry `savingThrowBonuses` (SKILL_BENEFIT v2) — fixed (Awareness +1 Perception Save) or chosen from the section's list; the Character records each choice once on the sheet (guided control under Stats, listing only the benefit's Saves); the sheet adds +1 to that Save through the Release's own SAVING_THROW procedure; a pending choice applies nothing; an older Release's sheet is byte-identical; upgrade adds one empty table | The creation and advancement screens do not prompt for the choice (the sheet does); whether a choice may be changed is open (**W2-C20**); Animal Handling Expert (W2-C10) and Survival (W2-C03) lists are held; play does not roll the Character's own Saves (defender Saves are GM-entered) | **WO2** — delivered | `rules-wo2-saving-throws.test.ts` (game, db), `rules-wo2-content.test.ts`, pack proof (`savingThrows` record), upgrade proof (`conSaveChosen`), browser journey (`rules-wo2-spells.spec.ts`, third test), RULES-WO2 controls 33–41 |
 | 3 | **Damage-type Resistance** | W2-G06 | Authoring | Sheet: no Resistance values or choice. Play: damage is not reduced (the damage order is B5, s62–s67) | Sheet value and choice: **WO2 now**. Applying it to damage: **RULES-WO3** (§11 execution) with the B5 damage order | Sheet test with a recorded choice; play damage test through the B5 order |
 | 4 | **Limited-use features** (once per Mission / Scene / turn) | W2-G07 | Authoring; Actions charge their AP or Counter Action | No use tracking; no HP floor, reroll or temporary Resistance applied | **RULES-WO3** (§11 execution: play runtime) | Play-workspace use counters with reset timing; refusal after the limit; restart persistence |
 | 5 | **Action and feature effects beyond their cost** | W2-G08 | Authoring; play spends the stated AP / Counter Action / timing for 60+ Skill Actions | Effects: distances, save substitution, Advantage, Dodge / Armor changes, marks, contests, reveals | **RULES-WO3** (§11 execution; granted Actions are shown, not used in play — Phase A §7) | Per-effect execution through the engine with play tests; card and play show the same result |
@@ -43,6 +43,9 @@ until the owner accepts the proposal.
 
 - **P-01** and **P-02** — applied provisionally in the candidate, not owner-approved (decision register §B4). A warning
   label does not resolve them; each needs the owner's answer and, if it differs, the corresponding change.
+- **W2-C20** — whether a recorded Saving Throw choice may be changed later (today: recorded once).
+- **W2-C21** — a shared Keyword with a Category on one side only: the candidate is refused by a workspace holding the
+  Demo sample pack (decision register).
 - **Canon questions** W2-C02 – W2-C13 (Athletics Expert Throw Distance, Survival save size and Mana cost, generic Shield
   Slam, Martial Unarmed / Duel-Wield tables and Expert HP, Arcana Expert MP / Mana Efficiency, the "Influence" save,
   Analyze Magic's cost, the undefined Crafting system, Aura Projection and Influence Range).
@@ -54,16 +57,8 @@ until the owner accepts the proposal.
 
 ## B2 work in WO2 scope still to do
 
-1. Capability 2 (chosen saves, W2-G05) — the largest in-scope gap and the **next B2 deliverable**. Planned in three
-   verifiable steps, each with its own registered change, gate and controls:
-   a. a per-Stat Saving Throw bonus (the core SAVING_THROW target applies to every Save today), applied first to the
-      fixed bonuses that need no choice — Awareness Trained +1 and Expert +1 Perception Save (s243, s251);
-   b. the recorded choice: the Stat a Character picks when the rank is GRANTED, stored like the Ancestry Stat choices
-      (additive table and migration; Characters without a choice read exactly as before), with the creation and
-      advancement screens offering only the benefit's listed Saves;
-   c. the sheet and the Saving Throw procedure reading both, proven by game, database and browser tests and the pack and
-      upgrade proofs. Survival's size waits on W2-C03; Animal Handling Expert's "Influence" Save on W2-C10.
-   Not started at checkpoint 9.
+1. Capability 2 (chosen saves, W2-G05) — **delivered at checkpoint 10** (row 2). Remaining: W2-C20 (may a choice change),
+   W2-C10 and W2-C03 (the held lists), and an optional prompt in the creation / advancement screens.
 2. Capability 10 (typed Signature capacity, Power Rating adjustment).
 3. Capability 3 (Resistance on the sheet with a recorded choice).
 4. Capability 6 (Climb / Swim) once the Base Movement reading is confirmed.
@@ -71,4 +66,4 @@ until the owner accepts the proposal.
 6. Capability 1 remainder (Concentration with B4; Attunement when a rule exists).
 
 Checkpoint 7 closed part of capability 1 (Arcana Trained +5 MP and +1 Mana Efficiency). B3's start (checkpoints 8–9) closes
-none of these items and transfers none of them.
+none of these items and transfers none of them. Checkpoint 10 closes capability 2.

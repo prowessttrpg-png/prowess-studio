@@ -148,7 +148,7 @@
    "schemaVersion": 2,
    "displayName": "Animal Handling — Trained",
    "shortDescription": "Choose +1 to a Resolve, Constitution or Perception Save. +1 Initiative. +5 HP. One Tier 1 Animal Companion (dependent, no AP of its own). Calm Animal; Primal Understanding. Friendly Contractor: +2 per Animal Handling Rank on bonding, recrui",
-   "rulesText": "Choose +1 to a Resolve, Constitution or Perception Save. +1 Initiative. +5 HP. One Tier 1 Animal Companion (dependent, no AP of its own). Calm Animal; Primal Understanding. Friendly Contractor: +2 per Animal Handling Rank on bonding, recruiting, contracting, calming and mounted-training checks.\nApplied: +1 Initiative and +5 HP (Skill benefit version 2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05); the Animal Companion (W2-G16); Friendly Contractor's situational check bonus (W2-G15).",
+   "rulesText": "Choose +1 to a Resolve, Constitution or Perception Save. +1 Initiative. +5 HP. One Tier 1 Animal Companion (dependent, no AP of its own). Calm Animal; Primal Understanding. Friendly Contractor: +2 per Animal Handling Rank on bonding, recruiting, contracting, calming and mounted-training checks.\nApplied: +1 Initiative and +5 HP (Skill benefit version 2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the Animal Companion (W2-G16); Friendly Contractor's situational check bonus (W2-G15).\nApplied: the chosen +1 Save (RES, CON or PER), recorded once by the Character on the sheet (W2-G05).",
    "payload": {
     "benefitKey": "ANIMAL_HANDLING_TRAINED",
     "skill": {
@@ -187,6 +187,17 @@
       "appliesTo": "INITIATIVE",
       "amount": 1
      }
+    ],
+    "savingThrowBonuses": [
+     {
+      "bonusKey": "save",
+      "amount": 1,
+      "stats": [
+       "RES",
+       "CON",
+       "PER"
+      ]
+     }
     ]
    }
   },
@@ -196,7 +207,7 @@
    "schemaVersion": 2,
    "displayName": "Animal Handling — Expert",
    "shortDescription": "Choose an additional +1 save (the list names Resolve, Influence or Perception). +1 Initiative (total +2). +5 HP (total +10). One Tier 2 or two Tier 1 Companions. Tame Wild Creature; Beast Insight; Scout's Eye (3 MP add-on); Tandem Attack; B",
-   "rulesText": "Choose an additional +1 save (the list names Resolve, Influence or Perception). +1 Initiative (total +2). +5 HP (total +10). One Tier 2 or two Tier 1 Companions. Tame Wild Creature; Beast Insight; Scout's Eye (3 MP add-on); Tandem Attack; Beast Bond Reflex. Pack Tactics: +1 To-Hit per Animal Handling Rank right after your companion or mount attacks (shared with companions within 5 ft × Resolve if Prowess ≥ 6). Confident Partner: companion Advantage against Fear, Charm, position effects and Intimidation (immune if Resolve ≥ 8).\nApplied: +1 Initiative and +5 HP in addition to Trained's (the section states the totals +2 and +10); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus (W2-G05; \"Influence\" is not a Save, W2-C10); companions, Tame, Tandem Attack and companion protections (W2-G16); Pack Tactics' situational To-Hit (W2-G15).",
+   "rulesText": "Choose an additional +1 save (the list names Resolve, Influence or Perception). +1 Initiative (total +2). +5 HP (total +10). One Tier 2 or two Tier 1 Companions. Tame Wild Creature; Beast Insight; Scout's Eye (3 MP add-on); Tandem Attack; Beast Bond Reflex. Pack Tactics: +1 To-Hit per Animal Handling Rank right after your companion or mount attacks (shared with companions within 5 ft × Resolve if Prowess ≥ 6). Confident Partner: companion Advantage against Fear, Charm, position effects and Intimidation (immune if Resolve ≥ 8).\nApplied: +1 Initiative and +5 HP in addition to Trained's (the section states the totals +2 and +10); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the chosen save bonus — held: the list names \"Influence\", which is not a Save (W2-C10); the app can apply it once the list is settled (W2-G05); companions, Tame, Tandem Attack and companion protections (W2-G16); Pack Tactics' situational To-Hit (W2-G15).",
    "payload": {
     "benefitKey": "ANIMAL_HANDLING_EXPERT",
     "skill": {

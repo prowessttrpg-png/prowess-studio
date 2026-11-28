@@ -65,26 +65,26 @@
       "entries": 1634,
       "ledgerBlocksPlusTableRows": 1634,
       "entryStatus": {
-        "POPULATED": 403,
+        "POPULATED": 440,
         "RULED": 3,
         "TABLE_JUDGMENT": 17,
         "REFERENCE_ONLY": 425,
         "DUPLICATE": 36,
-        "APPLICATION_GAP": 685,
+        "APPLICATION_GAP": 648,
         "UNRESOLVED_CANON": 38,
         "UNIMPLEMENTED": 0,
         "UNIMPLEMENTED_LATER_BATCH": 27,
         "PROVISIONAL_REFERENCE_ONLY": 0,
         "PROVISIONAL_DUPLICATE": 0
       },
-      "resolved": 884,
-      "unresolved": 750,
+      "resolved": 921,
+      "unresolved": 713,
       "reviewedEntries": 1634,
       "sections": 362,
       "sectionStatus": {
-        "COMPLETE": 128,
+        "COMPLETE": 151,
         "PARTIAL": 57,
-        "APPLICATION_GAP": 119,
+        "APPLICATION_GAP": 96,
         "UNRESOLVED_CANON": 5,
         "UNIMPLEMENTED": 0,
         "LATER_BATCH": 2,
@@ -191,85 +191,85 @@
       "record": "skill.arcana",
       "status": "PARTIAL",
       "entries": 26,
-      "applicationGaps": 7,
-      "unresolved": 19
+      "applicationGaps": 5,
+      "unresolved": 17
     },
     {
       "record": "skill.animal_handling",
       "status": "PARTIAL",
       "entries": 62,
-      "applicationGaps": 52,
-      "unresolved": 53
+      "applicationGaps": 51,
+      "unresolved": 52
     },
     {
       "record": "skill.athletics",
       "status": "PARTIAL",
       "entries": 35,
-      "applicationGaps": 21,
-      "unresolved": 22
+      "applicationGaps": 19,
+      "unresolved": 20
     },
     {
       "record": "skill.awareness",
       "status": "PARTIAL",
       "entries": 94,
-      "applicationGaps": 81,
-      "unresolved": 81
+      "applicationGaps": 79,
+      "unresolved": 79
     },
     {
       "record": "skill.burglary",
       "status": "PARTIAL",
       "entries": 172,
-      "applicationGaps": 149,
-      "unresolved": 149
+      "applicationGaps": 138,
+      "unresolved": 138
     },
     {
       "record": "skill.crafting",
       "status": "PARTIAL",
       "entries": 18,
-      "applicationGaps": 6,
-      "unresolved": 14
+      "applicationGaps": 4,
+      "unresolved": 12
     },
     {
       "record": "skill.influence",
       "status": "PARTIAL",
       "entries": 73,
-      "applicationGaps": 67,
-      "unresolved": 69
+      "applicationGaps": 60,
+      "unresolved": 62
     },
     {
       "record": "skill.insight",
       "status": "PARTIAL",
       "entries": 75,
-      "applicationGaps": 59,
-      "unresolved": 59
+      "applicationGaps": 57,
+      "unresolved": 57
     },
     {
       "record": "skill.lore",
       "status": "PARTIAL",
       "entries": 64,
-      "applicationGaps": 44,
-      "unresolved": 44
+      "applicationGaps": 42,
+      "unresolved": 42
     },
     {
       "record": "skill.martial",
       "status": "PARTIAL",
       "entries": 48,
-      "applicationGaps": 23,
-      "unresolved": 38
+      "applicationGaps": 21,
+      "unresolved": 36
     },
     {
       "record": "skill.medicine",
       "status": "PARTIAL",
       "entries": 49,
-      "applicationGaps": 39,
-      "unresolved": 39
+      "applicationGaps": 37,
+      "unresolved": 37
     },
     {
       "record": "skill.pilot",
       "status": "PARTIAL",
       "entries": 63,
-      "applicationGaps": 39,
-      "unresolved": 39
+      "applicationGaps": 37,
+      "unresolved": 37
     },
     {
       "record": "skill.survival",

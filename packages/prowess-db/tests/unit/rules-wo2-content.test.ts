@@ -187,7 +187,9 @@ describe("RULES-WO2 B2 — Athletics (s224–s238): Trained, Expert and Master",
     expect(text("benefit.athletics.expert")).toContain("+5 ft to Base Movement (total +10 at Expert); +1 to Initiative (total +2); +5 to Base Throw Distance (total +10 at Expert)");
     expect(text("benefit.athletics.expert")).toContain("spend 1 AP and 3 MP per Round");
     expect(text("benefit.athletics.expert")).toContain("Fall Damage is reduced by half");
-    for (const d of ATHLETICS.filter((x) => x.definitionKind !== "CALCULATED_VALUE")) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
+    // Athletics Trained is fully applied once the chosen Save is recorded (W2-G05); every other record still says what is manual.
+    for (const d of ATHLETICS.filter((x) => x.definitionKind !== "CALCULATED_VALUE" && x.canonicalKey !== "benefit.athletics.trained")) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
+    expect(text("benefit.athletics.trained")).not.toMatch(/Manual resolution:/);
     expect(text("value.throw_distance")).toMatch(/does not state a base Throw Distance/);
   });
 });
@@ -296,10 +298,11 @@ describe("RULES-WO2 B2 — the ten remaining Skills (checkpoint 6)", () => {
     expect(bonuses("benefit.animal_handling.trained")).toEqual([{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]);
     expect(bonuses("benefit.animal_handling.expert")).toEqual([{ bonusKey: "hp", appliesTo: "MAXIMUM_HP", amount: 5 }, { bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]); // "(total +2)", "(Total +10 HP)"
     for (const k of ["benefit.awareness.trained", "benefit.awareness.expert", "benefit.burglary.trained", "benefit.burglary.expert", "benefit.burglary.master"]) expect(bonuses(k), k).toEqual([{ bonusKey: "initiative", appliesTo: "INITIATIVE", amount: 1 }]);
-    for (const k of ["crafting", "influence", "insight", "lore", "medicine", "pilot"]) for (const r of ["trained", "expert"]) expect(bonuses(`benefit.${k}.${r}`), `${k}.${r}`).toBeNull();
+    // Version 2 since W2-G05 (they carry Saving Throw bonuses); still no stated stat bonus with a supported target.
+    for (const k of ["crafting", "influence", "insight", "lore", "medicine", "pilot"]) for (const r of ["trained", "expert"]) expect(bonuses(`benefit.${k}.${r}`), `${k}.${r}`).toEqual([]);
     // W2-G15: Arcana Trained's +5 MP and +1 Mana Efficiency apply; Expert's MP and Mana Efficiency are held (W2-C09).
     expect(bonuses("benefit.arcana.trained")).toEqual([{ bonusKey: "mp", appliesTo: "MAXIMUM_MP", amount: 5 }, { bonusKey: "mana_efficiency", appliesTo: "MANA_EFFICIENCY", amount: 1 }]);
-    expect(bonuses("benefit.arcana.expert")).toBeNull();
+    expect(bonuses("benefit.arcana.expert")).toEqual([]);
     expect(text("benefit.arcana.expert")).toMatch(/Held: whether \+10 MP is in addition to Trained's \+5, and whether Expert's \+1 Mana Efficiency adds to Trained's, are not stated \(W2-C09\)/);
   });
   it("every Action charges its stated cost and says its effect is resolved at the table (W2-G08)", () => {
@@ -543,7 +546,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
   it("table judgment and application gaps are kept apart; the HP, Movement and Initiative bonuses are populated now that W2-G04 applies them", () => {
     const byId = (id: string) => entries.find((e) => e.entryId === id)!;
     for (const id of ["s226.b1", "s226.b2", "s226.b3", "s232.b1", "s232.b2", "s232.b3", "s408.b1", "s415.b1"]) expect(byId(id).status, id).toBe("POPULATED");
-    for (const id of ["s225.b1", "s231.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G05" }); // chosen save bonus
+    for (const id of ["s225.b1", "s231.b1"]) expect(byId(id), id).toMatchObject({ status: "POPULATED", ref: "" }); // chosen save bonus, applied once recorded (W2-G05)
     // Fixed benefits keep their mechanical meaning: missing tracking is an application gap, never GM discretion.
     for (const id of ["s408.b3", "s408.b4", "s415.b3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G12" });
     expect(byId("s415.b4")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C05" }); // Mana cost not stated
@@ -588,7 +591,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     for (const id of ["s362.t1r3", "s373.t1r3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C06" });
     for (const id of ["s363.b1", "s367.b3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C07" });
     for (const id of ["s357.b2", "s366.b3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G14" });
-    for (const id of ["s355.b1", "s365.b1"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G05" });
+    for (const id of ["s355.b1", "s365.b1"]) expect(byId(id), id).toMatchObject({ status: "POPULATED", ref: "" }); // chosen save (W2-G05)
   });
 
   it("an unreviewed section is never complete: heading-based reference / duplicate roles stay provisional", () => {
@@ -614,5 +617,49 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     expect(status.s223).toBe("PARTIAL");
     for (const header of ["s201", "s239", "s263", "s299", "s320", "s336", "s353", "s374", "s387", "s403"]) expect(status[header], header).toBe("PARTIAL");
     expect(status.s176).toBe("COMPLETE"); // Stone Build is applied by the app
+  });
+});
+
+describe("RULES-WO2 B2 — Skill-benefit Saving Throw bonuses (W2-G05)", () => {
+  // Each list is the Save list the section names (s188 … s397); one Save is a fixed bonus, several a recorded choice.
+  const EXPECTED: Record<string, string[]> = {
+    "benefit.arcana.trained": ["PRO", "RES", "PER"], "benefit.arcana.expert": ["PRO", "RES", "PER"],
+    "benefit.animal_handling.trained": ["RES", "CON", "PER"],
+    "benefit.athletics.trained": ["STR", "CON", "AGI"], "benefit.athletics.expert": ["STR", "CON", "AGI"],
+    "benefit.awareness.trained": ["PER"], "benefit.awareness.expert": ["PER"],
+    "benefit.burglary.trained": ["AGI", "PER"], "benefit.burglary.expert": ["AGI", "PER"], "benefit.burglary.master": ["AGI", "PER"],
+    "benefit.crafting.trained": ["RES", "PER"], "benefit.crafting.expert": ["RES", "PER"],
+    "benefit.influence.trained": ["RES", "PER"], "benefit.influence.expert": ["RES", "PER"],
+    "benefit.insight.trained": ["PER", "RES"], "benefit.insight.expert": ["PER", "RES"],
+    "benefit.lore.trained": ["RES", "PER"], "benefit.lore.expert": ["RES", "PER"],
+    "benefit.martial.trained": ["STR", "AGI", "CON"], "benefit.martial.expert": ["STR", "AGI", "CON"],
+    "benefit.medicine.trained": ["CON", "RES"], "benefit.medicine.expert": ["CON", "RES"],
+    "benefit.pilot.trained": ["AGI", "PER"], "benefit.pilot.expert": ["AGI", "PER"],
+  };
+  const benefits = [...ATHLETICS, ...SURVIVAL, ...MARTIAL, ...REMAINING].filter((d) => d.definitionKind === "SKILL_BENEFIT");
+
+  it("every benefit whose section states a Save bonus carries exactly that +1 list (version 2), accepted by the M5 reader", () => {
+    for (const [key, saves] of Object.entries(EXPECTED)) {
+      const d = benefits.find((x) => x.canonicalKey === key)!;
+      expect(d.schemaVersion, key).toBe(2);
+      expect(d.payload.savingThrowBonuses, key).toEqual([{ bonusKey: saves.length === 1 ? "perception_save" : "save", amount: 1, stats: saves }]);
+      const kind = PROWESS_DEFINITION_KINDS.SKILL_BENEFIT;
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolve(d.payload) } } });
+      expect(outcome.ok, `${key}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+    }
+  });
+
+  it("held lists carry no Save bonus: Animal Handling Expert (names Influence, W2-C10) and Survival (W2-C03); no other benefit invents one", () => {
+    const withSaves = benefits.filter((d) => d.payload.savingThrowBonuses !== undefined).map((d) => d.canonicalKey).sort();
+    expect(withSaves).toEqual(Object.keys(EXPECTED).sort());
+    for (const key of ["benefit.animal_handling.expert", "benefit.survival.trained", "benefit.survival.expert"]) expect(benefits.find((x) => x.canonicalKey === key)?.payload.savingThrowBonuses, key).toBeUndefined();
+  });
+
+  it("the rules text no longer says the chosen save bonus is unapplied, except where the list is held", () => {
+    for (const d of benefits.filter((x) => x.payload.savingThrowBonuses !== undefined)) {
+      const text = String((d as unknown as { rulesText?: string }).rulesText ?? "");
+      expect(text, d.canonicalKey).toMatch(/Applied: .*Save.*\(W2-G05\)/);
+      expect(text, d.canonicalKey).not.toMatch(/Not applied yet:[^\n]*W2-G05/);
+    }
   });
 });

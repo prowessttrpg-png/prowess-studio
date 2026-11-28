@@ -837,6 +837,8 @@ export const CHARACTER_ERROR_CODES = {
   // ---- PAS-10 M6-WO6 Weapon & Attack Library ----
   /** The Weapon loadout is not legal for this Character (exact Release membership, hands, grip or requirements). */
   INVALID_LOADOUT: "CHARACTER.INVALID_LOADOUT",
+  /** RULES-WO2 (W2-G05): the Saving Throw choice is not one this Character can record (not its benefit, not offered, already made). */
+  INVALID_SAVING_THROW_CHOICE: "CHARACTER.INVALID_SAVING_THROW_CHOICE",
   // ---- M6-WO8 Character Maneuvers ----
   SIGNATURE_MANEUVER_NOT_FOUND: "CHARACTER.SIGNATURE_MANEUVER_NOT_FOUND",
   INVALID_SIGNATURE_MANEUVER: "CHARACTER.INVALID_SIGNATURE_MANEUVER",

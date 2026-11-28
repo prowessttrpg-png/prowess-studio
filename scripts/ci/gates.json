@@ -1330,12 +1330,13 @@
         "packages/prowess-game/src/rules-wo2-ancestry.test.ts",
         "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts",
         "packages/prowess-game/src/rules-wo2-worn-armor.test.ts",
+        "packages/prowess-game/src/rules-wo2-saving-throws.test.ts",
         "packages/prowess-db/tests/unit/rules-wo2-content.test.ts"
       ],
       "allOf": [],
       "controls": {
         "script": "scripts/rules-wo2-negative-controls.mjs",
-        "count": 32
+        "count": 41
       },
       "smoke": [],
       "previous": [],
