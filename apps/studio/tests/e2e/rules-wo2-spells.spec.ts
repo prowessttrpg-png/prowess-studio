@@ -18,7 +18,7 @@ test.describe.configure({ mode: "serial" });
 const ROOT = path.resolve(process.cwd(), "../.."); // Playwright runs from apps/studio
 const PORT = 3101;
 const BASE = `http://127.0.0.1:${PORT}`;
-type World = { releaseId: string; casterId: string; pro: number; workspaceUrl: string };
+type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; pro: number; workspaceUrl: string };
 let world: World;
 let server: ChildProcess | null = null;
 const world_ = (command: "up" | "down") => spawnSync(process.execPath, ["scripts/distribution/rules-wo2-e2e-world.mjs", command], { cwd: ROOT, encoding: "utf8", env: process.env, timeout: 900_000, maxBuffer: 8_000_000 });
@@ -129,7 +129,7 @@ test("RULES-WO2 a Save-based Direct Damage Spell (Agility chosen) is built, fina
 // (s225: choose +1 STR, CON or AGI), Martial (s355), Arcana (s188: PRO, RES or PER) and Awareness (s243: a fixed +1
 // Perception Save). The sheet shows the fixed bonus applied and each choice pending (not applied); the player records the
 // Athletics choice (Agility) through the sheet; only the AGI Save changes, by +1, as the server computes; after a reload
-// the choice is shown as recorded and can no longer be changed (W2-C20 is open).
+// the choice is shown as recorded; changing it is not offered (a temporary restriction while W2-C20 is open, not canon).
 type SheetJson = { mechanics: { stats: Array<{ stat: string; savingThrow: { value: number } }>; savingThrowBonuses: { bonuses: Array<{ benefit: { entityVersionId: string; canonicalKey: string }; bonusKey: string; status: string; stat: string | null }> } } };
 const sheetOf = async () => (await (await fetch(`${BASE}/api/characters/${world.casterId}/sheet`)).json()).data as SheetJson;
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
@@ -171,4 +171,72 @@ test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only 
   // The server refuses a second choice for the same bonus.
   const again = await fetch(`${BASE}/api/characters/${world.casterId}/saving-throws`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: JSON.stringify({ benefit: { entityId: (after.mechanics.savingThrowBonuses.bonuses.find((b) => b.benefit.canonicalKey === "benefit.athletics.trained")!.benefit as unknown as { entityId: string }).entityId, entityVersionId: athletics.benefit.entityVersionId }, bonusKey: athletics.bonusKey, stat: "STR" }) });
   expect(again.status).toBe(422);
+});
+
+// RULES-WO2 (W2-G05) — the same choices are asked for where the rules grant them: when Core Creation is completed and
+// when an advancement adds a Skill rank. Both use the sheet's validated control; a choice left for later stays unapplied.
+const savingThrowsOf = async (id: string) => (await (await fetch(`${BASE}/api/characters/${id}/saving-throws`)).json()).data as { bonuses: Array<{ benefit: { entityVersionId: string; canonicalKey: string }; bonusKey: string; status: string; stat: string | null; options: string[] }> };
+const savesOf = async (id: string) => Object.fromEntries(((await (await fetch(`${BASE}/api/characters/${id}/sheet`)).json()).data as SheetJson).mechanics.stats.map((s) => [s.stat, s.savingThrow.value]));
+
+test("RULES-WO2 completing Core Creation asks for the Character's Saving Throw choices; one is recorded, the others stay unapplied", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto(`${BASE}/characters/${world.draftId}/create`);
+  await page.getByRole("button", { name: /6\. Review/ }).click();
+  await page.getByRole("button", { name: "Check Character" }).click();
+  await expect(page.getByTestId("check-ready")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Complete Core Creation" }).click();
+  await expect(page.getByTestId("save-prompt")).toBeVisible({ timeout: 30_000 });
+  // The Dwarf is Trained in Crafting (RES or PER), Athletics and Martial (STR, AGI or CON); Survival's list is held.
+  const view = await savingThrowsOf(world.draftId);
+  const pending = view.bonuses.filter((b) => b.status === "CHOICE_NEEDED");
+  expect(pending.map((b) => b.benefit.canonicalKey).sort()).toEqual(["benefit.athletics.trained", "benefit.crafting.trained", "benefit.martial.trained"]);
+  for (const b of pending) await expect(page.getByTestId(`save-prompt-pending-${b.benefit.entityVersionId}-${b.bonusKey}`)).toContainText("not chosen yet; not applied");
+  const before = await savesOf(world.draftId);
+  const athletics = pending.find((b) => b.benefit.canonicalKey === "benefit.athletics.trained")!;
+  const id = `save-prompt-choice-${athletics.benefit.entityVersionId}-${athletics.bonusKey}`;
+  await expect(page.getByTestId(`${id}-select`).locator("option")).toHaveText(["Not chosen", "STR Save", "AGI Save", "CON Save"]);
+  await page.getByTestId(`${id}-select`).selectOption("CON");
+  await page.getByTestId(`${id}-save`).click();
+  await expect(page.getByTestId(`save-prompt-applied-${athletics.benefit.entityVersionId}-${athletics.bonusKey}`)).toContainText("+1 CON Save (chosen)");
+  expect(await savesOf(world.draftId)).toEqual({ ...before, CON: before.CON! + 1 });
+  await page.getByTestId("save-prompt-continue").click();
+  await expect(page).toHaveURL(new RegExp(`/characters/${world.draftId}$`));
+  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible();
+  for (const b of pending.filter((x) => x !== athletics)) await expect(page.getByTestId(`sheet-save-bonus-${b.benefit.entityVersionId}-${b.bonusKey}`)).toHaveAttribute("data-applied", "false");
+});
+
+test("RULES-WO2 an advancement that trains a new Skill asks for that Skill's Saving Throw choice, through the same control", async ({ page }) => {
+  test.setTimeout(180_000);
+  const before = await savingThrowsOf(world.advancerId);
+  expect(before.bonuses.some((b) => b.benefit.canonicalKey === "benefit.insight.trained")).toBe(false);
+  await page.goto(`${BASE}/characters/${world.advancerId}/advance`);
+  await expect(page.getByTestId("advancement-wizard")).toBeVisible();
+  for (let i = 0; i < 6; i++) {
+    if (await page.getByTestId("advance-review").isVisible()) break;
+    if (await page.getByRole("button", { name: "Add a point to PER" }).isVisible()) await page.getByRole("button", { name: "Add a point to PER" }).click();
+    const insight = page.getByTestId("skill-train-option").filter({ hasText: "Insight" });
+    if (await insight.isVisible()) await insight.getByRole("radio").check();
+    const affinity = page.getByTestId("affinity-option").first();
+    if (await affinity.isVisible()) await affinity.getByRole("radio").check();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  await expect(page.getByTestId("advance-ready")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Advance Character" }).click();
+  await expect(page.getByTestId("advancement-save-prompt")).toBeVisible({ timeout: 30_000 });
+  const after = await savingThrowsOf(world.advancerId);
+  const insight = after.bonuses.find((b) => b.benefit.canonicalKey === "benefit.insight.trained")!;
+  expect([insight.status, insight.options]).toEqual(["CHOICE_NEEDED", ["PER", "RES"]]);
+  const row = page.getByTestId(`save-prompt-pending-${insight.benefit.entityVersionId}-${insight.bonusKey}`);
+  await expect(row).toContainText("not chosen yet; not applied");
+  const saves = await savesOf(world.advancerId);
+  const id = `save-prompt-choice-${insight.benefit.entityVersionId}-${insight.bonusKey}`;
+  await page.getByTestId(`${id}-select`).selectOption("RES");
+  await page.getByTestId(`${id}-save`).click();
+  await expect(page.getByTestId(`save-prompt-applied-${insight.benefit.entityVersionId}-${insight.bonusKey}`)).toContainText("+1 RES Save (chosen)");
+  expect(await savesOf(world.advancerId)).toEqual({ ...saves, RES: saves.RES! + 1 });
+  // The same choice cannot be recorded twice through the shared route (a temporary restriction while W2-C20 is open).
+  const again = await fetch(`${BASE}/api/characters/${world.advancerId}/saving-throws`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: JSON.stringify({ benefit: { entityId: (insight.benefit as unknown as { entityId: string }).entityId, entityVersionId: insight.benefit.entityVersionId }, bonusKey: insight.bonusKey, stat: "PER" }) });
+  expect(again.status).toBe(422);
+  await page.getByTestId("save-prompt-continue").click();
+  await expect(page).toHaveURL(new RegExp(`/characters/${world.advancerId}$`));
 });

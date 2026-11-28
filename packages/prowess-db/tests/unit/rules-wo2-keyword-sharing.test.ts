@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { onlyKeywordIdentityDiffers, sharedSemantics } from "../../src/content-pack/sharing";
+import { LEGACY_DEMO_KEYWORDS, legacyDemoKeywordMatch, legacyDemoKeywordOf, onlyKeywordIdentityDiffers, sharedSemantics } from "../../src/content-pack/sharing";
 import type { ContentPackManifest } from "../../src/content-pack/manifest";
 
 /**
@@ -32,5 +32,52 @@ describe("RULES-WO2 Keyword sharing — a re-exported Release is the installed o
     expect(onlyKeywordIdentityDiffers(manifest({ ...base, "entity-versions": "b2" }), manifest(base))).toBe(false);
     expect(onlyKeywordIdentityDiffers(manifest({ ...base, "asset:assets/x.png": "z" }), manifest(base))).toBe(false);
     expect(onlyKeywordIdentityDiffers(manifest(base, { releaseId: ID(5), releaseNumber: 2 }), manifest(base))).toBe(false);
+  });
+});
+
+describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords without a Category", () => {
+  const AA = "keyword_category.affinity_alignment";
+  const demo013 = LEGACY_DEMO_KEYWORDS.find((k) => k.source.appVersion === "0.1.3" && k.canonicalKey === "keyword.damage")!;
+  const demo010 = LEGACY_DEMO_KEYWORDS.find((k) => k.source.appVersion === "0.1.0" && k.canonicalKey === "keyword.damage")!;
+  const legacyRow = (k = demo013, extra: Record<string, unknown> = {}) => ({ id: k.id, canonicalKey: k.canonicalKey, name: "damage", categoryId: null, description: null, deprecated: false, createdAt: new Date(k.createdAt), ...extra });
+  const core = { id: ID(70), canonicalKey: "keyword.damage", name: "Damage", categoryId: ID(71), description: null, deprecated: false, createdAt: "2026-11-27T00:00:00.000Z" };
+  const receipt013 = { contentDigest: "c3c93eb8c208617775d13253378a2e118d50a115d5318d7981ba29ba9cfc2754", archiveSha256: "4c49874acfcd04a14ae725c1d53f0b48e48c2c9d7f4a075ab25c71a0b16beddf", releaseId: "e5174e66-f114-4c74-a1fd-2538940aaa65" };
+  const held = { ownerReceipt: receipt013, release: null };
+  const none = { ownerReceipt: null, release: null };
+
+  it("names exactly the six released records: keyword.damage and keyword.instant_effect of the 0.1.0, 0.1.2 and 0.1.3 Demo artifacts", () => {
+    expect(LEGACY_DEMO_KEYWORDS.map((k) => `${k.source.appVersion} ${k.canonicalKey}`).sort()).toEqual(["0.1.0 keyword.damage", "0.1.0 keyword.instant_effect", "0.1.2 keyword.damage", "0.1.2 keyword.instant_effect", "0.1.3 keyword.damage", "0.1.3 keyword.instant_effect"]);
+    expect(legacyDemoKeywordOf(legacyRow())).toBe(demo013);
+    // Not the record any more: another id, another creation time, or a Category added since.
+    expect(legacyDemoKeywordOf(legacyRow(demo013, { id: ID(1) }))).toBeNull();
+    expect(legacyDemoKeywordOf(legacyRow(demo013, { createdAt: new Date("2026-11-24T06:39:00.219Z") }))).toBeNull();
+    expect(legacyDemoKeywordOf(legacyRow(demo013, { categoryId: ID(3) }))).toBeNull();
+    // Its presentation (name) is not part of it.
+    expect(legacyDemoKeywordOf(legacyRow(demo013, { name: "Damage (renamed)" }))).toBe(demo013);
+  });
+  it("a local released Demo record with its provenance is the Core Affinity Alignment Keyword; the workspace keeps its record", () => {
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: held, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
+  });
+  it("without the released provenance it is a conflict: no receipt, another pack's receipt, or a Demo backup Release that is gone", () => {
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: { ...receipt013, contentDigest: "0".repeat(64) }, release: null }, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: legacyRow(demo010), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: legacyRow(demo010), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: null, release: { id: "376355f5-f4b6-4843-822b-5f972926cb27", manifestHash: "a9bd71274d6e9b33f5001d5ae44f6f48b06d8d43b2ed393e9da69606c4812880" } }, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
+  });
+  it("a local released record that came inside a re-export of the SAME Release being received is that Release's Keyword; for another Release it is not", () => {
+    const viaReExport = { ownerReceipt: { contentDigest: "1".repeat(64), archiveSha256: "2".repeat(64), releaseId: ID(60) }, release: null };
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: viaReExport, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: viaReExport, incomingReleaseId: ID(61) })).toBeNull();
+  });
+  it("any other Category, any other uncategorized Keyword, or a categorized local record stays a conflict", () => {
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: "keyword_category.damage_type", localProvenance: held, incomingReleaseId: ID(60) })).toBeNull();
+    const fixture = { ...legacyRow(), id: ID(80), createdAt: new Date("2026-11-27T00:00:00.000Z") }; // e.g. the WO12 test world's own uncategorized Keyword
+    expect(legacyDemoKeywordMatch({ local: fixture, incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: held, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: { ...core, id: ID(81), categoryId: ID(82) }, incoming: core, localCategoryKey: "keyword_category.other", incomingCategoryKey: AA, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
+  });
+  it("a Release re-exported from a Demo workspace (the released record incoming) is the local Affinity Alignment Keyword, and only that", () => {
+    expect(legacyDemoKeywordMatch({ local: core, incoming: legacyRow(), localCategoryKey: AA, incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBe("INCOMING_LEGACY");
+    expect(legacyDemoKeywordMatch({ local: core, incoming: legacyRow(), localCategoryKey: "keyword_category.damage_type", incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: { ...core, categoryId: null }, incoming: legacyRow(), localCategoryKey: null, incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
   });
 });

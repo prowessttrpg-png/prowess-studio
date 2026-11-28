@@ -141,7 +141,7 @@
    "schemaVersion": 2,
    "displayName": "Influence — Trained",
    "shortDescription": "Choose +1 to Resolve or Perception Saves. Influence Skill Actions in combat; initiate negotiations, demands and morale checks; create a Parley Window; Presence Bonus +1. Distract; Press for Answers; Sway Disposition.",
-   "rulesText": "Choose +1 to Resolve or Perception Saves. Influence Skill Actions in combat; initiate negotiations, demands and morale checks; create a Parley Window; Presence Bonus +1. Distract; Press for Answers; Sway Disposition.\nApplied: Presence Bonus +1 (a contribution to the Presence Bonus value); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); Action effects (W2-G08). Influence Range is used but not defined (W2-C13).\nApplied: the chosen +1 Save (RES or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Influence Skill Actions in combat; initiate negotiations, demands and morale checks; create a Parley Window; Presence Bonus +1. Distract; Press for Answers; Sway Disposition.\nApplied: Presence Bonus +1 (a contribution to the Presence Bonus value); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); Action effects (W2-G08). Influence Range is used but not defined (W2-C13).\nApplied: the chosen +1 Save (RES or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "INFLUENCE_TRAINED",
     "skill": {
@@ -205,7 +205,7 @@
    "schemaVersion": 2,
    "displayName": "Influence — Expert",
    "shortDescription": "Choose an additional +1 to Resolve or Perception Saves. Presence Bonus +2. No Disadvantage on Influence from fear, injury, hostility or numbers alone; act while restrained or cornered; non-verbal Influence across languages. Command (Rally A",
-   "rulesText": "Choose an additional +1 to Resolve or Perception Saves. Presence Bonus +2. No Disadvantage on Influence from fear, injury, hostility or numbers alone; act while restrained or cornered; non-verbal Influence across languages. Command (Rally Ally, Pressure Enemy); Aura Projection.\nApplied: Presence Bonus +1 more (\"increases to +2\"); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); Action effects (W2-G08). Aura Projection is unlocked but not described, and Influence Range is not defined (W2-C13).\nApplied: the chosen +1 Save (RES or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Choose an additional +1 to Resolve or Perception Saves. Presence Bonus +2. No Disadvantage on Influence from fear, injury, hostility or numbers alone; act while restrained or cornered; non-verbal Influence across languages. Command (Rally Ally, Pressure Enemy); Aura Projection.\nApplied: Presence Bonus +1 more (\"increases to +2\"); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); Action effects (W2-G08). Aura Projection is unlocked but not described, and Influence Range is not defined (W2-C13).\nApplied: the chosen +1 Save (RES or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "INFLUENCE_EXPERT",
     "skill": {

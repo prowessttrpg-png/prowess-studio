@@ -16,7 +16,9 @@
  * adds an applied bonus (33), a pending choice applies nothing (34), a benefit not granted adds nothing (35), only a
  * listed Save may be chosen (36), a Release without such bonuses keeps its sheet (37), the curated list keeps the
  * section's Saves (38), the service validates before it records (39), a recorded choice is never updated (40), and the
- * editor offers the field (41). */
+ * editor offers the field (41); checkpoint 11 — P-03 (provisional, W2-C21) accepts only the released Demo records (42),
+ * only against Affinity Alignment (43) and only with their provenance (44); the wizards ask for pending choices (45), and
+ * the prompt is shown only when a choice is still to make (46). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -30,6 +32,7 @@ const armor = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-worn-ar
 const bonuses = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-skill-bonuses.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const sharing = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-keyword-sharing.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const spell = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-spell-effect-v2.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const prompt = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-save-prompt-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const saves = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-saving-throws.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
@@ -93,6 +96,11 @@ const rows = [
   ["39 the service records a choice without validating it", "packages/prowess-db/src/character/saving-throw-service.ts", [["  if (problem !== null) throw fail(", "  if ((false as boolean) && problem !== null) throw fail("]], gate, /only the CHOICE is stored, once/],
   ["40 a recorded Saving Throw choice may be updated", SAVES_MIGRATION, [['CREATE TRIGGER "character_saving_throw_choices_no_update" BEFORE UPDATE', 'CREATE TRIGGER "character_saving_throw_choices_no_update" AFTER INSERT']], gate, /only the CHOICE is stored, once/],
   ["41 the editor does not offer Saving Throw bonuses", DESCRIPTORS, [['    { key: "savingThrowBonuses", label: "Saving Throw bonuses",', '    { key: "savingThrowBonusesX", label: "Saving Throw bonuses",']], editor, /W2-G05: Saving Throw bonuses are optional rows/],
+  ["42 P-03 accepts any uncategorized Keyword with the key", SHARING, [["return LEGACY_DEMO_KEYWORDS.find((k) => k.id === row.id && k.canonicalKey === row.canonicalKey", "return LEGACY_DEMO_KEYWORDS.find((k) => k.canonicalKey === row.canonicalKey"]], sharing, /Not the record any more|names exactly the six released records/],
+  ["43 P-03 accepts the released Demo record against any Category", SHARING, [['incomingLegacy === null && incomingCategoryKey === LEGACY_DEMO_CATEGORY_KEY && (', 'incomingLegacy === null && incomingCategoryKey !== null && (']], sharing, /any other Category, any other uncategorized Keyword/],
+  ["44 P-03 skips the released provenance", SHARING, [["(legacyProvenanceHolds(localLegacy, input.localProvenance) || sameReleaseReExport(", "(true || sameReleaseReExport("]], sharing, /without the released provenance it is a conflict/],
+  ["45 Core Creation no longer asks for the Saving Throw choices", "apps/studio/app/characters/_components/CharacterWizard.tsx", [["      if (pending !== null) {\n        setSavePrompt(pending);", "      if ((false as boolean) && pending !== null) {\n        setSavePrompt(pending);"]], gate, /Saving Throw choices are asked for after creation and advancement/],
+  ["46 the prompt is shown when nothing is left to choose", "apps/studio/app/characters/_components/SavingThrowPrompt.tsx", [['return view.bonuses.some((b) => b.status === "CHOICE_NEEDED") ? view : null;', "return view;"]], prompt, /pendingSavingThrows: a view only when a choice is still to make/],
 ];
 
 runControls({

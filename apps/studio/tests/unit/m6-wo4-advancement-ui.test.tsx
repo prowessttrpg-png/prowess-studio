@@ -23,6 +23,7 @@ const client = vi.hoisted(() => ({
   previewAdvancement: vi.fn(),
   advanceCharacter: vi.fn(),
   getAccess: vi.fn(),
+  getSavingThrows: vi.fn(), // RULES-WO2 (W2-G05): read after the advancement; nothing to choose here
 }));
 vi.mock("../../app/characters/_lib/character-client", async (importActual) => ({ ...(await importActual<object>()), ...client }));
 vi.mock("../../app/compendium/admin/_lib/authoring-client", async (importActual) => ({ ...(await importActual<object>()), searchDefinitionReferences: vi.fn().mockResolvedValue([]) }));
@@ -99,6 +100,7 @@ const preview = (status: AdvancementPreviewDto["status"], remaining: number | nu
 beforeEach(() => {
   vi.useRealTimers();
   for (const f of Object.values(client)) f.mockReset();
+  client.getSavingThrows.mockResolvedValue({ character: { id: "c1", name: "c1" }, bonuses: [], unmatched: [], names: {} });
   nav.push.mockReset();
 });
 const settle = () => act(() => new Promise((r) => setTimeout(r, 300)));

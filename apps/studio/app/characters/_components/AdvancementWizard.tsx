@@ -17,6 +17,8 @@ import {
 } from "../_lib/character-client";
 import { AdvancementHistory } from "./CharacterProgress";
 import { releaseLabel } from "./CharacterReview";
+import { SavingThrowPrompt, pendingSavingThrows } from "./SavingThrowPrompt";
+import type { CharacterSavingThrowsDto } from "../_lib/character-client";
 
 /**
  * Advance a completed Character ONE Level (PAS-10 M6-WO4 §69–§77): Next Level summary → Stat Points → Skill
@@ -45,6 +47,7 @@ export function AdvancementWizard({ characterId }: { characterId: string }) {
   const [message, setMessage] = useState<{ kind: "error" | "stale"; text: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [savePrompt, setSavePrompt] = useState<CharacterSavingThrowsDto | null>(null);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -87,6 +90,15 @@ export function AdvancementWizard({ characterId }: { characterId: string }) {
     );
   }
   if (ctx === null) return <p role="status">Loading advancement…</p>;
+  if (savePrompt !== null) {
+    return (
+      <div className="prowess-character" data-testid="advancement-save-prompt">
+        <h1>{ctx.character.name}</h1>
+        <p className="gov-ok">Advanced to the next Level.</p>
+        <SavingThrowPrompt characterId={ctx.character.id} initial={savePrompt} heading="Choose Saving Throw bonuses" onDone={() => router.push(`/characters/${encodeURIComponent(ctx.character.id)}`)} />
+      </div>
+    );
+  }
   const backLink = (
     <Link href={`/characters/${encodeURIComponent(ctx.character.id)}`}>Back to {ctx.character.name}</Link>
   );
@@ -139,7 +151,12 @@ export function AdvancementWizard({ characterId }: { characterId: string }) {
     setMessage(null);
     try {
       await advanceCharacter(ctx.character.id, ctx.character.lockVersion, choices);
-      router.push(`/characters/${encodeURIComponent(ctx.character.id)}`);
+      // RULES-WO2 (W2-G05): a newly reached rank may bring Saving Throw choices; they are offered now (same control as the sheet).
+      const pending = await pendingSavingThrows(ctx.character.id);
+      if (pending !== null) {
+        setSavePrompt(pending);
+        setBusy(false);
+      } else router.push(`/characters/${encodeURIComponent(ctx.character.id)}`);
     } catch (e) {
       if (e instanceof CharacterApiError && e.code === "CHARACTER.STALE_WRITE") setMessage({ kind: "stale", text: e.message });
       else setMessage({ kind: "error", text: e instanceof CharacterApiError ? `${e.message} (${e.code})` : "The advancement failed." });

@@ -61,10 +61,10 @@ async function releaseRows(id: string) {
 
 async function previous() {
   assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable database");
-  // The shared Keywords exist as the released Core Playtest module defines them (categorized Affinity Alignment), so the
-  // candidate's equivalent Keywords are reused. A workspace whose keyword.damage is uncategorized (the WO12 / Demo sample
-  // world alone) is a genuine Keyword Category conflict and refuses the candidate — proven by the pack proof's `conflict`
-  // stage; whether that should stay a conflict is open (W2-C21).
+  // EQUIVALENT-KEYWORD workspace (constructed with the released build's own services; NOT the released Demo workspace): the
+  // shared Keywords exist as the Core module defines them (Affinity Alignment), so the candidate's Keywords are reused as
+  // equivalent. The released Demo workspace itself is proven by verify-rules-wo2-demo-upgrade.mjs (the released 0.1.3
+  // package's unchanged Demo pack; P-03, provisional). The WO12 test world's own uncategorized Keywords still conflict.
   const category = await db.createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
   for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.instant_effect", "Instant Effect"]]) await db.createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
   const { world } = await preparePlaytestRelease(runId!);
@@ -159,7 +159,7 @@ async function candidate() {
   await assertOlderUnchanged(state, "after the pack install");
   state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(chosen), installedRelease: await releaseRows(coreId) };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "candidate", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3), wornArmor: armored.combat.armor.value - sheet.combat.armor.value, conSaveBefore: saveOf(armored).CON, conSaveChosen: saveOf(chosen).CON }, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "candidate", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3), wornArmor: armored.combat.armor.value - sheet.combat.armor.value, conSaveBefore: saveOf(armored).CON, conSaveChosen: saveOf(chosen).CON }, olderUnchanged: true }));
 }
 
 async function resume() {

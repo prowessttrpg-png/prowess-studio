@@ -17,7 +17,10 @@ import { inspectBackup, loadBackup, makeBackup } from "./desktop/backup.mjs";
  *                 a tampered copy is refused, install, unchanged replay; Human and Dwarf Characters (Stone Build +2
  *                 Armor; recorded Saving Throw choices, W2-G05); the older Release, Character, play state and
  *                 encounter unchanged
- *   conflict    → a workspace whose shared Keywords have a different Category (none): the pack is refused, nothing written
+ *   receiver is an EQUIVALENT-KEYWORD workspace (constructed; not the released Demo workspace — that path is
+ *               verify-rules-wo2-demo-upgrade.mjs)
+ *   conflict    → a workspace whose shared Keywords are uncategorized test-world records (no released Demo provenance): the
+ *                 pack is refused, nothing written
  *   restart     → a new process re-reads the receiver: identical
  *   restore     → the receiver's workspace backup (this build's backup code) loaded into a third fresh DB: identical
  *

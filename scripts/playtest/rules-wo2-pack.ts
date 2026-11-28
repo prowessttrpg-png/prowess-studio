@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
   getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
-  saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
+  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
 import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
@@ -60,7 +60,7 @@ async function snapshot(id: string) {
 }
 const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
 
-async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf", caster = false) {
+async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf", caster = false, finalize = true) {
   const c = await createCharacter({ name: `RULES-WO2 ${ancestryKey}${caster ? " caster" : ""}`, rulesetReleaseId: releaseId });
   const ctx = await getCharacterCreationContext(c.id);
   const sel = (list: ReadonlyArray<{ ref: { canonicalKey: string; entityId: string; entityVersionId: string } }>, key: string) => {
@@ -108,6 +108,7 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
       primaryAffinity: sel(ctx.affinities, "affinity.enhancement"),
     };
   const saved = await saveCharacterCreation(c.id, { expectedLockVersion: c.lockVersion, candidate: candidate as never });
+  if (!finalize) return { id: c.id, status: saved.status } as never;
   const done = await finalizeCharacterCoreCreation(c.id, { expectedLockVersion: saved.lockVersion });
   const sheet = await getCharacterSheet(done.id);
   const str = sheet.mechanics.stats.find((s) => s.stat === "STR")!.total;
@@ -123,18 +124,22 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
   return { id: done.id, status: done.status, str, armor, strengthArmor: Math.floor(str / 3), skillBenefits, throwDistance, awarenessRange, per: stat("PER"), con: stat("CON"), agi: stat("AGI"), maximumHp, movement: movementValue, initiative: mech.combat.initiative };
 }
 
-/** The shared Keywords as the released Core Playtest module defines them (affinity.json): categorized Affinity Alignment. */
-async function releasedSharedKeywords() {
+/**
+ * An EQUIVALENT-KEYWORD workspace (constructed here, not the released Demo workspace): the shared Keywords defined as the
+ * Core Playtest module defines them (affinity.json, Affinity Alignment), so the candidate's Keywords are reused as
+ * equivalent. Compatibility with the released Demo workspace is a separate proof (verify-rules-wo2-demo-upgrade.mjs).
+ */
+async function equivalentSharedKeywords() {
   const category = await createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
   for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.instant_effect", "Instant Effect"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
 }
 
 async function receiver() {
   assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable receiver database");
-  // The workspace already defines the shared Keywords exactly as the released Core Playtest module does (categorized
-  // Affinity Alignment); the pack's equivalent Keywords are reused, never rewritten. (A workspace whose keyword.damage has
-  // a different Category — or none — is a genuine conflict: the `conflict` role proves the refusal on this same pack.)
-  await releasedSharedKeywords();
+  // EQUIVALENT-KEYWORD workspace (constructed; NOT the released Demo workspace): the shared Keywords exist as the Core
+  // module defines them, so the pack's equivalent Keywords are reused, never rewritten. A workspace whose keyword.damage is
+  // uncategorized WITHOUT the released Demo provenance (the WO12 test world) is a conflict: the `conflict` role proves it.
+  await equivalentSharedKeywords();
   // An OLDER Release already in this workspace, with a Character, saved play state and an encounter.
   const { world } = await preparePlaytestRelease(runId!);
   const old = await createCharacter({ name: "RULES-WO2 older Release", rulesetReleaseId: world.release.id });
@@ -325,12 +330,13 @@ async function receiver() {
     snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, spells, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, spells, olderUnchanged: true }));
 }
 
 /**
- * A workspace whose keyword.damage and keyword.instant_effect are UNCATEGORIZED (the WO12 test world's own Keywords) gives
- * the same key a different meaning: the candidate pack is a Conflict on preview, install is refused, and nothing is written.
+ * A workspace whose keyword.damage and keyword.instant_effect are UNCATEGORIZED test-world records (the WO12 world built
+ * here, with new ids — not the released Demo records): the candidate pack is a Conflict on preview, install is refused,
+ * and nothing is written. P-03 (provisional) accepts only the released Demo records with their provenance.
  */
 async function conflict() {
   assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable workspace database");
@@ -364,7 +370,13 @@ async function e2eInstall() {
   const coreId = readContentPack(bytes).manifest.release.releaseId;
   const caster = await coreCharacter(coreId, "ancestry.human", true);
   const pro = (await getCharacterSheet(caster.id)).mechanics.stats.find((x) => x.stat === "PRO")!.total;
-  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
+  // W2-G05 journeys: a saved Draft (completed through the UI, which then asks for its Saving Throw choices) and a Level 2
+  // Character (advanced to Level 3 through the UI with a Skill advancement, which then asks for the new choice).
+  const draft = (await coreCharacter(coreId, "ancestry.dwarf", false, false)) as unknown as { id: string };
+  const advancer = await coreCharacter(coreId, "ancestry.human");
+  const c = await prisma.character.findUniqueOrThrow({ where: { id: advancer.id } });
+  await advanceCharacter(advancer.id, { expectedLockVersion: c.lockVersion, choices: { statAllocations: { PER: 1 }, skillAdvancements: [], affinityChoice: null } });
+  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, draftId: draft.id, advancerId: advancer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
 }
 
 async function resume() {

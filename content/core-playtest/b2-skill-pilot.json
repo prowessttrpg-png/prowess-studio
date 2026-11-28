@@ -210,7 +210,7 @@
    "schemaVersion": 2,
    "displayName": "Pilot — Trained",
    "shortDescription": "Choose +1 to Agility or Perception Saves. Operate common mounts and basic vehicles without penalty; no Disadvantage on basic actions while mounted; your mount or vehicle gains +1 Evasion. Control Mount / Vehicle; Mounted Movement; Evasive H",
-   "rulesText": "Choose +1 to Agility or Perception Saves. Operate common mounts and basic vehicles without penalty; no Disadvantage on basic actions while mounted; your mount or vehicle gains +1 Evasion. Control Mount / Vehicle; Mounted Movement; Evasive Handling.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: mounts, vehicles and their Evasion (W2-G16); Action effects (W2-G08).\nApplied: the chosen +1 Save (AGI or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Choose +1 to Agility or Perception Saves. Operate common mounts and basic vehicles without penalty; no Disadvantage on basic actions while mounted; your mount or vehicle gains +1 Evasion. Control Mount / Vehicle; Mounted Movement; Evasive Handling.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: mounts, vehicles and their Evasion (W2-G16); Action effects (W2-G08).\nApplied: the chosen +1 Save (AGI or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "PILOT_TRAINED",
     "skill": {
@@ -260,7 +260,7 @@
    "schemaVersion": 2,
    "displayName": "Pilot — Expert",
    "shortDescription": "Choose +1 to Agility or Perception Saves. Operate specialized vehicles; mount or vehicle +2 Evasion total; dependent mounts +1 AP on their turn. Advanced Maneuver; Save Substitution; Damage Transfer; Pursuit Control.",
-   "rulesText": "Choose +1 to Agility or Perception Saves. Operate specialized vehicles; mount or vehicle +2 Evasion total; dependent mounts +1 AP on their turn. Advanced Maneuver; Save Substitution; Damage Transfer; Pursuit Control.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: mounts and vehicles (W2-G16); Action effects (W2-G08).\nApplied: the chosen +1 Save (AGI or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Choose +1 to Agility or Perception Saves. Operate specialized vehicles; mount or vehicle +2 Evasion total; dependent mounts +1 AP on their turn. Advanced Maneuver; Save Substitution; Damage Transfer; Pursuit Control.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: mounts and vehicles (W2-G16); Action effects (W2-G08).\nApplied: the chosen +1 Save (AGI or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "PILOT_EXPERT",
     "skill": {

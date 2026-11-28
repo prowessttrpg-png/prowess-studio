@@ -565,7 +565,15 @@ export interface SavingThrowBonusDto {
   status: string;
 }
 export interface SavingThrowChoiceDto { benefit: { entityId: string; entityVersionId: string }; bonusKey: string; stat: string }
-/** Records ONE Saving Throw choice (once). Every Save's total stays the server's. */
+/** RULES-WO2 (W2-G05): the Character's Saving Throw bonuses from its exact Release (fixed, recorded and still to choose). */
+export interface CharacterSavingThrowsDto {
+  character: { id: string; name: string };
+  bonuses: SavingThrowBonusDto[];
+  unmatched: Array<{ choice: SavingThrowChoiceDto; reason: string }>;
+  names: Record<string, string>;
+}
+export const getSavingThrows = async (id: string) => (await request<CharacterSavingThrowsDto>("GET", `/api/characters/${enc(id)}/saving-throws`)).data;
+/** Records ONE Saving Throw choice through the server's validated route. Every Save's total stays the server's. */
 export const recordSavingThrowChoice = async (id: string, choice: SavingThrowChoiceDto) => (await request<{ bonuses: SavingThrowBonusDto[] }>("POST", `/api/characters/${enc(id)}/saving-throws`, choice)).data;
 export const getArmor = async (id: string) => (await request<CharacterArmorDto>("GET", `/api/characters/${enc(id)}/armor`)).data;
 /** Sends the worn-armor CHOICE only — an exact ARMOR pair or null. Armor, Dodge and Movement stay the server's. */

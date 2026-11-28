@@ -495,3 +495,34 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
 - **Spell prices** shown by the Direct Damage journey reflect the candidate's current Keyword choices; W2-C18 and W2-C19
   stay open and the prices are not settled across Affinities.
 - **B2** stays not complete (`b2-capability-gaps.md`).
+
+## 15. Checkpoint 11 — the released Demo upgrade path; the Saving Throw choices where the rules grant them
+
+- **The real Demo upgrade path is proven** (`scripts/distribution/verify-rules-wo2-demo-upgrade.mjs`). The proof uses the
+  released 0.1.3 build (its own production server) and its **unchanged** bundled Demo pack, read from the installed
+  package. The pack's SHA-256, content digest and Release match the package identity. The sequence:
+  1. Demo first run, then the installed-upgrade workspace: an authored Release, Characters, an encounter and one
+     Character mid-turn. 0.1.3 refuses the Core pack.
+  2. Recovery backup, then this build's migrations.
+  3. Everything is preserved and play continues.
+  4. The Core pack installs and an unchanged replay writes nothing. The Demo Keywords and the Demo receipt are unchanged.
+     Spells cost 11 / 15 MP. A Saving Throw choice is recorded.
+  5. Onward transfer of the re-export: to a fresh workspace, to a categorized workspace and to another Demo workspace.
+  6. Restart, then restore.
+
+  The same treatment is proven for a 0.1.0 workspace (Demo restored from its backup) and for the 0.1.2 Demo pack.
+- **W2-C21 stays open.** The Demo's two uncategorized Keywords are incomplete metadata, not a different meaning (evidence
+  in `w2-c21-demo-keywords.md`). Proposed treatment **P-03** is applied **provisionally**. It covers only the six released
+  records, only against Affinity Alignment and only with their provenance; every other Category difference is still a
+  conflict.
+- **Equivalent-Keyword proofs are labelled as such.** The pack proof's receiver, the upgrade proof and the database
+  sharing tests use constructed equivalent-Keyword workspaces. They are not the released Demo workspace.
+- **W2-G05's user flow.**
+  - The end of Core Creation and the end of an advancement now ask for any pending Saving Throw choice. They use the same
+    guided control and validated route as the sheet.
+  - A choice left for later stays visibly unapplied.
+  - Changing a recorded choice is not offered. That is a temporary restriction while **W2-C20** is open, not canon. The
+    benefits' rules text now says the bonus applies "once the Character records the choice".
+- The checkpoint 10 verification record's attribution is corrected (which check ran on which tree).
+- **B2** stays not complete; W2-C18 and W2-C19 stay open (the Spell prices reflect the candidate's current Keyword
+  choices only).

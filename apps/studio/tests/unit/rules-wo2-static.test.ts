@@ -184,8 +184,41 @@ describe("RULES-WO2 gate — content-pack Keyword sharing is narrow", () => {
     expect(service).toContain("} else conflicts.push(`Conflicting ${kind} identity ${key}: ${String(row.canonicalKey)} already exists here with a different Keyword Category`);");
   });
   it("another digest for an installed Release is accepted only when nothing is added, nothing conflicts and only Keyword identity differs", () => {
-    expect(service).toContain("if (receipt && receipt.contentDigest !== manifest.contentDigest && !(conflicts.length === 0 && added === 0 && onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {");
+    // Checkpoint 11: a NEW Category that no incoming Keyword uses once Keywords are mapped (P-03) is not counted as added.
+    expect(service).toContain("if (receipt && receipt.contentDigest !== manifest.contentDigest && !(conflicts.length === 0 && added - unusedNewCategories === 0 && onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {");
+    expect(service).toContain("const unusedNewCategories = (toInsert.get(\"keyword-categories\") ?? []).filter((r) => !usedCategories.has(r.id)).length;");
     expect(read("packages/prowess-db/src/content-pack/sharing.ts")).toContain('const KEYWORD_IDENTITY_FILES: ReadonlySet<string> = new Set(["keyword-categories", "keyword-definitions", "entity-keywords", "entity-version-keywords"]);');
+  });
+  it("P-03 (provisional, W2-C21): only the six released Demo Keyword records, only against Affinity Alignment, only with their provenance", () => {
+    const sharing = read("packages/prowess-db/src/content-pack/sharing.ts");
+    expect(sharing).toContain('export const LEGACY_DEMO_CATEGORY_KEY = "keyword_category.affinity_alignment";');
+    expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.(damage|instant_effect)", createdAt: "[^"]+", source: DEMO_0_1_[023] \}/g) ?? []).length).toBe(6);
+    expect(sharing).toContain("return LEGACY_DEMO_KEYWORDS.find((k) => k.id === row.id && k.canonicalKey === row.canonicalKey && k.createdAt === createdAt && (row.categoryId ?? null) === null) ?? null;");
+    expect(sharing).toContain('incomingCategoryKey === LEGACY_DEMO_CATEGORY_KEY && (legacyProvenanceHolds(localLegacy, input.localProvenance) || sameReleaseReExport(input.localProvenance, input.incomingReleaseId))) return "LOCAL_LEGACY";');
+    expect(sharing).toContain('if (incomingLegacy !== null && localLegacy === null && localCategoryKey === LEGACY_DEMO_CATEGORY_KEY) return "INCOMING_LEGACY";');
+    expect(sharing).toContain("return r !== null && r.contentDigest === s.contentDigest && r.archiveSha256 === s.archiveSha256 && r.releaseId === s.releaseId;");
+    // Used only for a Keyword whose Category disagrees, and only by the plan.
+    expect(service).toContain('} else if (kind === "keyword-definitions" && await legacyDemoMatch(tx, shared, row, categoryKeys, manifest.release.releaseId) !== null) {');
+    expect(service.match(/legacyDemoMatch\(/g)?.length).toBe(2); // the definition and its one use
+  });
+});
+
+describe("RULES-WO2 gate — Saving Throw choices are asked for after creation and advancement through ONE control (W2-G05)", () => {
+  const C = "apps/studio/app/characters/_components/";
+  it("both wizards read the pending choices after committing, and show the prompt only when there is one", () => {
+    for (const f of ["CharacterWizard.tsx", "AdvancementWizard.tsx"]) {
+      const src = read(C + f);
+      expect(src, f).toContain("const pending = await pendingSavingThrows(");
+      expect(src, f).toContain("<SavingThrowPrompt characterId=");
+      expect(src, f).toContain("if (pending !== null) {\n        setSavePrompt(pending);");
+    }
+  });
+  it("the prompt and the sheet record through the one SavingThrowChoiceForm, which calls the validated route only", () => {
+    expect(read(C + "SavingThrowPrompt.tsx")).toContain('<SavingThrowChoiceForm characterId={characterId} bonus={b} onSaved={() => void reload()} testIdBase="save-prompt-choice" />');
+    expect(read(C + "sheet/SavingThrowChoices.tsx")).toContain("<SavingThrowChoiceForm characterId={sheet.identity.id} bonus={b} onSaved={onSaved} />");
+    const form = read(C + "SavingThrowChoiceForm.tsx");
+    expect(form).toContain("await recordSavingThrowChoice(characterId, { benefit: { entityId: bonus.benefit.entityId, entityVersionId: bonus.benefit.entityVersionId }, bonusKey: bonus.bonusKey, stat });");
+    expect(form).not.toMatch(/fetch\(|\.total|savingThrow\.value/); // nothing calculated here
   });
 });
 

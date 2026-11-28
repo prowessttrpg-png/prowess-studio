@@ -14,7 +14,8 @@ import path from "node:path";
  *   PROWESS_RW2_PACK            the candidate .prowesspack (from verify-rules-wo2-pack.mjs)
  *
  *   one fresh DB, migrated with the RELEASED build's migrations
- *     → released build: the shared Keywords as the released Core module defines them (W2-C21), older Release, Character,
+ *     → released build: an EQUIVALENT-KEYWORD workspace (constructed; not the released Demo workspace — see
+ *       verify-rules-wo2-demo-upgrade.mjs): the shared Keywords as the Core module defines them, older Release, Character,
  *       play state, encounter; the pack is refused, nothing written
  *     → upgrade: this build's migrations are applied to the same DB (RULES-WO2 adds the empty worn-armor and Saving Throw
  *       choice tables), this build's code runs
@@ -76,7 +77,7 @@ try {
   assert(records.some((r) => r.stage === "previous" && r.refused), "Missing the released build's refusal");
   assert(records.some((r) => r.stage === "candidate" && r.installed && r.dwarf.stoneBuild === 2 && r.dwarf.wornArmor === 4 && r.dwarf.conSaveChosen === r.dwarf.conSaveBefore + 1 && r.olderUnchanged), "Missing the upgraded install");
   assert(records.some((r) => r.stage === "resume" && r.unchanged), "Missing the restart");
-  const evidence = { gate: "RULES-WO2", proof: "pack after upgrade from the released build", previous: { commit: baseline.commit, appVersion: baseline.appVersion }, candidate: git(root, "rev-parse", "HEAD"), elapsedMilliseconds: Date.now() - start, records };
+  const evidence = { gate: "RULES-WO2", proof: "pack after upgrade from the released build (equivalent-Keyword workspace; not the released Demo workspace)", previous: { commit: baseline.commit, appVersion: baseline.appVersion }, candidate: git(root, "rev-parse", "HEAD"), elapsedMilliseconds: Date.now() - start, records };
   await writeFile(path.join(output, "rules-wo2-upgrade-evidence.json"), JSON.stringify(evidence, null, 2) + "\n");
   console.log(JSON.stringify({ stage: "done", output, elapsedMilliseconds: Date.now() - start }));
 } finally {

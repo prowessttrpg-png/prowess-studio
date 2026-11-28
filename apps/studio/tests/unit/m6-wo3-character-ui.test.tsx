@@ -21,6 +21,7 @@ const client = vi.hoisted(() => ({
   saveProfile: vi.fn(),
   completeCoreCreation: vi.fn(),
   getCapability: vi.fn(),
+  getSavingThrows: vi.fn(), // RULES-WO2 (W2-G05): read after completion; nothing to choose here
 }));
 vi.mock("../../app/characters/_lib/character-client", async (importActual) => ({ ...(await importActual<object>()), ...client }));
 const reference = vi.hoisted(() => ({ listReleases: vi.fn() }));
@@ -142,6 +143,7 @@ const step = (name: RegExp) => fireEvent.click(screen.getByRole("button", { name
 beforeEach(() => {
   for (const f of [...Object.values(client), ...Object.values(reference), ...Object.values(governance), nav.push]) f.mockReset();
   client.checkCharacter.mockResolvedValue(resolution());
+  client.getSavingThrows.mockResolvedValue({ character: { id: "c1", name: "c1" }, bonuses: [], unmatched: [], names: {} });
 });
 
 describe("M6-WO3 New Character — explicit Release selection and capability (§55)", () => {
@@ -292,7 +294,8 @@ describe("M6-WO3 creation wizard (§56–§69)", () => {
     expect(complete.disabled).toBe(false);
     fireEvent.click(complete);
     await waitFor(() => expect(client.completeCoreCreation).toHaveBeenCalledWith("c1", 2));
-    expect(nav.push).toHaveBeenCalledWith("/characters/c1");
+    // RULES-WO2 (W2-G05): with no Saving Throw choice to make, completion continues to the Character as before.
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/characters/c1"));
   });
 
   it("Save & Continue sends the expected lockVersion; a stale write offers a reload", async () => {

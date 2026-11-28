@@ -38,7 +38,37 @@ the record of the original identities, and note the new identities next to these
 - The first run of every control script on `52930ff`: the M6-WO5 script stopped at its control 20, whose mutation anchor
   was the old sheet signature. **Fixed** in `ac60ca7`; all 33 then caught and restored.
 
-## Results
+## Corrected attribution (added at checkpoint 11)
+
+The "Results" section below, as written at `22a9652`, grouped checks that ran on different trees under two headings
+("the working tree that became `52930ff`" and "`ac60ca7`"). It is kept unchanged as the original record; this table
+replaces its attribution. Trees: **T1** = the tree of `52930ff` (`ed1d766e…`) except `packages/prowess-db/tests/integration/entity-version-lifecycle.test.ts`
+(its two new operations were added afterwards); **T2** = exactly the tree of `52930ff`, before it was committed; **T3** =
+exactly the tree of `ac60ca7` (`9dc70ed7…`), before it was committed.
+
+| Check | Ran on | Result |
+| --- | --- | --- |
+| `pnpm lint`, architecture check, `pnpm typecheck` | T1 | pass (the later lifecycle-test change was not linted or type-checked in this run) |
+| `@prowess/model` / `rules` / `import` / `ui` unit; `@prowess/db` unit | T1 | 513 / 659 / 128 / 21; 252 passed |
+| Studio unit (incl. every static gate); `@prowess/game` | T1 | 4,024; 1,985 passed |
+| Desktop and distribution node tests | T1 | 19 passed |
+| `@prowess/db` integration, first run | T1 | 671 passed, 3 failed (the lifecycle list — fixed in T2 — and two environment failures); not counted |
+| `@prowess/db` integration, the three affected files | T2 | 27 passed |
+| Studio API integration | T2 | 247 passed |
+| Playwright end-to-end, every spec | T2 | 122 passed |
+| DIST-WO2 and RULES-WO1 transfer proofs | T2 | pass |
+| Control scripts: RULES-WO2 41, RULES-WO1, DIST-WO2, M6-WO1, M6-WO3, M6-WO4, M6-WO6, M6-WO8, M6-WO10, M6-WO11, M6-WO12, PRE-M7-WO1, M5-WO1, M5-WO2, M5-WO5, M5-WO8, M5-WO9, M5-WO12 | committed `52930ff` | all caught and restored |
+| Control script M6-WO5 | committed `52930ff` | **stopped at control 20** (stale anchor) — the finding fixed in `ac60ca7` |
+| Control scripts M6-WO5 (33), M6-WO2 (18), M6-WO7 (68), M6-WO9 (46), M7-WO1 (10) | T3 | all caught and restored |
+| `next build` (production) | a tree from earlier in the W2-G05 work (before T1) | pass. The Playwright run on T2 used this build; it was not rebuilt for T2, and the bundled sources were not compared with T2 at the time |
+| RULES-WO2 pack proof, upgrade proof (equivalent-Keyword workspaces) | committed `ac60ca7` | pass |
+| `@prowess/db` integration, full | committed `ac60ca7` | 674 passed |
+
+Not run on `ac60ca7` or `22a9652` themselves: lint, typecheck, the unit suites, Studio API integration, Playwright and the
+transfer proofs (their trees differ from `ac60ca7` only in `scripts/m6-wo5-negative-controls.mjs` for T2, and in that
+file and the lifecycle test for T1). The checkpoint 11 record runs the required checks on its own final candidate.
+
+## Results (as recorded at `22a9652`; attribution corrected above)
 
 Runs on the working tree that became `52930ff` (identical to it, except where noted), 27–28 Nov 2026:
 

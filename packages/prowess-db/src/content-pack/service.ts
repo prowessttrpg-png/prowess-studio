@@ -6,7 +6,7 @@ import { readContentPack, sha256, writeContentPack } from "./archive.js";
 import { catalog, kinds, parseRecord, rowKey, type Records, type Row, type StoredRecordKind } from "./catalog.js";
 import { ancestryOrder, countRecords, inspectPackJson, links, releaseHeader, sortedRows, uniqueKeys, validateGraph } from "./graph.js";
 import { ContentPackManifestError, readPackJson, type ContentPackManifest, type ContentPackRecordKind, type ManifestBody } from "./manifest.js";
-import { onlyKeywordIdentityDiffers, sharedSemantics } from "./sharing.js";
+import { legacyDemoKeywordMatch, legacyDemoKeywordOf, onlyKeywordIdentityDiffers, sharedSemantics, type LegacyDemoProvenance } from "./sharing.js";
 
 type Tx = Prisma.TransactionClient;
 type Filters = Record<string, unknown>;
@@ -215,6 +215,21 @@ function protectedPayload(kind: StoredRecordKind, row: Row): string {
 }
 
 type Incoming = Awaited<ReturnType<typeof validateIncoming>>;
+
+/** P-03 (provisional, W2-C21): reads the workspace facts the legacy Demo Keyword check needs, then decides (sharing.ts). */
+async function legacyDemoMatch(tx: Tx, local: Row, incoming: Row, categoryKeys: ReadonlyMap<string, string>, incomingReleaseId: string) {
+  const localCategory = typeof local.categoryId === "string" ? await tx.keywordCategory.findUnique({ where: { id: local.categoryId } }) : null;
+  const owner = await tx.contentPackOwnership.findUnique({ where: { kind_identity: { kind: "keyword-definitions", identity: local.id as string } }, include: { receipt: true } });
+  const ownerReceipt = owner === null ? null : { contentDigest: owner.receipt.contentDigest, archiveSha256: owner.receipt.archiveSha256, releaseId: owner.receipt.releaseId };
+  const source = legacyDemoKeywordOf(local)?.source ?? null;
+  const release = source === null ? null : await tx.rulesetRelease.findUnique({ where: { id: source.releaseId }, select: { id: true, manifestHash: true } });
+  const provenance: LegacyDemoProvenance = { ownerReceipt, release };
+  return legacyDemoKeywordMatch({
+    local, incoming, localProvenance: provenance, incomingReleaseId,
+    localCategoryKey: localCategory?.canonicalKey ?? null,
+    incomingCategoryKey: typeof incoming.categoryId === "string" ? categoryKeys.get(incoming.categoryId) ?? null : null,
+  });
+}
 export interface ContentPackPreview {
   manifest: ContentPackManifest;
   archiveSha256: string;
@@ -240,6 +255,8 @@ async function plan(tx: Tx, incoming: Incoming) {
   // assignments are attached to it. A Keyword whose Category differs is a conflict, and nothing is written. Nothing else
   // is remapped; every other identity still conflicts.
   const sharedIds = new Map<string, string>();
+  // Category canonical keys by id (incoming ids, and the workspace ids they map to), for the P-03 legacy Demo check.
+  const categoryKeys = new Map<string, string>((incoming.records.get("keyword-categories") ?? []).map((row) => [row.id as string, row.canonicalKey as string]));
   const remap = (kind: StoredRecordKind, row: Row): Row =>
     kind === "keyword-definitions" && typeof row.categoryId === "string" && sharedIds.has(row.categoryId) ? { ...row, categoryId: sharedIds.get(row.categoryId)! }
       : (kind === "entity-keywords" || kind === "entity-version-keywords") && typeof row.keywordId === "string" && sharedIds.has(row.keywordId) ? { ...row, keywordId: sharedIds.get(row.keywordId)! }
@@ -266,6 +283,11 @@ async function plan(tx: Tx, incoming: Incoming) {
       if (shared !== null && shared.canonicalKey === row.canonicalKey && shared.id !== row.id) {
         observed.push([kind, rowKey(kind, shared), protectedPayload(kind, shared)]);
         if (sharedSemantics(kind, shared) === sharedSemantics(kind, row)) {
+          sharedIds.set(row.id as string, shared.id as string);
+          if (kind === "keyword-categories") categoryKeys.set(shared.id as string, shared.canonicalKey as string);
+          reused++;
+        } else if (kind === "keyword-definitions" && await legacyDemoMatch(tx, shared, row, categoryKeys, manifest.release.releaseId) !== null) {
+          // P-03 (provisional, W2-C21): a released Demo Keyword with its missing Category — the workspace's record is kept.
           sharedIds.set(row.id as string, shared.id as string);
           reused++;
         } else conflicts.push(`Conflicting ${kind} identity ${key}: ${String(row.canonicalKey)} already exists here with a different Keyword Category`);
@@ -311,7 +333,11 @@ async function plan(tx: Tx, incoming: Incoming) {
   // Keywords carries that workspace's Keyword ids. It is the same installed Release only when every other record file and
   // asset is byte-identical to the receipt's, the Release header and compatibility are identical, and every incoming record
   // (Keywords included, after mapping) is already present and equivalent — nothing to add, nothing in conflict.
-  if (receipt && receipt.contentDigest !== manifest.contentDigest && !(conflicts.length === 0 && added === 0 && onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {
+  // (A new Keyword Category that no incoming Keyword uses once Keywords are mapped — e.g. Affinity Alignment when the
+  // workspace keeps its uncategorized released Demo Keyword, P-03 — adds nothing to the Release and is not counted.)
+  const usedCategories = new Set((toInsert.get("keyword-definitions") ?? []).map((r) => r.categoryId));
+  const unusedNewCategories = (toInsert.get("keyword-categories") ?? []).filter((r) => !usedCategories.has(r.id)).length;
+  if (receipt && receipt.contentDigest !== manifest.contentDigest && !(conflicts.length === 0 && added - unusedNewCategories === 0 && onlyKeywordIdentityDiffers(manifest, receipt.manifest as unknown as ContentPackManifest))) {
     conflicts.unshift(`Release ${manifest.release.releaseId} already has a different pack receipt`);
   }
   const state = conflicts.length > 0 ? "Conflict" : receipt ? "Already installed" : "Ready";

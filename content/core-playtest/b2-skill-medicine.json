@@ -148,7 +148,7 @@
    "schemaVersion": 2,
    "displayName": "Medicine — Trained",
    "shortDescription": "Choose +1 to Constitution or Resolve Saves. −1 to the base MP cost and Sustain cost of Healing Spell Effects. First Aid; Stabilize; Diagnose Condition.",
-   "rulesText": "Choose +1 to Constitution or Resolve Saves. −1 to the base MP cost and Sustain cost of Healing Spell Effects. First Aid; Stabilize; Diagnose Condition.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the Healing Spell cost reduction (W2-G17); Action effects and per-Scene limits (W2-G08, W2-G07).\nApplied: the chosen +1 Save (CON or RES), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Choose +1 to Constitution or Resolve Saves. −1 to the base MP cost and Sustain cost of Healing Spell Effects. First Aid; Stabilize; Diagnose Condition.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the Healing Spell cost reduction (W2-G17); Action effects and per-Scene limits (W2-G08, W2-G07).\nApplied: the chosen +1 Save (CON or RES), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "MEDICINE_TRAINED",
     "skill": {
@@ -197,7 +197,7 @@
    "schemaVersion": 2,
    "displayName": "Medicine — Expert",
    "shortDescription": "Choose +1 to Constitution or Resolve Saves. −2 (total) to the base MP and Sustain cost of Healing Spell Effects. Reroll one healing die per healing effect. Allies you stabilize have Advantage on Death Saves for the Scene. First Aid (Improve",
-   "rulesText": "Choose +1 to Constitution or Resolve Saves. −2 (total) to the base MP and Sustain cost of Healing Spell Effects. Reroll one healing die per healing effect. Allies you stabilize have Advantage on Death Saves for the Scene. First Aid (Improved); Pain Management; Emergency Intervention.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: healing cost and reroll (W2-G17); Action effects and limits (W2-G08, W2-G07).\nApplied: the chosen +1 Save (CON or RES), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Choose +1 to Constitution or Resolve Saves. −2 (total) to the base MP and Sustain cost of Healing Spell Effects. Reroll one healing die per healing effect. Allies you stabilize have Advantage on Death Saves for the Scene. First Aid (Improved); Pain Management; Emergency Intervention.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: healing cost and reroll (W2-G17); Action effects and limits (W2-G08, W2-G07).\nApplied: the chosen +1 Save (CON or RES), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "MEDICINE_EXPERT",
     "skill": {

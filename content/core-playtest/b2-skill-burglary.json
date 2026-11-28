@@ -323,7 +323,7 @@
    "schemaVersion": 2,
    "displayName": "Burglary — Trained",
    "shortDescription": "Cutpurse. Choose +1 to Agility or Perception Saves. +1 Initiative. Burglary Skill Actions in combat; silent manipulation; simple locks without a roll given tools and time; recognize criminal marks. Bypass Security; Sleight of Hand; Trapwork",
-   "rulesText": "Cutpurse. Choose +1 to Agility or Perception Saves. +1 Initiative. Burglary Skill Actions in combat; silent manipulation; simple locks without a roll given tools and time; recognize criminal marks. Bypass Security; Sleight of Hand; Trapwork; Quick Lift; False Mark.\nApplied: +1 Initiative (Skill benefit version 2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives and every Action's effect (W2-G18, W2-G08).\nApplied: the chosen +1 Save (AGI or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Cutpurse. Choose +1 to Agility or Perception Saves. +1 Initiative. Burglary Skill Actions in combat; silent manipulation; simple locks without a roll given tools and time; recognize criminal marks. Bypass Security; Sleight of Hand; Trapwork; Quick Lift; False Mark.\nApplied: +1 Initiative (Skill benefit version 2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives and every Action's effect (W2-G18, W2-G08).\nApplied: the chosen +1 Save (AGI or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "BURGLARY_TRAINED",
     "skill": {
@@ -389,7 +389,7 @@
    "schemaVersion": 2,
    "displayName": "Burglary — Expert",
    "shortDescription": "Infiltrator. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +2). Advantage on pickpocketing and fast concealment; sleight-of-hand while moving; no passive mundane alarms unless you fail; classify security point",
-   "rulesText": "Infiltrator. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +2). Advantage on pickpocketing and fast concealment; sleight-of-hand while moving; no passive mundane alarms unless you fail; classify security points. Bypass Security (1 AP), Sleight of Hand, Trapwork & Sabotage and False Mark (2 AP) upgrades; Misdirection Reflex.\nApplied: +1 Initiative in addition to Trained's (the section states the total +2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives and Action effects (W2-G18, W2-G08).\nApplied: the chosen +1 Save (AGI or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Infiltrator. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +2). Advantage on pickpocketing and fast concealment; sleight-of-hand while moving; no passive mundane alarms unless you fail; classify security points. Bypass Security (1 AP), Sleight of Hand, Trapwork & Sabotage and False Mark (2 AP) upgrades; Misdirection Reflex.\nApplied: +1 Initiative in addition to Trained's (the section states the total +2); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives and Action effects (W2-G18, W2-G08).\nApplied: the chosen +1 Save (AGI or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "BURGLARY_EXPERT",
     "skill": {
@@ -449,7 +449,7 @@
    "schemaVersion": 2,
    "displayName": "Burglary — Master",
    "shortDescription": "Ghost. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +3). Minimal visible motion; hide small items from casual searches; mundane witnesses need active suspicion; a failure by 1 may be a success with a complica",
-   "rulesText": "Ghost. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +3). Minimal visible motion; hide small items from casual searches; mundane witnesses need active suspicion; a failure by 1 may be a success with a complication. Flashback Action (once per Mission). Bypass Security, Sleight of Hand (swap) and Trapwork & Sabotage upgrades; Vanish Object.\nApplied: +1 Initiative in addition to Expert's (the section states the total +3); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); the once-per-Mission Flashback (W2-G07); Action effects (W2-G08).\nApplied: the chosen +1 Save (AGI or PER), recorded once by the Character on the sheet (W2-G05).",
+   "rulesText": "Ghost. Choose an additional +1 to Agility or Perception Saves. +1 Initiative (total +3). Minimal visible motion; hide small items from casual searches; mundane witnesses need active suspicion; a failure by 1 may be a success with a complication. Flashback Action (once per Mission). Bypass Security, Sleight of Hand (swap) and Trapwork & Sabotage upgrades; Vanish Object.\nApplied: +1 Initiative in addition to Expert's (the section states the total +3); the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); the once-per-Mission Flashback (W2-G07); Action effects (W2-G08).\nApplied: the chosen +1 Save (AGI or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "BURGLARY_MASTER",
     "skill": {

@@ -21,6 +21,8 @@ import {
 } from "../_lib/character-client";
 import { CREATION_STEPS, continuationStep, isUnknownOutcome, sameChoices, sameProfile } from "../_lib/creation-save";
 import { CharacterReview, RuleLink, releaseLabel } from "./CharacterReview";
+import { SavingThrowPrompt, pendingSavingThrows } from "./SavingThrowPrompt";
+import type { CharacterSavingThrowsDto } from "../_lib/character-client";
 
 /**
  * The core Character creation wizard (PAS-10 M6-WO3 §56–§69): Concept → Race / Ancestry → Stats → Skills → Primary
@@ -76,6 +78,7 @@ export function CharacterWizard({ characterId }: { characterId: string }) {
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error" | "stale"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [savePrompt, setSavePrompt] = useState<CharacterSavingThrowsDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // M6-WO11: the Character this wizard currently shows — a late response for any other id is ignored.
   const shownId = useRef(characterId);
@@ -170,6 +173,15 @@ export function CharacterWizard({ characterId }: { characterId: string }) {
     );
   }
   if (character === null || context === null || candidate === null) return <p role="status">Loading Character…</p>;
+  if (savePrompt !== null) {
+    return (
+      <div className="prowess-character" data-testid="wizard-save-prompt">
+        <h1>{character.name}</h1>
+        <p className="gov-ok">Core Creation Complete.</p>
+        <SavingThrowPrompt characterId={character.id} initial={savePrompt} heading="Choose Saving Throw bonuses" onDone={() => router.push(`/characters/${encodeURIComponent(character.id)}`)} />
+      </div>
+    );
+  }
   const release = character.release;
 
   if (character.status === "CORE_COMPLETE") {
@@ -284,7 +296,12 @@ export function CharacterWizard({ characterId }: { characterId: string }) {
     setMessage(null);
     try {
       await completeCoreCreation(character.id, character.lockVersion);
-      router.push(`/characters/${encodeURIComponent(character.id)}`);
+      // RULES-WO2 (W2-G05): the Character's Saving Throw choices are offered now, through the sheet's validated control.
+      const pending = await pendingSavingThrows(character.id);
+      if (pending !== null) {
+        setSavePrompt(pending);
+        setBusy(false);
+      } else router.push(`/characters/${encodeURIComponent(character.id)}`);
     } catch (e) {
       handleError(e);
       setBusy(false);

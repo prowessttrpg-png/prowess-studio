@@ -141,7 +141,9 @@ async function localKeywords(name: string, category: "equivalent" | "different" 
   });
 }
 
-describe("RULES-WO2 — a pack Keyword is reused only when it means the same thing (database integration)", { timeout: TIMEOUT }, () => {
+// EQUIVALENT-KEYWORD workspaces (built here). These are NOT the released Demo workspace: compatibility with the released
+// 0.1.3 Demo workspace is proven by scripts/distribution/verify-rules-wo2-demo-upgrade.mjs with the released artifacts.
+describe("RULES-WO2 — a pack Keyword is reused only when it means the same thing (equivalent-Keyword workspaces, database integration)", { timeout: TIMEOUT }, () => {
   it("equivalent Keywords and Categories with different ids: preview writes nothing; install reuses them unchanged; a repeat is idempotent", async () => {
     await localKeywords(W, "equivalent");
     const before = await stateOf(W);
@@ -240,6 +242,88 @@ describe("RULES-WO2 — a pack Keyword is reused only when it means the same thi
       expect(preview.conflicts[0], label).toMatch(/already has a different pack receipt/);
       await expect(installContentPack(bytes, preview.previewFingerprint, db(Y)), label).rejects.toThrow();
       expect(await stateOf(Y), label).toEqual(yInstalled);
+    }
+  });
+});
+
+/** A scratch workspace for one test, migrated like the others. */
+async function scratch<T>(suffix: string, fn: (client: PrismaClient, name: string) => Promise<T>): Promise<T> {
+  const name = `prowess_rw2kw_${run}_${suffix}_test`;
+  await withClient("postgres", (c) => c.query(`CREATE DATABASE "${name}"`));
+  try {
+    await withClient(name, async (c) => { for (const m of ALL) await c.query(readFileSync(path.join(MIGRATIONS, m, "migration.sql"), "utf8")); });
+    const client = new PrismaClient({ adapter: new PrismaPg({ connectionString: urlFor(name) }) });
+    try { return await fn(client, name); } finally { await client.$disconnect(); }
+  } finally { await withClient("postgres", (c) => c.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`)); }
+}
+const AA = "keyword_category.affinity_alignment";
+const DEMO_DAMAGE = { id: "8a82e18b-e2be-480d-97d3-29fedeba285a", createdAt: "2026-11-24T06:39:00.218Z" }; // the released 0.1.3 Demo record
+/** The pack's Keywords in a workspace with other ids (uncategorized), except `damage`: given exactly. */
+async function seedWith(name: string, damage: { id?: string; createdAt?: string; categoryKey: string | null }) {
+  await withClient(name, async (c) => {
+    let category: string | null = null;
+    if (damage.categoryKey !== null) {
+      category = randomUUID();
+      await c.query("insert into keyword_categories (id, canonical_key, name) values ($1, $2, $3)", [category, damage.categoryKey, "Local"]);
+    }
+    for (const k of packKeywords) {
+      if (k.canonicalKey === "keyword.damage") await c.query("insert into keyword_definitions (id, canonical_key, name, category_id, deprecated, created_at) values ($1, $2, $3, $4, false, $5)", [damage.id ?? randomUUID(), k.canonicalKey, "damage", category, damage.createdAt ?? new Date().toISOString()]);
+      else await c.query("insert into keyword_definitions (id, canonical_key, name, category_id, deprecated) values ($1, $2, $3, null, false)", [randomUUID(), k.canonicalKey, `Local ${String(k.name)}`]);
+    }
+  });
+}
+/** The source pack with every Keyword uncategorized (its test Category dropped), keyword.damage replaced by `damage`, plus the Affinity Alignment Category when asked. */
+function packWithDamage(damage: Row, category: Row | null): Buffer {
+  return withRecords(original, {
+    "keyword-categories": () => (category === null ? [] : [category]),
+    "keyword-definitions": (rows) => rows.map((r) => (r.canonicalKey === "keyword.damage" ? { ...r, ...damage } : { ...r, categoryId: null })),
+  });
+}
+
+describe("RULES-WO2 P-03 (provisional, W2-C21) — only the released Demo Keyword records are compatible across a missing Category", { timeout: TIMEOUT }, () => {
+  it("the source world has keyword.damage (the Demo Keyword key)", () => {
+    expect(packKeywords.some((k) => k.canonicalKey === "keyword.damage" && k.categoryId === null)).toBe(true);
+  });
+  it("a local uncategorized keyword.damage that merely CLAIMS the released Demo id, without the Demo receipt, still conflicts", async () => {
+    await scratch("p1", async (client, name) => {
+      await seedWith(name, { ...DEMO_DAMAGE, categoryKey: null });
+      const categoryId = randomUUID();
+      const pack = packWithDamage({ id: randomUUID(), categoryId }, { id: categoryId, canonicalKey: AA, name: "Affinity Alignment", description: null, createdAt: "2026-11-27T00:00:00.000Z" });
+      const before = await stateOf(name);
+      const preview = await previewContentPack(pack, client);
+      expect(preview.state).toBe("Conflict");
+      expect(preview.conflicts.join("\n")).toMatch(/keyword\.damage already exists here with a different Keyword Category/);
+      await expect(installContentPack(pack, preview.previewFingerprint, client)).rejects.toThrow();
+      expect(await stateOf(name)).toEqual(before);
+    });
+  });
+  it("a re-export carrying the released Demo record into a workspace whose keyword.damage is in Affinity Alignment: reused, the local record kept", async () => {
+    await scratch("p2", async (client, name) => {
+      await seedWith(name, { categoryKey: AA });
+      const local = await keywordRows(name);
+      const pack = packWithDamage({ ...DEMO_DAMAGE, categoryId: null, name: "damage" }, null);
+      const preview = await previewContentPack(pack, client);
+      expect(preview.state, JSON.stringify(preview.conflicts)).toBe("Ready");
+      expect((await installContentPack(pack, preview.previewFingerprint, client)).state).toBe("Installed");
+      expect(await keywordRows(name)).toEqual(local); // no second keyword.damage, the Category untouched
+      const again = await previewContentPack(pack, client);
+      expect(again.state).toBe("Already installed");
+    });
+  });
+  it("…but into a workspace whose keyword.damage is in ANOTHER Category, or uncategorized without provenance: a conflict, nothing written", async () => {
+    for (const [suffix, categoryKey] of [["p3", "keyword_category.damage_type"], ["p4", null]] as const) {
+      await scratch(suffix, async (client, name) => {
+        await seedWith(name, { categoryKey });
+        const before = await stateOf(name);
+        const categoryId = randomUUID();
+        // p3: the released record incoming; p4: an Affinity Alignment keyword.damage incoming over a plain uncategorized one.
+        const pack = suffix === "p3" ? packWithDamage({ ...DEMO_DAMAGE, categoryId: null, name: "damage" }, null)
+          : packWithDamage({ id: randomUUID(), categoryId }, { id: categoryId, canonicalKey: AA, name: "Affinity Alignment", description: null, createdAt: "2026-11-27T00:00:00.000Z" });
+        const preview = await previewContentPack(pack, client);
+        expect(preview.state, suffix).toBe("Conflict");
+        await expect(installContentPack(pack, preview.previewFingerprint, client), suffix).rejects.toThrow();
+        expect(await stateOf(name), suffix).toEqual(before);
+      });
     }
   });
 });
