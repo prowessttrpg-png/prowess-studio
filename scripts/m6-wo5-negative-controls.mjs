@@ -71,8 +71,9 @@ const controls = [
   // ---- Notes never create mechanics (M6-I048, M6-I049) ----
   // 19 · Character Notes alter the Level.
   ["notes alter mechanics", SERVICE, replace("level: profile.level, maximumLevel: profile.maximumLevel,", 'level: Number(state.notes?.characterNotes.match(/Level (\\d+)/)?.[1] ?? profile.level), maximumLevel: profile.maximumLevel,'), studio],
-  // 20 · Action Notes feed the mechanical sheet.
-  ["Action Notes alter mechanics", GAME, replace("export function buildCharacterSheetMechanics(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile }): CharacterSheetMechanics {", "export function buildCharacterSheetMechanics(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile; readonly actionNotes?: string }): CharacterSheetMechanics {"), studio],
+  // 20 · Action Notes feed the mechanical sheet. (RULES-WO2 W2-G05: the anchor is the signature with the recorded Saving
+  // Throw choices, registered and pinned by the M6-WO5 and RULES-WO2 gates.)
+  ["Action Notes alter mechanics", GAME, replace("export function buildCharacterSheetMechanics(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile; readonly savingThrowChoices?: readonly SavingThrowChoice[] }): CharacterSheetMechanics {", "export function buildCharacterSheetMechanics(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: RulesetContext; readonly profile: CharacterMechanicalProfile; readonly savingThrowChoices?: readonly SavingThrowChoice[]; readonly actionNotes?: string }): CharacterSheetMechanics {"), studio],
   // ---- Frozen creation, advancement and history (M6-I047, M6-I053, M6-I054) ----
   // 21 · Frozen Ancestry editable through the sheet repository.
   ["frozen Ancestry editable", REPO, append("export const setAncestry = (id: string, ancestryEntityId: string) => prisma.character.update({ where: { id }, data: { ancestryEntityId } });"), studio],
