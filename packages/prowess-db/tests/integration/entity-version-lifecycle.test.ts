@@ -541,6 +541,8 @@ describe("EntityVersion lifecycle & mutation (prowess_studio_test only)", () => 
         // (recorded once). Neither touches entity_versions.
         "getCharacterSavingThrows",
         "recordCharacterSavingThrowChoice",
+        "getCharacterResistances",
+        "recordCharacterResistanceChoice",
         // M6-WO7: Character-owned Signature Spell commands and exact-Release reads; no Canon mutation.
         "createCharacterSignatureSpell",
         "finalizeCharacterSignatureSpell",

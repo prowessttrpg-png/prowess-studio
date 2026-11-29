@@ -48,8 +48,8 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
       ].map((f) => G + f).sort(),
     );
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
-    // W2-G05 adds character/saving-throw-bonuses.ts.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/saving-throw-bonuses.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts.
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -113,9 +113,9 @@ describe("RULES-WO2 gate — worn Armor (W2-G10)", () => {
     expect(armor).toContain('if (worn.status !== "VALID" || worn.armor === null) return context;');
   });
   it("only the worn-armor CHOICE is stored: one registered table and migration, one registered route; the services read it into the one profile", () => {
-    // W2-G05 adds the Saving Throw choice table and route beside it (pinned below).
-    expect((JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual({ migrations: ["20261126010000_rules_wo2_character_worn_armor", "20261127010000_rules_wo2_character_saving_throw_choices"], models: ["CharacterWornArmor", "CharacterSavingThrowChoice"] });
-    expect((JSON.parse(read("docs/architecture/m6-api-routes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual(["apps/studio/app/api/characters/[characterId]/armor/route.ts", "apps/studio/app/api/characters/[characterId]/saving-throws/route.ts"]);
+    // W2-G05 adds the Saving Throw choice table and route beside it; W2-G06 the Resistance choice table and route (pinned below).
+    expect((JSON.parse(read("docs/architecture/m6-schema-changes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual({ migrations: ["20261126010000_rules_wo2_character_worn_armor", "20261127010000_rules_wo2_character_saving_throw_choices", "20261129010000_rules_wo2_character_resistance_choices"], models: ["CharacterWornArmor", "CharacterSavingThrowChoice", "CharacterResistanceChoice"] });
+    expect((JSON.parse(read("docs/architecture/m6-api-routes.json")) as Record<string, unknown>)["RULES-WO2"]).toEqual(["apps/studio/app/api/characters/[characterId]/armor/route.ts", "apps/studio/app/api/characters/[characterId]/saving-throws/route.ts", "apps/studio/app/api/characters/[characterId]/resistances/route.ts"]);
     const migration = read("packages/prowess-db/prisma/migrations/20261126010000_rules_wo2_character_worn_armor/migration.sql");
     expect(migration).toMatch(/CREATE TABLE "character_worn_armor"/);
     expect(migration).not.toMatch(/CASCADE|SET NULL|CREATE (OR REPLACE )?FUNCTION|CREATE TRIGGER|DROP |ALTER TABLE "(characters|entity_versions|character_\w+)" (ADD|ALTER|DROP) COLUMN/i);
@@ -232,3 +232,51 @@ describe("RULES-WO2 gate — Saving Throw choices are asked for after creation a
   });
 });
 
+
+describe("RULES-WO2 gate — chosen Resistance (W2-G06)", () => {
+  const C = "apps/studio/app/characters/_components/";
+  const RESIST_MIGRATION = "packages/prowess-db/prisma/migrations/20261129010000_rules_wo2_character_resistance_choices/migration.sql";
+  it("the reader uses the governed Damage Types and the M4 Modifier engine; each benefit's choice is its own; play is unchanged", () => {
+    const reader = read(G + "character/resistance-choices.ts");
+    expect(reader).toContain('import { DAMAGE_TYPES, type DamageType } from "../vocabulary/equipment.js";');
+    expect(reader).toContain("const choice = choices.find((c) => c.benefit.entityId === d.entityId && c.benefit.entityVersionId === d.entityVersionId && c.choiceKey === r.choiceKey && options.includes(c.damageType));");
+    expect(reader).toContain('stacking: { policy: "STACK" as const },');
+    expect(reader).toContain("appliedInPlay: false as const");
+    expect(read(G + "definition/rules-authoring-payload.ts")).toContain('[...FIELDS, "savingThrowBonuses", "resistanceChoices"]');
+    for (const f of ["character/sheet.ts", "play/engine.ts", "character/advancement.ts"]) expect(read(G + f), f).not.toContain("resistance");
+    expect(read("packages/prowess-db/src/character/play-service.ts")).not.toContain("ResistanceChoice");
+  });
+  it("only the CHOICE is stored, once: one table (insert-only, governed Damage Types), one route; the service validates first", () => {
+    const migration = read(RESIST_MIGRATION);
+    expect(migration).toMatch(/CREATE TABLE "character_resistance_choices"/);
+    expect(migration).toContain('CREATE TRIGGER "character_resistance_choices_no_update" BEFORE UPDATE ON "character_resistance_choices"');
+    expect(migration).toContain(`CHECK ("damage_type" IN ('SLASHING', 'PIERCING', 'BLUDGEONING', 'FIRE', 'ENERGY', 'SHOCK', 'ELEMENTAL'))`);
+    expect(migration).not.toMatch(/CASCADE|SET NULL|DROP |ALTER TABLE "(characters|entity_versions|character_(?!resistance)\w+)" /i);
+    const schema = read("packages/prowess-db/prisma/schema.prisma");
+    const block = schema.slice(schema.indexOf("// RULES-WO2 Character Resistance choices (W2-G06)"), schema.indexOf("// <<< RULES-WO2"));
+    expect(block).toContain("model CharacterResistanceChoice");
+    expect(block.replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/total|amount|modifier/i);
+    expect(read("apps/studio/app/api/characters/[characterId]/resistances/route.ts")).toContain('readStrictBody(request, ["benefit", "choiceKey", "damageType"])');
+    expect(read("packages/prowess-db/src/character/resistance-service.ts")).toContain("if (problem !== null) throw fail(CHARACTER_ERROR_CODES.INVALID_RESISTANCE_CHOICE, `This Resistance cannot be chosen: ${problem}`);");
+    // A Release without Resistance gets no `resistances` on its sheet view.
+    const sheetService = read("packages/prowess-db/src/character/sheet-service.ts");
+    expect(sheetService).toContain("const resistances = releaseHasResistanceChoices(bundle) ? resistancesFor({ bundle, profile, choices: await selectResistanceChoices(c.id) }) : undefined;");
+    expect(sheetService).toContain("...(resistances === undefined ? {} : { resistances })");
+  });
+  it("the prompts and the sheet record through the one ResistanceChoiceForm; the panel states play does not apply it", () => {
+    for (const f of ["CharacterWizard.tsx", "AdvancementWizard.tsx"]) {
+      const src = read(C + f);
+      expect(src, f).toContain("const resist = await pendingResistances(");
+      expect(src, f).toContain("} else if (resist !== null) {\n        setResistPrompt(resist);");
+      expect(src, f).toContain("<ResistancePrompt characterId=");
+    }
+    expect(read(C + "ResistancePrompt.tsx")).toContain('<ResistanceChoiceForm characterId={characterId} resistance={r} onSaved={() => void reload()} testIdBase="resist-prompt-choice" />');
+    const panel = read(C + "sheet/ResistancesPanel.tsx");
+    expect(panel).toContain("<ResistanceChoiceForm characterId={sheet.identity.id} resistance={r} onSaved={onSaved} />");
+    expect(panel).toContain("{RESISTANCE_NOT_IN_PLAY_NOTE}");
+    const form = read(C + "ResistanceChoiceForm.tsx");
+    expect(form).toContain("await recordResistanceChoice(characterId, { benefit: { entityId: resistance.benefit.entityId, entityVersionId: resistance.benefit.entityVersionId }, choiceKey: resistance.choiceKey, damageType });");
+    expect(form).toContain('export const RESISTANCE_NOT_IN_PLAY_NOTE = "Shown for reference: play does not yet reduce damage by Resistance.";');
+    expect(form + panel).not.toMatch(/fetch\(|\.reduce\(|\+=/); // nothing calculated here
+  });
+});

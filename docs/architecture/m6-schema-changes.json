@@ -93,11 +93,13 @@
   "RULES-WO2": {
     "migrations": [
       "20261126010000_rules_wo2_character_worn_armor",
-      "20261127010000_rules_wo2_character_saving_throw_choices"
+      "20261127010000_rules_wo2_character_saving_throw_choices",
+      "20261129010000_rules_wo2_character_resistance_choices"
     ],
     "models": [
       "CharacterWornArmor",
-      "CharacterSavingThrowChoice"
+      "CharacterSavingThrowChoice",
+      "CharacterResistanceChoice"
     ]
   }
 }

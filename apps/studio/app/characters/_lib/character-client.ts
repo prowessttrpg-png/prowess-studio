@@ -388,6 +388,8 @@ export interface CharacterSheetDto {
     signatureCapacity: number | null;
     issues: Array<{ code: string; path: string; message: string }>;
   };
+  /** RULES-WO2 (W2-G06): Skill-benefit Resistances and their totals (absent when the Release defines none). Display only. */
+  resistances?: SheetResistancesDto;
   resources: SheetResourceDto[];
   playStateVersion: number;
   notes: { actionNotes: string; characterNotes: string; possessions: PossessionDto[]; version: number; limits: { companyPac: number; actionNotes: number; characterNotes: number; possessions: number; category: number; item: number; weight: number } };
@@ -575,6 +577,34 @@ export interface CharacterSavingThrowsDto {
 export const getSavingThrows = async (id: string) => (await request<CharacterSavingThrowsDto>("GET", `/api/characters/${enc(id)}/saving-throws`)).data;
 /** Records ONE Saving Throw choice through the server's validated route. Every Save's total stays the server's. */
 export const recordSavingThrowChoice = async (id: string, choice: SavingThrowChoiceDto) => (await request<{ bonuses: SavingThrowBonusDto[] }>("POST", `/api/characters/${enc(id)}/saving-throws`, choice)).data;
+/** RULES-WO2 (W2-G06): one Skill-benefit Resistance — fixed (one Damage Type) or chosen (several); damageType null = still to choose. */
+export interface ResistanceDto {
+  benefit: DefinitionRefDto;
+  benefitKey: string;
+  choiceKey: string;
+  amount: number;
+  options: string[];
+  kind: string;
+  damageType: string | null;
+  status: string;
+}
+export interface ResistanceChoiceDto { benefit: { entityId: string; entityVersionId: string }; choiceKey: string; damageType: string }
+export interface ResistanceTotalDto { damageType: string; total: number; sources: Array<{ benefit: DefinitionRefDto; choiceKey: string; amount: number }> }
+/** The sheet's Resistances: totals per Damage Type with their sources. `appliedInPlay` is false: play does not reduce damage by them yet. */
+export interface SheetResistancesDto {
+  resistances: ResistanceDto[];
+  totals: ResistanceTotalDto[];
+  unmatched: Array<{ choice: ResistanceChoiceDto; reason: string }>;
+  appliedInPlay: boolean;
+}
+/** RULES-WO2 (W2-G06): the Character's Resistances from its exact Release (fixed, recorded and still to choose). */
+export interface CharacterResistancesDto extends SheetResistancesDto {
+  character: { id: string; name: string };
+  names: Record<string, string>;
+}
+export const getResistances = async (id: string) => (await request<CharacterResistancesDto>("GET", `/api/characters/${enc(id)}/resistances`)).data;
+/** Records ONE Resistance choice through the server's validated route. Every total stays the server's. */
+export const recordResistanceChoice = async (id: string, choice: ResistanceChoiceDto) => (await request<CharacterResistancesDto>("POST", `/api/characters/${enc(id)}/resistances`, choice)).data;
 export const getArmor = async (id: string) => (await request<CharacterArmorDto>("GET", `/api/characters/${enc(id)}/armor`)).data;
 /** Sends the worn-armor CHOICE only — an exact ARMOR pair or null. Armor, Dodge and Movement stay the server's. */
 export const updateWornArmor = async (id: string, expectedVersion: number, armor: { entityId: string; entityVersionId: string } | null) => (await request<CharacterArmorDto>("PUT", `/api/characters/${enc(id)}/armor`, { expectedVersion, armor })).data;

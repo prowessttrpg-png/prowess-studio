@@ -3,6 +3,7 @@ import type { JsonObject } from "@prowess/model";
 import { deepFreeze, isPlainObject, type PathSegment } from "../internal/plain-data.js";
 import { Problems, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
 import { BONUS_TARGETS, DERIVED_STATISTICS, PROWESS_STATS, type BonusTarget, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
+import { DAMAGE_TYPES, type DamageType } from "../vocabulary/equipment.js";
 import { DEFINITION_ERROR_CODES as C } from "./codes.js";
 import { readSource, type CoreDefinitionSource } from "./core-payload.js";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
@@ -110,6 +111,18 @@ export interface SkillBenefitPayload {
    * Strength, Constitution or Agility Save"). Absent on every earlier version-2 benefit, which reads unchanged.
    */
   readonly savingThrowBonuses?: readonly SkillBenefitSavingThrowBonus[];
+  /**
+   * Version 2, optional (RULES-WO2, W2-G06): Resistance while the benefit is GRANTED — "Resistance 1 to one Damage Type of
+   * your choice". One listed Damage Type is fixed; several are a choice the Character records for this benefit. Damage
+   * Types are the shared, governed DAMAGE_TYPES identities. Shown on the sheet; play does not reduce damage by it yet.
+   */
+  readonly resistanceChoices?: readonly SkillBenefitResistanceChoice[];
+}
+/** One Resistance of a version-2 Skill benefit: Resistance `amount` to one of `damageTypes` (one = fixed; several = chosen). */
+export interface SkillBenefitResistanceChoice {
+  readonly choiceKey: string;
+  readonly amount: number;
+  readonly damageTypes: readonly DamageType[];
 }
 /** One Saving Throw bonus of a version-2 Skill benefit: +amount to the Save of one of `stats` (one Save = fixed; several = chosen). */
 export interface SkillBenefitSavingThrowBonus {
@@ -319,10 +332,34 @@ function readSavingThrowBonuses(v: unknown, at: readonly PathSegment[], p: Probl
   return out;
 }
 
+/** RULES-WO2 (W2-G06): [{ choiceKey, amount, damageTypes }] — a unique lower_snake key, a positive whole amount, 1+ distinct
+ * governed Damage Types. */
+function readResistanceChoices(v: unknown, at: readonly PathSegment[], p: Problems): SkillBenefitResistanceChoice[] {
+  const out: SkillBenefitResistanceChoice[] = [];
+  if (!Array.isArray(v)) { p.add(C.INVALID_PAYLOAD, at, "resistanceChoices is an array of { choiceKey, amount, damageTypes }"); return out; }
+  v.forEach((x: unknown, i: number) => {
+    const bat = [...at, i];
+    const b = readRecord(x, bat, p, C.INVALID_PAYLOAD, ["choiceKey", "amount", "damageTypes"], ["choiceKey", "amount", "damageTypes"]);
+    if (b === null) return;
+    const choiceKey = own(b, "choiceKey");
+    const keyOk = typeof choiceKey === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(choiceKey) && !out.some((y) => y.choiceKey === choiceKey);
+    if (!keyOk) p.add(C.INVALID_PAYLOAD, [...bat, "choiceKey"], "choiceKey is a unique lower_snake token (at most 41 characters)");
+    const amount = own(b, "amount");
+    const amountOk = typeof amount === "number" && Number.isInteger(amount) && amount > 0;
+    if (!amountOk) p.add(C.INVALID_PAYLOAD, [...bat, "amount"], "amount is a positive integer");
+    const raw = own(b, "damageTypes");
+    const types = Array.isArray(raw) ? raw.map((t: unknown, j: number) => readEnum(t, DAMAGE_TYPES, [...bat, "damageTypes", j], p, C.INVALID_PAYLOAD, "Damage Type")).filter((t): t is DamageType => t !== null) : [];
+    if (!Array.isArray(raw) || types.length === 0 || types.length !== raw.length || new Set(types).size !== types.length) p.add(C.INVALID_PAYLOAD, [...bat, "damageTypes"], "damageTypes lists the Damage Types the Resistance may apply to: one or more, distinct");
+    if (keyOk && amountOk && types.length > 0) out.push({ choiceKey: choiceKey as string, amount: amount as number, damageTypes: types });
+  });
+  return out;
+}
+
 function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): SkillBenefitPayload | null {
   const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];
   // RULES-WO2 (W2-G05): version 2 also ALLOWS savingThrowBonuses (optional; every earlier version-2 benefit lacks it).
-  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses"] : FIELDS, FIELDS);
+  // RULES-WO2 (W2-G06): and resistanceChoices (optional).
+  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses", "resistanceChoices"] : FIELDS, FIELDS);
   if (r === null) return null;
   const before = p.count;
   const benefitKey = own(r, "benefitKey");
@@ -388,8 +425,10 @@ function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problem
   }
   const rawSaves = schemaVersion === 2 ? own(r, "savingThrowBonuses") : undefined;
   const savingThrowBonuses = rawSaves === undefined ? null : readSavingThrowBonuses(rawSaves, [...at, "savingThrowBonuses"], p);
+  const rawResistances = schemaVersion === 2 ? own(r, "resistanceChoices") : undefined;
+  const resistanceChoices = rawResistances === undefined ? null : readResistanceChoices(rawResistances, [...at, "resistanceChoices"], p);
   if (p.count > before || skill === null || writtenBenefit === null || source === null) return null;
-  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }) };
+  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }), ...(resistanceChoices === null ? {} : { resistanceChoices }) };
 }
 
 function readConcentrationRule(value: unknown, at: readonly PathSegment[], p: Problems): ConcentrationRulePayload | null {

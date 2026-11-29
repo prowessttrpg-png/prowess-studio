@@ -176,6 +176,7 @@ test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only 
 // RULES-WO2 (W2-G05) — the same choices are asked for where the rules grant them: when Core Creation is completed and
 // when an advancement adds a Skill rank. Both use the sheet's validated control; a choice left for later stays unapplied.
 const savingThrowsOf = async (id: string) => (await (await fetch(`${BASE}/api/characters/${id}/saving-throws`)).json()).data as { bonuses: Array<{ benefit: { entityVersionId: string; canonicalKey: string }; bonusKey: string; status: string; stat: string | null; options: string[] }> };
+const resistancesOf = async (id: string) => (await (await fetch(`${BASE}/api/characters/${id}/resistances`)).json()).data as { resistances: Array<{ benefit: { entityId: string; entityVersionId: string; canonicalKey: string }; choiceKey: string; status: string; damageType: string | null }>; totals: Array<{ damageType: string; total: number }> };
 const savesOf = async (id: string) => Object.fromEntries(((await (await fetch(`${BASE}/api/characters/${id}/sheet`)).json()).data as SheetJson).mechanics.stats.map((s) => [s.stat, s.savingThrow.value]));
 
 test("RULES-WO2 completing Core Creation asks for the Character's Saving Throw choices; one is recorded, the others stay unapplied", async ({ page }) => {
@@ -200,9 +201,26 @@ test("RULES-WO2 completing Core Creation asks for the Character's Saving Throw c
   await expect(page.getByTestId(`save-prompt-applied-${athletics.benefit.entityVersionId}-${athletics.bonusKey}`)).toContainText("+1 CON Save (chosen)");
   expect(await savesOf(world.draftId)).toEqual({ ...before, CON: before.CON! + 1 });
   await page.getByTestId("save-prompt-continue").click();
+  // RULES-WO2 (W2-G06): then the Resistance choice — the Dwarf is Trained in Survival ("Resistance 1 to one Damage Type of
+  // your choice", s408). Plain Damage Type names, nothing chosen; a pending choice adds nothing; play does not apply it.
+  await expect(page.getByTestId("wizard-resist-prompt")).toBeVisible({ timeout: 30_000 });
+  const survival = (await resistancesOf(world.draftId)).resistances.find((r) => r.benefit.canonicalKey === "benefit.survival.trained")!;
+  expect([survival.status, (await resistancesOf(world.draftId)).totals]).toEqual(["CHOICE_NEEDED", []]);
+  await expect(page.getByTestId("resist-prompt-not-in-play")).toContainText("play does not yet reduce damage by Resistance");
+  const rid = `resist-prompt-choice-${survival.benefit.entityVersionId}-${survival.choiceKey}`;
+  await expect(page.getByTestId(`${rid}-select`).locator("option")).toHaveText(["Not chosen", "Slashing", "Piercing", "Bludgeoning", "Fire", "Energy", "Shock", "Elemental"]);
+  await expect(page.getByTestId(`${rid}-save`)).toBeDisabled();
+  await page.getByTestId(`${rid}-select`).selectOption("FIRE");
+  await page.getByTestId(`${rid}-save`).click();
+  await expect(page.getByTestId(`resist-prompt-applied-${survival.benefit.entityVersionId}-${survival.choiceKey}`)).toContainText("Resistance 1 to Fire (chosen)");
+  await page.getByTestId("resist-prompt-continue").click();
   await expect(page).toHaveURL(new RegExp(`/characters/${world.draftId}$`));
   await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible();
   for (const b of pending.filter((x) => x !== athletics)) await expect(page.getByTestId(`sheet-save-bonus-${b.benefit.entityVersionId}-${b.bonusKey}`)).toHaveAttribute("data-applied", "false");
+  await page.reload();
+  await expect(page.getByTestId("sheet-resist-total-FIRE-value")).toHaveText("1");
+  await expect(page.getByTestId("sheet-resist-total-FIRE")).toContainText("Survival");
+  await expect(page.getByTestId("sheet-resist-not-in-play")).toBeVisible();
 });
 
 test("RULES-WO2 an advancement that trains a new Skill asks for that Skill's Saving Throw choice, through the same control", async ({ page }) => {
@@ -238,5 +256,25 @@ test("RULES-WO2 an advancement that trains a new Skill asks for that Skill's Sav
   const again = await fetch(`${BASE}/api/characters/${world.advancerId}/saving-throws`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: JSON.stringify({ benefit: { entityId: (insight.benefit as unknown as { entityId: string }).entityId, entityVersionId: insight.benefit.entityVersionId }, bonusKey: insight.bonusKey, stat: "PER" }) });
   expect(again.status).toBe(422);
   await page.getByTestId("save-prompt-continue").click();
+  // RULES-WO2 (W2-G06): the Character's Survival Resistance choice (from creation) is still to make; it is offered next and
+  // may be left for the sheet, where it adds nothing until it is recorded.
+  await expect(page.getByTestId("advancement-resist-prompt")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("resist-prompt-continue")).toHaveText("Continue — choose the rest later");
+  await page.getByTestId("resist-prompt-continue").click();
   await expect(page).toHaveURL(new RegExp(`/characters/${world.advancerId}$`));
+  const survival = (await resistancesOf(world.advancerId)).resistances.find((r) => r.benefit.canonicalKey === "benefit.survival.trained")!;
+  const resistRow = `sheet-resist-${survival.benefit.entityVersionId}-${survival.choiceKey}`;
+  await expect(page.getByTestId(resistRow)).toHaveAttribute("data-applied", "false");
+  await expect(page.getByTestId("sheet-resist-none")).toBeVisible();
+  const sid = `sheet-resist-choice-${survival.benefit.entityVersionId}-${survival.choiceKey}`;
+  await page.getByTestId(`${sid}-select`).selectOption("SHOCK");
+  await page.getByTestId(`${sid}-save`).click();
+  await expect(page.getByTestId(resistRow)).toHaveAttribute("data-applied", "true");
+  await expect(page.getByTestId("sheet-resist-total-SHOCK-value")).toHaveText("1");
+  await page.reload();
+  await expect(page.getByTestId("sheet-resist-total-SHOCK-value")).toHaveText("1");
+  await expect(page.getByTestId(`${sid}-form`)).toHaveCount(0); // recorded once
+  // The same choice cannot be recorded twice (a temporary restriction while W2-C22 is open).
+  const twice = await fetch(`${BASE}/api/characters/${world.advancerId}/resistances`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: JSON.stringify({ benefit: { entityId: survival.benefit.entityId, entityVersionId: survival.benefit.entityVersionId }, choiceKey: survival.choiceKey, damageType: "FIRE" }) });
+  expect(twice.status).toBe(422);
 });

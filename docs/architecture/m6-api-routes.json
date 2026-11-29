@@ -112,6 +112,7 @@
   ],
   "RULES-WO2": [
     "apps/studio/app/api/characters/[characterId]/armor/route.ts",
-    "apps/studio/app/api/characters/[characterId]/saving-throws/route.ts"
+    "apps/studio/app/api/characters/[characterId]/saving-throws/route.ts",
+    "apps/studio/app/api/characters/[characterId]/resistances/route.ts"
   ]
 }

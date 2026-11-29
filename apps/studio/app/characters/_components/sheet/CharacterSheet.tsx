@@ -6,6 +6,7 @@ import { CharacterApiError, getSheet, updatePlayState, updateSheetNotes, type Ch
 import { releaseLabel } from "../CharacterReview";
 import { PortraitFrame } from "./PortraitFrame";
 import { CompassStar } from "./SheetIcons";
+import { ResistancesPanel } from "./ResistancesPanel";
 import { ActionsPanel, actionNoteLines, AdditionalValuesPanel, AffinityPanel, AttunementPanel, CarryPanel, CharacterNotesPanel, CoreValuesPanel, EquipmentPanel, GrantedEffectsPanel, PersonnelHeader, PossessionsPanel, ResourcesPanel, SheetModeContext, SkillBenefitsPanel, SkillsPanel, StatsPanel, type SheetMode } from "./SheetPanels";
 import "./character-sheet.css";
 
@@ -159,6 +160,7 @@ export function CharacterSheet({ characterId, mode = "digital" }: { characterId:
             <CarryPanel sheet={sheet} />
             <AdditionalValuesPanel sheet={sheet} />
             <SkillBenefitsPanel sheet={sheet} />
+            <ResistancesPanel sheet={sheet} onSaved={() => void getSheet(characterId).then((next) => accept(next, false))} />
           </div>
           <div className="sheet-p2-pair sheet-p2-pair--wide">
             <PossessionsPanel sheet={sheet} mode={mode} rows={notes.possessions} onChange={(rows) => editNotes({ possessions: rows })} printRows={PRINT_POSSESSION_ROWS} />

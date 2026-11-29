@@ -1,6 +1,7 @@
 import { CHARACTER_ERROR_CODES } from "@prowess/model";
 import { selectSavingThrowChoices } from "./saving-throw-repository.js";
-import { buildCharacterAttackLibrary, buildCharacterSheetMechanics, validateSheetPlayState, type CharacterAttack, type CharacterSheetMechanics, type ProwessDefinitionRef, type SheetResource } from "@prowess/game";
+import { selectResistanceChoices } from "./resistance-repository.js";
+import { buildCharacterAttackLibrary, buildCharacterSheetMechanics, releaseHasResistanceChoices, resistancesFor, type ResistancesResult, validateSheetPlayState, type CharacterAttack, type CharacterSheetMechanics, type ProwessDefinitionRef, type SheetResource } from "@prowess/game";
 import { checkPortraitImage, PORTRAIT_MAX_BYTES } from "./portrait-image.js";
 import { libraryRefs, loadEquippedCharacter, loadoutSummary, type CharacterWeaponsView } from "./weapon-service.js";
 import { clearPortrait, selectPortraitImage, selectSheetState, writePlayState, writePortraitFraming, writePortraitImage, writeSheetNotes, type SheetWriteOutcome, type StoredSheetState } from "./sheet-repository.js";
@@ -49,6 +50,9 @@ export interface CharacterSheetView {
     readonly maxBytes: number;
   };
   readonly mechanics: CharacterSheetMechanics;
+  /** RULES-WO2 (W2-G06): Skill-benefit Resistances, totals and sources — only when the Release defines any. Display only:
+   *  play does not reduce damage by Resistance yet. */
+  readonly resistances?: ResistancesResult;
   /** Current values: stored ones, or the derived maximum for a resource never set (not written by a read). */
   readonly resources: ReadonlyArray<SheetResource & { readonly current: number | null; readonly stored: boolean }>;
   readonly playStateVersion: number;
@@ -103,7 +107,9 @@ async function loadSheet(id: string) {
   const { c, bundle, ruleset, history, profile } = state;
   // RULES-WO2 (W2-G05): the Character's recorded Saving Throw choices (read only; a Release without such bonuses ignores them).
   const mechanics = buildCharacterSheetMechanics({ bundle, ruleset, profile, savingThrowChoices: await selectSavingThrowChoices(c.id) });
-  return { c, bundle, profile, mechanics, history, state };
+  // RULES-WO2 (W2-G06): Resistances are read beside the mechanics (a Release without them gets none, unchanged).
+  const resistances = releaseHasResistanceChoices(bundle) ? resistancesFor({ bundle, profile, choices: await selectResistanceChoices(c.id) }) : undefined;
+  return { c, bundle, profile, mechanics, history, state, resistances };
 }
 
 function resourcesOf(mechanics: CharacterSheetMechanics, state: StoredSheetState): CharacterSheetView["resources"] {
@@ -115,7 +121,7 @@ function resourcesOf(mechanics: CharacterSheetMechanics, state: StoredSheetState
 
 /** The whole Character Sheet in ONE read (§79). Read-only: it never creates play state. */
 export async function getCharacterSheet(id: string): Promise<CharacterSheetView> {
-  const { c, bundle, profile, mechanics, history, state: equipped } = await loadSheet(id);
+  const { c, bundle, profile, mechanics, history, state: equipped, resistances } = await loadSheet(id);
   const state = await selectSheetState(c.id);
   const library = buildCharacterAttackLibrary({ bundle, characterProfile: equipped.base, loadout: equipped.choice });
   const weaponAttacks = [...(library.unarmed?.attacks ?? []), ...(library.mainHand?.attacks ?? []), ...(library.offHand?.attacks ?? [])];
@@ -127,7 +133,7 @@ export async function getCharacterSheet(id: string): Promise<CharacterSheetView>
   const maneuvers = await signatureManeuversForSheet(c.id);
   const portrait = state.portrait;
   const hasImage = portrait !== null && portrait.mimeType !== null && portrait.contentHash !== null;
-  const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs, ...(mechanics.combat.wornArmor === undefined ? [] : [mechanics.combat.wornArmor.definition]), ...(mechanics.savingThrowBonuses?.bonuses.map((b) => b.benefit) ?? [])]);
+  const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs, ...(mechanics.combat.wornArmor === undefined ? [] : [mechanics.combat.wornArmor.definition]), ...(mechanics.savingThrowBonuses?.bonuses.map((b) => b.benefit) ?? []), ...(resistances?.resistances.map((r) => r.benefit) ?? [])]);
   return {
     identity: { id: c.id, name: c.name, concept: c.concept, level: profile.level, maximumLevel: profile.maximumLevel, status: "CORE_COMPLETE", ancestry, primaryAffinity, companyPac: state.notes?.companyPac ?? null },
     release: await releaseSummary(c.rulesetReleaseId),
@@ -144,6 +150,7 @@ export async function getCharacterSheet(id: string): Promise<CharacterSheetView>
       maxBytes: PORTRAIT_MAX_BYTES,
     },
     mechanics,
+    ...(resistances === undefined ? {} : { resistances }),
     resources: resourcesOf(mechanics, state),
     playStateVersion: state.playState?.lockVersion ?? 0,
     notes: { actionNotes: state.notes?.actionNotes ?? "", characterNotes: state.notes?.characterNotes ?? "", possessions: possessionsOf(state.notes?.possessions), version: state.notes?.lockVersion ?? 0, limits: SHEET_TEXT_LIMITS },

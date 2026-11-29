@@ -284,6 +284,7 @@ export type { ReferenceAttack, ReferenceTraitUse, ReferenceWeapon, ReferenceWeap
 export { getCharacterAttacks, getCharacterWeapons, updateCharacterWeaponLoadout } from "./character/index.js";
 export { getCharacterArmor, updateCharacterWornArmor, type CharacterArmorView } from "./character/index.js";
 export { getCharacterSavingThrows, recordCharacterSavingThrowChoice, type CharacterSavingThrowsView } from "./character/index.js";
+export { getCharacterResistances, recordCharacterResistanceChoice, type CharacterResistancesView } from "./character/index.js";
 export type { CharacterAttacksView, CharacterWeaponOption, CharacterWeaponsView, EquippedSummary } from "./character/index.js";
 // PAS-10 M6-WO7 — Signature Spell Builder (Character-owned Spells; the M5 engine evaluates every read and write).
 export {

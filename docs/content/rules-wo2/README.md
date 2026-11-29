@@ -550,3 +550,32 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   The upgraded Demo workspace also installs R2. Negative tests cover a wrong Category, an unrecognized record, a missing
   statement and inconsistent statements.
 - W2-C21 stays open; P-03 is still provisional.
+
+## 17. Checkpoint 13 — P-03 accepted; Survival's chosen Resistance (W2-G06)
+
+- **W2-C21 is decided.** The owner accepted P-03 as documented at checkpoint 12, including carrying validated
+  legacy-Demo provenance through transfers. Hosted CI and the Windows jobs are still pending. The narrow restrictions and
+  their conflict tests are unchanged. Acceptance does not authorize installing into the live workspace or merging.
+- **W2-G06: sheet value and choice applied.** SKILL_BENEFIT version 2 gains optional `resistanceChoices`
+  ({ choiceKey, amount, damageTypes }), using the governed Damage Type identities (Slashing, Piercing, Bludgeoning, Fire,
+  Energy, Shock, Elemental). One listed type is fixed; several are a choice.
+  - Survival Trained (s408 b2) and Survival Expert (s415 b2) each carry their own choice of Resistance 1 over all seven
+    types. Each benefit's choice is recorded separately, so Expert may take the same type as Trained (it stacks to 2) or
+    another (it diversifies), as the source states.
+  - A pending choice contributes nothing. The sheet's **Resistances** panel shows the total per Damage Type with its
+    sources, each benefit's Resistance, and, for a pending one, the choice control.
+  - The choice is offered at the end of Core Creation and of an advancement (after any Saving Throw prompt) and on the
+    sheet, all through one validated control. A choice left for later can be made on the sheet.
+  - **Display only.** Play does not yet reduce damage by Resistance (the damage order is B5, s62–s67; applying it is
+    RULES-WO3). The panel and the prompt say so; the benefits' rules text says so.
+  - One insert-only table (`character_resistance_choices`) and migration, one route. A Release without Resistance reads
+    as before (no `resistances` on its sheet).
+  - New question **W2-C22**: may a recorded Resistance choice be changed? It cannot in this candidate. That is a
+    temporary implementation restriction, not a ruling.
+- **Evidence.** `rules-wo2-resistances.test.ts` (game and database), `rules-wo2-resistance-ui.test.tsx`, the pack proof
+  (pending, refusals, stacking and diversifying through a real advancement to Expert Survival, then restart and
+  restore), the upgrade proof (empty table after the upgrade; the older Character unchanged; a recorded choice survives a
+  restart), the browser journeys (creation and advancement prompts, the sheet with reload), RULES-WO2 controls 50–59.
+- **Ledger.** s408 b2 and s415 b2 stay APPLICATION_GAP (W2-G06) because play does not apply Resistance; their notes say
+  what is applied. B2 counts are unchanged.
+- **B2** stays not complete (`b2-capability-gaps.md`).

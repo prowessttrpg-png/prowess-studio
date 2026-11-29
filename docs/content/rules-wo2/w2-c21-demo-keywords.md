@@ -1,7 +1,9 @@
-# W2-C21 — the released Demo workspace's two uncategorized Keywords (proposed treatment P-03)
+# W2-C21 — the released Demo workspace's two uncategorized Keywords (treatment P-03)
 
-**Status: open.** P-03 is applied provisionally in this candidate so the real upgrade path can be proven. It is not
-owner-approved, and W2-C21 is not resolved until the owner answers.
+**Status: decided.** The owner accepted P-03 as documented at checkpoint 12, including carrying validated legacy-Demo
+provenance through transfers so receiving workspaces can install later Core Releases. Hosted CI and the Windows jobs are
+still pending. The narrow restrictions below and their conflict tests stay. Acceptance does not authorize installing
+into the live workspace or merging.
 
 ## What collides
 
@@ -33,7 +35,7 @@ Evidence that it is **incomplete metadata**:
 
 There is no evidence of a different meaning.
 
-## Proposed treatment P-03 (applied provisionally)
+## Treatment P-03 (accepted)
 
 The six released records count as the Core Affinity Alignment Keyword with the same key only when all of these hold:
 

@@ -18,7 +18,8 @@ import {
 import { AdvancementHistory } from "./CharacterProgress";
 import { releaseLabel } from "./CharacterReview";
 import { SavingThrowPrompt, pendingSavingThrows } from "./SavingThrowPrompt";
-import type { CharacterSavingThrowsDto } from "../_lib/character-client";
+import type { CharacterResistancesDto, CharacterSavingThrowsDto } from "../_lib/character-client";
+import { ResistancePrompt, pendingResistances } from "./ResistancePrompt";
 
 /**
  * Advance a completed Character ONE Level (PAS-10 M6-WO4 §69–§77): Next Level summary → Stat Points → Skill
@@ -48,6 +49,7 @@ export function AdvancementWizard({ characterId }: { characterId: string }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [savePrompt, setSavePrompt] = useState<CharacterSavingThrowsDto | null>(null);
+  const [resistPrompt, setResistPrompt] = useState<CharacterResistancesDto | null>(null);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -95,7 +97,16 @@ export function AdvancementWizard({ characterId }: { characterId: string }) {
       <div className="prowess-character" data-testid="advancement-save-prompt">
         <h1>{ctx.character.name}</h1>
         <p className="gov-ok">Advanced to the next Level.</p>
-        <SavingThrowPrompt characterId={ctx.character.id} initial={savePrompt} heading="Choose Saving Throw bonuses" onDone={() => router.push(`/characters/${encodeURIComponent(ctx.character.id)}`)} />
+        <SavingThrowPrompt characterId={ctx.character.id} initial={savePrompt} heading="Choose Saving Throw bonuses" onDone={() => (resistPrompt !== null ? setSavePrompt(null) : router.push(`/characters/${encodeURIComponent(ctx.character.id)}`))} />
+      </div>
+    );
+  }
+  if (resistPrompt !== null) {
+    return (
+      <div className="prowess-character" data-testid="advancement-resist-prompt">
+        <h1>{ctx.character.name}</h1>
+        <p className="gov-ok">Advanced to the next Level.</p>
+        <ResistancePrompt characterId={ctx.character.id} initial={resistPrompt} heading="Choose Resistances" onDone={() => router.push(`/characters/${encodeURIComponent(ctx.character.id)}`)} />
       </div>
     );
   }
@@ -153,8 +164,14 @@ export function AdvancementWizard({ characterId }: { characterId: string }) {
       await advanceCharacter(ctx.character.id, ctx.character.lockVersion, choices);
       // RULES-WO2 (W2-G05): a newly reached rank may bring Saving Throw choices; they are offered now (same control as the sheet).
       const pending = await pendingSavingThrows(ctx.character.id);
+      // RULES-WO2 (W2-G06): then the Resistance choices, through the sheet's validated control.
+      const resist = await pendingResistances(ctx.character.id);
       if (pending !== null) {
         setSavePrompt(pending);
+        setResistPrompt(resist);
+        setBusy(false);
+      } else if (resist !== null) {
+        setResistPrompt(resist);
         setBusy(false);
       } else router.push(`/characters/${encodeURIComponent(ctx.character.id)}`);
     } catch (e) {

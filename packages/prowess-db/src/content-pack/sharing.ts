@@ -27,7 +27,7 @@ export function onlyKeywordIdentityDiffers(incoming: ContentPackManifest, instal
 
 
 /**
- * RULES-WO2 — PROVISIONAL treatment P-03 for decision register W2-C21 (proposed, not owner-approved). The released
+ * RULES-WO2 — treatment P-03 for decision register W2-C21 (accepted by the owner at checkpoint 12). The released
  * Demo sample rules (0.1.0 workspace backup; 0.1.2 and 0.1.3 Demo.prowesspack) carry `keyword.damage` and
  * `keyword.instant_effect` WITHOUT a Category, while the Core candidate defines them in Affinity Alignment. In the Demo
  * artifacts no Keyword has a Category, none is assigned to anything, and their names are derived from their keys: the

@@ -74,7 +74,7 @@ export interface CharacterReleaseWorld {
 }
 
 /** Seeds and publishes Release 1. Every stored canonical key is `${prefix}.<content key>_<tag>`. */
-export async function seedCharacterRelease(prefix: string, label = "R1", options: { characterContent?: boolean; advancement?: boolean; weapons?: boolean; spells?: boolean; maneuvers?: boolean; armor?: boolean; savingThrows?: boolean; rulesetName?: string } = {}): Promise<CharacterReleaseWorld> {
+export async function seedCharacterRelease(prefix: string, label = "R1", options: { characterContent?: boolean; advancement?: boolean; weapons?: boolean; spells?: boolean; maneuvers?: boolean; armor?: boolean; savingThrows?: boolean; resistances?: boolean; rulesetName?: string } = {}): Promise<CharacterReleaseWorld> {
   let progress = 0;
   const tag = `${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const key = (k: string) => `${prefix}.${k.replace(/\./g, "_")}_${tag}`;
@@ -159,6 +159,21 @@ export async function seedCharacterRelease(prefix: string, label = "R1", options
       ["benefit.test_athletics_save", "Test Athletic Save", benefit("TEST_ATHLETIC_SAVE", "TRAINED", [{ bonusKey: "save", amount: 1, stats: ["STR", "CON", "AGI"] }])],
       ["benefit.test_alert_save", "Test Alert Save", benefit("TEST_ALERT_SAVE", "TRAINED", [{ bonusKey: "perception_save", amount: 1, stats: ["PER"] }])],
       ["benefit.test_expert_save", "Test Expert Save", benefit("TEST_EXPERT_SAVE", "EXPERT", [{ bonusKey: "save", amount: 1, stats: ["STR", "CON", "AGI"] }])],
+    ] as const) {
+      DISPLAY[k] = name;
+      await add(k, "SKILL_BENEFIT", 2, payload);
+    }
+  }
+
+  // RULES-WO2 (W2-G06) `resistances: true`: two TRAINED Athletics benefits, each "Resistance 1 to one Damage Type of your
+  // choice" (so the same type stacks and another diversifies), and one EXPERT benefit the worked Character does not reach.
+  if (options.resistances === true) {
+    const ANY = ["SLASHING", "PIERCING", "BLUDGEONING", "FIRE", "ENERGY", "SHOCK", "ELEMENTAL"];
+    const benefit = (benefitKey: string, rank: string) => ({ benefitKey, skill: refOf(pins, "test.m6wo3.skill.athletics"), minimumRankKey: rank, contributions: [], grantedActions: [], prerequisiteGroups: [], writtenBenefit: "Test Resistance.", source: { locators: ["s408"], conflicts: [] }, bonuses: [], resistanceChoices: [{ choiceKey: "resistance", amount: 1, damageTypes: ANY }] });
+    for (const [k, name, payload] of [
+      ["benefit.test_resist_one", "Test Resistance One", benefit("TEST_RESIST_ONE", "TRAINED")],
+      ["benefit.test_resist_two", "Test Resistance Two", benefit("TEST_RESIST_TWO", "TRAINED")],
+      ["benefit.test_resist_expert", "Test Resistance Expert", benefit("TEST_RESIST_EXPERT", "EXPERT")],
     ] as const) {
       DISPLAY[k] = name;
       await add(k, "SKILL_BENEFIT", 2, payload);
@@ -291,6 +306,7 @@ export async function cleanupCharacterWorlds(prefix: string): Promise<void> {
   await prisma.characterWornArmor.deleteMany(sheetWhere);
   // RULES-WO2 (W2-G05): the Saving Throw choices reference the Character and the exact SKILL_BENEFIT EntityVersion (RESTRICT).
   await prisma.characterSavingThrowChoice.deleteMany(sheetWhere);
+  await prisma.characterResistanceChoice.deleteMany(sheetWhere); // RULES-WO2 (W2-G06)
   await cleanupSignatureAbilities(characterIds);
   await cleanupEncounters({ releaseIds, characterIds });
   await prisma.character.deleteMany({ where: { id: { in: characterIds } } });

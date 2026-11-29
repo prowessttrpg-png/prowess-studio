@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
   getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
-  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
+  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, getCharacterResistances, recordCharacterResistanceChoice, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
 import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
@@ -55,8 +55,9 @@ async function snapshot(id: string) {
     prisma.characterWornArmor.findUnique({ where: { characterId: id } }),
     prisma.characterSavingThrowChoice.findMany({ where: { characterId: id }, orderBy: [{ benefitEntityVersionId: "asc" }, { bonusKey: "asc" }] }),
   ]);
+  const resistanceChoices = await prisma.characterResistanceChoice.findMany({ where: { characterId: id }, orderBy: [{ benefitEntityVersionId: "asc" }, { choiceKey: "asc" }] }); // RULES-WO2 (W2-G06)
   const abilities = await getCharacterAbilities(id);
-  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor, savingThrowChoices, abilities })) as Record<string, unknown>;
+  return JSON.parse(JSON.stringify({ sheet, character, playState, resources, runtime, events, wornArmor, savingThrowChoices, resistanceChoices, abilities })) as Record<string, unknown>;
 }
 const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
 
@@ -285,6 +286,55 @@ async function receiver() {
   assert.deepEqual((await getCharacterSavingThrows(oldId)).bonuses, []);
   const savingThrows = { human: { pending: humanPending, recorded: await savesOf(human.id) }, dwarf: { pending: dwarfPending, recorded: await savesOf(dwarf.id) } };
 
+  // W2-G06 chosen Resistance on the INSTALLED pack. Survival Trained (s408: "Resistance 1 to one Damage Type of your
+  // choice") and Expert (s415: "another Damage Type (May stack or diversify)") each carry their own choice over the seven
+  // governed Damage Types. A pending choice contributes nothing; each benefit's choice is recorded once; the same Damage
+  // Type from Trained and Expert stacks to 2, another diversifies; play reduces no damage (appliedInPlay false).
+  const resistOf = async (id: string) => (await getCharacterResistances(id)).totals.map((t) => `${t.damageType} ${t.total} ${t.sources.map((x) => x.benefit.canonicalKey).join("+")}`);
+  const resist = async (id: string, key: string, damageType: string) => {
+    const r = (await getCharacterResistances(id)).resistances.find((x) => x.benefit.canonicalKey === key);
+    assert(r, `${key} offers a Resistance to this Character`);
+    return recordCharacterResistanceChoice(id, { benefit: { entityId: r.benefit.entityId, entityVersionId: r.benefit.entityVersionId }, choiceKey: r.choiceKey, damageType });
+  };
+  const survivalSkill = bundle.definitions.find((d) => d.canonicalKey === "skill.survival")!;
+  const toExpertSurvival = async (id: string) => {
+    // Level 2 grants no Skill advancement; Level 3 grants one (the Release's Levelling table).
+    const one = await prisma.character.findUniqueOrThrow({ where: { id } });
+    await advanceCharacter(id, { expectedLockVersion: one.lockVersion, choices: { statAllocations: { PER: 1 }, skillAdvancements: [], affinityChoice: null } });
+    const two = await prisma.character.findUniqueOrThrow({ where: { id } });
+    await advanceCharacter(id, { expectedLockVersion: two.lockVersion, choices: { statAllocations: { CON: 1 }, skillAdvancements: [{ action: "UPGRADE", skill: { entityId: survivalSkill.entityId, entityVersionId: survivalSkill.entityVersionId } }], affinityChoice: null } });
+  };
+  const humanResistPending = await getCharacterResistances(human.id);
+  assert.deepEqual(humanResistPending.resistances.map((r) => [r.benefit.canonicalKey, r.kind, r.status, r.options.length]), [["benefit.survival.trained", "CHOSEN", "CHOICE_NEEDED", 7]]);
+  assert.deepEqual([humanResistPending.totals, humanResistPending.appliedInPlay, (await getCharacterSheet(human.id)).resistances?.totals], [[], false, []], "a pending choice contributes nothing");
+  const resistRowsBefore = await prisma.characterResistanceChoice.count();
+  for (const [why, f] of [
+    ["a Damage Type that is not governed", () => resist(human.id, "benefit.survival.trained", "PSYCHIC")],
+    ["a benefit the Character lacks", () => recordCharacterResistanceChoice(human.id, { benefit: { entityId: bundle.definitions.find((d) => d.canonicalKey === "benefit.survival.expert")!.entityId, entityVersionId: bundle.definitions.find((d) => d.canonicalKey === "benefit.survival.expert")!.entityVersionId }, choiceKey: "resistance", damageType: "FIRE" })],
+    ["a total instead of a choice", () => recordCharacterResistanceChoice(human.id, { benefit: { entityId: randomUUID(), entityVersionId: randomUUID() }, choiceKey: "resistance", damageType: "FIRE", total: 2 })],
+  ] as const) assert.notEqual(await refusal(f), false, `refused: ${why}`);
+  assert.equal(await prisma.characterResistanceChoice.count(), resistRowsBefore, "refused Resistance choices write nothing");
+  const humanSheetBefore = JSON.stringify((await getCharacterSheet(human.id)).mechanics);
+  await resist(human.id, "benefit.survival.trained", "FIRE");
+  await resist(dwarf.id, "benefit.survival.trained", "SHOCK");
+  assert.notEqual(await refusal(() => resist(human.id, "benefit.survival.trained", "SHOCK")), false, "a recorded Resistance choice is not changed (W2-C22 open)");
+  assert.deepEqual([await resistOf(human.id), await resistOf(dwarf.id)], [["FIRE 1 benefit.survival.trained"], ["SHOCK 1 benefit.survival.trained"]]);
+  assert.equal(JSON.stringify((await getCharacterSheet(human.id)).mechanics), humanSheetBefore, "Resistance is display only: no mechanical value changes");
+  // Expert Survival through a real advancement: the same Damage Type stacks; another diversifies.
+  const stacker = await coreCharacter(coreId, "ancestry.human");
+  const diversifier = await coreCharacter(coreId, "ancestry.human");
+  for (const c of [stacker, diversifier]) await resist(c.id, "benefit.survival.trained", "FIRE");
+  for (const c of [stacker, diversifier]) await toExpertSurvival(c.id);
+  assert.deepEqual((await getCharacterResistances(stacker.id)).resistances.map((r) => [r.benefit.canonicalKey, r.status]).sort(), [["benefit.survival.expert", "CHOICE_NEEDED"], ["benefit.survival.trained", "APPLIED"]], "Expert's choice is its own, and pending");
+  assert.deepEqual(await resistOf(stacker.id), ["FIRE 1 benefit.survival.trained"], "the pending Expert choice adds nothing");
+  await resist(stacker.id, "benefit.survival.expert", "FIRE");
+  await resist(diversifier.id, "benefit.survival.expert", "ELEMENTAL");
+  assert.deepEqual(await resistOf(stacker.id), ["FIRE 2 benefit.survival.trained+benefit.survival.expert"], "stacking");
+  assert.deepEqual(await resistOf(diversifier.id), ["FIRE 1 benefit.survival.trained", "ELEMENTAL 1 benefit.survival.expert"], "diversifying");
+  assert.deepEqual((await getCharacterResistances(oldId)).resistances, [], "Release isolation: the older Release has no Resistance");
+  assert.equal("resistances" in (await getCharacterSheet(oldId)), false, "the older Character's sheet carries no Resistances");
+  const resistances = { human: await resistOf(human.id), dwarf: await resistOf(dwarf.id), stacker: await resistOf(stacker.id), diversifier: await resistOf(diversifier.id), appliedInPlay: false };
+
   // Awareness Range = 15 ft × PER + the rank bonus: the Human is Trained in Awareness (+5 ft); the Dwarf is not.
   assert.deepEqual([human.awarenessRange?.base, human.awarenessRange?.total], [15 * human.per, 15 * human.per + 5], JSON.stringify(human.awarenessRange));
   assert.deepEqual([dwarf.awarenessRange?.base, dwarf.awarenessRange?.total], [15 * dwarf.per, 15 * dwarf.per], JSON.stringify(dwarf.awarenessRange));
@@ -326,11 +376,11 @@ async function receiver() {
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(enc.id))), olderBefore.encounter, "the older encounter is unchanged");
 
   const state = {
-    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id }, encounter: enc.id,
-    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), encounter: olderBefore.encounter },
+    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id, stacker: stacker.id, diversifier: diversifier.id }, encounter: enc.id,
+    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), stacker: await snapshot(stacker.id), diversifier: await snapshot(diversifier.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, spells, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, resistances, spells, olderUnchanged: true }));
 }
 
 /**
@@ -381,11 +431,11 @@ async function e2eInstall() {
 }
 
 async function resume() {
-  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string }; encounter: string; snapshots: Record<string, unknown> };
+  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string; stacker: string; diversifier: string }; encounter: string; snapshots: Record<string, unknown> };
   const before = await counts();
   assert.deepEqual(await releaseSnapshot(state.releases.older), state.snapshots.olderRelease, "the older Release reads identically");
   assert.deepEqual(await releaseSnapshot(state.releases.core), state.snapshots.coreRelease, "the Core Playtest Release reads identically");
-  for (const k of ["older", "human", "dwarf", "caster"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
+  for (const k of ["older", "human", "dwarf", "caster", "stacker", "diversifier"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(state.encounter))), state.snapshots.encounter, "the encounter reads identically");
   assert.deepEqual(await counts(), before, "reading writes nothing");
   console.log(JSON.stringify({ stage: "resume", database: new URL(process.env.DATABASE_URL!).pathname.slice(1), unchanged: true }));

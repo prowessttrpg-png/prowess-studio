@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROWESS_DEFINITION_KINDS, validateStoredProwessDefinition } from "@prowess/game";
@@ -244,6 +244,19 @@ describe("RULES-WO2 B2 — Survival (s406–s420): Trained, Expert and Master", 
     expect(text("benefit.survival.trained")).toContain("gain +5 HP; gain Resistance 1 to one Damage Type of your choice");
     expect(text("benefit.survival.expert")).toContain("gain +5 HP (total +10)");
     for (const d of SURVIVAL) expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/Manual resolution:/);
+  });
+  it("W2-G06: Trained and Expert each carry their own Resistance 1 choice over every governed Damage Type (s408 b2, s415 b2); play does not apply it", () => {
+    const all = ["SLASHING", "PIERCING", "BLUDGEONING", "FIRE", "ENERGY", "SHOCK", "ELEMENTAL"];
+    const r = (k: string) => (def(k).payload as { resistanceChoices?: unknown[] }).resistanceChoices;
+    for (const k of ["benefit.survival.trained", "benefit.survival.expert"]) {
+      expect(def(k).schemaVersion, k).toBe(2);
+      expect(r(k), k).toEqual([{ choiceKey: "resistance", amount: 1, damageTypes: all }]);
+      expect(text(k), k).toContain("play does not yet reduce damage by Resistance");
+    }
+    expect(text("benefit.survival.expert")).toContain("recorded separately (the same Damage Type as Trained stacks to 2; another diversifies)");
+    expect(r("benefit.survival.master")).toBeUndefined();
+    // No other curated benefit gains a Resistance choice.
+    for (const f of readdirSync(path.join(ROOT, "content/core-playtest")).filter((x) => x.endsWith(".json") && x !== "b2-skill-survival.json")) expect(readFileSync(path.join(ROOT, "content/core-playtest", f), "utf8"), f).not.toContain('"resistanceChoices"');
   });
 });
 

@@ -114,7 +114,7 @@ export async function exportContentPack(releaseId: string, options: ContentPackE
   const { records, assetRows, keywordProvenance } = await database.$transaction(async (tx) => {
     await tx.$executeRaw`SET TRANSACTION READ ONLY`;
     const records = await collectRelease(tx, releaseId);
-    // P-03 (provisional, W2-C21): a released Demo Keyword record this workspace verifiably holds (its Demo receipt, the
+    // P-03 (W2-C21, accepted): a released Demo Keyword record this workspace verifiably holds (its Demo receipt, the
     // 0.1.0 backup Release, or a consistent statement it received) is exported WITH that statement, so a receiver can
     // recognise it again on a later Release. A record without verified provenance is exported plainly.
     const keywordProvenance = [];
@@ -196,7 +196,7 @@ async function validateIncoming(bytes: Uint8Array) {
       throw new ContentPackManifestError(`Records must be canonical and ordered: ${file.path}`);
     }
   }
-  // P-03 (provisional, W2-C21): every provenance statement must name a released Demo record this pack carries as released.
+  // P-03 (W2-C21, accepted): every provenance statement must name a released Demo record this pack carries as released.
   const provenanceProblem = keywordProvenanceProblem(archive.manifest.keywordProvenance, records.get("keyword-definitions") ?? []);
   if (provenanceProblem !== null) throw new ContentPackManifestError(provenanceProblem);
   const capabilities = validateGraph(records, archive.manifest.release);
@@ -239,7 +239,7 @@ async function localLegacyProvenance(tx: Tx, local: Row): Promise<LegacyDemoProv
   return { ownerReceipt, release, carriedStatement };
 }
 
-/** P-03 (provisional, W2-C21): reads the workspace facts the legacy Demo Keyword check needs, then decides (sharing.ts). */
+/** P-03 (W2-C21, accepted): reads the workspace facts the legacy Demo Keyword check needs, then decides (sharing.ts). */
 async function legacyDemoMatch(tx: Tx, local: Row, incoming: Row, categoryKeys: ReadonlyMap<string, string>, incomingReleaseId: string) {
   const localCategory = typeof local.categoryId === "string" ? await tx.keywordCategory.findUnique({ where: { id: local.categoryId } }) : null;
   const provenance = await localLegacyProvenance(tx, local);
@@ -306,7 +306,7 @@ async function plan(tx: Tx, incoming: Incoming) {
           if (kind === "keyword-categories") categoryKeys.set(shared.id as string, shared.canonicalKey as string);
           reused++;
         } else if (kind === "keyword-definitions" && await legacyDemoMatch(tx, shared, row, categoryKeys, manifest.release.releaseId) !== null) {
-          // P-03 (provisional, W2-C21): a released Demo Keyword with its missing Category — the workspace's record is kept.
+          // P-03 (W2-C21, accepted): a released Demo Keyword with its missing Category — the workspace's record is kept.
           sharedIds.set(row.id as string, shared.id as string);
           reused++;
         } else conflicts.push(`Conflicting ${kind} identity ${key}: ${String(row.canonicalKey)} already exists here with a different Keyword Category`);

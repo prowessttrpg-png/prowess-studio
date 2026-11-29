@@ -22,7 +22,8 @@ import {
 import { CREATION_STEPS, continuationStep, isUnknownOutcome, sameChoices, sameProfile } from "../_lib/creation-save";
 import { CharacterReview, RuleLink, releaseLabel } from "./CharacterReview";
 import { SavingThrowPrompt, pendingSavingThrows } from "./SavingThrowPrompt";
-import type { CharacterSavingThrowsDto } from "../_lib/character-client";
+import type { CharacterResistancesDto, CharacterSavingThrowsDto } from "../_lib/character-client";
+import { ResistancePrompt, pendingResistances } from "./ResistancePrompt";
 
 /**
  * The core Character creation wizard (PAS-10 M6-WO3 §56–§69): Concept → Race / Ancestry → Stats → Skills → Primary
@@ -79,6 +80,7 @@ export function CharacterWizard({ characterId }: { characterId: string }) {
   const [message, setMessage] = useState<{ kind: "ok" | "error" | "stale"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [savePrompt, setSavePrompt] = useState<CharacterSavingThrowsDto | null>(null);
+  const [resistPrompt, setResistPrompt] = useState<CharacterResistancesDto | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   // M6-WO11: the Character this wizard currently shows — a late response for any other id is ignored.
   const shownId = useRef(characterId);
@@ -178,7 +180,16 @@ export function CharacterWizard({ characterId }: { characterId: string }) {
       <div className="prowess-character" data-testid="wizard-save-prompt">
         <h1>{character.name}</h1>
         <p className="gov-ok">Core Creation Complete.</p>
-        <SavingThrowPrompt characterId={character.id} initial={savePrompt} heading="Choose Saving Throw bonuses" onDone={() => router.push(`/characters/${encodeURIComponent(character.id)}`)} />
+        <SavingThrowPrompt characterId={character.id} initial={savePrompt} heading="Choose Saving Throw bonuses" onDone={() => (resistPrompt !== null ? setSavePrompt(null) : router.push(`/characters/${encodeURIComponent(character.id)}`))} />
+      </div>
+    );
+  }
+  if (resistPrompt !== null) {
+    return (
+      <div className="prowess-character" data-testid="wizard-resist-prompt">
+        <h1>{character.name}</h1>
+        <p className="gov-ok">Core Creation Complete.</p>
+        <ResistancePrompt characterId={character.id} initial={resistPrompt} heading="Choose Resistances" onDone={() => router.push(`/characters/${encodeURIComponent(character.id)}`)} />
       </div>
     );
   }
@@ -298,8 +309,14 @@ export function CharacterWizard({ characterId }: { characterId: string }) {
       await completeCoreCreation(character.id, character.lockVersion);
       // RULES-WO2 (W2-G05): the Character's Saving Throw choices are offered now, through the sheet's validated control.
       const pending = await pendingSavingThrows(character.id);
+      // RULES-WO2 (W2-G06): then the Resistance choices, through the sheet's validated control.
+      const resist = await pendingResistances(character.id);
       if (pending !== null) {
         setSavePrompt(pending);
+        setResistPrompt(resist);
+        setBusy(false);
+      } else if (resist !== null) {
+        setResistPrompt(resist);
         setBusy(false);
       } else router.push(`/characters/${encodeURIComponent(character.id)}`);
     } catch (e) {

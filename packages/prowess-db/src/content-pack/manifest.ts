@@ -55,7 +55,7 @@ const assetFile = z.strictObject({
 });
 
 /**
- * RULES-WO2 P-03 (provisional, W2-C21): an exporter's statement that a released Demo Keyword record it carries came from
+ * RULES-WO2 P-03 (W2-C21, accepted): an exporter's statement that a released Demo Keyword record it carries came from
  * a workspace that verified its Demo provenance (the Demo receipt, the 0.1.0 backup Release, or such a statement it
  * received). Optional — packs without released Demo records never carry it. The receiver checks each entry against the
  * released records the application knows (service.ts) and refuses the pack if any entry is inconsistent.

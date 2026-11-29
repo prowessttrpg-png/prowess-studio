@@ -19,7 +19,13 @@
  * editor offers the field (41); checkpoint 11 — P-03 (provisional, W2-C21) accepts only the released Demo records (42),
  * only against Affinity Alignment (43) and only with their provenance (44); the wizards ask for pending choices (45), and
  * the prompt is shown only when a choice is still to make (46); a transferred statement must match the released record
- * (47), must come with the record's owner receipt (48), and an exporter states only verified provenance (49). */
+ * (47), must come with the record's owner receipt (48), and an exporter states only verified provenance (49); chosen
+ * Resistance (W2-G06, checkpoint 13): a pending choice contributes nothing (50), only an offered Damage Type may be chosen
+ * (51), each benefit's choice is its own so the same type stacks and another diversifies (52), the service validates
+ * before it records (53), a recorded choice is never updated (54), the sheet states that play does not apply Resistance
+ * (55), the curated Survival benefits keep every governed Damage Type (56), a Release without Resistance gets none on its
+ * sheet (57), the wizards ask for pending Resistance choices (58), and the prompt is shown only when a choice is still
+ * to make (59). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -35,6 +41,8 @@ const sharing = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.un
 const spell = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-spell-effect-v2.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const prompt = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-save-prompt-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const saves = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-saving-throws.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const resist = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-resistances.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const resistUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-resistance-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -53,6 +61,8 @@ const DIRECT = "content/core-playtest/b3-spell-direct-damage.json";
 const SHARING = "packages/prowess-db/src/content-pack/sharing.ts";
 const PACKS = "packages/prowess-db/src/content-pack/service.ts";
 const SAVES = "packages/prowess-game/src/character/saving-throw-bonuses.ts";
+const RESIST = "packages/prowess-game/src/character/resistance-choices.ts";
+const RESIST_MIGRATION = "packages/prowess-db/prisma/migrations/20261129010000_rules_wo2_character_resistance_choices/migration.sql";
 const SAVES_MIGRATION = "packages/prowess-db/prisma/migrations/20261127010000_rules_wo2_character_saving_throw_choices/migration.sql";
 
 const rows = [
@@ -105,6 +115,16 @@ const rows = [
   ["47 an inconsistent provenance statement is accepted", SHARING, [["if (canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return", "if ((false as boolean) && canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return"]], sharing, /a pack's provenance statements must name a released record/],
   ["48 a statement proves provenance without the record's owner receipt", SHARING, [["if (provenance.carriedStatement && provenance.ownerReceipt !== null) return true;", "if (provenance.carriedStatement) return true;"]], sharing, /a statement without an owner receipt|a record transferred with a consistent provenance statement/],
   ["49 an exporter states provenance it does not hold", PACKS, [["if (legacy !== null && legacyProvenanceHolds(legacy, await localLegacyProvenance(tx, row))) keywordProvenance.push(legacyClaimOf(legacy));", "if (legacy !== null) keywordProvenance.push(legacyClaimOf(legacy));"]], gate, /an exporter states a released record's provenance only when it verifiably holds it/],
+  ["50 a pending Resistance choice contributes to the total", RESIST, [['resistances.filter((r) => r.status === "APPLIED" && r.damageType === t)', 'resistances.filter((r) => r.damageType === t || r.status === "CHOICE_NEEDED")']], resist, /a pending choice contributes nothing/],
+  ["51 a Damage Type the benefit does not offer may be chosen", RESIST, [["  if (!r.damageTypes.includes(choice.damageType)) return", "  if ((false as boolean) && !r.damageTypes.includes(choice.damageType)) return"]], resist, /only a GRANTED choice of the Character's own Release/],
+  ["52 one benefit's recorded choice applies to another benefit", RESIST, [["const choice = choices.find((c) => c.benefit.entityId === d.entityId && c.benefit.entityVersionId === d.entityVersionId && c.choiceKey === r.choiceKey", "const choice = choices.find((c) => c.choiceKey === r.choiceKey"]], resist, /the same Damage Type stacks; another diversifies/],
+  ["53 the service records a Resistance choice without validating it", "packages/prowess-db/src/character/resistance-service.ts", [["  if (problem !== null) throw fail(", "  if ((false as boolean) && problem !== null) throw fail("]], gate, /only the CHOICE is stored, once: one table \(insert-only, governed Damage Types\)/],
+  ["54 a recorded Resistance choice may be updated", RESIST_MIGRATION, [['CREATE TRIGGER "character_resistance_choices_no_update" BEFORE UPDATE', 'CREATE TRIGGER "character_resistance_choices_no_update" AFTER INSERT']], gate, /only the CHOICE is stored, once: one table \(insert-only, governed Damage Types\)/],
+  ["55 the sheet hides that play does not apply Resistance", "apps/studio/app/characters/_components/sheet/ResistancesPanel.tsx", [['      <p className="sheet-muted" data-testid="sheet-resist-not-in-play">{RESISTANCE_NOT_IN_PLAY_NOTE}</p>\n', ""]], resistUi, /play limitation is stated/],
+  ["56 Survival Expert drops a Damage Type", "content/core-playtest/b2-skill-survival.json", [['      "s420"\n     ],\n     "conflicts": []\n    },\n    "bonuses": [\n     {\n      "bonusKey": "hp",\n      "appliesTo": "MAXIMUM_HP",\n      "amount": 5\n     }\n    ],\n    "resistanceChoices": [\n     {\n      "choiceKey": "resistance",\n      "amount": 1,\n      "damageTypes": [\n       "SLASHING",', '      "s420"\n     ],\n     "conflicts": []\n    },\n    "bonuses": [\n     {\n      "bonusKey": "hp",\n      "appliesTo": "MAXIMUM_HP",\n      "amount": 5\n     }\n    ],\n    "resistanceChoices": [\n     {\n      "choiceKey": "resistance",\n      "amount": 1,\n      "damageTypes": [']], content, /W2-G06: Trained and Expert each carry their own Resistance 1 choice/],
+  ["57 a Release without Resistance gets Resistances on its sheet", "packages/prowess-db/src/character/sheet-service.ts", [["const resistances = releaseHasResistanceChoices(bundle) ? resistancesFor(", "const resistances = (true as boolean) ? resistancesFor("]], gate, /only the CHOICE is stored, once: one table \(insert-only, governed Damage Types\)/],
+  ["58 the wizards no longer ask for the Resistance choices", "apps/studio/app/characters/_components/AdvancementWizard.tsx", [["      } else if (resist !== null) {\n        setResistPrompt(resist);", "      } else if ((false as boolean) && resist !== null) {\n        setResistPrompt(resist);"]], gate, /the prompts and the sheet record through the one ResistanceChoiceForm/],
+  ["59 the Resistance prompt is shown when nothing is left to choose", "apps/studio/app/characters/_components/ResistancePrompt.tsx", [['return view.resistances.some((r) => r.status === "CHOICE_NEEDED") ? view : null;', "return view;"]], resistUi, /pendingResistances: a view only when a choice is still to make/],
 ];
 
 runControls({

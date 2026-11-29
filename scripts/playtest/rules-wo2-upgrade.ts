@@ -112,6 +112,10 @@ async function candidate() {
   // W2-G05: the upgrade adds the empty Saving Throw choice table; the older Release defines no Saving Throw bonuses.
   assert.equal(await prisma.characterSavingThrowChoice.count(), 0, "the upgrade adds an empty Saving Throw choice table");
   assert.deepEqual((await db.getCharacterSavingThrows(state.ids.character)).bonuses, [], "the older Character has no Saving Throw bonus");
+  // W2-G06: the upgrade adds the empty Resistance choice table; the older Release defines no Resistance.
+  assert.equal(await prisma.characterResistanceChoice.count(), 0, "the upgrade adds an empty Resistance choice table");
+  assert.deepEqual((await db.getCharacterResistances(state.ids.character)).resistances, [], "the older Character has no Resistance");
+  assert.equal("resistances" in (await db.getCharacterSheet(state.ids.character)), false, "the older Character's sheet carries no Resistances");
 
   const bytes = await readFile(packFile!);
   const before = await counts();
@@ -156,8 +160,15 @@ async function candidate() {
   await db.recordCharacterSavingThrowChoice(dwarfId, { benefit: { entityId: athletics.benefit.entityId, entityVersionId: athletics.benefit.entityVersionId }, bonusKey: athletics.bonusKey, stat: "CON" });
   const chosen = (await db.getCharacterSheet(dwarfId)).mechanics;
   assert.deepEqual(saveOf(chosen), { ...saveOf(armored), CON: saveOf(armored).CON + 1 }, "the recorded choice adds +1 to the CON Save only");
+  // W2-G06: the Dwarf (Survival Trained) records its Resistance choice (Fire); the sheet shows Resistance 1 to Fire, display only.
+  const survival = (await db.getCharacterResistances(dwarfId)).resistances.find((r: Any) => r.benefit.canonicalKey === "benefit.survival.trained");
+  assert.equal(survival?.status, "CHOICE_NEEDED");
+  await db.recordCharacterResistanceChoice(dwarfId, { benefit: { entityId: survival.benefit.entityId, entityVersionId: survival.benefit.entityVersionId }, choiceKey: survival.choiceKey, damageType: "FIRE" });
+  const resisted = await db.getCharacterSheet(dwarfId);
+  assert.deepEqual(resisted.resistances.totals.map((t: Any) => [t.damageType, t.total]), [["FIRE", 1]], "Resistance 1 to Fire");
+  assert.equal(JSON.stringify(resisted.mechanics), JSON.stringify(chosen), "Resistance changes no mechanical value");
   await assertOlderUnchanged(state, "after the pack install");
-  state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(chosen), installedRelease: await releaseRows(coreId) };
+  state.candidate = { appVersion: version, coreRelease: coreId, dwarf: dwarfId, dwarfSheet: plain(chosen), dwarfResistances: plain(resisted.resistances), installedRelease: await releaseRows(coreId) };
   await writeFile(STATE, JSON.stringify(state, null, 2));
   console.log(JSON.stringify({ stage: "candidate", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", appVersion: version, previousVersion: state.previousVersion, installed: true, replayUnchanged: true, dwarf: { str, armor: sheet.combat.armor.value, stoneBuild: sheet.combat.armor.value - Math.floor(str / 3), wornArmor: armored.combat.armor.value - sheet.combat.armor.value, conSaveBefore: saveOf(armored).CON, conSaveChosen: saveOf(chosen).CON }, olderUnchanged: true }));
 }
@@ -168,6 +179,7 @@ async function resume() {
   await assertOlderUnchanged(state, "after a restart");
   assert.deepEqual(await releaseRows(state.candidate.coreRelease), state.candidate.installedRelease, "the installed Release reads identically");
   assert.deepEqual(await sheetMechanics(state.candidate.dwarf), state.candidate.dwarfSheet, "the Dwarf's sheet reads identically");
+  assert.deepEqual(plain((await db.getCharacterSheet(state.candidate.dwarf)).resistances), state.candidate.dwarfResistances, "the Dwarf's Resistances read identically");
   assert.deepEqual(await counts(), before, "reading writes nothing");
   console.log(JSON.stringify({ stage: "resume", unchanged: true }));
 }

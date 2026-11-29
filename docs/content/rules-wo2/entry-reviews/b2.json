@@ -2005,7 +2005,7 @@
         "b2": {
           "status": "APPLICATION_GAP",
           "gap": "W2-G06",
-          "note": "Resistance 1 to one chosen Damage Type",
+          "note": "Resistance 1 to one chosen Damage Type — the choice is recorded once by the Character and the Resistance is shown on the sheet with its source (Skill benefit version 2 resistanceChoices); play does not reduce damage by it yet (the damage order is B5, s62–s67)",
           "records": [
             "benefit.survival.trained"
           ]
@@ -2093,7 +2093,7 @@
         "b2": {
           "status": "APPLICATION_GAP",
           "gap": "W2-G06",
-          "note": "Resistance 1 to another Damage Type",
+          "note": "Resistance 1 to another Damage Type (may stack or diversify) — recorded separately from Trained's choice and shown on the sheet (the same Damage Type stacks to 2); play does not reduce damage by it yet (B5, s62–s67)",
           "records": [
             "benefit.survival.expert"
           ]
