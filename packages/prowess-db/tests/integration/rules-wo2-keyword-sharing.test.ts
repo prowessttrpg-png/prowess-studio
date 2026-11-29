@@ -17,6 +17,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { canonicalJson } from "@prowess/import";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { LEGACY_DEMO_KEYWORDS, legacyClaimOf } from "../../src/content-pack/sharing";
 import { PrismaClient } from "../../generated/prisma/client";
 import { sha256, writeContentPack } from "../../src/content-pack/archive";
 import { sortedRows } from "../../src/content-pack/graph";
@@ -325,5 +326,92 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — only the released Demo Keywor
         expect(await stateOf(name), suffix).toEqual(before);
       });
     }
+  });
+});
+
+/** A pack re-sealed with a manifest field changed (here: the provenance statements). */
+function withManifest(bytes: Uint8Array, edit: (manifest: Record<string, unknown>) => void): Buffer {
+  const { manifest: { contentDigest: _digest, ...manifest }, files } = readContentPack(bytes);
+  void _digest;
+  edit(manifest as unknown as Record<string, unknown>);
+  return writeContentPack(manifest as never, files);
+}
+const DEMO = LEGACY_DEMO_KEYWORDS.find((k) => k.id === DEMO_DAMAGE.id)!;
+const statement = [legacyClaimOf(DEMO)];
+
+describe("RULES-WO2 P-03 (provisional) — a released Demo record transferred WITH its provenance stays recognised on LATER Releases", { timeout: TIMEOUT }, () => {
+  let later: Buffer; // another Release (a second world), keyword.damage in Affinity Alignment — the "categorized R2"
+  let reExport: Buffer; // the source pack as a Demo workspace re-exports it: the released record, with its statement
+  let plainReExport: Buffer; // the same without the statement (unverified provenance)
+  beforeAll(async () => {
+    const { world } = await preparePlaytestRelease(`${run}b`);
+    const second = await exportContentPack(world.release.id, { producerId: randomUUID(), label: "RULES-WO2 later Release", provenance: { claimedCreator: "RULES-WO2 test", category: "sample" } });
+    const categoryId = randomUUID();
+    later = withRecords(second, {
+      "keyword-categories": () => [{ id: categoryId, canonicalKey: AA, name: "Affinity Alignment", description: null, createdAt: "2026-11-27T00:00:00.000Z" }],
+      "keyword-definitions": (rows) => rows.map((r) => (r.canonicalKey === "keyword.damage" ? { ...r, categoryId } : { ...r, categoryId: null })),
+    });
+    plainReExport = packWithDamage({ ...DEMO_DAMAGE, categoryId: null, name: "damage" }, null);
+    reExport = withManifest(plainReExport, (m) => { m.keywordProvenance = statement; });
+  }, TIMEOUT);
+  afterAll(async () => { await cleanupPlaytestWorlds(`${run}b`); }, TIMEOUT);
+
+  it("fresh workspace: the re-export (with its statement), then a later categorized Release installs; the local record is kept; replay and onward export keep it", async () => {
+    await scratch("q1", async (client, name) => {
+      expect((await installContentPack(reExport, (await previewContentPack(reExport, client)).previewFingerprint, client)).state).toBe("Installed");
+      const local = await keywordRows(name);
+      const preview = await previewContentPack(later, client);
+      expect(preview.state, JSON.stringify(preview.conflicts)).toBe("Ready");
+      expect((await installContentPack(later, preview.previewFingerprint, client)).state).toBe("Installed");
+      expect((await keywordRows(name)).keywords.filter((k) => k.canonical_key === "keyword.damage")).toEqual(local.keywords.filter((k) => k.canonical_key === "keyword.damage"));
+      expect((await previewContentPack(later, client)).state).toBe("Already installed");
+      // Onward: the later Release exported from here carries the record WITH its statement.
+      const releaseId = readContentPack(later).manifest.release.releaseId;
+      const onward = await exportContentPack(releaseId, { producerId: randomUUID(), label: "onward", provenance: { claimedCreator: "RULES-WO2 test", category: "sample" } }, client);
+      expect(readContentPack(onward).manifest.keywordProvenance).toEqual(statement);
+      expect(recordsOf(onward, "keyword-definitions").find((k) => k.canonicalKey === "keyword.damage")).toMatchObject({ id: DEMO_DAMAGE.id, categoryId: null });
+    });
+  });
+  it("missing provenance: the same record transferred WITHOUT a statement does not make a later Release compatible", async () => {
+    await scratch("q2", async (client, name) => {
+      expect((await installContentPack(plainReExport, (await previewContentPack(plainReExport, client)).previewFingerprint, client)).state).toBe("Installed");
+      const before = await stateOf(name);
+      const preview = await previewContentPack(later, client);
+      expect(preview.state).toBe("Conflict");
+      expect(preview.conflicts.join("\n")).toMatch(/keyword\.damage already exists here with a different Keyword Category/);
+      await expect(installContentPack(later, preview.previewFingerprint, client)).rejects.toThrow();
+      expect(await stateOf(name)).toEqual(before);
+      // Exported from here, the record carries no statement either (nothing verified to pass on).
+      const releaseId = readContentPack(plainReExport).manifest.release.releaseId;
+      const onward = await exportContentPack(releaseId, { producerId: randomUUID(), label: "onward", provenance: { claimedCreator: "RULES-WO2 test", category: "sample" } }, client);
+      expect(readContentPack(onward).manifest.keywordProvenance).toBeUndefined();
+    });
+  });
+  it("wrong Category: with its statement, the record still conflicts with a later Release that puts keyword.damage in another Category", async () => {
+    await scratch("q3", async (client, name) => {
+      await installContentPack(reExport, (await previewContentPack(reExport, client)).previewFingerprint, client);
+      const before = await stateOf(name);
+      const wrong = withRecords(later, { "keyword-categories": (rows) => rows.map((r) => ({ ...r, canonicalKey: "keyword_category.damage_type" })) });
+      const preview = await previewContentPack(wrong, client);
+      expect(preview.state).toBe("Conflict");
+      await expect(installContentPack(wrong, preview.previewFingerprint, client)).rejects.toThrow();
+      expect(await stateOf(name)).toEqual(before);
+    });
+  });
+  it("inconsistent or unrecognized statements refuse the pack before anything is planned or written", async () => {
+    await scratch("q4", async (client, name) => {
+      const before = await stateOf(name);
+      const variants: Array<[string, Buffer]> = [
+        ["another release's source", withManifest(plainReExport, (m) => { m.keywordProvenance = [{ ...statement[0], source: LEGACY_DEMO_KEYWORDS.find((k) => k.source.appVersion === "0.1.2")!.source }]; })],
+        ["an unrecognized Keyword", withManifest(plainReExport, (m) => { m.keywordProvenance = [{ ...statement[0], keywordId: randomUUID() }]; })],
+        ["a record the pack does not carry", withManifest(original, (m) => { m.keywordProvenance = statement; })],
+        ["a record carried in another form", withManifest(packWithDamage({ ...DEMO_DAMAGE, createdAt: "2026-11-24T06:39:00.219Z", categoryId: null, name: "damage" }, null), (m) => { m.keywordProvenance = statement; })],
+      ];
+      for (const [label, bytes] of variants) {
+        await expect(previewContentPack(bytes, client), label).rejects.toThrow(/Keyword provenance/);
+        await expect(installContentPack(bytes, "0".repeat(64), client), label).rejects.toThrow(/Keyword provenance/);
+      }
+      expect(await stateOf(name)).toEqual(before);
+    });
   });
 });

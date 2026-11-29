@@ -54,6 +54,18 @@ const assetFile = z.strictObject({
   sha256,
 });
 
+/**
+ * RULES-WO2 P-03 (provisional, W2-C21): an exporter's statement that a released Demo Keyword record it carries came from
+ * a workspace that verified its Demo provenance (the Demo receipt, the 0.1.0 backup Release, or such a statement it
+ * received). Optional — packs without released Demo records never carry it. The receiver checks each entry against the
+ * released records the application knows (service.ts) and refuses the pack if any entry is inconsistent.
+ */
+const legacySource = z.union([
+  z.strictObject({ kind: z.literal("PACK"), appVersion: z.string().max(20), releaseId: uuid, contentDigest: sha256, archiveSha256: sha256 }),
+  z.strictObject({ kind: z.literal("BACKUP"), appVersion: z.string().max(20), releaseId: uuid, manifestHash: sha256, backupSha256: sha256 }),
+]);
+const keywordProvenanceEntry = z.strictObject({ keywordId: uuid, canonicalKey: z.string().max(200), source: legacySource });
+
 const manifestBody = z.strictObject({
   format: z.literal(FORMAT),
   formatVersion: z.literal(VERSION),
@@ -85,6 +97,7 @@ const manifestBody = z.strictObject({
     })).max(256),
   }),
   files: z.array(z.discriminatedUnion("type", [recordFile, assetFile])).min(CORE_RECORD_KINDS.length).max(MAX_FILES),
+  keywordProvenance: z.array(keywordProvenanceEntry).min(1).max(16).optional(),
   exportedAt: timestamp.optional(),
 });
 
@@ -129,6 +142,7 @@ function checkManifestSemantics(body: ManifestBody): void {
   }
 
   assertSortedUnique(body.files.map((file) => file.path), "File paths");
+  if (body.keywordProvenance) assertSortedUnique(body.keywordProvenance.map((entry) => entry.keywordId), "Keyword provenance entries");
   const recordKinds = new Set<string>();
   let bytes = 0;
   let records = 0;

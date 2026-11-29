@@ -43,7 +43,16 @@ The six released records count as the Core Affinity Alignment Keyword with the s
 3. **Provenance**, for a record the workspace already holds, one of:
    - the workspace still holds its Demo pack's receipt (content digest, archive SHA-256 and Release);
    - for 0.1.0, the backup's Demo Release with its manifest hash;
-   - the record arrived inside a re-export of the same Release now being received.
+   - the record arrived inside a re-export of the same Release now being received;
+   - the record arrived inside a pack that **stated its verified Demo provenance**.
+
+**Carrying provenance through a transfer.** When a workspace exports a Release that carries one of the six records, it
+adds a provenance statement to the pack manifest (`keywordProvenance`), but only if it verifiably holds that provenance
+itself (one of the cases above). The receiver checks each statement against the released records built into the
+application: it must name exactly a released record, with its released source, that the pack carries unchanged. If any
+statement fails, the whole pack is refused and nothing is written. The statement is kept with the receipt, so a later
+Release is recognised and an onward export states it again. A record that arrives without a statement is never
+recognised on a later Release.
 
 When P-03 applies:
 
@@ -64,13 +73,15 @@ Still conflicts:
 
 - In a Demo workspace, the two Keywords stay uncategorized. The Core Release resolves to them, and mechanics are
   unchanged.
-- A Release re-exported from a Demo workspace carries the uncategorized records. It installs:
+- A Release re-exported from a Demo workspace carries the uncategorized records and their provenance statement. It
+  installs:
   - in a fresh workspace, where the original Core pack is then "Already installed";
   - in a categorized workspace ("Already installed");
   - in another Demo workspace.
-- **A workspace whose only copy came by such a re-export** accepts the original Core pack (same Release). It would not
-  accept a **later** Core Release that categorizes them, unless this treatment is extended. That needs the owner's
-  decision.
+- **A fresh workspace that received Core this way installs later, categorized Core Releases.** Its earlier Characters
+  are unchanged, new Characters can use the new Release, and its own exports state the provenance again.
+- A record transferred without a statement (an export from a workspace that could not verify it) is not recognised on a
+  later Release.
 - The CI `windows-upgrade` job should now pass the candidate-pack install (same code path as the local proof). It has not
   run.
 

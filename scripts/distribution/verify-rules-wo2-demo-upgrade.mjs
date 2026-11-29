@@ -18,7 +18,9 @@ import { assertPreserved, assertRowsPreserved, candidateInstallsPack, PRESERVED_
  *   PROWESS_PREVIOUS_PACKAGE_MANIFEST  prototype.json of the INSTALLED released package (its build identity and the Demo
  *                                   pack's SHA-256, content digest and Release)
  *   PROWESS_DEMO_PACK               that package's desktop/Demo.prowesspack, unchanged
- *   PROWESS_RW2_PACK                the Core candidate pack
+ *   (the two Core Releases are prepared here, in their own source database, from the candidate content: R1 = the
+ *   candidate without its worn-armor records, R2 = the full candidate as a governed revision of the same Ruleset — both
+ *   original, categorized packs)
  *
  *   1. released 0.1.3: Demo first run (the launcher's checks: Ready, sample provenance, the recorded digest and Release),
  *      the installed-upgrade workspace (authored Release, two completed Characters and a Draft, an encounter, a Character
@@ -29,8 +31,12 @@ import { assertPreserved, assertRowsPreserved, candidateInstallsPack, PRESERVED_
  *      Demo receipt and every earlier row are unchanged; Spells on the installed Release cost what they cost elsewhere;
  *      a Saving Throw choice is recorded (W2-G05); a damaged copy of the pack is refused (genuine Keyword Category
  *      conflicts are proven by the database integration tests and the pack proof's `conflict` stage)
- *   4. onward transfer: the Release exported from the upgraded Demo workspace → a fresh workspace (then the original
- *      pack: already installed), → a workspace holding the original (already installed), → another Demo workspace
+ *   4. onward transfer: the Release exported from the upgraded Demo workspace (stating its Keywords' verified Demo
+ *      provenance) → a fresh workspace (then the original pack: already installed), → a workspace holding the original
+ *      (already installed), → another Demo workspace
+ *   4b. that fresh workspace installs the ORIGINAL, categorized Core R2: its R1 Character is unchanged, a new Character is
+ *      created on R2; replay, restart, backup / restore and further onward transfer (R1 and R2 exported from it, each
+ *      followed by the originals) keep the result
  *   5. restart, then restore from a backup into a new database: everything identical, the receipts included
  *   6. (optional: PROWESS_DEMO_010_BACKUP + PROWESS_DEMO_010_DIR, a checkout of the 0.1.0 build) a workspace first set up
  *      by 0.1.0, whose Demo was RESTORED from its bundled Demo.prowess-backup (no pack receipt): its migrations, the
@@ -44,7 +50,8 @@ const env = (name) => { assert(process.env[name], `Set ${name}`); return path.re
 const previous = env("PROWESS_PREVIOUS_BUILD_DIR");
 const packageManifest = JSON.parse(await readFile(env("PROWESS_PREVIOUS_PACKAGE_MANIFEST"), "utf8"));
 const demoBytes = await readFile(env("PROWESS_DEMO_PACK"));
-const coreBytes = await readFile(env("PROWESS_RW2_PACK"));
+let coreBytes; // Core R1
+let laterBytes; // Core R2 (the same Ruleset's next Release)
 const output = path.resolve(process.env.PROWESS_RW2_EVIDENCE_DIR ?? path.join(root, "test-results", "rules-wo2-demo-upgrade"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const git = (dir, ...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
@@ -56,7 +63,7 @@ assert.equal(packageManifest.build.commit, baseline.commit, "the installed packa
 assert.equal(git(previous, "rev-parse", "HEAD^{tree}"), packageManifest.build.tree);
 assert.equal(packageManifest.appVersion, baseline.appVersion);
 assert.equal(sha256(demoBytes), packageManifest.demo.sha256, "the Demo pack is the package's own, unchanged");
-const identity = { commit: baseline.commit, appVersion: packageManifest.appVersion, packageSha256: packageManifest.packageSha256, demo: packageManifest.demo, coreSha256: sha256(coreBytes) };
+const identity = { commit: baseline.commit, appVersion: packageManifest.appVersion, packageSha256: packageManifest.packageSha256, demo: packageManifest.demo };
 
 const requireDb = createRequire(path.join(root, "packages/prowess-db/package.json"));
 const { Client } = requireDb("pg");
@@ -146,10 +153,10 @@ const manifestOf = async (bytes) => {
   return JSON.parse(Buffer.from(bytes.subarray(MAGIC.length + 4, MAGIC.length + 4 + size)).toString("utf8"));
 };
 
-/** The two Direct Damage Spells of the pack proof, built through the API on a new Arcana-Trained Human of `releaseId`. */
-async function spellCosts(api, name, releaseId) {
+/** A completed Arcana-Trained Human (Evocation) of `releaseId`, created through the API; returns its id. */
+async function humanOn(api, releaseId, characterName) {
   const post = async (route, body, status = 201) => data(await api(route, { method: "POST", headers: json, body: JSON.stringify(body) }, status));
-  const created = await post("/api/characters", { name: "Demo upgrade caster", concept: null, rulesetReleaseId: releaseId });
+  const created = await post("/api/characters", { name: characterName, concept: null, rulesetReleaseId: releaseId });
   const context = await data(await api(`/api/characters/${created.id}/creation-context`));
   const pick = (options, key) => { const o = options.find((x) => x.ref.canonicalKey === key); assert(o, `${key} is offered`); return { entityId: o.ref.entityId, entityVersionId: o.ref.entityVersionId }; };
   const saved = await data(await api(`/api/characters/${created.id}/creation`, { method: "PUT", headers: json, body: JSON.stringify({ expectedLockVersion: created.lockVersion, candidate: {
@@ -164,7 +171,13 @@ async function spellCosts(api, name, releaseId) {
     ],
     primaryAffinity: pick(context.affinities, "affinity.evocation"),
   } }) }));
-  const caster = (await post(`/api/characters/${created.id}/finalize`, { expectedLockVersion: saved.lockVersion }, 200)).id;
+  return (await post(`/api/characters/${created.id}/finalize`, { expectedLockVersion: saved.lockVersion }, 200)).id;
+}
+
+/** The two Direct Damage Spells of the pack proof, built through the API on a new Arcana-Trained Human of `releaseId`. */
+async function spellCosts(api, name, releaseId) {
+  const post = async (route, body, status = 201) => data(await api(route, { method: "POST", headers: json, body: JSON.stringify(body) }, status));
+  const caster = await humanOn(api, releaseId, "Demo upgrade caster");
   // Exact pins of the installed Release (read-only lookup of its manifest entries).
   const pins = Object.fromEntries((await query(name, `SELECT e.canonical_key, e.id AS entity_id, v.id AS version_id, v.structured_data->'prowessDefinition'->>'definitionKind' AS kind, v.structured_data->'prowessDefinition'->>'systemFamily' AS family
       FROM ruleset_releases r JOIN ruleset_manifest_entries m ON m.manifest_id = r.manifest_id JOIN entities e ON e.id = m.entity_id JOIN entity_versions v ON v.id = m.entity_version_id
@@ -193,6 +206,35 @@ const servers = [];
 const open = async (dir, name) => { const s = await serve(dir, name); servers.push(s); return s; };
 const close = async (s) => { await s.stop(); servers.splice(servers.indexOf(s), 1); };
 try {
+  // ---- 0. Core R1 and R2, prepared and exported from their own source database ----------------------------------------
+  {
+    const source = await createDatabase("source", root);
+    const runtime = ["--experimental-transform-types", "--no-warnings", "--import", "./scripts/playtest/register.mjs"];
+    const node = (args, label) => {
+      const r = spawnSync(process.execPath, [...runtime, ...args], { cwd: root, encoding: "utf8", env: { ...process.env, DATABASE_URL: urlOf(source), NODE_ENV: "test" }, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 8_000_000, timeout: 900_000 });
+      assert.equal(r.status, 0, `${label} failed`);
+      return r.stdout;
+    };
+    const full = JSON.parse(await readFile(path.join(root, "content/core-playtest/candidate.json"), "utf8"));
+    const dropped = "b2-armor.json";
+    const droppedKeys = new Set(JSON.parse(await readFile(path.join(root, "content/core-playtest", dropped), "utf8")).definitions.map((d) => d.canonicalKey));
+    const r1File = path.join(output, "candidate-r1.json");
+    await writeFile(r1File, JSON.stringify({ ...full, sources: full.sources.filter((x) => x.curated !== dropped), overrides: Object.fromEntries(Object.entries(full.overrides ?? {}).filter(([k]) => !droppedKeys.has(k))) }));
+    const releases = [];
+    for (const [label, args] of [["r1", ["--candidate", r1File]], ["r2", []]]) {
+      const report = path.join(output, `prepare-${label}.json`);
+      node(["scripts/content/prepare-core-playtest.ts", "--report", report, ...args], `prepare ${label}`);
+      const prepared = JSON.parse(await readFile(report, "utf8"));
+      const dir = path.join(output, label);
+      await mkdir(dir, { recursive: true });
+      node(["scripts/playtest/rules-wo2-pack.ts", "export", run, dir, prepared.release.releaseId], `export ${label}`);
+      releases.push({ label, releaseNumber: prepared.release.releaseNumber, releaseId: prepared.release.releaseId, bytes: await readFile(path.join(dir, "prowess-core-candidate.prowesspack")) });
+    }
+    [coreBytes, laterBytes] = releases.map((r) => r.bytes);
+    assert.deepEqual(releases.map((r) => r.releaseNumber), [1, 2], "R2 is the same Ruleset's next Release");
+    identity.core = releases.map((r) => ({ release: r.label, releaseNumber: r.releaseNumber, releaseId: r.releaseId, sha256: sha256(r.bytes) }));
+    note("core-releases", { releases: identity.core });
+  }
   const coreManifest = await manifestOf(coreBytes);
   const coreRelease = coreManifest.release.releaseId;
 
@@ -278,8 +320,64 @@ try {
   let target = await open(root, fresh);
   onward.fresh = [(await install(target.api, reExport)).state, (await preview(target.api, coreBytes)).state, (await preview(target.api, reExport)).state];
   const freshKeywords = await keywordRows(fresh);
-  await close(target);
   assert.deepEqual(onward.fresh, ["Installed", "Already installed", "Already installed"], JSON.stringify(onward.fresh));
+  assert.deepEqual(reManifest.keywordProvenance?.map((e) => e.keywordId).sort(), demoKeywords.map((k) => k.id).sort(), "the re-export states the Demo records' verified provenance");
+
+  // ---- 4b. That workspace installs the ORIGINAL, categorized Core R2 (the next Release) --------------------------------
+  const laterManifest = await manifestOf(laterBytes);
+  const laterRelease = laterManifest.release.releaseId;
+  const r1Character = await humanOn(target.api, coreRelease, "R1 Character (fresh workspace)");
+  const r1Sheet = await data(await target.api(`/api/characters/${r1Character}/sheet`));
+  const r1Row = await query(fresh, "SELECT row_to_json(c)::text AS r FROM characters c WHERE id = $1", [r1Character]);
+  const beforeR2 = await snapshotOf(fresh);
+  const laterPreview = await preview(target.api, laterBytes);
+  assert.equal(laterPreview.state, "Ready", `R2 over the transferred Demo Keywords: ${JSON.stringify(laterPreview.conflicts)}`);
+  assert.deepEqual(await snapshotOf(fresh), beforeR2, "the R2 preview wrote nothing");
+  assert.equal((await (await target.api("/api/content-packs/install", pack(laterBytes, { "x-prowess-pack-preview": laterPreview.previewFingerprint }))).json()).state, "Installed");
+  const afterR2 = await snapshotOf(fresh);
+  for (const t of Object.keys(beforeR2)) for (const row of beforeR2[t]) assert(afterR2[t].includes(row), `R2 install: an earlier ${t} row changed`);
+  assert.deepEqual(await keywordRows(fresh), freshKeywords, "the transferred Demo records are kept (no second keyword.damage, still uncategorized)");
+  assertPreserved(r1Sheet, await data(await target.api(`/api/characters/${r1Character}/sheet`)), "the R1 Character's sheet after R2");
+  assert.deepEqual(await query(fresh, "SELECT row_to_json(c)::text AS r FROM characters c WHERE id = $1", [r1Character]), r1Row, "the R1 Character row is unchanged");
+  const r2Character = await humanOn(target.api, laterRelease, "R2 Character (fresh workspace)");
+  const r2Detail = await data(await target.api(`/api/characters/${r2Character}`));
+  assert.equal(r2Detail.release?.id ?? r2Detail.rulesetReleaseId, laterRelease, "a new Character selects R2");
+  const r2Spells = await spellCosts(target.api, fresh, laterRelease);
+  onward.later = { preview: laterPreview.state, installed: "Installed", replays: [(await preview(target.api, laterBytes)).state, (await preview(target.api, coreBytes)).state, (await preview(target.api, reExport)).state], r2Spells };
+  assert.deepEqual(onward.later.replays, ["Already installed", "Already installed", "Already installed"]);
+  // Restart, then backup / restore of this workspace.
+  const freshFinal = await snapshotOf(fresh);
+  await close(target);
+  target = await open(root, fresh);
+  assert.deepEqual(await snapshotOf(fresh), freshFinal, "restart");
+  assertPreserved(r1Sheet, await data(await target.api(`/api/characters/${r1Character}/sheet`)), "the R1 Character after a restart");
+  assert.equal((await preview(target.api, laterBytes)).state, "Already installed");
+  const freshSpec = await backupSpec(fresh, JSON.parse(await readFile(path.join(root, "apps/studio/package.json"), "utf8")).version);
+  const freshBackup = await withDb(fresh, (c) => makeBackup(c, { ...freshSpec, setup: null }));
+  // Further onward: R2 exported from this workspace carries the records with their statement.
+  const laterFromFresh = Buffer.from(await (await target.api(`/api/ruleset-releases/${laterRelease}/content-pack`)).arrayBuffer());
+  const r1FromFresh = Buffer.from(await (await target.api(`/api/ruleset-releases/${coreRelease}/content-pack`)).arrayBuffer());
+  await close(target);
+  assert.deepEqual((await manifestOf(laterFromFresh)).keywordProvenance?.map((e) => e.keywordId).sort(), demoKeywords.map((k) => k.id).sort(), "R2 exported onward keeps the statement");
+  const freshRestored = await createDatabase("freshrestored", root);
+  await withDb(freshRestored, (c) => loadBackup(c, inspectBackup(freshBackup, freshSpec).entries, freshSpec.tables));
+  assert.deepEqual(await snapshotOf(freshRestored), freshFinal, "restore of the fresh workspace");
+  target = await open(root, freshRestored);
+  assertPreserved(r1Sheet, await data(await target.api(`/api/characters/${r1Character}/sheet`)), "the R1 Character after restore");
+  onward.later.restored = [(await preview(target.api, laterBytes)).state, (await preview(target.api, coreBytes)).state];
+  await close(target);
+  assert.deepEqual(onward.later.restored, ["Already installed", "Already installed"]);
+  // A further fresh workspace receives R1 from the fresh workspace, then the original R2; another receives R2 from it, then the originals.
+  const further = await createDatabase("further", root);
+  target = await open(root, further);
+  onward.later.further = [(await install(target.api, r1FromFresh)).state, (await install(target.api, laterBytes)).state, (await preview(target.api, coreBytes)).state, (await preview(target.api, laterFromFresh)).state];
+  await close(target);
+  assert.deepEqual(onward.later.further, ["Installed", "Installed", "Already installed", "Already installed"], JSON.stringify(onward.later.further));
+  const further2 = await createDatabase("further2", root);
+  target = await open(root, further2);
+  onward.later.further2 = [(await install(target.api, laterFromFresh)).state, (await preview(target.api, laterBytes)).state, (await install(target.api, coreBytes)).state];
+  await close(target);
+  assert.deepEqual(onward.later.further2, ["Installed", "Already installed", "Installed"], JSON.stringify(onward.later.further2));
   // (b) a workspace that installed the ORIGINAL (categorized Keywords) receives the re-export
   const core = await createDatabase("core", root);
   target = await open(root, core);
@@ -296,6 +394,11 @@ try {
   await close(target);
   assert.deepEqual(onward.demo2, ["Installed", "Installed", "Already installed"], JSON.stringify(onward.demo2));
   note("onward", { reExportSha256: sha256(reExport), differing, ...onward, freshKeywords: freshKeywords.map((k) => [k.canonical_key, k.id, k.category_key]) });
+
+  // The upgraded Demo workspace itself takes the next Release too (its Demo receipt is the provenance).
+  onward.demoLater = [(await install(server.api, laterBytes)).state, (await preview(server.api, laterBytes)).state];
+  assert.deepEqual(onward.demoLater, ["Installed", "Already installed"], JSON.stringify(onward.demoLater));
+  assert.deepEqual(await keywordRows(demo).then((rows) => rows.map((k) => [k.id, k.category_id])), demoKeywords.map((k) => [k.id, null]), "the Demo Keywords are still the Demo's own records after R2");
 
   // ---- 5. Restart, then restore ---------------------------------------------------------------------------------------
   outcome.rowsAfterContinuing = await snapshot();

@@ -201,6 +201,16 @@ describe("RULES-WO2 gate — content-pack Keyword sharing is narrow", () => {
     expect(service).toContain('} else if (kind === "keyword-definitions" && await legacyDemoMatch(tx, shared, row, categoryKeys, manifest.release.releaseId) !== null) {');
     expect(service.match(/legacyDemoMatch\(/g)?.length).toBe(2); // the definition and its one use
   });
+  it("P-03 transfer: an exporter states a released record's provenance only when it verifiably holds it; a receiver refuses an inconsistent statement", () => {
+    const sharing = read("packages/prowess-db/src/content-pack/sharing.ts");
+    expect(service).toContain("if (legacy !== null && legacyProvenanceHolds(legacy, await localLegacyProvenance(tx, row))) keywordProvenance.push(legacyClaimOf(legacy));");
+    expect(service).toContain("...(keywordProvenance.length > 0 ? { keywordProvenance } : {}),");
+    expect(service).toContain("if (provenanceProblem !== null) throw new ContentPackManifestError(provenanceProblem);");
+    expect(service).toContain("const carriedStatement = owner !== null && legacy !== null && claimStates(");
+    expect(sharing).toContain("if (provenance.carriedStatement && provenance.ownerReceipt !== null) return true;");
+    expect(sharing).toContain("if (canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return");
+    expect(read("packages/prowess-db/src/content-pack/manifest.ts")).toContain("keywordProvenance: z.array(keywordProvenanceEntry).min(1).max(16).optional(),");
+  });
 });
 
 describe("RULES-WO2 gate — Saving Throw choices are asked for after creation and advancement through ONE control (W2-G05)", () => {

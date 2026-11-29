@@ -526,3 +526,27 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
 - The checkpoint 10 verification record's attribution is corrected (which check ran on which tree).
 - **B2** stays not complete; W2-C18 and W2-C19 stay open (the Spell prices reflect the candidate's current Keyword
   choices only).
+
+## 16. Checkpoint 12 — P-03's future-update path
+
+- **Provenance travels with a transfer.** A workspace exporting a Release that carries one of the six released Demo
+  records adds a provenance statement to the pack manifest (`keywordProvenance`), but only when it verifiably holds that
+  provenance itself.
+  - A receiver refuses the whole pack if a statement does not name, exactly, a released record the pack carries as
+    released.
+  - An accepted statement stays with the receipt.
+  - A workspace that received Core through a Demo workspace's re-export therefore recognises the same equivalence on
+    later Core Releases, and its own exports state it again.
+  - A record without a statement is never recognised on a later Release.
+  - Nothing else changed: only the six records and only Affinity Alignment; every other Category difference still
+    conflicts.
+- **Proven** (`verify-rules-wo2-demo-upgrade.mjs`, Core R1 and R2 prepared in their own source database):
+  1. The released Demo workspace installs Core R1.
+  2. It exports R1 to a fresh workspace.
+  3. That workspace installs the original, categorized R2.
+  4. Its R1 Character is unchanged, and a new Character is created on R2.
+  5. Replay, restart, backup / restore and further onward transfer (R1 and R2 re-exported, then the originals) all hold.
+
+  The upgraded Demo workspace also installs R2. Negative tests cover a wrong Category, an unrecognized record, a missing
+  statement and inconsistent statements.
+- W2-C21 stays open; P-03 is still provisional.

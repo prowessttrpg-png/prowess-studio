@@ -73,6 +73,8 @@ export interface LegacyDemoProvenance {
   readonly ownerReceipt: { readonly contentDigest: string; readonly archiveSha256: string; readonly releaseId: string } | null;
   /** The workspace's Release with the artifact's release id, if any. */
   readonly release: { readonly id: string; readonly manifestHash: string } | null;
+  /** The owner receipt's pack carried a consistent provenance statement for this record (checked when it was installed). */
+  readonly carriedStatement: boolean;
 }
 /**
  * A local released Demo record that arrived inside a re-export of the SAME Release now being received (its owner receipt
@@ -82,8 +84,31 @@ export interface LegacyDemoProvenance {
 export function sameReleaseReExport(provenance: LegacyDemoProvenance, incomingReleaseId: string): boolean {
   return provenance.ownerReceipt !== null && provenance.ownerReceipt.releaseId === incomingReleaseId;
 }
+/** The provenance statement for one released record, as an exporter writes it into `manifest.keywordProvenance`. */
+export const legacyClaimOf = (legacy: LegacyDemoKeyword) => ({ keywordId: legacy.id, canonicalKey: legacy.canonicalKey, source: legacy.source });
+/** Whether `claims` (a manifest's keywordProvenance) states exactly this released record's provenance. */
+export function claimStates(claims: unknown, legacy: LegacyDemoKeyword): boolean {
+  if (!Array.isArray(claims)) return false;
+  const expected = canonicalJson(legacyClaimOf(legacy));
+  return claims.some((entry) => canonicalJson(entry) === expected);
+}
+/** Checks a pack's provenance statements: each names a released record the pack carries, exactly as released. Returns
+ * the problem, or null. */
+export function keywordProvenanceProblem(claims: readonly unknown[] | undefined, keywords: readonly Row[]): string | null {
+  for (const entry of claims ?? []) {
+    const id = (entry as { keywordId?: unknown }).keywordId;
+    const legacy = LEGACY_DEMO_KEYWORDS.find((k) => k.id === id);
+    if (legacy === undefined) return `Keyword provenance names an unrecognized Keyword ${String(id)}`;
+    if (canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return `Keyword provenance for ${legacy.canonicalKey} does not match the released record`;
+    const row = keywords.find((k) => k.id === legacy.id);
+    if (row === undefined || legacyDemoKeywordOf(row) !== legacy) return `Keyword provenance for ${legacy.canonicalKey} names a record the pack does not carry as released`;
+  }
+  return null;
+}
 export function legacyProvenanceHolds(legacy: LegacyDemoKeyword, provenance: LegacyDemoProvenance): boolean {
   const s = legacy.source;
+  // Transferred: the record came inside a pack that stated (consistently, checked on install) its verified Demo provenance.
+  if (provenance.carriedStatement && provenance.ownerReceipt !== null) return true;
   if (s.kind === "PACK") {
     const r = provenance.ownerReceipt;
     return r !== null && r.contentDigest === s.contentDigest && r.archiveSha256 === s.archiveSha256 && r.releaseId === s.releaseId;

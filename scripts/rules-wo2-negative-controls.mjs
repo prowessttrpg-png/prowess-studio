@@ -18,7 +18,8 @@
  * section's Saves (38), the service validates before it records (39), a recorded choice is never updated (40), and the
  * editor offers the field (41); checkpoint 11 — P-03 (provisional, W2-C21) accepts only the released Demo records (42),
  * only against Affinity Alignment (43) and only with their provenance (44); the wizards ask for pending choices (45), and
- * the prompt is shown only when a choice is still to make (46). */
+ * the prompt is shown only when a choice is still to make (46); a transferred statement must match the released record
+ * (47), must come with the record's owner receipt (48), and an exporter states only verified provenance (49). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -101,6 +102,9 @@ const rows = [
   ["44 P-03 skips the released provenance", SHARING, [["(legacyProvenanceHolds(localLegacy, input.localProvenance) || sameReleaseReExport(", "(true || sameReleaseReExport("]], sharing, /without the released provenance it is a conflict/],
   ["45 Core Creation no longer asks for the Saving Throw choices", "apps/studio/app/characters/_components/CharacterWizard.tsx", [["      if (pending !== null) {\n        setSavePrompt(pending);", "      if ((false as boolean) && pending !== null) {\n        setSavePrompt(pending);"]], gate, /Saving Throw choices are asked for after creation and advancement/],
   ["46 the prompt is shown when nothing is left to choose", "apps/studio/app/characters/_components/SavingThrowPrompt.tsx", [['return view.bonuses.some((b) => b.status === "CHOICE_NEEDED") ? view : null;', "return view;"]], prompt, /pendingSavingThrows: a view only when a choice is still to make/],
+  ["47 an inconsistent provenance statement is accepted", SHARING, [["if (canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return", "if ((false as boolean) && canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return"]], sharing, /a pack's provenance statements must name a released record/],
+  ["48 a statement proves provenance without the record's owner receipt", SHARING, [["if (provenance.carriedStatement && provenance.ownerReceipt !== null) return true;", "if (provenance.carriedStatement) return true;"]], sharing, /a statement without an owner receipt|a record transferred with a consistent provenance statement/],
+  ["49 an exporter states provenance it does not hold", PACKS, [["if (legacy !== null && legacyProvenanceHolds(legacy, await localLegacyProvenance(tx, row))) keywordProvenance.push(legacyClaimOf(legacy));", "if (legacy !== null) keywordProvenance.push(legacyClaimOf(legacy));"]], gate, /an exporter states a released record's provenance only when it verifiably holds it/],
 ];
 
 runControls({

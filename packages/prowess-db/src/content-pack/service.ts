@@ -6,7 +6,7 @@ import { readContentPack, sha256, writeContentPack } from "./archive.js";
 import { catalog, kinds, parseRecord, rowKey, type Records, type Row, type StoredRecordKind } from "./catalog.js";
 import { ancestryOrder, countRecords, inspectPackJson, links, releaseHeader, sortedRows, uniqueKeys, validateGraph } from "./graph.js";
 import { ContentPackManifestError, readPackJson, type ContentPackManifest, type ContentPackRecordKind, type ManifestBody } from "./manifest.js";
-import { legacyDemoKeywordMatch, legacyDemoKeywordOf, onlyKeywordIdentityDiffers, sharedSemantics, type LegacyDemoProvenance } from "./sharing.js";
+import { claimStates, keywordProvenanceProblem, legacyClaimOf, legacyDemoKeywordMatch, legacyDemoKeywordOf, legacyProvenanceHolds, onlyKeywordIdentityDiffers, sharedSemantics, type LegacyDemoProvenance } from "./sharing.js";
 
 type Tx = Prisma.TransactionClient;
 type Filters = Record<string, unknown>;
@@ -111,9 +111,18 @@ export type ContentPackExportOptions = Pick<ManifestBody, "producerId" | "label"
 /** Export an exact Release in one snapshot, with no source writes. */
 export async function exportContentPack(releaseId: string, options: ContentPackExportOptions, database = prisma) {
   if (!isUuid(releaseId)) throw new ContentPackManifestError("Published Release ID is invalid");
-  const { records, assetRows } = await database.$transaction(async (tx) => {
+  const { records, assetRows, keywordProvenance } = await database.$transaction(async (tx) => {
     await tx.$executeRaw`SET TRANSACTION READ ONLY`;
     const records = await collectRelease(tx, releaseId);
+    // P-03 (provisional, W2-C21): a released Demo Keyword record this workspace verifiably holds (its Demo receipt, the
+    // 0.1.0 backup Release, or a consistent statement it received) is exported WITH that statement, so a receiver can
+    // recognise it again on a later Release. A record without verified provenance is exported plainly.
+    const keywordProvenance = [];
+    for (const row of records.get("keyword-definitions") ?? []) {
+      const legacy = legacyDemoKeywordOf(row);
+      if (legacy !== null && legacyProvenanceHolds(legacy, await localLegacyProvenance(tx, row))) keywordProvenance.push(legacyClaimOf(legacy));
+    }
+    keywordProvenance.sort((a, b) => sortText(a.keywordId, b.keywordId));
     const receipt = await tx.contentPackReceipt.findUnique({ where: { releaseId } });
     const source = receipt?.manifest as unknown as ContentPackManifest | undefined;
     const assets = source?.files.filter((file) => file.type === "asset") ?? [];
@@ -125,7 +134,7 @@ export async function exportContentPack(releaseId: string, options: ContentPackE
       }
       assetRows.push({ file, bytes: asset.bytes });
     }
-    return { records, assetRows };
+    return { records, assetRows, keywordProvenance };
   }, { isolationLevel: "RepeatableRead", timeout: 30_000 });
 
   const release = releaseHeader(records.get("releases")![0]!);
@@ -146,6 +155,7 @@ export async function exportContentPack(releaseId: string, options: ContentPackE
   inventory.sort((a, b) => sortText(a.path, b.path));
   return writeContentPack({
     ...options, format: "prowess.content-pack", formatVersion: 1, files: inventory, release, compatibility,
+    ...(keywordProvenance.length > 0 ? { keywordProvenance } : {}),
   }, files);
 }
 
@@ -186,6 +196,9 @@ async function validateIncoming(bytes: Uint8Array) {
       throw new ContentPackManifestError(`Records must be canonical and ordered: ${file.path}`);
     }
   }
+  // P-03 (provisional, W2-C21): every provenance statement must name a released Demo record this pack carries as released.
+  const provenanceProblem = keywordProvenanceProblem(archive.manifest.keywordProvenance, records.get("keyword-definitions") ?? []);
+  if (provenanceProblem !== null) throw new ContentPackManifestError(provenanceProblem);
   const capabilities = validateGraph(records, archive.manifest.release);
   if (canonicalJson(capabilities) !== canonicalJson(archive.manifest.compatibility)) {
     throw new ContentPackManifestError("Definition payload does not match declared compatibility");
@@ -216,14 +229,20 @@ function protectedPayload(kind: StoredRecordKind, row: Row): string {
 
 type Incoming = Awaited<ReturnType<typeof validateIncoming>>;
 
+/** P-03: what the workspace holds about a local released Demo record's provenance (its owner receipt, the 0.1.0 Release). */
+async function localLegacyProvenance(tx: Tx, local: Row): Promise<LegacyDemoProvenance> {
+  const owner = await tx.contentPackOwnership.findUnique({ where: { kind_identity: { kind: "keyword-definitions", identity: local.id as string } }, include: { receipt: true } });
+  const ownerReceipt = owner === null ? null : { contentDigest: owner.receipt.contentDigest, archiveSha256: owner.receipt.archiveSha256, releaseId: owner.receipt.releaseId };
+  const legacy = legacyDemoKeywordOf(local);
+  const release = legacy === null ? null : await tx.rulesetRelease.findUnique({ where: { id: legacy.source.releaseId }, select: { id: true, manifestHash: true } });
+  const carriedStatement = owner !== null && legacy !== null && claimStates((owner.receipt.manifest as { keywordProvenance?: unknown } | null)?.keywordProvenance, legacy);
+  return { ownerReceipt, release, carriedStatement };
+}
+
 /** P-03 (provisional, W2-C21): reads the workspace facts the legacy Demo Keyword check needs, then decides (sharing.ts). */
 async function legacyDemoMatch(tx: Tx, local: Row, incoming: Row, categoryKeys: ReadonlyMap<string, string>, incomingReleaseId: string) {
   const localCategory = typeof local.categoryId === "string" ? await tx.keywordCategory.findUnique({ where: { id: local.categoryId } }) : null;
-  const owner = await tx.contentPackOwnership.findUnique({ where: { kind_identity: { kind: "keyword-definitions", identity: local.id as string } }, include: { receipt: true } });
-  const ownerReceipt = owner === null ? null : { contentDigest: owner.receipt.contentDigest, archiveSha256: owner.receipt.archiveSha256, releaseId: owner.receipt.releaseId };
-  const source = legacyDemoKeywordOf(local)?.source ?? null;
-  const release = source === null ? null : await tx.rulesetRelease.findUnique({ where: { id: source.releaseId }, select: { id: true, manifestHash: true } });
-  const provenance: LegacyDemoProvenance = { ownerReceipt, release };
+  const provenance = await localLegacyProvenance(tx, local);
   return legacyDemoKeywordMatch({
     local, incoming, localProvenance: provenance, incomingReleaseId,
     localCategoryKey: localCategory?.canonicalKey ?? null,

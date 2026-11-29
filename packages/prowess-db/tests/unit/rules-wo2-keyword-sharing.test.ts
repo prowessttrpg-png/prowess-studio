@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEGACY_DEMO_KEYWORDS, legacyDemoKeywordMatch, legacyDemoKeywordOf, onlyKeywordIdentityDiffers, sharedSemantics } from "../../src/content-pack/sharing";
+import { LEGACY_DEMO_KEYWORDS, claimStates, keywordProvenanceProblem, legacyClaimOf, legacyDemoKeywordMatch, legacyDemoKeywordOf, onlyKeywordIdentityDiffers, sharedSemantics } from "../../src/content-pack/sharing";
 import type { ContentPackManifest } from "../../src/content-pack/manifest";
 
 /**
@@ -42,8 +42,8 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords wi
   const legacyRow = (k = demo013, extra: Record<string, unknown> = {}) => ({ id: k.id, canonicalKey: k.canonicalKey, name: "damage", categoryId: null, description: null, deprecated: false, createdAt: new Date(k.createdAt), ...extra });
   const core = { id: ID(70), canonicalKey: "keyword.damage", name: "Damage", categoryId: ID(71), description: null, deprecated: false, createdAt: "2026-11-27T00:00:00.000Z" };
   const receipt013 = { contentDigest: "c3c93eb8c208617775d13253378a2e118d50a115d5318d7981ba29ba9cfc2754", archiveSha256: "4c49874acfcd04a14ae725c1d53f0b48e48c2c9d7f4a075ab25c71a0b16beddf", releaseId: "e5174e66-f114-4c74-a1fd-2538940aaa65" };
-  const held = { ownerReceipt: receipt013, release: null };
-  const none = { ownerReceipt: null, release: null };
+  const held = { ownerReceipt: receipt013, release: null, carriedStatement: false };
+  const none = { ownerReceipt: null, release: null, carriedStatement: false };
 
   it("names exactly the six released records: keyword.damage and keyword.instant_effect of the 0.1.0, 0.1.2 and 0.1.3 Demo artifacts", () => {
     expect(LEGACY_DEMO_KEYWORDS.map((k) => `${k.source.appVersion} ${k.canonicalKey}`).sort()).toEqual(["0.1.0 keyword.damage", "0.1.0 keyword.instant_effect", "0.1.2 keyword.damage", "0.1.2 keyword.instant_effect", "0.1.3 keyword.damage", "0.1.3 keyword.instant_effect"]);
@@ -60,12 +60,12 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords wi
   });
   it("without the released provenance it is a conflict: no receipt, another pack's receipt, or a Demo backup Release that is gone", () => {
     expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
-    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: { ...receipt013, contentDigest: "0".repeat(64) }, release: null }, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: { ...receipt013, contentDigest: "0".repeat(64) }, release: null, carriedStatement: false }, incomingReleaseId: ID(60) })).toBeNull();
     expect(legacyDemoKeywordMatch({ local: legacyRow(demo010), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
-    expect(legacyDemoKeywordMatch({ local: legacyRow(demo010), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: null, release: { id: "376355f5-f4b6-4843-822b-5f972926cb27", manifestHash: "a9bd71274d6e9b33f5001d5ae44f6f48b06d8d43b2ed393e9da69606c4812880" } }, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
+    expect(legacyDemoKeywordMatch({ local: legacyRow(demo010), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: null, release: { id: "376355f5-f4b6-4843-822b-5f972926cb27", manifestHash: "a9bd71274d6e9b33f5001d5ae44f6f48b06d8d43b2ed393e9da69606c4812880" }, carriedStatement: false }, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
   });
   it("a local released record that came inside a re-export of the SAME Release being received is that Release's Keyword; for another Release it is not", () => {
-    const viaReExport = { ownerReceipt: { contentDigest: "1".repeat(64), archiveSha256: "2".repeat(64), releaseId: ID(60) }, release: null };
+    const viaReExport = { ownerReceipt: { contentDigest: "1".repeat(64), archiveSha256: "2".repeat(64), releaseId: ID(60) }, release: null, carriedStatement: false };
     expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: viaReExport, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
     expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: viaReExport, incomingReleaseId: ID(61) })).toBeNull();
   });
@@ -79,5 +79,27 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords wi
     expect(legacyDemoKeywordMatch({ local: core, incoming: legacyRow(), localCategoryKey: AA, incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBe("INCOMING_LEGACY");
     expect(legacyDemoKeywordMatch({ local: core, incoming: legacyRow(), localCategoryKey: "keyword_category.damage_type", incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
     expect(legacyDemoKeywordMatch({ local: { ...core, categoryId: null }, incoming: legacyRow(), localCategoryKey: null, incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
+  });
+  it("a record transferred with a consistent provenance statement keeps its equivalence on LATER Releases; without one it does not", () => {
+    const transferred = { ownerReceipt: { contentDigest: "1".repeat(64), archiveSha256: "2".repeat(64), releaseId: ID(60) }, release: null, carriedStatement: true };
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: transferred, incomingReleaseId: ID(62) })).toBe("LOCAL_LEGACY");
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ...transferred, carriedStatement: false }, incomingReleaseId: ID(62) })).toBeNull();
+    // A statement without an owner receipt (a record not installed by that pack) proves nothing.
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: { ownerReceipt: null, release: null, carriedStatement: true }, incomingReleaseId: ID(62) })).toBeNull();
+    // ...and never against another Category.
+    expect(legacyDemoKeywordMatch({ local: legacyRow(), incoming: core, localCategoryKey: null, incomingCategoryKey: "keyword_category.damage_type", localProvenance: transferred, incomingReleaseId: ID(62) })).toBeNull();
+  });
+  it("a pack's provenance statements must name a released record it carries, exactly as released", () => {
+    const record = legacyRow();
+    expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [record])).toBeNull();
+    expect(keywordProvenanceProblem(undefined, [record])).toBeNull();
+    expect(claimStates([legacyClaimOf(demo013)], demo013)).toBe(true);
+    expect(claimStates([legacyClaimOf(demo010)], demo013)).toBe(false);
+    // Unrecognized record, inconsistent source, a record not carried, a record carried in another form.
+    expect(keywordProvenanceProblem([{ ...legacyClaimOf(demo013), keywordId: ID(9) }], [record])).toMatch(/unrecognized Keyword/);
+    expect(keywordProvenanceProblem([{ ...legacyClaimOf(demo013), source: demo010.source }], [record])).toMatch(/does not match the released record/);
+    expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [])).toMatch(/does not carry as released/);
+    expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [{ ...record, categoryId: ID(3) }])).toMatch(/does not carry as released/);
+    expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [{ ...record, createdAt: new Date("2026-11-24T06:39:00.219Z") }])).toMatch(/does not carry as released/);
   });
 });
