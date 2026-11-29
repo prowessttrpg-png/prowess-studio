@@ -74,7 +74,7 @@ export interface CharacterReleaseWorld {
 }
 
 /** Seeds and publishes Release 1. Every stored canonical key is `${prefix}.<content key>_<tag>`. */
-export async function seedCharacterRelease(prefix: string, label = "R1", options: { characterContent?: boolean; advancement?: boolean; weapons?: boolean; spells?: boolean; maneuvers?: boolean; armor?: boolean; savingThrows?: boolean; resistances?: boolean; rulesetName?: string } = {}): Promise<CharacterReleaseWorld> {
+export async function seedCharacterRelease(prefix: string, label = "R1", options: { characterContent?: boolean; advancement?: boolean; weapons?: boolean; spells?: boolean; maneuvers?: boolean; armor?: boolean; savingThrows?: boolean; resistances?: boolean; signatureSlots?: boolean; rulesetName?: string } = {}): Promise<CharacterReleaseWorld> {
   let progress = 0;
   const tag = `${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const key = (k: string) => `${prefix}.${k.replace(/\./g, "_")}_${tag}`;
@@ -174,6 +174,22 @@ export async function seedCharacterRelease(prefix: string, label = "R1", options
       ["benefit.test_resist_one", "Test Resistance One", benefit("TEST_RESIST_ONE", "TRAINED")],
       ["benefit.test_resist_two", "Test Resistance Two", benefit("TEST_RESIST_TWO", "TRAINED")],
       ["benefit.test_resist_expert", "Test Resistance Expert", benefit("TEST_RESIST_EXPERT", "EXPERT")],
+    ] as const) {
+      DISPLAY[k] = name;
+      await add(k, "SKILL_BENEFIT", 2, payload);
+    }
+  }
+
+  // RULES-WO2 (W2-G14) `signatureSlots: true` (with `maneuvers: true`): version-2 benefits granting typed Signature slots —
+  // Spell-only (Arcana Trained), Maneuver-only (Martial Trained), flexible (Athletics Trained) — and a Power adjustment
+  // (Martial Expert, "–1 Power Rating (min 2)"), each beside the Release's shared Signature capacity.
+  if (options.signatureSlots === true) {
+    const benefit = (benefitKey: string, skillKey: string, rank: string, extra: Record<string, unknown>) => ({ benefitKey, skill: refOf(pins, skillKey), minimumRankKey: rank, contributions: [], grantedActions: [], prerequisiteGroups: [], writtenBenefit: "Test Signature benefit.", source: { locators: ["s188"], conflicts: [] }, bonuses: [], ...extra });
+    for (const [k, name, payload] of [
+      ["benefit.test_sig_spell", "Test Signature Spell", benefit("TEST_SIG_SPELL", "skill.arcana", "TRAINED", { signatureSlots: [{ slotKey: "signature_spell", amount: 1, abilityKinds: ["SPELL"] }] })],
+      ["benefit.test_sig_maneuver", "Test Signature Maneuver", benefit("TEST_SIG_MANEUVER", "skill.martial", "TRAINED", { signatureSlots: [{ slotKey: "signature_maneuver", amount: 1, abilityKinds: ["MANEUVER"] }] })],
+      ["benefit.test_sig_flexible", "Test Signature Spell or Maneuver", benefit("TEST_SIG_FLEXIBLE", "test.m6wo3.skill.athletics", "TRAINED", { signatureSlots: [{ slotKey: "signature_ability", amount: 1, abilityKinds: ["SPELL", "MANEUVER"] }] })],
+      ["benefit.test_power_rating", "Test Power Rating", benefit("TEST_POWER_RATING", "skill.martial", "EXPERT", { powerAdjustments: [{ adjustmentKey: "power_rating", amount: -1, minimum: 2 }] })],
     ] as const) {
       DISPLAY[k] = name;
       await add(k, "SKILL_BENEFIT", 2, payload);

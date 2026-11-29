@@ -1,4 +1,5 @@
 "use client";
+import { SignatureCapacitySummary, hasSkillSlots } from "../SignatureCapacitySummary";
 import "./maneuvers.css";
 import { formatEnumLabel } from "@prowess/ui";
 import Link from "next/link";
@@ -98,7 +99,7 @@ export function ManeuverBuilder({ characterId, maneuverId }: { characterId: stri
     <aside className="gov-panel" aria-label="Live Maneuver review">{evaluation ? <ManeuverState state={evaluation.state} /> : <span>Awaiting server evaluation</span>}<p role="status" aria-live="polite" data-testid="maneuver-save-state" data-save={save}>{SAVE_LABELS[save]}</p><ManeuverCost evaluation={evaluation} />
       <p>Martial: {data.catalog.martial.rankKey ?? "Unresolved"}. Action blocks: maximum {data.catalog.martial.maximumActionBlocks ?? "Unresolved"}.</p>
       <p>Global capacities — Effects: {data.catalog.martial.effectCapacity ?? "Unresolved"}; Traits: {data.catalog.martial.traitCapacity ?? "Unresolved"}; ordinary Conditions: {data.catalog.martial.conditionCapacity ?? "Unresolved"}.</p>
-      <p>Shared Signature slots: {data.signature.used} / {data.signature.capacity ?? "Unresolved"}. Drafts use none.</p><ManeuverWarnings evaluation={evaluation} />
+      {hasSkillSlots(data.signature) ? <SignatureCapacitySummary signature={data.signature} testId="maneuver-builder-capacity" /> : <p>Shared Signature slots: {data.signature.used} / {data.signature.capacity ?? "Unresolved"}. Drafts use none.</p>}<ManeuverWarnings evaluation={evaluation} />
       <button type="button" disabled={busy || save === "conflict"} onClick={() => void persist()}>Save now</button>
       {save === "conflict" ? <p role="alert">Your local choices are retained. Saving and finalizing are blocked until you reload. <button type="button" onClick={() => { if (window.confirm("Discard these unsaved local choices and reload the saved Maneuver?")) void load(); }}>Reload saved Maneuver</button></p> : null}
     </aside>

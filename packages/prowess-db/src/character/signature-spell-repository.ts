@@ -153,7 +153,8 @@ export async function finalizeSignatureSpell(input: {
   readonly characterLockVersion: number;
   readonly characterReleaseId: string;
   readonly weaponLoadoutVersion?: number;
-  readonly decide: (draft: unknown, usedSlots: number) => FinalizeDecision;
+  /** `activeOthers`: the OTHER active Signature Abilities, read under the same lock (RULES-WO2, W2-G14 allocation). */
+  readonly decide: (draft: unknown, usedSlots: number, activeOthers: readonly { readonly id: string; readonly abilityKind: "SPELL" | "MANEUVER"; readonly status: "ACTIVE" }[]) => FinalizeDecision;
 }, kind: "SPELL" | "MANEUVER" = "SPELL"): Promise<FinalizeOutcome> {
   const { characterId, abilityId, expected } = input;
   try {
@@ -171,8 +172,8 @@ export async function finalizeSignatureSpell(input: {
       if (stored.lockVersion !== expected) throw new Outcome({ outcome: "stale", current: stored.lockVersion });
       if (stored.status === "RETIRED") throw new Outcome({ outcome: "state", status: stored.status, reason: "a retired Signature Spell is never finalized again" });
       if (stored.draftPayload === null) throw new Outcome({ outcome: "state", status: stored.status, reason: "there is no draft to finalize" });
-      const usedSlots = await tx.characterSignatureAbility.count({ where: { characterId, status: "ACTIVE", id: { not: abilityId } } });
-      const decision = input.decide(stored.draftPayload, usedSlots);
+      const others = await tx.characterSignatureAbility.findMany({ where: { characterId, status: "ACTIVE", id: { not: abilityId } }, select: { id: true, abilityKind: true }, orderBy: { id: "asc" } });
+      const decision = input.decide(stored.draftPayload, others.length, others.map((o) => ({ id: o.id, abilityKind: o.abilityKind as "SPELL" | "MANEUVER", status: "ACTIVE" as const })));
       if (!decision.ok) throw new FinalizeAbort({ outcome: "rejected", reason: decision.reason, detail: decision.detail });
       const last = stored.revisions.at(-1) ?? null;
       const data = { abilityId, revisionNumber: (last?.revisionNumber ?? 0) + 1, characterReleaseId: input.characterReleaseId, previousRevisionId: stored.currentRevisionId, payload: decision.payload };

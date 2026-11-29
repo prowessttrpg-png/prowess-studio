@@ -7,7 +7,7 @@ const db = vi.hoisted(() => {
   const revision = () => ({ create: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn(), upsert: vi.fn() });
   const tx = {
     $queryRaw: vi.fn(), characterWeaponLoadout: { findUnique: vi.fn() },
-    characterSignatureAbility: { findFirst: vi.fn(), create: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
+    characterSignatureAbility: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), count: vi.fn(), updateMany: vi.fn() },
     characterSignatureSpellRevision: revision(), characterSignatureManeuverRevision: revision(),
   };
   return { tx, prisma: { $transaction: vi.fn(), characterSignatureAbility: tx.characterSignatureAbility } };
@@ -33,6 +33,8 @@ beforeEach(() => {
   db.tx.characterSignatureAbility.findFirst.mockImplementation(async () => stored);
   db.tx.characterSignatureAbility.create.mockImplementation(async () => ({ ...stored, status: "DRAFT", currentManeuverRevisionId: null, maneuverRevisions: [] }));
   db.tx.characterSignatureAbility.count.mockResolvedValue(2);
+  // RULES-WO2 (W2-G14): the other ACTIVE Abilities (both kinds) are read with their kind for the shared allocation.
+  db.tx.characterSignatureAbility.findMany.mockResolvedValue([{ id: "other-1", abilityKind: "SPELL" }, { id: "other-2", abilityKind: "MANEUVER" }]);
   db.tx.characterSignatureAbility.updateMany.mockResolvedValue({ count: 1 });
   db.tx.characterSignatureManeuverRevision.create.mockResolvedValue({ id: "revision2" });
   db.tx.characterSignatureSpellRevision.create.mockResolvedValue({ id: "spellRevision2" });
@@ -49,21 +51,21 @@ describe("WO8 shared lifecycle transaction contracts — M6-I099 I100 I110 I111 
   it("creates a choices-only DRAFT without an active slot or a finalized revision", async () => {
     const selections = draft(); await insertSignatureManeuverDraft("character", selections);
     expect(db.tx.characterSignatureAbility.create.mock.calls[0]?.[0].data).toEqual({ characterId: "character", abilityKind: "MANEUVER", status: "DRAFT", draftPayload: selections });
-    noHistoryWrites(); expect(db.tx.characterSignatureAbility.count).not.toHaveBeenCalled();
+    noHistoryWrites(); expect(db.tx.characterSignatureAbility.count).not.toHaveBeenCalled(); expect(db.tx.characterSignatureAbility.findMany).not.toHaveBeenCalled();
   });
   it("uses the Character lock and the OTHER ACTIVE roster of both kinds for the evaluator", async () => {
     expect(await finalizeSignatureManeuver(input())).toEqual({ outcome: "ok", version: 5 });
     const sql = db.tx.$queryRaw.mock.calls[0]![0] as readonly string[];
     expect(sql.join("?")).toMatch(/FROM\s+"characters"[\s\S]*FOR\s+UPDATE/);
-    expect(db.tx.characterSignatureAbility.count).toHaveBeenCalledWith({ where: { characterId: "character", status: "ACTIVE", id: { not: "ability" } } });
-    expect(decide).toHaveBeenCalledWith(stored.draftPayload, 2);
+    expect(db.tx.characterSignatureAbility.findMany).toHaveBeenCalledWith({ where: { characterId: "character", status: "ACTIVE", id: { not: "ability" } }, select: { id: true, abilityKind: true }, orderBy: { id: "asc" } });
+    expect(decide).toHaveBeenCalledWith(stored.draftPayload, 2, [{ id: "other-1", abilityKind: "SPELL", status: "ACTIVE" }, { id: "other-2", abilityKind: "MANEUVER", status: "ACTIVE" }]);
     expect(db.tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(decide.mock.invocationCallOrder[0]!);
   });
   it("rejects shared capacity exhaustion before appending or moving the current revision", async () => {
     const before = structuredClone(stored);
     const reject = vi.fn(() => ({ ok: false as const, reason: "capacity" as const, detail: "Both Signature kinds fill the available capacity" }));
     expect(await finalizeSignatureManeuver({ ...input(), decide: reject })).toMatchObject({ outcome: "rejected", reason: "capacity" });
-    expect(reject).toHaveBeenCalledWith(stored.draftPayload, 2);
+    expect(reject).toHaveBeenCalledWith(stored.draftPayload, 2, expect.any(Array));
     noHistoryWrites(); expect(db.tx.characterSignatureAbility.updateMany).not.toHaveBeenCalled(); expect(stored).toEqual(before);
   });
   it("an invalid rebuild cannot append a revision or replace its valid predecessor", async () => {

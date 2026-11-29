@@ -1,5 +1,6 @@
 "use client";
 
+import { SignatureCapacitySummary, hasSkillSlots } from "../SignatureCapacitySummary";
 import { formatEnumLabel } from "@prowess/ui";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -36,10 +37,14 @@ export function AbilitiesPanel({ characterId }: { characterId: string }) {
     <section className="gov-panel prowess-abilities" aria-labelledby="abilities-heading" data-testid="abilities-panel">
       <h2 id="abilities-heading">Signature Abilities</h2>
       <h3>Signature Spells</h3>
-      <p data-testid="abilities-signature-slots">
-        Signature slots used: <strong>{data.signature.used}</strong> / {data.signature.capacity ?? "—"}
-        <span className="gov-muted"> — finalized Signature Abilities share this capacity; drafts use none.</span>
-      </p>
+      {hasSkillSlots(data.signature) ? (
+        <SignatureCapacitySummary signature={data.signature} testId="abilities-signature-capacity" />
+      ) : (
+        <p data-testid="abilities-signature-slots">
+          Signature slots used: <strong>{data.signature.used}</strong> / {data.signature.capacity ?? "—"}
+          <span className="gov-muted"> — finalized Signature Abilities share this capacity; drafts use none.</span>
+        </p>
+      )}
       <p className="gov-actions">
         <Link className="gov-button gov-button--primary" href={`/characters/${id}/spells/new`} data-testid="abilities-new-spell">
           New Signature Spell

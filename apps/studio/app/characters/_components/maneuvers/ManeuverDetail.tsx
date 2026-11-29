@@ -1,4 +1,5 @@
 "use client";
+import { SignatureCapacitySummary, hasSkillSlots } from "../SignatureCapacitySummary";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CharacterApiError, getManeuver, rebuildManeuver, retireManeuver } from "../../_lib/character-client";
@@ -25,7 +26,7 @@ export function ManeuverDetail({ characterId, maneuverId }: { characterId: strin
   };
   return <article className="prowess-spell-builder" data-testid="maneuver-detail"><Link href={`/characters/${encodeURIComponent(characterId)}/abilities`}>Abilities</Link>
     <h1>{shown.draft?.concept.name ?? "Unreadable Maneuver"}</h1><p>{data.maneuver.status} · Revision {data.maneuver.current?.revisionNumber ?? "Draft"}</p><ManeuverState state={data.maneuver.state} />
-    <p>Shared Signature slots: {data.signature.used} / {data.signature.capacity ?? "Unresolved"}.</p>
+    {hasSkillSlots(data.signature) ? <SignatureCapacitySummary signature={data.signature} testId="maneuver-detail-capacity" /> : <p>Shared Signature slots: {data.signature.used} / {data.signature.capacity ?? "Unresolved"}.</p>}
     {error ? <p role="alert">{error} <button onClick={() => void load()}>Reload saved Maneuver</button></p> : null}
     {data.maneuver.draft ? <Link href={`${base}/edit`}>Continue draft</Link> : null}
     {data.maneuver.status === "ACTIVE" && !data.maneuver.draft ? <button disabled={busy} onClick={() => void command("rebuild")}>Rebuild Maneuver</button> : null}

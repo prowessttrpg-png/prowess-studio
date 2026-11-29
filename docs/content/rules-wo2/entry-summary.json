@@ -65,26 +65,26 @@
       "entries": 1634,
       "ledgerBlocksPlusTableRows": 1634,
       "entryStatus": {
-        "POPULATED": 440,
+        "POPULATED": 445,
         "RULED": 3,
         "TABLE_JUDGMENT": 17,
         "REFERENCE_ONLY": 425,
         "DUPLICATE": 36,
-        "APPLICATION_GAP": 648,
+        "APPLICATION_GAP": 643,
         "UNRESOLVED_CANON": 38,
         "UNIMPLEMENTED": 0,
         "UNIMPLEMENTED_LATER_BATCH": 27,
         "PROVISIONAL_REFERENCE_ONLY": 0,
         "PROVISIONAL_DUPLICATE": 0
       },
-      "resolved": 921,
-      "unresolved": 713,
+      "resolved": 926,
+      "unresolved": 708,
       "reviewedEntries": 1634,
       "sections": 362,
       "sectionStatus": {
-        "COMPLETE": 151,
-        "PARTIAL": 57,
-        "APPLICATION_GAP": 96,
+        "COMPLETE": 154,
+        "PARTIAL": 56,
+        "APPLICATION_GAP": 94,
         "UNRESOLVED_CANON": 5,
         "UNIMPLEMENTED": 0,
         "LATER_BATCH": 2,
@@ -191,8 +191,8 @@
       "record": "skill.arcana",
       "status": "PARTIAL",
       "entries": 26,
-      "applicationGaps": 5,
-      "unresolved": 17
+      "applicationGaps": 4,
+      "unresolved": 16
     },
     {
       "record": "skill.animal_handling",
@@ -247,15 +247,15 @@
       "record": "skill.lore",
       "status": "PARTIAL",
       "entries": 64,
-      "applicationGaps": 42,
-      "unresolved": 42
+      "applicationGaps": 40,
+      "unresolved": 40
     },
     {
       "record": "skill.martial",
       "status": "PARTIAL",
       "entries": 48,
-      "applicationGaps": 21,
-      "unresolved": 36
+      "applicationGaps": 19,
+      "unresolved": 34
     },
     {
       "record": "skill.medicine",

@@ -579,3 +579,33 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
 - **Ledger.** s408 b2 and s415 b2 stay APPLICATION_GAP (W2-G06) because play does not apply Resistance; their notes say
   what is applied. B2 counts are unchanged.
 - **B2** stays not complete (`b2-capability-gaps.md`).
+
+## 18. Checkpoint 14 — typed Signature capacity and –1 Power Rating (W2-G14)
+
+- **Owner decision W2-C23.** Arcana Trained adds one Spell-only Signature slot, Martial Trained one Maneuver-only slot,
+  and Lore Trained one flexible Spell-or-Maneuver slot (Lore Expert another, "total +2"). They are in addition to the
+  Release's shared Signature capacity, which stays its own editable rule (SIGNATURE_ABILITY_SLOTS).
+- **Allocation is automatic and never stored.** Each time the finalized list changes, the server places every finalized
+  Ability: a slot restricted to its kind first, then a flexible slot, then a shared one. The whole set must fit.
+  Creating a Spell before a Maneuver never makes a legal combination illegal. Players never assign slots.
+  - The construction rule gains the candidate slot use `SKILL_SLOT`: it must be the exact benefit's slot for that Ability
+    kind and uses no shared slot.
+  - Both builders, the Ability cards and the Abilities panel use the one allocation. Finalization reads the other active
+    Abilities under the Character lock, so simultaneous Spell and Maneuver finalization still resolves to one winner for
+    a last slot.
+  - The Abilities panel and both builders state the total, each slot's restriction and source, and what is free now. A
+    refusal names the full slots ("No Signature slot is available for a Spell (Spell-only 1 of 1 used; …)").
+- **Martial Expert –1 Power Rating (min 2)** applies to every Power-scaled Weapon Attack's damage preview, through the
+  M4 Modifier engine, after any Dual Wield adjustment. The attack inspector names the benefit and keeps the weapon's own
+  Power visible; the weapon record is unchanged. New question **W2-C24** records the order / floor reading (no shipped
+  weapon is affected).
+- A Release without these fields reads exactly as before (the same shared count, the same refusal text, no adjustment).
+- **Evidence.** `rules-wo2-signature-slots.test.ts` (game: allocation, order independence, whole-set check, the Power
+  floor; database: mixed builds, all-Spell and all-Maneuver limits, reversed creation order, concurrent finalization,
+  retirement, the older Release), `rules-wo2-signature-capacity-ui.test.tsx`, the pack proof (the caster's Spell-only
+  slot; a Martial Expert Human's Long Blade at Power − 1; restart and restore), the browser journey (the Abilities
+  panel), RULES-WO2 controls 60–69.
+- **Ledger.** s194, s341, s348, s357 b2 and s366 b3 are POPULATED. B2 has 445 POPULATED and 643 APPLICATION_GAP
+  entries; 154 sections are COMPLETE.
+- Still open: W2-G06's damage application, W2-C22, W2-C24 and the earlier questions. **B2** stays not complete
+  (`b2-capability-gaps.md`).

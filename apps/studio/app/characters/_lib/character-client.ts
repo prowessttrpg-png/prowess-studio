@@ -472,7 +472,7 @@ export interface DamagePreviewDto {
   scaling: string;
   base: { count: number; sides: number; expression: string };
   gripAdjusted: { expression: string } | null;
-  power: { authored: number; adjustment: number; adjusted: number; minimum: number; scalingStat: string; statScore: number } | null;
+  power: { authored: number; adjustment: number; adjusted: number; minimum: number; scalingStat: string; statScore: number; skillAdjustments?: Array<{ benefit: DefinitionRefDto; adjustmentKey: string; amount: number; minimum: number; from: number; to: number }> } | null;
   multiplier: number | null;
   final: { count: number; sides: number; expression: string } | null;
   steps: Array<{ step: string; detail: string }>;
@@ -696,7 +696,7 @@ export interface SpellEvaluationDto {
       trades: { exchangeAvailable: boolean; maximum: number; requested: number };
     } & Record<string, unknown>;
     usage: { effects: number; traits: number; conditions: number };
-    signature: { capacity: number | null; usedBefore: number; candidateUse: number; projected: number; availableAfter: number | null; slotUse: string; exemption: unknown; satisfied: boolean };
+    signature: { capacity: number | null; usedBefore: number; candidateUse: number; projected: number; availableAfter: number | null; slotUse: string; exemption: unknown; skillSlot?: { benefit: DefinitionRefDto; slotKey: string } | null; satisfied: boolean };
     affinityAccess: Array<{ componentKey: string; satisfied: boolean }>;
     prerequisites: Array<{ componentKey: string; ruleKey: string; satisfied: boolean }>;
     traitCapacity: { ordinary: { base: number | null; effective: number | null; used: number }; affinityAdditional: { capacity: number | null; conflictKey: string | null; used: number } };
@@ -749,10 +749,23 @@ export interface SignatureSpellEntryDto {
   draft: { draft: SignatureSpellDraftDto | null; evaluation: SpellEvaluationDto | null } | null;
   state: SpellStateDto;
 }
+/**
+ * RULES-WO2 (W2-G14): Signature capacity — the Release's shared capacity plus each Skill-benefit slot (Spell-only,
+ * Maneuver-only, flexible), allocated automatically by the server. Every number is the server's.
+ */
+export interface SignatureCapacityDto {
+  capacity: number | null;
+  used: number;
+  total?: number | null;
+  free?: number | null;
+  overCapacity?: boolean;
+  byScope?: Array<{ scope: string; total: number; free: number }>;
+  skillSlots?: Array<{ benefit: DefinitionRefDto; slotKey: string; scope: string; amount: number; name?: string }>;
+}
 export interface CharacterAbilitiesDto {
   character: { id: string; name: string; level: number; lockVersion: number };
   release: ReleaseSummaryDto;
-  signature: { capacity: number | null; used: number };
+  signature: SignatureCapacityDto;
   spells: SignatureSpellEntryDto[];
   maneuvers?: ManeuverEntryDto[];
   names: Record<string, string>;

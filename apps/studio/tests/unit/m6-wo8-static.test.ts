@@ -87,7 +87,9 @@ describe("M6-WO8 permanent architecture and integration contracts", () => {
     expect(repo).toContain("character_changed");
     expect(repo.indexOf("if (!decision.ok)")).toBeLessThan(repo.indexOf('kind === "SPELL" ? await tx.characterSignatureSpellRevision.create'));
     expect(repo).not.toMatch(/characterSignature(?:Spell|Maneuver)Revision\.(update|delete|upsert)/);
-    expect(service).toContain('a.status === "ACTIVE" && a.id !== except');
+    // RULES-WO2 (W2-G14): the other ACTIVE Abilities of both kinds go through the ONE shared allocation (signature-capacity.ts).
+    expect(service).toContain('signatureUseOf(ctx, all, id, "MANEUVER")');
+    expect(read(D + "signature-capacity.ts")).toContain('const others = active(all).filter((a) => a.id !== id);');
     expect(service).toContain("valid(result)");
     expect(migration).toContain('BEFORE UPDATE OR DELETE ON "character_signature_maneuver_revisions"');
     for (const key of ["CHARACTER_SIGNATURE_ABILITY_KIND_IMMUTABLE", "CHARACTER_SIGNATURE_REVISION_KIND", "CHARACTER_SIGNATURE_REVISION_PREDECESSOR", "own Maneuver revision required"]) expect(migration).toContain(key);

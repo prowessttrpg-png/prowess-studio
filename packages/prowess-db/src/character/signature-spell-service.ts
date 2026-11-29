@@ -42,11 +42,13 @@ import {
  */
 
 export { loadSignatureContext as loadSpellContext } from "./signature-context.js";
+import { noSlotMessage, signatureCapacityViewNamed, signatureUseOf, type SignatureCapacityView } from "./signature-capacity.js";
 import { loadSignatureContext as loadSpellContext, type SignatureContext as SpellContext } from "./signature-context.js";
 export type { SignatureContext as SpellContext } from "./signature-context.js";
 
 const subjectOf = (ctx: SpellContext, ability: StoredSignatureAbility | null, revisionNumber: number | null): CharacterSpellSubject => ({ kind: "CHARACTER_SIGNATURE_SPELL", characterId: ctx.c.id, signatureAbilityId: ability?.id ?? null, revisionNumber });
-const activeCount = (all: readonly StoredSignatureAbility[], except: string | null) => all.filter((a) => a.status === "ACTIVE" && a.id !== except).length;
+/** RULES-WO2 (W2-G14): how the Spell `id` uses capacity beside the other active Abilities (shared allocation). */
+const useOf = (ctx: SpellContext, all: readonly StoredSignatureAbility[], id: string) => signatureUseOf(ctx, all, id, "SPELL");
 
 /** Reads a stored payload strictly; a payload that no longer reads is reported, never coerced. */
 function storedDraft(raw: unknown): SignatureSpellDraft | null {
@@ -54,8 +56,10 @@ function storedDraft(raw: unknown): SignatureSpellDraft | null {
   return out.ok ? out.value : null;
 }
 
-export function evaluateStored(ctx: SpellContext, draft: SignatureSpellDraft, usedSlots: number, subject: CharacterSpellSubject): SignatureSpellSummary {
-  return summarizeSignatureSpell(evaluateCharacterSignatureSpell({ bundle: ctx.bundle, ruleset: ctx.ruleset, profile: ctx.profile, keywords: ctx.keywords, draft, usedSlots, subject }));
+/** `use`: the shared slots the other Abilities use (a number, DEFAULT candidate) or the W2-G14 allocation's request input. */
+export function evaluateStored(ctx: SpellContext, draft: SignatureSpellDraft, use: number | ReturnType<typeof signatureUseOf>, subject: CharacterSpellSubject): SignatureSpellSummary {
+  const { usedSlots, signatureCandidate } = typeof use === "number" ? { usedSlots: use, signatureCandidate: undefined } : use;
+  return summarizeSignatureSpell(evaluateCharacterSignatureSpell({ bundle: ctx.bundle, ruleset: ctx.ruleset, profile: ctx.profile, keywords: ctx.keywords, draft, usedSlots, ...(signatureCandidate === undefined ? {} : { signatureCandidate }), subject }));
 }
 
 export interface SignatureSpellEntry {
@@ -72,7 +76,7 @@ export interface SignatureSpellEntry {
 }
 
 function entryOf(ctx: SpellContext, a: StoredSignatureAbility, all: readonly StoredSignatureAbility[]): SignatureSpellEntry {
-  const used = activeCount(all, a.id);
+  const used = useOf(ctx, all, a.id);
   const rev = a.revisions.find((r) => r.id === a.currentRevisionId) ?? null;
   const currentDraft = rev === null ? null : storedDraft(rev.payload);
   const working = a.draftPayload === null ? null : storedDraft(a.draftPayload);
@@ -86,7 +90,7 @@ export interface CharacterAbilitiesView {
   readonly character: { readonly id: string; readonly name: string; readonly level: number; readonly lockVersion: number };
   readonly release: CharacterReleaseSummary;
   /** Signature capacity (the M5 / WO2 statistic on the profile) and the finalized Abilities using it (§15–§18). */
-  readonly signature: { readonly capacity: number | null; readonly used: number };
+  readonly signature: SignatureCapacityView;
   readonly spells: readonly SignatureSpellEntry[];
   readonly maneuvers: readonly SignatureManeuverEntry[];
   readonly names: Readonly<Record<string, string>>;
@@ -112,7 +116,7 @@ export async function getCharacterAbilities(characterId: string): Promise<Charac
   return {
     character: { id: ctx.c.id, name: ctx.c.name, level: ctx.c.level, lockVersion: ctx.c.lockVersion },
     release: await releaseSummary(ctx.c.rulesetReleaseId),
-    signature: { capacity: ctx.profile.signatureCapacity, used: activeCount(all, null) },
+    signature: await signatureCapacityViewNamed(ctx, all),
     spells,
     maneuvers: await signatureManeuverRoster(ctx.c.id, all),
     names: await namesFor(ctx, spells.flatMap((s) => [s.current?.draft ?? null, s.draft?.draft ?? null])),
@@ -150,7 +154,7 @@ export async function signatureSpellsForSheet(characterId: string): Promise<{ re
     const rev = a.revisions.find((r) => r.id === a.currentRevisionId);
     const draft = rev === undefined ? null : storedDraft(rev.payload);
     if (rev === undefined || draft === null) continue;
-    const e = evaluateStored(ctx, draft, activeCount(all, a.id), subjectOf(ctx, a, rev.revisionNumber));
+    const e = evaluateStored(ctx, draft, useOf(ctx, all, a.id), subjectOf(ctx, a, rev.revisionNumber));
     refs.push(...signatureSpellComponentRefs(draft));
     spells.push({
       id: a.id,
@@ -186,7 +190,7 @@ async function requireAbility(ctx: SpellContext, spellId: string): Promise<{ abi
 
 async function detailOf(ctx: SpellContext, ability: StoredSignatureAbility, all: readonly StoredSignatureAbility[]): Promise<SignatureSpellDetailView> {
   const spell = entryOf(ctx, ability, all);
-  const used = activeCount(all, ability.id);
+  const used = useOf(ctx, all, ability.id);
   const history = ability.revisions.map((r) => {
     // Characters are pinned to one Release; a revision pinned to another Release (only possible after a future, explicit
     // migration) is never re-evaluated against this one — its mechanics are shown as unavailable instead (§80).
@@ -197,7 +201,7 @@ async function detailOf(ctx: SpellContext, ability: StoredSignatureAbility, all:
   return {
     character: { id: ctx.c.id, name: ctx.c.name, level: ctx.c.level, lockVersion: ctx.c.lockVersion },
     release: await releaseSummary(ctx.c.rulesetReleaseId),
-    signature: { capacity: ctx.profile.signatureCapacity, used: activeCount(all, null) },
+    signature: await signatureCapacityViewNamed(ctx, all),
     spell,
     history,
     names: await namesFor(ctx, [spell.current?.draft ?? null, spell.draft?.draft ?? null, ...history.map((h) => h.draft)]),
@@ -288,7 +292,7 @@ export async function validateCharacterSignatureSpell(characterId: string, spell
   const { ability, all } = await requireAbility(ctx, spellId);
   const draft = ability.draftPayload === null ? null : storedDraft(ability.draftPayload);
   if (draft === null) throw fail(CHARACTER_ERROR_CODES.SIGNATURE_SPELL_STATE, "There is no readable draft to validate");
-  return { evaluation: evaluateStored(ctx, draft, activeCount(all, ability.id), subjectOf(ctx, ability, null)), lockVersion: ability.lockVersion };
+  return { evaluation: evaluateStored(ctx, draft, useOf(ctx, all, ability.id), subjectOf(ctx, ability, null)), lockVersion: ability.lockVersion };
 }
 
 /**
@@ -306,15 +310,18 @@ export async function finalizeCharacterSignatureSpell(characterId: string, spell
     expected,
     characterLockVersion: ctx.c.lockVersion,
     characterReleaseId: ctx.c.rulesetReleaseId,
-    decide: (stored, usedSlots) => {
+    decide: (stored, _usedSlots, activeOthers) => {
       const draft = storedDraft(stored);
       if (draft === null) return { ok: false, reason: "invalid", detail: "The stored draft no longer reads as a Character Spell" };
-      const e = evaluateStored(ctx, draft, usedSlots, subjectOf(ctx, ability, null));
+      // RULES-WO2 (W2-G14): the allocation over the locked roster (the others read in this transaction, plus this Spell).
+      const use = useOf(ctx, activeOthers as unknown as StoredSignatureAbility[], ability.id);
+      const usedSlots = use.usedSlots;
+      const e = evaluateStored(ctx, draft, use, subjectOf(ctx, ability, null));
       if (e.state === "VALID" || e.state === "VALID_WITH_RUNTIME_DEFERRED") return { ok: true, payload: JSON.parse(JSON.stringify(draft)) as object };
       // A capacity refusal is one M5 would accept with a free slot: the same Spell evaluated with no other slot used.
       const unconstrained = e.construction?.signature.satisfied === false ? evaluateStored(ctx, draft, 0, subjectOf(ctx, ability, null)).state : null;
       const capacityOnly = unconstrained === "VALID" || unconstrained === "VALID_WITH_RUNTIME_DEFERRED";
-      return { ok: false, reason: capacityOnly ? "capacity" : "invalid", detail: capacityOnly ? `No Signature slot is available (${String(usedSlots)} of ${String(e.construction?.signature.capacity ?? "?")} used)` : `The Spell is ${e.state.toLowerCase().replaceAll("_", " ")}: ${e.issues.map((q) => q.message).join("; ") || e.costUnresolved.map((q) => q.message).join("; ")}` };
+      return { ok: false, reason: capacityOnly ? "capacity" : "invalid", detail: capacityOnly ? noSlotMessage(ctx, activeOthers, "SPELL", usedSlots, e.construction?.signature.capacity ?? null) : `The Spell is ${e.state.toLowerCase().replaceAll("_", " ")}: ${e.issues.map((q) => q.message).join("; ") || e.costUnresolved.map((q) => q.message).join("; ")}` };
     },
   });
   writeResult(out);

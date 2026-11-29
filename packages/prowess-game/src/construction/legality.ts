@@ -54,7 +54,16 @@ export interface AbilityConstructionCharacterContext {
   readonly affinityProfile: unknown;
 }
 
-export type SignatureCandidate = { readonly slotUse: "DEFAULT" } | { readonly slotUse: "EXEMPT"; readonly exemptionKey: string | null };
+/**
+ * How the candidate uses Signature capacity. DEFAULT: one shared slot (the rule's default cost); EXEMPT: an authored
+ * exemption; SKILL_SLOT (RULES-WO2, W2-G14): a Signature slot granted by the exact version-2 Skill benefit, which accepts
+ * this Ability kind — it uses no shared slot. The Character layer allocates finalized Abilities to slots; `usedSlots` is
+ * then the number of shared slots the OTHER finalized Abilities use.
+ */
+export type SignatureCandidate =
+  | { readonly slotUse: "DEFAULT" }
+  | { readonly slotUse: "EXEMPT"; readonly exemptionKey: string | null }
+  | { readonly slotUse: "SKILL_SLOT"; readonly benefit: { readonly entityId: string; readonly entityVersionId: string }; readonly slotKey: string };
 
 export interface AbilityConstructionRequest {
   readonly contractVersion: ProwessCompilationContractVersion;
@@ -111,6 +120,8 @@ export interface ConstructionCompiledOutputs {
     readonly slotUse: SignatureSlotUse;
     readonly candidateCost: number;
     readonly exemption: { readonly exemptionKey: string | null; readonly rule: ProwessDefinitionRef } | null;
+    /** RULES-WO2 (W2-G14): the Skill-benefit Signature slot the candidate uses (slotUse SKILL_SLOT); absent otherwise. */
+    readonly skillSlot?: { readonly benefit: ProwessDefinitionRef; readonly slotKey: string };
     readonly capacityStep: string;
     readonly projectedStep: string;
     readonly availableStep: string;
@@ -133,6 +144,8 @@ const SUBJECT_KIND = "ABILITY_CONSTRUCTION";
 const RULE = "construction.rule";
 const LADDER = "core.skill_ladder";
 const SIGNATURE_STAT = "core.signature_capacity";
+/** A candidate in a Skill-benefit Signature slot (RULES-WO2, W2-G14) uses no shared slot. */
+const NO_SHARED_SLOT = 0;
 const AFFINITY_RULE = "construction.affinity_rank_rule";
 const GOVERNING = "construction.governing_affinity";
 const GRANTS_FACT = "construction.access_grants";
@@ -328,13 +341,14 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
   let usedSlots = 0;
   let slotUse: SignatureSlotUse = "DEFAULT";
   let exemptionKey: string | null = null;
+  let skillSlotRef: { entityId: string; entityVersionId: string; slotKey: string } | null = null;
   if (sig !== null) {
     const used = readSafeInteger(own(sig, "usedSlots"), ["signature", "usedSlots"], p, K.INVALID_CONSTRUCTION_REQUEST, "usedSlots");
     if (used !== null && used < 0) p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "usedSlots"], "usedSlots is a non-negative safe integer");
     else if (used !== null) usedSlots = used;
     const c = own(sig, "candidate");
     const kind = isPlainObject(c) ? readEnum(own(c, "slotUse"), SIGNATURE_SLOT_USES, ["signature", "candidate", "slotUse"], p, K.INVALID_CONSTRUCTION_REQUEST, "Signature slot use") : null;
-    if (!isPlainObject(c)) p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "candidate"], "candidate is { slotUse: DEFAULT } or { slotUse: EXEMPT, exemptionKey }");
+    if (!isPlainObject(c)) p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "candidate"], "candidate is { slotUse: DEFAULT }, { slotUse: EXEMPT, exemptionKey } or { slotUse: SKILL_SLOT, benefit, slotKey }");
     else if (kind === "DEFAULT") readRecord(c, ["signature", "candidate"], p, K.INVALID_CONSTRUCTION_REQUEST, ["slotUse"], ["slotUse"]);
     else if (kind === "EXEMPT") {
       const e = readRecord(c, ["signature", "candidate"], p, K.INVALID_CONSTRUCTION_REQUEST, ["slotUse", "exemptionKey"], ["slotUse"]);
@@ -342,6 +356,15 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
       if (key !== undefined && key !== null && !isToken(key)) p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "candidate", "exemptionKey"], "exemptionKey is null or the exact SCREAMING_SNAKE key of an authored exemption");
       slotUse = "EXEMPT";
       exemptionKey = typeof key === "string" ? key : null;
+    } else if (kind === "SKILL_SLOT") {
+      const e = readRecord(c, ["signature", "candidate"], p, K.INVALID_CONSTRUCTION_REQUEST, ["slotUse", "benefit", "slotKey"], ["slotUse", "benefit", "slotKey"]);
+      const b = e === null ? undefined : own(e, "benefit");
+      const slotKey = e === null ? undefined : own(e, "slotKey");
+      const bOk = isPlainObject(b) && typeof own(b, "entityId") === "string" && typeof own(b, "entityVersionId") === "string";
+      if (e !== null && !bOk) p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "candidate", "benefit"], "benefit is the exact { entityId, entityVersionId } of a Skill benefit");
+      if (e !== null && typeof slotKey !== "string") p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "candidate", "slotKey"], "slotKey names the benefit's Signature slot");
+      slotUse = "SKILL_SLOT";
+      if (bOk && typeof slotKey === "string") skillSlotRef = { entityId: own(b, "entityId") as string, entityVersionId: own(b, "entityVersionId") as string, slotKey };
     }
   }
   const grants: { componentKey: string; sourceKey: string }[] = [];
@@ -659,7 +682,19 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
     componentKeys: [SIGNATURE_STAT],
     definitions: [statEntry.ref],
   });
-  const candidateCost = slotUse === "EXEMPT" ? R.signature.exemptSlotCost : R.signature.defaultSlotCost;
+  // RULES-WO2 (W2-G14): a Skill-benefit slot must be one the exact benefit grants for this Ability kind; it uses no shared slot.
+  let skillSlot: { benefit: ProwessDefinitionRef; slotKey: string } | null = null;
+  if (slotUse === "SKILL_SLOT") {
+    const d = skillSlotRef === null ? undefined : bundle.definitions.find((x) => x.entityId === skillSlotRef!.entityId && x.entityVersionId === skillSlotRef!.entityVersionId && x.definitionKind === "SKILL_BENEFIT");
+    const slots = d === undefined ? [] : ((d.payload as { signatureSlots?: readonly { slotKey: string; abilityKinds: readonly string[] }[] }).signatureSlots ?? []);
+    const slot = slots.find((x) => x.slotKey === skillSlotRef?.slotKey);
+    if (d === undefined || slot === undefined || !slot.abilityKinds.includes(abilityKind)) {
+      p.add(K.INVALID_CONSTRUCTION_REQUEST, ["signature", "candidate"], `the Skill-benefit Signature slot is not one of this Release's benefits for a ${abilityKind}`);
+      return finish(p, () => null as never);
+    }
+    skillSlot = { benefit: definitionRefOf(d), slotKey: slot.slotKey };
+  }
+  const candidateCost = slotUse === "EXEMPT" ? R.signature.exemptSlotCost : slotUse === "SKILL_SLOT" ? NO_SHARED_SLOT : R.signature.defaultSlotCost;
   const projectedStep = formula("signature.projected_formula", "signatureProjected", { used_slots: usedSlots, candidate_slots: candidateCost }, "construction-signature-projected", [RULE], [rule.entry.ref]);
   if (slotUse === "EXEMPT") {
     requirement("signature.exemption", "SIGNATURE_EXEMPTION", null, CONSTRUCTION_ORDER.SIGNATURE, { requirement: { kind: "SET_CONTAINS", factKey: EXEMPTIONS_FACT, member: exemptionKey ?? NO_EXEMPTION_NAMED, provenance: ruleProv }, facts: { ...emptyFacts(), sets: [{ key: EXEMPTIONS_FACT, members: R.signature.exemptions.map((x) => x.exemptionKey), provenance: ruleProv }] } }, [], [RULE], [rule.entry.ref]);
@@ -710,6 +745,7 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
           slotUse,
           candidateCost,
           exemption: slotUse === "EXEMPT" ? { exemptionKey, rule: rule.entry.ref } : null,
+          ...(skillSlot === null ? {} : { skillSlot }),
           capacityStep: stepKeyOf(capacityStep),
           projectedStep: stepKeyOf(projectedStep),
           availableStep: stepKeyOf(availableStep),
@@ -756,6 +792,7 @@ export interface AbilityConstructionResult {
     readonly projected: number;
     readonly availableAfter: number;
     readonly exemption: ConstructionCompiledOutputs["signature"]["exemption"];
+    readonly skillSlot?: ConstructionCompiledOutputs["signature"]["skillSlot"];
     readonly satisfied: boolean;
   };
   readonly rules: readonly ConstructionRuleResult[];
@@ -833,6 +870,7 @@ export function readAbilityConstructionRun(input: { readonly plan: ProwessConstr
         projected,
         availableAfter,
         exemption: o.signature.exemption,
+        ...(o.signature.skillSlot === undefined ? {} : { skillSlot: o.signature.skillSlot }),
         satisfied: satisfied("SIGNATURE_CAPACITY") && satisfied("SIGNATURE_EXEMPTION"),
       },
       rules,

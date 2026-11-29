@@ -11,7 +11,7 @@ import { accuracyText, damageText, movePropertiesText, propertyText, rangeText, 
  * base damage → scaling → STR → effective Power → final dice — and says so explicitly for static damage. Nothing is
  * rolled, spent or recomputed here.
  */
-function Inspector({ a, names }: { a: CharacterAttackDto; names: Record<string, string> }) {
+export function Inspector({ a, names }: { a: CharacterAttackDto; names: Record<string, string> }) {
   return (
     <details className="prowess-attack__inspector" data-testid="attack-inspector">
       <summary>Inspect damage</summary>
@@ -34,9 +34,14 @@ function Inspector({ a, names }: { a: CharacterAttackDto; names: Record<string, 
               {d.power !== null ? (
                 <li data-testid="attack-inspector-power">
                   {d.power.scalingStat} {d.power.statScore} · Power {d.power.authored}
-                  {d.power.adjustment === 0 ? "" : ` → ${d.power.adjusted}`} (minimum {d.power.minimum}) → {d.final?.expression ?? "—"}
+                  {d.power.adjustment === 0 && (d.power.skillAdjustments ?? []).length === 0 ? "" : ` → ${d.power.adjusted}`} (minimum {d.power.minimum}) → {d.final?.expression ?? "—"}
                 </li>
               ) : null}
+              {(d.power?.skillAdjustments ?? []).map((x) => (
+                <li key={`${x.benefit.entityVersionId}-${x.adjustmentKey}`} data-testid="attack-inspector-skill-power">
+                  {`Power ${x.from} → ${x.to}: ${x.amount < 0 ? String(x.amount).replace("-", "−") : `+${x.amount}`} Power Rating (not below ${x.minimum}) from ${names[x.benefit.entityVersionId] ?? x.benefit.canonicalKey}; the weapon's own Power stays ${d.power?.authored ?? "—"}`}
+                </li>
+              ))}
               {d.status === "FAIL_CLOSED" ? <li className="gov-error">Not previewed: {d.reason}</li> : null}
             </ul>
           </li>

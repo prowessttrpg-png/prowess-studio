@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
   getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
-  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, getCharacterResistances, recordCharacterResistanceChoice, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
+  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, getCharacterResistances, recordCharacterResistanceChoice, getCharacterAttacks, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
 import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
@@ -370,17 +370,42 @@ async function receiver() {
   assert.deepEqual([attack.spell.current.evaluation.effects[0]!.damage.damageType, attack.spell.current.evaluation.effects[0]!.damage.dice], ["BLUDGEONING", 2]);
   const spells = { pro, attack: { mp: 11, ap: ap(11) }, save: { mp: 15, ap: ap(15), save: "AGI" } };
 
+  // W2-G14 typed Signature capacity on the INSTALLED pack (owner decision): Arcana Trained adds one Spell-only slot beside
+  // the shared capacity (the Release's SIGNATURE_ABILITY_SLOTS rule). The caster's two finalized Spells are allocated by
+  // the server: one in the Spell-only slot, one in a shared slot.
+  const casterSlots = (await getCharacterAbilities(caster.id)).signature;
+  assert.deepEqual(casterSlots.skillSlots.map((x) => [x.benefit.canonicalKey, x.scope, x.amount]).sort(), [["benefit.arcana.trained", "SPELL_ONLY", 1], ...(casterSlots.skillSlots.some((x) => x.benefit.canonicalKey === "benefit.martial.trained") ? [["benefit.martial.trained", "MANEUVER_ONLY", 1]] : [])].sort(), JSON.stringify(casterSlots.skillSlots));
+  assert.deepEqual([casterSlots.used, casterSlots.byScope.find((x) => x.scope === "SPELL_ONLY")?.free, casterSlots.overCapacity], [2, 0, false]);
+  assert.equal(casterSlots.total, casterSlots.capacity! + casterSlots.skillSlots.length, "total = the shared capacity plus each Skill-benefit slot");
+  // W2-G14 Martial Expert "–1 Power Rating (min 2)": a Human advanced to Martial Expert previews the Long Blade with Power
+  // − 1, naming the benefit; the Trained Dwarf's Long Blade keeps the authored Power; the weapon record is unchanged.
+  const martialist = await coreCharacter(coreId, "ancestry.human");
+  const martialSkill = bundle.definitions.find((d) => d.canonicalKey === "skill.martial")!;
+  for (const [stat, up] of [["PER", false], ["CON", true]] as const) {
+    const row = await prisma.character.findUniqueOrThrow({ where: { id: martialist.id } });
+    await advanceCharacter(martialist.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: martialSkill.entityId, entityVersionId: martialSkill.entityVersionId } }] : [], affinityChoice: null } });
+  }
+  const mw = await getCharacterWeapons(martialist.id);
+  const blade = mw.options.find((w) => w.weapon.canonicalKey === "weapon.long_blade")!;
+  await updateCharacterWeaponLoadout(martialist.id, { expectedVersion: mw.loadout.version, mainHand: { entityId: blade.weapon.entityId, entityVersionId: blade.weapon.entityVersionId }, mainHandGrip: "ONE_HANDED", offHand: null });
+  const powerOf = async (id: string) => (await getCharacterAttacks(id)).library.mainHand!.attacks.flatMap((x) => x.damage.map((d) => d.power)).find((x) => x !== null)!;
+  const trainedPower = await powerOf(dwarf.id), expertPower = await powerOf(martialist.id);
+  assert.deepEqual([trainedPower.adjusted, trainedPower.skillAdjustments], [trainedPower.authored, undefined], "Martial Trained: the authored Power");
+  assert.deepEqual([expertPower.authored, expertPower.adjusted, expertPower.skillAdjustments?.map((x) => [x.benefit.canonicalKey, x.amount, x.minimum])], [trainedPower.authored, trainedPower.authored - 1, [["benefit.martial.expert", -1, 2]]], "Martial Expert: Power − 1 (min 2), with its source");
+  assert.match(JSON.stringify((await prisma.entityVersion.findUniqueOrThrow({ where: { id: blade.weapon.entityVersionId } })).structuredData), new RegExp(`"power":${trainedPower.authored}[,}]`), "the Long Blade record keeps its authored Power");
+  const signatureCapacity = { caster: { capacity: casterSlots.capacity, total: casterSlots.total, used: casterSlots.used, byScope: casterSlots.byScope }, power: { authored: trainedPower.authored, martialExpert: expertPower.adjusted } };
+
   // The older Release, its Character, play state and encounter are exactly as recorded before the install.
   assert.deepEqual(await releaseSnapshot(world.release.id), olderBefore.release, "the older Release is unchanged");
   assert.deepEqual(await snapshot(oldId), olderBefore.character, "the older Character, sheet and play state are unchanged");
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(enc.id))), olderBefore.encounter, "the older encounter is unchanged");
 
   const state = {
-    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id, stacker: stacker.id, diversifier: diversifier.id }, encounter: enc.id,
-    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), stacker: await snapshot(stacker.id), diversifier: await snapshot(diversifier.id), encounter: olderBefore.encounter },
+    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id, stacker: stacker.id, diversifier: diversifier.id, martialist: martialist.id }, encounter: enc.id,
+    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), stacker: await snapshot(stacker.id), diversifier: await snapshot(diversifier.id), martialist: await snapshot(martialist.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
-  console.log(JSON.stringify({ stage: "receiver", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, resistances, spells, olderUnchanged: true }));
+  console.log(JSON.stringify({ stage: "receiver", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, resistances, spells, signatureCapacity, olderUnchanged: true }));
 }
 
 /**
@@ -431,11 +456,11 @@ async function e2eInstall() {
 }
 
 async function resume() {
-  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string; stacker: string; diversifier: string }; encounter: string; snapshots: Record<string, unknown> };
+  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string; stacker: string; diversifier: string; martialist: string }; encounter: string; snapshots: Record<string, unknown> };
   const before = await counts();
   assert.deepEqual(await releaseSnapshot(state.releases.older), state.snapshots.olderRelease, "the older Release reads identically");
   assert.deepEqual(await releaseSnapshot(state.releases.core), state.snapshots.coreRelease, "the Core Playtest Release reads identically");
-  for (const k of ["older", "human", "dwarf", "caster", "stacker", "diversifier"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
+  for (const k of ["older", "human", "dwarf", "caster", "stacker", "diversifier", "martialist"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(state.encounter))), state.snapshots.encounter, "the encounter reads identically");
   assert.deepEqual(await counts(), before, "reading writes nothing");
   console.log(JSON.stringify({ stage: "resume", database: new URL(process.env.DATABASE_URL!).pathname.slice(1), unchanged: true }));

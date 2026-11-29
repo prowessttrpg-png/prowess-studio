@@ -265,9 +265,8 @@
       ]
     },
     "s194": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G14",
-      "note": "+1 Signature Spell — Signature slots are PRO only",
+      "status": "POPULATED",
+      "note": "+1 Signature Spell — a Spell-only Signature slot beside the shared capacity (Skill benefit version 2 signatureSlots; automatic allocation, owner decision W2-G14)",
       "records": [
         "benefit.arcana.trained"
       ],
@@ -1456,9 +1455,8 @@
       ]
     },
     "s341": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G14",
-      "note": "+1 Signature Spell or Maneuver — Signature slots are PRO only",
+      "status": "POPULATED",
+      "note": "+1 Signature Spell or Maneuver — a flexible Signature slot beside the shared capacity (signatureSlots; owner decision W2-G14)",
       "records": [
         "benefit.lore.trained"
       ]
@@ -1510,9 +1508,8 @@
       ]
     },
     "s348": {
-      "status": "APPLICATION_GAP",
-      "gap": "W2-G14",
-      "note": "+1 Signature Spell or Maneuver (total +2)",
+      "status": "POPULATED",
+      "note": "+1 Signature Spell or Maneuver (total +2) — another flexible Signature slot (signatureSlots; owner decision W2-G14)",
       "records": [
         "benefit.lore.expert"
       ]
@@ -1579,9 +1576,8 @@
       ],
       "entries": {
         "b2": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G14",
-          "note": "+1 Signature Maneuver Ability — Signature slots are PRO only",
+          "status": "POPULATED",
+          "note": "+1 Signature Maneuver Ability — a Maneuver-only Signature slot beside the shared capacity (signatureSlots; owner decision W2-G14)",
           "records": [
             "benefit.martial.trained"
           ]
@@ -1667,9 +1663,8 @@
           ]
         },
         "b3": {
-          "status": "APPLICATION_GAP",
-          "gap": "W2-G14",
-          "note": "–1 Power Rating (min 2) — no Skill-benefit Power adjustment",
+          "status": "POPULATED",
+          "note": "–1 Power Rating (min 2) — a Skill-benefit Power adjustment (powerAdjustments) every Power-scaled Weapon Attack's preview applies after any Dual Wield adjustment, through the M4 Modifier engine, naming its source; the weapon record is unchanged (W2-G14)",
           "records": [
             "benefit.martial.expert"
           ]

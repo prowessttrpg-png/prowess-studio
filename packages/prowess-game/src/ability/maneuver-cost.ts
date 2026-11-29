@@ -189,7 +189,8 @@ export function compileManeuverCostCore<S>(request: Record<string, unknown>, pla
   if (plan.subject.abilityKind !== "MANEUVER") { p.add(K.MANEUVER_ONLY, ["definition"], "WO11 prices Maneuvers only; final Spell cost is M5-WO10"); return finish(p, () => null as never); }
   const signatureState = own(request, "signature");
   const slotUse = isPlainObject(signatureState) && isPlainObject(own(signatureState, "candidate")) ? own(own(signatureState, "candidate") as Record<string, unknown>, "slotUse") : undefined;
-  if (assigned && slotUse !== "DEFAULT") { p.add(K.INVALID_SIGNATURE, ["signature", "candidate"], "a Signature Maneuver occupies a Signature Ability slot (WO5 slotUse DEFAULT)"); return finish(p, () => null as never); }
+  // RULES-WO2 (W2-G14): a Skill-benefit Signature slot (SKILL_SLOT) is also a Signature Ability slot; an exemption is not.
+  if (assigned && slotUse !== "DEFAULT" && slotUse !== "SKILL_SLOT") { p.add(K.INVALID_SIGNATURE, ["signature", "candidate"], "a Signature Maneuver occupies a Signature Ability slot (WO5 slotUse DEFAULT, or a Skill-benefit SKILL_SLOT)"); return finish(p, () => null as never); }
 
   // The exact Ruleset's own construction rule carries the Maneuver cost policy (Signature reduction, minimums).
   const context = createRulesetContext(own(request, "ruleset"));

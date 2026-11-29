@@ -1,3 +1,4 @@
+import type { SignatureCandidate } from "../construction/legality.js";
 import type { ProwessCompilationSourceMap } from "../compilation/model.js";
 import type { JsonObject } from "@prowess/model";
 import { createRulesetContext, orchestrateRulesEvaluation } from "@prowess/rules";
@@ -116,7 +117,7 @@ export function signatureManeuverComponentRefs(draft: SignatureManeuverDraft): r
   return [...draft.actions.flatMap(a => a.source.kind === "FOUNDATION" ? [a.source.definition] : [a.source.weapon, a.source.attack]), ...(draft.affinity ? [draft.affinity] : []), ...draft.effects.map(x => x.definition), ...draft.traits.map(x => x.definition), ...draft.conditions.map(x => x.definition), ...(draft.duration ? [draft.duration.definition] : [])];
 }
 /** The exact adapter to M5/M4. No Release Definition is created or inserted into the bundle. */
-export function evaluateCharacterSignatureManeuver(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: unknown; readonly profile: CharacterMechanicalProfile; readonly attackLibrary: CharacterAttackLibrary; readonly keywords: unknown; readonly draft: SignatureManeuverDraft; readonly usedSlots: number; readonly subject: CharacterManeuverSubject }, capture?: (plan: Compiled<CharacterManeuverSubject>) => void): SignatureManeuverEvaluation {
+export function evaluateCharacterSignatureManeuver(request: { readonly bundle: ProwessDefinitionBundle; readonly ruleset: unknown; readonly profile: CharacterMechanicalProfile; readonly attackLibrary: CharacterAttackLibrary; readonly keywords: unknown; readonly draft: SignatureManeuverDraft; readonly usedSlots: number; readonly signatureCandidate?: SignatureCandidate; readonly subject: CharacterManeuverSubject }, capture?: (plan: Compiled<CharacterManeuverSubject>) => void): SignatureManeuverEvaluation {
   const { bundle, profile, draft, subject } = request;
   const base = { subject, rulesetProvenance: bundle.rulesetProvenance, components: signatureManeuverComponentRefs(draft), inspector: null, runtimeDeferred: [], execution: null };
   const fail = (issues: readonly ProwessProblem[], state: SignatureSpellState = "INVALID", missing: readonly string[] = []): SignatureManeuverEvaluation => deepFreeze({ ...base, state, missing, issues, cost: null, authored: null });
@@ -155,7 +156,7 @@ export function evaluateCharacterSignatureManeuver(request: { readonly bundle: P
   if (!payload || p.count) return fail(p.list);
   const owned = profile.constructionContext.affinityProfile as { affinities?: readonly { affinity: ProwessDefinitionRef; rank: string; role: string; acquisition?: unknown }[] } | null;
   const character = { stats: profile.constructionContext.stats, skillRanks: profile.constructionContext.skillRanks, affinityProfile: owned?.affinities ? { affinities: owned.affinities.map(a => ({ affinity: a.affinity, rank: a.rank, role: a.role, acquisition: a.acquisition ?? null })) } : null };
-  const r = { contractVersion: 1, subjectKey: "character.signature_maneuver", definitions: bundle, ruleset: context.value, character, keywords: request.keywords, signature: { usedSlots: request.usedSlots, candidate: { slotUse: "DEFAULT" } }, signatureManeuver: true };
+  const r = { contractVersion: 1, subjectKey: "character.signature_maneuver", definitions: bundle, ruleset: context.value, character, keywords: request.keywords, signature: { usedSlots: request.usedSlots, candidate: request.signatureCandidate ?? { slotUse: "DEFAULT" } }, signatureManeuver: true };
   const ability = compileAuthoredAbilityCore(p, r, r.subjectKey, context.value, bundle, catalog, { authored: payload, spell: false, subjectRefs: [], definition: subject }, scoped);
   if (!ability.ok) return fail(ability.problems);
   const costPlan = compileManeuverCostCore(r, ability.value, [], scoped); if (!costPlan.ok) return fail(costPlan.problems);

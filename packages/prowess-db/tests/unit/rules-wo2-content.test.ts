@@ -603,7 +603,8 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     expect(byId("s366.b1")).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C08" });
     for (const id of ["s362.t1r3", "s373.t1r3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C06" });
     for (const id of ["s363.b1", "s367.b3"]) expect(byId(id), id).toMatchObject({ status: "UNRESOLVED_CANON", ref: "W2-C07" });
-    for (const id of ["s357.b2", "s366.b3"]) expect(byId(id), id).toMatchObject({ status: "APPLICATION_GAP", ref: "W2-G14" });
+    // W2-G14 (checkpoint 14): the Maneuver-only Signature slot and –1 Power Rating are applied.
+    for (const id of ["s357.b2", "s366.b3"]) expect(byId(id), id).toMatchObject({ status: "POPULATED" });
     for (const id of ["s355.b1", "s365.b1"]) expect(byId(id), id).toMatchObject({ status: "POPULATED", ref: "" }); // chosen save (W2-G05)
   });
 
@@ -674,5 +675,23 @@ describe("RULES-WO2 B2 — Skill-benefit Saving Throw bonuses (W2-G05)", () => {
       expect(text, d.canonicalKey).toMatch(/Applied: .*Save.*\(W2-G05\)/);
       expect(text, d.canonicalKey).not.toMatch(/Not applied yet:[^\n]*W2-G05/);
     }
+  });
+});
+
+describe("RULES-WO2 B2 — typed Signature slots and the Power adjustment (W2-G14, owner decision)", () => {
+  const all = ["arcana", "martial", "lore"].flatMap((k) => read(`content/core-playtest/b2-skill-${k}.json`).definitions as Def[]);
+  const p = (k: string) => all.find((d) => d.canonicalKey === k)!.payload as { signatureSlots?: unknown[]; powerAdjustments?: unknown[] };
+  const text = (k: string) => (all.find((d) => d.canonicalKey === k) as unknown as { rulesText: string }).rulesText;
+  it("Arcana: one Spell-only slot; Martial: one Maneuver-only slot; Lore Trained and Expert: one flexible slot each", () => {
+    expect(p("benefit.arcana.trained").signatureSlots).toEqual([{ slotKey: "signature_spell", amount: 1, abilityKinds: ["SPELL"] }]);
+    expect(p("benefit.martial.trained").signatureSlots).toEqual([{ slotKey: "signature_maneuver", amount: 1, abilityKinds: ["MANEUVER"] }]);
+    for (const k of ["benefit.lore.trained", "benefit.lore.expert"]) expect(p(k).signatureSlots, k).toEqual([{ slotKey: "signature_ability", amount: 1, abilityKinds: ["SPELL", "MANEUVER"] }]);
+    for (const k of ["benefit.arcana.expert", "benefit.martial.expert", "benefit.lore.master", "benefit.arcana.master"]) expect(all.find((d) => d.canonicalKey === k)?.payload.signatureSlots, k).toBeUndefined();
+    for (const k of ["benefit.arcana.trained", "benefit.martial.trained", "benefit.lore.trained"]) expect(text(k), k).toMatch(/in addition to the shared Signature capacity/);
+  });
+  it("Martial Expert: –1 Power Rating (min 2), applied with its source; no other benefit adjusts Power", () => {
+    expect(p("benefit.martial.expert").powerAdjustments).toEqual([{ adjustmentKey: "power_rating", amount: -1, minimum: 2 }]);
+    expect(text("benefit.martial.expert")).toContain("the weapon's own Power is unchanged and the damage preview names this benefit as the source (W2-G14)");
+    expect(all.filter((d) => d.payload.powerAdjustments !== undefined).map((d) => d.canonicalKey)).toEqual(["benefit.martial.expert"]);
   });
 });

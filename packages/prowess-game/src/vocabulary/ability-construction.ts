@@ -35,7 +35,8 @@ export type StackLimitKind = (typeof STACK_LIMIT_KINDS)[number];
  * consumes none and must name an exemption the exact construction rule authors (§47–§48). There is no anonymous
  * `isFree` flag.
  */
-export const SIGNATURE_SLOT_USES = deepFreeze(["DEFAULT", "EXEMPT"] as const);
+/** RULES-WO2 (W2-G14) adds SKILL_SLOT: the candidate uses a Skill-benefit Signature slot, not a shared one. */
+export const SIGNATURE_SLOT_USES = deepFreeze(["DEFAULT", "EXEMPT", "SKILL_SLOT"] as const);
 export type SignatureSlotUse = (typeof SIGNATURE_SLOT_USES)[number];
 
 /** The only Casting Condition capacity source (WO5 ruling §6.5, M5-I157): Arcane Rank — never the Spell's Authority. */

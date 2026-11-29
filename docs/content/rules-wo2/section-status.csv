@@ -193,7 +193,7 @@ s190,B2,Subsystem Access,3,2,0,0,1,PARTIAL,yes,"Spell Creation access (b1) and o
 s191,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
 s192,B2,Analyze Magic (AP Varies),5,0,0,0,5,UNRESOLVED_CANON,yes,"Analyze Magic: the AP cost is ""Varies"" — not stated"
 s193,B2,"Sense Mana (1 AP) (1 AP Sustain, 2 MP per Round)",3,0,0,3,3,APPLICATION_GAP,yes,Sense Mana's 1 AP is spent; the detection and its sustain (1 AP + 2 MP per round) are not applied
-s194,B2,Passives,2,0,0,1,2,PARTIAL,yes,+1 Signature Spell — Signature slots are PRO only
+s194,B2,Passives,2,1,0,0,1,PARTIAL,yes,"+1 Signature Spell — a Spell-only Signature slot beside the shared capacity (Skill benefit version 2 signatureSlots; automatic allocation, owner decision W2-G14)"
 s195,B2,◈ EXPERT ARCANA,0,0,0,0,0,STRUCTURAL,no,
 s196,B2,Saving Throw Bonus,1,1,0,0,0,COMPLETE,yes,"chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)"
 s197,B2,Stat / Resource Bonuses,3,0,0,1,3,PARTIAL,yes,+1 Concentration (b3) — no Concentration bonus target
@@ -335,28 +335,28 @@ s332,B2,Deep Assessment (2 AP),17,0,0,17,17,APPLICATION_GAP,yes,Deep Assessment 
 s333,B2,EXPERT FEATURE: EXPOSE WEAKNESS,0,0,0,0,0,STRUCTURAL,no,
 s334,B2,Expose Weakness (3 AP),6,0,0,6,6,APPLICATION_GAP,yes,Expose Weakness's 3 AP is spent; the Mark is not applied
 s335,B2,EXPOSE WEAKNESS – EFFECT OPTIONS,11,0,0,11,11,APPLICATION_GAP,yes,the Mark's effects (scaled by Insight Rank) are not applied
-s336,B2,LORE (Skill),4,4,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.lore); 42 of 64 entries in its span unresolved (42 application gaps)
+s336,B2,LORE (Skill),4,4,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.lore); 40 of 64 entries in its span unresolved (40 application gaps)
 s337,B2,CORE DESIGN PRINCIPLES,13,13,0,0,0,COMPLETE,yes,design principles and mechanical overview
 s338,B2,TRAINED LORE,0,0,0,0,0,STRUCTURAL,no,
 s339,B2,Saving Throw Bonus,1,1,0,0,0,COMPLETE,yes,"chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)"
 s340,B2,Passive Benefits,2,0,0,2,2,APPLICATION_GAP,yes,identify notable things without a roll; sense missing information
-s341,B2,Signature Expansion,1,0,0,1,1,APPLICATION_GAP,yes,+1 Signature Spell or Maneuver — Signature slots are PRO only
+s341,B2,Signature Expansion,1,1,0,0,0,COMPLETE,yes,+1 Signature Spell or Maneuver — a flexible Signature slot beside the shared capacity (signatureSlots; owner decision W2-G14)
 s342,B2,SKILL ACTIONS (TRAINED),0,0,0,0,0,STRUCTURAL,no,
 s343,B2,Identify Lore (1 AP),8,1,1,7,7,PARTIAL,yes,Identify Lore's 1 AP is spent
 s344,B2,Recall Context (1 AP),10,1,1,9,9,PARTIAL,yes,Recall Context and Social Knowledge (1 AP each) are spent; the +1 per rank on the next check is not applied
 s345,B2,🔸 EXPERT LORE,0,0,0,0,0,STRUCTURAL,no,
 s346,B2,Saving Throw Bonus,1,1,0,0,0,COMPLETE,yes,"chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)"
 s347,B2,Passive Benefits,2,0,0,2,2,APPLICATION_GAP,yes,precedent recognition; record inconsistencies
-s348,B2,Signature Expansion,1,0,0,1,1,APPLICATION_GAP,yes,+1 Signature Spell or Maneuver (total +2)
+s348,B2,Signature Expansion,1,1,0,0,0,COMPLETE,yes,+1 Signature Spell or Maneuver (total +2) — another flexible Signature slot (signatureSlots; owner decision W2-G14)
 s349,B2,EXPERT SKILL ACTIONS,0,0,0,0,0,STRUCTURAL,no,
 s350,B2,Deep Lore Analysis (2 AP) (1 per Lore Rank/Scene),8,1,1,7,7,PARTIAL,yes,Deep Lore Analysis's 2 AP is spent; the per-Scene uses are not tracked
 s351,B2,Research & Compilation (Scene / Downtime),10,0,0,10,10,APPLICATION_GAP,yes,Research & Compilation: downtime research benefits — no downtime model
 s352,B2,Pattern Recognition (2 AP) (Once per Scene),3,0,0,3,3,APPLICATION_GAP,yes,Pattern Recognition's 2 AP is spent; the Advantage and once-per-Scene limit are not applied
-s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 36 of 48 entries in its span unresolved (21 application gaps)
+s353,B2,MARTIAL,3,3,0,0,0,PARTIAL,yes,Skill header: identity populated (skill.martial); 34 of 48 entries in its span unresolved (19 application gaps)
 s354,B2,◈ TRAINED MARTIAL,0,0,0,0,0,STRUCTURAL,no,
 s355,B2,Saving Throw Bonus,1,1,0,0,0,COMPLETE,yes,"+1 to a chosen STR, AGI or CON Save — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)"
 s356,B2,Stat / Resource Bonuses,2,2,0,0,0,COMPLETE,yes,"+5 HP (b1) and +1 To-Hit (b2) — Skill benefit version 2 bonuses (MAXIMUM_HP, ATTACK_ROLL)"
-s357,B2,Subsystem Access,3,2,0,1,1,PARTIAL,yes,Trained Maneuvers (b1) and Unarmed Combat (b3) follow the Martial rank the construction rule and the weapons read
+s357,B2,Subsystem Access,3,3,0,0,0,COMPLETE,yes,Trained Maneuvers (b1) and Unarmed Combat (b3) follow the Martial rank the construction rule and the weapons read
 s358,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
 s359,B2,Block (Martial Action),1,0,0,1,1,APPLICATION_GAP,yes,Block upgrade: +1 AP to share your Armor bonus with an adjacent ally — not applied
 s360,B2,Intercept (Counter Action),2,0,0,2,2,APPLICATION_GAP,yes,Intercept: the Counter Action is spent; the half / total Movement is not granted
@@ -365,7 +365,7 @@ s362,B2,Unarmed Combat (Trained Tier),6,0,0,1,6,PARTIAL,yes,"the Martial chapter
 s363,B2,Duel-Wielding,3,0,0,0,3,UNRESOLVED_CANON,yes,Duel-Wielding at Trained: two Light weapons with +2 Power here; the Dual Wield table (s536) gives Light +1 Power — the shipped rule follows s536
 s364,B2,◈ EXPERT MARTIAL,0,0,0,0,0,STRUCTURAL,no,
 s365,B2,Saving Throw Bonus,1,1,0,0,0,COMPLETE,yes,"an additional +1 to a chosen STR, AGI or CON Save — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)"
-s366,B2,Stat / Resource Bonuses,3,0,0,1,3,PARTIAL,yes,Expert: see entries
+s366,B2,Stat / Resource Bonuses,3,1,0,0,2,PARTIAL,yes,Expert: see entries
 s367,B2,Subsystem Expansion,3,2,0,0,1,PARTIAL,yes,Expert Maneuvers (b1) and Expert Unarmed Combat (b2) follow the Martial rank
 s368,B2,Skill Actions,0,0,0,0,0,STRUCTURAL,no,
 s369,B2,Block (Martial Action Upgrade) (Expert Upgrade),1,0,0,1,1,APPLICATION_GAP,yes,Block as a Counter Action: the Counter Action is spent; Block's effect is resolved at the table

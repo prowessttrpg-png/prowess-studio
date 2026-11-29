@@ -527,6 +527,8 @@ export type { CompiledDurationConditions, DurationConditionResult } from "./abil
 export { SPELL_COST_ERROR_CODES, compileSpellCost, readSpellCostRun, evaluateSpellCost, type ProwessSpellCostCompiledPlan, type SpellCostResult, type SpellCostContributionPlan, type SpellCostPercentPlan, type SpellCostSource, type SpellCostOperation } from "./ability/spell-cost.js";
 export { releaseHasSavingThrowBonuses, savingThrowBonusesFor, savingThrowChoiceProblem, savingThrowExplicitBonuses, type SavingThrowBonusReading, type SavingThrowBonusesResult, type SavingThrowChoice } from "./character/saving-throw-bonuses.js";
 export { releaseHasResistanceChoices, resistanceChoiceProblem, resistancesFor, type ResistanceChoice, type ResistanceReading, type ResistanceTotal, type ResistancesResult } from "./character/resistance-choices.js";
+export { allocateSignatureSlots, releaseHasSkillSignatureSlots, signatureCapacitySources, signatureUseFor, type SignatureAbilityRef, type SignatureAllocation, type SignatureCapacitySources, type SignaturePlacement, type SignatureSlotScope, type SkillSignatureSlot } from "./character/signature-slots.js";
+export { skillPowerAdjustmentsFor } from "./character/skill-power.js";
 export { SPELL_COST_POLICY } from "./content/core-playtest-v0.1/spell-cost.js";
 
 // M5-WO11: final Maneuver cost, attack floors and Signature reduction — composes with compileAbilityDefinition.
@@ -717,7 +719,7 @@ export {
   type WeaponLibraryIndex,
   type WeaponLibraryIssue,
 } from "./equipment/catalog.js";
-export { previewAttackDamage, type DamagePreview, type DamagePreviewStep, type DiceExpression, type PowerAdjustment } from "./equipment/damage.js";
+export { previewAttackDamage, skillAdjustedPower, type DamagePreview, type DamagePreviewStep, type DiceExpression, type PowerAdjustment, type SkillPowerAdjustment } from "./equipment/damage.js";
 export {
   WEAPON_LOADOUT_ERROR_CODES,
   checkWeaponRequirements,

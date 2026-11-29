@@ -150,7 +150,8 @@ export function loadoutSummary(state: { readonly loadoutVersion: number; readonl
 /** The names of every Weapon and Attack a library or loadout mentions (exact EntityVersion → display name). */
 export function libraryRefs(library: CharacterAttackLibrary): ProwessDefinitionRef[] {
   const attacks: CharacterAttack[] = [...(library.unarmed?.attacks ?? []), ...(library.mainHand?.attacks ?? []), ...(library.offHand?.attacks ?? []), ...library.dualWield.sequences.flatMap((s) => [...s.attacks])];
-  return [...attacks.flatMap((a) => [a.weapon, a.attack, ...a.weaponProperties.map((u) => u.trait), ...a.moveProperties.map((u) => u.trait)]), ...(library.unarmed === null ? [] : [library.unarmed.weapon])];
+  // RULES-WO2 (W2-G14): the Skill benefit behind each Power adjustment is named beside the weapon.
+  return [...attacks.flatMap((a) => [a.weapon, a.attack, ...a.weaponProperties.map((u) => u.trait), ...a.moveProperties.map((u) => u.trait), ...a.damage.flatMap((d) => d.power?.skillAdjustments?.map((x) => x.benefit) ?? [])]), ...(library.unarmed === null ? [] : [library.unarmed.weapon])];
 }
 
 /** GET /api/characters/:id/weapons — the loadout and every Weapon the Character's exact Release offers. */

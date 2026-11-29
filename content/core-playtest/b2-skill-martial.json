@@ -222,7 +222,7 @@
    "schemaVersion": 2,
    "displayName": "Martial — Trained",
    "shortDescription": "Trained Martial: a save bonus, +5 HP, +1 To-Hit, Trained Maneuvers and Unarmed Combat, +1 Signature Maneuver; Block upgrade, Intercept, Opportunity Attack.",
-   "rulesText": "Saving Throw Bonus: choose +1 to Strength, Agility, or Constitution Save.\nStat / Resource Bonuses: +5 HP; +1 To-Hit.\nSubsystem Access: unlock Trained Maneuvers; gain +1 Signature Maneuver Ability; unlock Unarmed Combat (Light, Balanced, Heavy) as weapon options.\nSkill Actions: Block (spend +1 AP to apply your Armor bonus to an adjacent ally within 5 ft); Intercept (Counter Action); Opportunity Attack (Counter Action).\nUnarmed Combat (Trained Tier) and Duel-Wielding (two Light weapons, +2 Power) as written here differ from the Unarmed Moves and Dual Wield tables of the Weapons chapter (decision register W2-C06, W2-C07); the shipped weapons follow the Weapons chapter.\nApplied: +5 HP (Maximum HP), +1 to Attack Rolls, Trained Maneuvers and Unarmed Combat (the Martial rank the construction rule and weapons read).\nNot applied yet: the extra Signature Maneuver slot (W2-G14); the Actions' effects are resolved at the table (W2-G08).\nApplied: the chosen +1 Save (STR, AGI or CON), once the Character records the choice (W2-G05).",
+   "rulesText": "Saving Throw Bonus: choose +1 to Strength, Agility, or Constitution Save.\nStat / Resource Bonuses: +5 HP; +1 To-Hit.\nSubsystem Access: unlock Trained Maneuvers; gain +1 Signature Maneuver Ability; unlock Unarmed Combat (Light, Balanced, Heavy) as weapon options.\nSkill Actions: Block (spend +1 AP to apply your Armor bonus to an adjacent ally within 5 ft); Intercept (Counter Action); Opportunity Attack (Counter Action).\nUnarmed Combat (Trained Tier) and Duel-Wielding (two Light weapons, +2 Power) as written here differ from the Unarmed Moves and Dual Wield tables of the Weapons chapter (decision register W2-C06, W2-C07); the shipped weapons follow the Weapons chapter.\nApplied: +5 HP (Maximum HP), +1 to Attack Rolls, Trained Maneuvers and Unarmed Combat (the Martial rank the construction rule and weapons read).\nApplied: +1 Signature Maneuver Ability — one Maneuver-only Signature slot in addition to the shared Signature capacity; finalized Abilities are placed in slots automatically (W2-G14).\nNot applied yet: the Actions' effects are resolved at the table (W2-G08).\nApplied: the chosen +1 Save (STR, AGI or CON), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "MARTIAL_TRAINED",
     "skill": {
@@ -275,6 +275,15 @@
        "CON"
       ]
      }
+    ],
+    "signatureSlots": [
+     {
+      "slotKey": "signature_maneuver",
+      "amount": 1,
+      "abilityKinds": [
+       "MANEUVER"
+      ]
+     }
     ]
    }
   },
@@ -284,7 +293,7 @@
    "schemaVersion": 2,
    "displayName": "Martial — Expert",
    "shortDescription": "Expert Martial: another save bonus, +10 HP, +1 To-Hit, –1 Power Rating (min 2), Expert Maneuvers and Unarmed Combat; Block as a Counter Action, Parry, Feint, Clash.",
-   "rulesText": "Saving Throw Bonus: choose an additional +1 to Strength, Agility, or Constitution Save.\nStat / Resource Bonuses: +10 HP; +1 To-Hit; –1 Power Rating (min 2).\nSubsystem Expansion: unlock Expert Maneuvers; unlock Expert Unarmed Combat; you may Duel-Wield Balanced weapons (requires 4 STR).\nSkill Actions: Block as a Counter Action; Parry (Counter Action or 2 AP); Feint (1 AP); Clash (Counter Action). Intercept: up to your total Movement. Opportunity Attack: one 2 AP Weapon Attack.\nUnarmed Combat (Expert Tier) Powers and the Balanced Duel-Wield STR requirement differ from the Weapons chapter (decision register W2-C06, W2-C07).\nApplied provisionally (decision register P-02, not owner-approved): +1 to Attack Rolls in addition to Trained's (total +2). No rule states whether Martial's rank benefits stack; the reading follows the Expert section listing \"+1 To-Hit\" again, which would add nothing otherwise. Applied: Expert Maneuvers and Unarmed Combat.\nHeld: whether +10 HP is in addition to Trained's +5 (total +15) or the Expert total (every other Skill's Expert total is +10) is not stated — decision register W2-C08; no HP is added for Expert until it is decided.\nNot applied yet: –1 Power Rating (W2-G14); the Actions' effects are resolved at the table (W2-G08).\nApplied: the chosen +1 Save (STR, AGI or CON), once the Character records the choice (W2-G05).",
+   "rulesText": "Saving Throw Bonus: choose an additional +1 to Strength, Agility, or Constitution Save.\nStat / Resource Bonuses: +10 HP; +1 To-Hit; –1 Power Rating (min 2).\nSubsystem Expansion: unlock Expert Maneuvers; unlock Expert Unarmed Combat; you may Duel-Wield Balanced weapons (requires 4 STR).\nSkill Actions: Block as a Counter Action; Parry (Counter Action or 2 AP); Feint (1 AP); Clash (Counter Action). Intercept: up to your total Movement. Opportunity Attack: one 2 AP Weapon Attack.\nUnarmed Combat (Expert Tier) Powers and the Balanced Duel-Wield STR requirement differ from the Weapons chapter (decision register W2-C06, W2-C07).\nApplied provisionally (decision register P-02, not owner-approved): +1 to Attack Rolls in addition to Trained's (total +2). No rule states whether Martial's rank benefits stack; the reading follows the Expert section listing \"+1 To-Hit\" again, which would add nothing otherwise. Applied: Expert Maneuvers and Unarmed Combat.\nHeld: whether +10 HP is in addition to Trained's +5 (total +15) or the Expert total (every other Skill's Expert total is +10) is not stated — decision register W2-C08; no HP is added for Expert until it is decided.\nApplied: –1 Power Rating (min 2) to every Power-scaled Weapon Attack, after any Dual Wield adjustment; the weapon's own Power is unchanged and the damage preview names this benefit as the source (W2-G14).\nNot applied yet: the Actions' effects are resolved at the table (W2-G08).\nApplied: the chosen +1 Save (STR, AGI or CON), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "MARTIAL_EXPERT",
     "skill": {
@@ -340,6 +349,13 @@
        "AGI",
        "CON"
       ]
+     }
+    ],
+    "powerAdjustments": [
+     {
+      "adjustmentKey": "power_rating",
+      "amount": -1,
+      "minimum": 2
      }
     ]
    }

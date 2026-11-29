@@ -1,4 +1,4 @@
-import type { DefinitionRefDto, ReleaseSummaryDto, SpellComponentOptionDto, SpellEvaluationDto, SpellOrderedUseDto, SpellStateDto, SpellTraitUseDto, SpellUseDto } from "./character-client";
+import type { DefinitionRefDto, ReleaseSummaryDto, SignatureCapacityDto, SpellComponentOptionDto, SpellEvaluationDto, SpellOrderedUseDto, SpellStateDto, SpellTraitUseDto, SpellUseDto } from "./character-client";
 
 /** JSON transport types only. Authored choices are separate from evaluated server outputs. */
 export type ManeuverSourceDto = { kind: "FOUNDATION"; definition: DefinitionRefDto } | { kind: "WEAPON_ATTACK"; weapon: DefinitionRefDto; attack: DefinitionRefDto; attackKey: string; damageProfileKey: string };
@@ -43,7 +43,7 @@ export interface ManeuverEntryDto {
 }
 export interface ManeuverDetailDto {
   character: { id: string; name: string; level: number; lockVersion: number }; release: ReleaseSummaryDto;
-  signature: { capacity: number | null; used: number }; maneuver: ManeuverEntryDto;
+  signature: SignatureCapacityDto; maneuver: ManeuverEntryDto;
   history: { revisionId: string; revisionNumber: number; createdAt: string; characterReleaseId: string; current: boolean; draft: ManeuverDraftDto | null; evaluation: ManeuverEvaluationDto | null }[];
   names: Record<string, string>;
 }

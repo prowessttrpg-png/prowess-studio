@@ -142,7 +142,7 @@
    "schemaVersion": 2,
    "displayName": "Lore — Trained",
    "shortDescription": "Choose +1 to Resolve or Perception Saves. Identify notable objects, people or creatures without a roll; sense missing or altered information. +1 Signature Spell or Maneuver. Identify Lore; Recall Context; Social Knowledge.",
-   "rulesText": "Choose +1 to Resolve or Perception Saves. Identify notable objects, people or creatures without a roll; sense missing or altered information. +1 Signature Spell or Maneuver. Identify Lore; Recall Context; Social Knowledge.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives (W2-G18); the Signature slot (W2-G14); Action effects (W2-G08).\nApplied: the chosen +1 Save (RES or PER), once the Character records the choice (W2-G05).",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Identify notable objects, people or creatures without a roll; sense missing or altered information. +1 Signature Spell or Maneuver. Identify Lore; Recall Context; Social Knowledge.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nApplied: +1 Signature Spell or Maneuver — one flexible Signature slot in addition to the shared Signature capacity; finalized Abilities are placed in slots automatically (W2-G14).\nNot applied yet: the passives (W2-G18); Action effects (W2-G08).\nApplied: the chosen +1 Save (RES or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "LORE_TRAINED",
     "skill": {
@@ -183,6 +183,16 @@
        "PER"
       ]
      }
+    ],
+    "signatureSlots": [
+     {
+      "slotKey": "signature_ability",
+      "amount": 1,
+      "abilityKinds": [
+       "SPELL",
+       "MANEUVER"
+      ]
+     }
     ]
    }
   },
@@ -192,7 +202,7 @@
    "schemaVersion": 2,
    "displayName": "Lore — Expert",
    "shortDescription": "Choose +1 to Resolve or Perception Saves. Recognize historical, political or magical precedent; detect inconsistencies in records. +1 Signature Spell or Maneuver (total +2). Deep Lore Analysis; Research & Compilation; Pattern Recognition.",
-   "rulesText": "Choose +1 to Resolve or Perception Saves. Recognize historical, political or magical precedent; detect inconsistencies in records. +1 Signature Spell or Maneuver (total +2). Deep Lore Analysis; Research & Compilation; Pattern Recognition.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nNot applied yet: the passives and Research & Compilation (W2-G18); the Signature slot (W2-G14); Action effects and per-Scene limits (W2-G08, W2-G07).\nApplied: the chosen +1 Save (RES or PER), once the Character records the choice (W2-G05).",
+   "rulesText": "Choose +1 to Resolve or Perception Saves. Recognize historical, political or magical precedent; detect inconsistencies in records. +1 Signature Spell or Maneuver (total +2). Deep Lore Analysis; Research & Compilation; Pattern Recognition.\nApplied: the Skill rank gate and each granted Action's AP / Counter Action cost.\nApplied: another flexible Signature slot (total +2 with Trained's), in addition to the shared Signature capacity (W2-G14).\nNot applied yet: the passives and Research & Compilation (W2-G18); Action effects and per-Scene limits (W2-G08, W2-G07).\nApplied: the chosen +1 Save (RES or PER), once the Character records the choice (W2-G05).",
    "payload": {
     "benefitKey": "LORE_EXPERT",
     "skill": {
@@ -229,6 +239,16 @@
       "stats": [
        "RES",
        "PER"
+      ]
+     }
+    ],
+    "signatureSlots": [
+     {
+      "slotKey": "signature_ability",
+      "amount": 1,
+      "abilityKinds": [
+       "SPELL",
+       "MANEUVER"
       ]
      }
     ]

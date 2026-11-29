@@ -21,13 +21,15 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
   it("registers exactly the ANCESTRY v2 and SKILL_BENEFIT v2 readers, the profile / sheet / play wiring and the characterizing tests — at exact hashes", () => {
     expect(Object.keys(entry.changedFiles).sort()).toEqual(
       [
+        "ability/maneuver-cost.ts", // W2-G14: a Signature Maneuver may occupy a Skill-benefit SKILL_SLOT (never an exemption)
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
         "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses; W2-G05 applied Save bonuses
         "character/eligibility.ts", // B3: reads ranked Affinity access of a SPELL_EFFECT version 2
+        "character/signature-maneuver.ts", // W2-G14: the candidate's slot use comes from the shared allocation
         "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank
-        "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes
-        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity
+        "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes; W2-G14 slot use
+        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT
         "core-contracts.test.ts",
         "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries (SPELL_EFFECT version 2 only)
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
@@ -35,6 +37,8 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "definition/payload.ts", // passes the schema version to the character and rules-authoring readers; SPELL_EFFECT v2 reading
         "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type and derived damage outcomes
         "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses and (W2-G05) savingThrowBonuses (version 1 unchanged)
+        "equipment/damage.ts", // W2-G14: a GRANTED Skill benefit's Power adjustment (M4 Modifier engine), with its source
+        "equipment/library.ts", // W2-G14: passes the Character's Skill-benefit Power adjustments to the preview
         "equipment/loadout.ts", // W2-G10: the equipment context gains an optional wornArmor
         "index.ts", // W2-G10: exports the worn-armor API; W2-G05: the Saving Throw bonus API
         "m6-wo3-registry.test.ts",
@@ -43,13 +47,15 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "m6-wo9-registry.test.ts",
         "play/engine.ts", // play reads skillBenefitBonuses with the equipment bonuses
         "rules-wo1-authoring.test.ts", // SKILL_BENEFIT is version [1, 2]
+        "vocabulary/ability-construction.ts", // W2-G14: SIGNATURE_SLOT_USES gains SKILL_SLOT
         "vocabulary/core.ts", // bonus targets gain MAXIMUM_HP
         "vocabulary/families.ts", // ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
       ].map((f) => G + f).sort(),
     );
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
-    // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts; W2-G14 adds
+    // character/signature-slots.ts and character/skill-power.ts.
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -242,7 +248,7 @@ describe("RULES-WO2 gate — chosen Resistance (W2-G06)", () => {
     expect(reader).toContain("const choice = choices.find((c) => c.benefit.entityId === d.entityId && c.benefit.entityVersionId === d.entityVersionId && c.choiceKey === r.choiceKey && options.includes(c.damageType));");
     expect(reader).toContain('stacking: { policy: "STACK" as const },');
     expect(reader).toContain("appliedInPlay: false as const");
-    expect(read(G + "definition/rules-authoring-payload.ts")).toContain('[...FIELDS, "savingThrowBonuses", "resistanceChoices"]');
+    expect(read(G + "definition/rules-authoring-payload.ts")).toContain('[...FIELDS, "savingThrowBonuses", "resistanceChoices", "signatureSlots", "powerAdjustments"]');
     for (const f of ["character/sheet.ts", "play/engine.ts", "character/advancement.ts"]) expect(read(G + f), f).not.toContain("resistance");
     expect(read("packages/prowess-db/src/character/play-service.ts")).not.toContain("ResistanceChoice");
   });
@@ -278,5 +284,43 @@ describe("RULES-WO2 gate — chosen Resistance (W2-G06)", () => {
     expect(form).toContain("await recordResistanceChoice(characterId, { benefit: { entityId: resistance.benefit.entityId, entityVersionId: resistance.benefit.entityVersionId }, choiceKey: resistance.choiceKey, damageType });");
     expect(form).toContain('export const RESISTANCE_NOT_IN_PLAY_NOTE = "Shown for reference: play does not yet reduce damage by Resistance.";');
     expect(form + panel).not.toMatch(/fetch\(|\.reduce\(|\+=/); // nothing calculated here
+  });
+});
+
+describe("RULES-WO2 gate — typed Signature capacity and the Skill-benefit Power adjustment (W2-G14)", () => {
+  it("the allocation is automatic, restricted-first and whole-set; the shared capacity stays the Release's own rule", () => {
+    const slots = read(G + "character/signature-slots.ts");
+    expect(slots).toContain("pass((s, a) => s.scope === restrictedTo(a.kind));\n  pass((s) => s.scope === \"FLEXIBLE\");\n  pass((s) => s.scope === \"SHARED\");");
+    expect(slots).toContain('if (allocation.overCapacity) return deepFreeze({ usedSlots: allocation.byScope.find((x) => x.scope === "SHARED")!.total, candidate: { slotUse: "DEFAULT" as const }, allocation });');
+    expect(slots).toContain("return deepFreeze({ shared: profile.signatureCapacity, skillSlots });"); // the SIGNATURE_ABILITY_SLOTS rule, not PRO
+    expect(slots.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")).not.toMatch(/\bPRO\b|Math\.|\.reduce\(/);
+  });
+  it("construction: a SKILL_SLOT must be the exact benefit's slot for this Ability kind, and uses no shared slot", () => {
+    const legality = read(G + "construction/legality.ts");
+    expect(legality).toContain("if (d === undefined || slot === undefined || !slot.abilityKinds.includes(abilityKind)) {");
+    expect(legality).toContain('const candidateCost = slotUse === "EXEMPT" ? R.signature.exemptSlotCost : slotUse === "SKILL_SLOT" ? NO_SHARED_SLOT : R.signature.defaultSlotCost;');
+    expect(read(G + "ability/maneuver-cost.ts")).toContain('if (assigned && slotUse !== "DEFAULT" && slotUse !== "SKILL_SLOT") {');
+  });
+  it("both builders use the ONE server allocation under the Character lock; a Release without Skill-benefit slots is unchanged", () => {
+    const capacity = read("packages/prowess-db/src/character/signature-capacity.ts");
+    expect(capacity).toContain('if (!releaseHasSkillSignatureSlots(ctx.bundle)) return { usedSlots: others.length, signatureCandidate: { slotUse: "DEFAULT" } };');
+    expect(read("packages/prowess-db/src/character/signature-spell-service.ts")).toContain('const useOf = (ctx: SpellContext, all: readonly StoredSignatureAbility[], id: string) => signatureUseOf(ctx, all, id, "SPELL");');
+    expect(read("packages/prowess-db/src/character/signature-maneuver-service.ts")).toContain('signatureUseOf(ctx, all, id, "MANEUVER")');
+    expect(read("packages/prowess-db/src/character/card-service.ts")).toContain('signatureUseOf(ctx, all, a.id, "SPELL")');
+    // Nothing about slots is stored.
+    expect(read("packages/prowess-db/prisma/schema.prisma")).not.toMatch(/signature_slot|SignatureSlot/);
+  });
+  it("–1 Power Rating goes through the M4 Modifier engine on the preview; the weapon record is never changed", () => {
+    const damage = read(G + "equipment/damage.ts");
+    expect(damage).toContain('const floor = modify(adjustment.minimum, [{ operation: "MIN", operand: power, phaseOrder: 0 }]);');
+    expect(damage).toContain('return floor === null ? null : modify(power, [{ operation: "ADD", operand: adjustment.amount, phaseOrder: 0 }, { operation: "MAX", operand: floor, phaseOrder: 1 }]);');
+    expect(read(G + "equipment/library.ts")).toContain("...(skillPowerAdjustments.length === 0 ? {} : { skillPowerAdjustments })");
+    expect(read(G + "character/skill-power.ts")).not.toMatch(/payload\.power\s*=|\.power\s*-=/);
+  });
+  it("the builders and the Abilities panel show capacity from the server; nothing is calculated in the Studio", () => {
+    const C = "apps/studio/app/characters/_components/";
+    const summary = read(C + "SignatureCapacitySummary.tsx");
+    expect(summary).not.toMatch(/\.reduce\(|Math\.|fetch\(/);
+    for (const f of ["spells/AbilitiesPanel.tsx", "spells/SpellBuilder.tsx", "maneuvers/ManeuverBuilder.tsx", "maneuvers/ManeuverDetail.tsx"]) expect(read(C + f), f).toContain("<SignatureCapacitySummary signature={data.signature}");
   });
 });

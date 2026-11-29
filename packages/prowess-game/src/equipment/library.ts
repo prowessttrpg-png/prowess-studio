@@ -7,6 +7,7 @@ import type { CharacterMechanicalProfile } from "../character/advancement.js";
 import { numericCompare, rankAtLeast } from "../character/requirements.js";
 import { getWeaponCapability, indexWeaponLibrary, type AttackEntry, type ResolvedTraitUse, type WeaponCapability, type WeaponEntry, type WeaponLibraryIndex } from "./catalog.js";
 import { evaluateSlot, previewAttackDamage, type DamagePreview, type PowerAdjustment } from "./damage.js";
+import { skillPowerAdjustmentsFor } from "../character/skill-power.js";
 import { checkWeaponRequirements, martialRankOf, resolveWeaponLoadout, type LoadoutIssue, type RequirementCheck, type ResolvedWeaponLoadout, type WeaponLoadoutChoice } from "./loadout.js";
 import type { WeaponGrip } from "../vocabulary/equipment.js";
 
@@ -145,7 +146,9 @@ function project(request: {
 }): CharacterAttack {
   const { weapon, attack, profile, grip } = request;
   const stats = profile.constructionContext.stats as Readonly<Partial<Record<string, number>>>;
-  const damage = attack.payload.damageProfiles.map((d) => previewAttackDamage({ weapon, attack, profile: d, grip, stats, powerAdjustment: attack.scaling === "POWER" ? (request.powerAdjustment ?? null) : null }));
+  // RULES-WO2 (W2-G14): the Character's GRANTED Skill-benefit Power adjustments (Martial Expert), with their sources.
+  const skillPowerAdjustments = skillPowerAdjustmentsFor({ bundle: request.bundle, profile });
+  const damage = attack.payload.damageProfiles.map((d) => previewAttackDamage({ weapon, attack, profile: d, grip, stats, powerAdjustment: attack.scaling === "POWER" ? (request.powerAdjustment ?? null) : null, ...(skillPowerAdjustments.length === 0 ? {} : { skillPowerAdjustments }) }));
   const requirements = [...request.weaponRequirements, ...checkWeaponRequirements(request.index, profile, attack.payload.requirements, attack.ref)];
   const eligibility = requirements.some((r) => r.satisfied === null) ? "UNRESOLVED" : requirements.every((r) => r.satisfied === true) ? "ELIGIBLE" : "INELIGIBLE";
   const notExecuted = [...weapon.weaponProperties, ...attack.moveProperties].filter((u) => u.executionStatus !== "EXECUTABLE").map((u) => u.traitKey);

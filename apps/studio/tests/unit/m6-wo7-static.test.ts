@@ -127,7 +127,9 @@ describe("M6-WO7 gate — M5 owns legality and cost (§4–§5, §102–§110, M
 
   it("M6-I081 capacities are never stacked or self-granted: no access grants, the default slot use, the explicit authority", () => {
     expect(EVALUATE).not.toMatch(/accessGrants|exemption|slotUse: "EXEMPT"/);
-    expect(EVALUATE).toMatch(/signature: \{ usedSlots: request\.usedSlots, candidate: \{ slotUse: "DEFAULT" \} \}/);
+    // RULES-WO2 (W2-G14, owner decision at checkpoint 13): the candidate comes from the shared allocation — a shared DEFAULT
+    // slot, or a Skill-benefit SKILL_SLOT the Character's GRANTED benefit provides. Never an exemption.
+    expect(EVALUATE).toMatch(/signature: \{ usedSlots: request\.usedSlots, candidate: request\.signatureCandidate \?\? \{ slotUse: "DEFAULT" \} \}/);
     expect(ADAPTER).toMatch(/authority: \{ authority: draft\.authority \},/);
     // Capacities are M5's results, shown as given — never read from a rank table or summed here.
     expect(ADAPTER).not.toMatch(/(effect|trait|condition)Capacity\s*[+*-]|arcana\.ranks|rankRule\.\w+Capacity/);
@@ -223,9 +225,12 @@ describe("M6-WO7 gate — authority, composition and unresolved rules (§24–§
 
 describe("M6-WO7 gate — persistence, roster and history (§10–§18, §87–§92, §116–§119, M6-I089–I094)", () => {
   it("M6-I089 / M6-I090 only ACTIVE finalized Spells count against the shared Signature capacity; no separate Spell slots", () => {
-    expect(REPOSITORY).toMatch(/const usedSlots = await tx\.characterSignatureAbility\.count\(\{ where: \{ characterId, status: "ACTIVE", id: \{ not: abilityId \} \} \}\);/);
-    expect(SERVICE).toMatch(/const activeCount = \(all: readonly StoredSignatureAbility\[\], except: string \| null\) => all\.filter\(\(a\) => a\.status === "ACTIVE" && a\.id !== except\)\.length;/);
-    expect(SERVICE).toMatch(/signature: \{ capacity: ctx\.profile\.signatureCapacity, used: activeCount\(all, null\) \}/);
+    // RULES-WO2 (W2-G14, owner decision at checkpoint 13): typed Skill-benefit slots (Spell-only, Maneuver-only, flexible)
+    // sit beside the shared capacity. Still only ACTIVE finalized Abilities count, still nothing is stored about slots: the
+    // allocation is recalculated from the ACTIVE roster read under the Character lock.
+    expect(REPOSITORY).toMatch(/const others = await tx\.characterSignatureAbility\.findMany\(\{ where: \{ characterId, status: "ACTIVE", id: \{ not: abilityId \} \}, select: \{ id: true, abilityKind: true \}, orderBy: \{ id: "asc" \} \}\);/);
+    expect(read("packages/prowess-db/src/character/signature-capacity.ts")).toContain('const active = (all: readonly Pick<StoredSignatureAbility, "id" | "abilityKind" | "status">[]) => all.filter((a) => a.status === "ACTIVE")');
+    expect(SERVICE).toMatch(/signature: await signatureCapacityViewNamed\(ctx, all\)/);
     expect(SCHEMA + SERVICE).not.toMatch(/spellSlots|spell_slots|signatureSpellSlots/i);
   });
 
@@ -234,7 +239,7 @@ describe("M6-WO7 gate — persistence, roster and history (§10–§18, §87–�
     expect(finalize).toMatch(/SELECT "lock_version", "ruleset_release_id" FROM "characters" WHERE "id" = \$\{characterId\}::uuid FOR UPDATE/);
     expect(finalize).toMatch(/locked\[0\]!\.lock_version !== input\.characterLockVersion \|\| locked\[0\]!\.ruleset_release_id !== input\.characterReleaseId/);
     expect(finalize).toMatch(/if \(stored\.lockVersion !== expected\) throw new Outcome/);
-    const order = ["FOR UPDATE", "const usedSlots", "input.decide(stored.draftPayload, usedSlots)", "characterSignatureSpellRevision.create", "updateMany({ where: { id: abilityId, characterId, lockVersion: expected }"].map((s) => finalize.indexOf(s));
+    const order = ["FOR UPDATE", "const others = await tx.characterSignatureAbility.findMany", "input.decide(stored.draftPayload, others.length, others.map(", "characterSignatureSpellRevision.create", "updateMany({ where: { id: abilityId, characterId, lockVersion: expected }"].map((s) => finalize.indexOf(s));
     expect(order.every((x) => x >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });

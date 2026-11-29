@@ -1076,7 +1076,7 @@ s192.b5,s192,B2,PARAGRAPH,8b146b57879e9721,79,UNRESOLVED_CANON,benefit.arcana.tr
 s193.b1,s193,B2,PARAGRAPH,488c191f867820d6,59,APPLICATION_GAP,action.arcana.sense_mana benefit.arcana.trained,W2-G08,REVIEWED
 s193.b2,s193,B2,PARAGRAPH,0154344f5914a8b5,30,APPLICATION_GAP,action.arcana.sense_mana benefit.arcana.trained,W2-G08,REVIEWED
 s193.b3,s193,B2,PARAGRAPH,39d36a6aceb28d03,81,APPLICATION_GAP,action.arcana.sense_mana benefit.arcana.trained,W2-G08,REVIEWED
-s194.b1,s194,B2,LIST_ITEM,e6d3d6adfd6da907,32,APPLICATION_GAP,benefit.arcana.trained,W2-G14,REVIEWED
+s194.b1,s194,B2,LIST_ITEM,e6d3d6adfd6da907,32,POPULATED,benefit.arcana.trained,,REVIEWED
 s194.b2,s194,B2,LIST_ITEM,fc716e6ea15bff85,81,UNIMPLEMENTED_LATER_BATCH,,B3,REVIEWED
 s196.b1,s196,B2,PARAGRAPH,6e437bfa966a628e,64,POPULATED,benefit.arcana.expert,,REVIEWED
 s197.b1,s197,B2,LIST_ITEM,4403eb572a7ce875,7,UNRESOLVED_CANON,benefit.arcana.expert,W2-C09,REVIEWED
@@ -1637,7 +1637,7 @@ s337.b13,s337,B2,PARAGRAPH,f9fd77047ed77993,74,REFERENCE_ONLY,,,REVIEWED
 s339.b1,s339,B2,PARAGRAPH,00ccade6b1b50f40,47,POPULATED,benefit.lore.trained,,REVIEWED
 s340.b1,s340,B2,LIST_ITEM,18ea8d37c7faa551,145,APPLICATION_GAP,benefit.lore.trained,W2-G18,REVIEWED
 s340.b2,s340,B2,LIST_ITEM,e6b833fa09cb86c1,80,APPLICATION_GAP,benefit.lore.trained,W2-G18,REVIEWED
-s341.b1,s341,B2,LIST_ITEM,c764896abe3e4a0b,30,APPLICATION_GAP,benefit.lore.trained,W2-G14,REVIEWED
+s341.b1,s341,B2,LIST_ITEM,c764896abe3e4a0b,30,POPULATED,benefit.lore.trained,,REVIEWED
 s343.b1,s343,B2,PARAGRAPH,de4fabb75ebeecfa,54,APPLICATION_GAP,action.lore.identify_lore benefit.lore.trained,W2-G08,REVIEWED
 s343.b2,s343,B2,PARAGRAPH,ad1ed0cddddb8b2a,74,TABLE_JUDGMENT,,,REVIEWED
 s343.b3,s343,B2,LIST_ITEM,b2c5bed10f4007bc,24,APPLICATION_GAP,action.lore.identify_lore benefit.lore.trained,W2-G08,REVIEWED
@@ -1659,7 +1659,7 @@ s344.b10,s344,B2,LIST_ITEM,1f02f8f70d0f3c6e,79,APPLICATION_GAP,action.lore.recal
 s346.b1,s346,B2,PARAGRAPH,00ccade6b1b50f40,47,POPULATED,benefit.lore.expert,,REVIEWED
 s347.b1,s347,B2,LIST_ITEM,884db6b83e5f2f32,103,APPLICATION_GAP,benefit.lore.expert,W2-G18,REVIEWED
 s347.b2,s347,B2,LIST_ITEM,0f426788d28133f2,75,APPLICATION_GAP,benefit.lore.expert,W2-G18,REVIEWED
-s348.b1,s348,B2,LIST_ITEM,89e9a649310c6020,42,APPLICATION_GAP,benefit.lore.expert,W2-G14,REVIEWED
+s348.b1,s348,B2,LIST_ITEM,89e9a649310c6020,42,POPULATED,benefit.lore.expert,,REVIEWED
 s350.b1,s350,B2,PARAGRAPH,fd29d99617f6de9a,46,APPLICATION_GAP,action.lore.deep_lore_analysis benefit.lore.expert,W2-G08,REVIEWED
 s350.b2,s350,B2,PARAGRAPH,d564516f91eb9cdf,69,APPLICATION_GAP,action.lore.deep_lore_analysis benefit.lore.expert,W2-G08,REVIEWED
 s350.b3,s350,B2,LIST_ITEM,75e111d8aac798a7,56,APPLICATION_GAP,action.lore.deep_lore_analysis benefit.lore.expert,W2-G08,REVIEWED
@@ -1688,7 +1688,7 @@ s355.b1,s355,B2,PARAGRAPH,6d939133d51e173c,53,POPULATED,benefit.martial.trained,
 s356.b1,s356,B2,LIST_ITEM,8658e93418cee42e,6,POPULATED,benefit.martial.trained core.derived.maximum_hp core.resolution.attack_roll,,REVIEWED
 s356.b2,s356,B2,LIST_ITEM,68017ae12d7dcbd1,9,POPULATED,benefit.martial.trained core.derived.maximum_hp core.resolution.attack_roll,,REVIEWED
 s357.b1,s357,B2,LIST_ITEM,f95cc8917e70619c,25,POPULATED,benefit.martial.trained construction.ability_rules weapon.unarmed_trained,,REVIEWED
-s357.b2,s357,B2,LIST_ITEM,7d83f234fbcd6c50,35,APPLICATION_GAP,benefit.martial.trained,W2-G14,REVIEWED
+s357.b2,s357,B2,LIST_ITEM,7d83f234fbcd6c50,35,POPULATED,benefit.martial.trained,,REVIEWED
 s357.b3,s357,B2,LIST_ITEM,99deb30a6784f69a,65,POPULATED,benefit.martial.trained construction.ability_rules weapon.unarmed_trained,,REVIEWED
 s359.b1,s359,B2,PARAGRAPH,7b60e686595e5bba,175,APPLICATION_GAP,benefit.martial.trained action.block,W2-G08,REVIEWED
 s360.b1,s360,B2,PARAGRAPH,92d48ff67dd5ca00,77,APPLICATION_GAP,action.martial.intercept benefit.martial.trained,W2-G08,REVIEWED
@@ -1707,7 +1707,7 @@ s363.b3,s363,B2,LIST_ITEM,21258d2c17d5e1e7,43,UNRESOLVED_CANON,equipment.trait.d
 s365.b1,s365,B2,PARAGRAPH,4282940663caf363,67,POPULATED,benefit.martial.expert,,REVIEWED
 s366.b1,s366,B2,LIST_ITEM,8223d574b478ecd7,7,UNRESOLVED_CANON,benefit.martial.expert,W2-C08,REVIEWED
 s366.b2,s366,B2,LIST_ITEM,6636b6757cbb0553,10,UNRESOLVED_CANON,benefit.martial.expert,P-02,REVIEWED
-s366.b3,s366,B2,LIST_ITEM,c95b5cbccb217421,24,APPLICATION_GAP,benefit.martial.expert,W2-G14,REVIEWED
+s366.b3,s366,B2,LIST_ITEM,c95b5cbccb217421,24,POPULATED,benefit.martial.expert,,REVIEWED
 s367.b1,s367,B2,LIST_ITEM,e88a79c08a978d7a,24,POPULATED,benefit.martial.expert construction.ability_rules weapon.unarmed_expert,,REVIEWED
 s367.b2,s367,B2,LIST_ITEM,02e5a42592277025,29,POPULATED,benefit.martial.expert construction.ability_rules weapon.unarmed_expert,,REVIEWED
 s367.b3,s367,B2,LIST_ITEM,ee4d180c32823b8b,52,UNRESOLVED_CANON,equipment.trait.dual_wield benefit.martial.expert,W2-C07,REVIEWED

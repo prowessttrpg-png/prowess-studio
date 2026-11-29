@@ -134,6 +134,22 @@ type SheetJson = { mechanics: { stats: Array<{ stat: string; savingThrow: { valu
 const sheetOf = async () => (await (await fetch(`${BASE}/api/characters/${world.casterId}/sheet`)).json()).data as SheetJson;
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
 
+// RULES-WO2 (W2-G14): typed Signature capacity — the Arcana-Trained caster has a Spell-only slot beside the shared
+// capacity; the server allocates both finalized Spells; the Abilities panel says so in plain words.
+test("RULES-WO2 the Abilities panel shows the Signature capacity: shared slots plus Arcana's Spell-only slot, allocated by the server", async ({ page }) => {
+  test.setTimeout(120_000);
+  const view = (await (await fetch(`${BASE}/api/characters/${world.casterId}/abilities`)).json()).data as { signature: { capacity: number; used: number; total: number; free: number; byScope: Array<{ scope: string; total: number; free: number }> } };
+  const spellOnly = view.signature.byScope.find((x) => x.scope === "SPELL_ONLY")!;
+  // Both Spells are finalized; one sits in the Spell-only slot (restricted slots are used first).
+  expect([view.signature.used, spellOnly.total, spellOnly.free]).toEqual([2, 1, 0]);
+  await page.goto(`${BASE}/characters/${world.casterId}?view=abilities`);
+  await expect(page.getByTestId("abilities-signature-capacity")).toBeVisible();
+  await expect(page.getByTestId("abilities-signature-capacity-total")).toHaveText(`Signature slots: 2 of ${view.signature.total} used.`);
+  await expect(page.getByTestId("abilities-signature-capacity-shared")).toContainText(`${view.signature.capacity} shared (a Spell or a Maneuver)`);
+  await expect(page.getByTestId("abilities-signature-capacity-slot-SPELL_ONLY")).toHaveText("1 Spell-only — from Arcana — Trained");
+  await expect(page.getByTestId("abilities-signature-capacity-free")).toContainText("placed in slots automatically");
+});
+
 test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only that Save gains +1, as the server computes, after a reload", async ({ page }) => {
   test.setTimeout(180_000);
   const before = await sheetOf();

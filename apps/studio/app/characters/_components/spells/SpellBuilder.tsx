@@ -1,5 +1,6 @@
 "use client";
 
+import { SignatureCapacitySummary, candidateSlotWords, hasSkillSlots, signatureFreeWords } from "../SignatureCapacitySummary";
 import { formatEnumLabel } from "@prowess/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -111,9 +112,16 @@ function LivePanel({ data, draft, evaluation, save, onGo }: { data: SignatureSpe
         <li data-testid="spell-live-effects">Effects: {c ? `${c.usage.effects} / ${c.capacity.effects.remaining ?? "—"}` : `${draft.effects.length} chosen`}</li>
         <li data-testid="spell-live-traits">Traits: {c ? `${c.usage.traits} / ${c.traitCapacity.ordinary.effective ?? "—"}` : `${draft.traits.length} chosen`}</li>
         <li data-testid="spell-live-conditions">Casting Conditions: {c ? `${c.usage.conditions} / ${c.capacity.conditions.capacity ?? "—"}` : `${draft.castingConditions.length} chosen`}</li>
-        <li data-testid="spell-live-slots">
-          Signature slots: {c ? `used ${c.signature.usedBefore} / ${c.signature.capacity ?? "—"} · after finalizing ${c.signature.projected} / ${c.signature.capacity ?? "—"}` : `${data.signature.used} / ${data.signature.capacity ?? "—"} (drafts use none)`}
-        </li>
+        {hasSkillSlots(data.signature) ? (
+          <li data-testid="spell-live-slots">
+            {`Signature slots: ${data.signature.used} of ${data.signature.total ?? "—"} used. ${signatureFreeWords(data.signature)}`}
+            {c ? ` ${candidateSlotWords(c.signature.slotUse, c.signature.skillSlot, data.names, data.signature) ?? ""}` : " Drafts use none."}
+          </li>
+        ) : (
+          <li data-testid="spell-live-slots">
+            Signature slots: {c ? `used ${c.signature.usedBefore} / ${c.signature.capacity ?? "—"} · after finalizing ${c.signature.projected} / ${c.signature.capacity ?? "—"}` : `${data.signature.used} / ${data.signature.capacity ?? "—"} (drafts use none)`}
+          </li>
+        )}
       </ul>
       <RuntimeWarnings evaluation={evaluation} />
       {evaluation && evaluation.issues.length > 0 ? (
@@ -775,7 +783,12 @@ export function SpellBuilder({ characterId, spellId }: { characterId: string; sp
         return (
           <section aria-labelledby="spell-finalize-heading">
             <h2 id="spell-finalize-heading">Finalize</h2>
-            {c ? (
+            {c && hasSkillSlots(data.signature) ? (
+              <div data-testid="spell-finalize-slots">
+                <SignatureCapacitySummary signature={data.signature} testId="spell-finalize-capacity" />
+                <p>{candidateSlotWords(c.signature.slotUse, c.signature.skillSlot, data.names, data.signature)}</p>
+              </div>
+            ) : c ? (
               <p data-testid="spell-finalize-slots">
                 Signature slots used {c.signature.usedBefore} / {c.signature.capacity ?? "—"} · after finalizing {c.signature.projected} / {c.signature.capacity ?? "—"}
               </p>

@@ -4,6 +4,7 @@ import { deepFreeze, isPlainObject, type PathSegment } from "../internal/plain-d
 import { Problems, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
 import { BONUS_TARGETS, DERIVED_STATISTICS, PROWESS_STATS, type BonusTarget, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
 import { DAMAGE_TYPES, type DamageType } from "../vocabulary/equipment.js";
+import { ABILITY_KINDS, type AbilityKind } from "../vocabulary/families.js";
 import { DEFINITION_ERROR_CODES as C } from "./codes.js";
 import { readSource, type CoreDefinitionSource } from "./core-payload.js";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
@@ -117,6 +118,29 @@ export interface SkillBenefitPayload {
    * Types are the shared, governed DAMAGE_TYPES identities. Shown on the sheet; play does not reduce damage by it yet.
    */
   readonly resistanceChoices?: readonly SkillBenefitResistanceChoice[];
+  /**
+   * Version 2, optional (RULES-WO2, W2-G14): Signature slots while the benefit is GRANTED, in addition to the Release's
+   * shared Signature capacity — "+1 Signature Spell" (SPELL only), "+1 Signature Maneuver Ability" (MANEUVER only),
+   * "+1 Signature Spell or Maneuver" (both: a flexible slot). Finalized Abilities are allocated to slots automatically.
+   */
+  readonly signatureSlots?: readonly SkillBenefitSignatureSlot[];
+  /**
+   * Version 2, optional (RULES-WO2, W2-G14): an adjustment to the Power of every Power-scaled Weapon Attack while the
+   * benefit is GRANTED — "–1 Power Rating (min 2)": `amount` −1, `minimum` 2. The weapon record is never changed.
+   */
+  readonly powerAdjustments?: readonly SkillBenefitPowerAdjustment[];
+}
+/** One Signature-slot grant of a version-2 Skill benefit: `amount` slots usable by the listed Ability kinds. */
+export interface SkillBenefitSignatureSlot {
+  readonly slotKey: string;
+  readonly amount: number;
+  readonly abilityKinds: readonly AbilityKind[];
+}
+/** One Power adjustment of a version-2 Skill benefit: Power + `amount`, never brought below `minimum` by it. */
+export interface SkillBenefitPowerAdjustment {
+  readonly adjustmentKey: string;
+  readonly amount: number;
+  readonly minimum: number;
 }
 /** One Resistance of a version-2 Skill benefit: Resistance `amount` to one of `damageTypes` (one = fixed; several = chosen). */
 export interface SkillBenefitResistanceChoice {
@@ -355,11 +379,57 @@ function readResistanceChoices(v: unknown, at: readonly PathSegment[], p: Proble
   return out;
 }
 
+/** RULES-WO2 (W2-G14): [{ slotKey, amount, abilityKinds }] — a unique lower_snake key, a positive whole amount, 1+ distinct
+ * Ability kinds (SPELL, MANEUVER). */
+function readSignatureSlots(v: unknown, at: readonly PathSegment[], p: Problems): SkillBenefitSignatureSlot[] {
+  const out: SkillBenefitSignatureSlot[] = [];
+  if (!Array.isArray(v)) { p.add(C.INVALID_PAYLOAD, at, "signatureSlots is an array of { slotKey, amount, abilityKinds }"); return out; }
+  v.forEach((x: unknown, i: number) => {
+    const bat = [...at, i];
+    const b = readRecord(x, bat, p, C.INVALID_PAYLOAD, ["slotKey", "amount", "abilityKinds"], ["slotKey", "amount", "abilityKinds"]);
+    if (b === null) return;
+    const slotKey = own(b, "slotKey");
+    const keyOk = typeof slotKey === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(slotKey) && !out.some((y) => y.slotKey === slotKey);
+    if (!keyOk) p.add(C.INVALID_PAYLOAD, [...bat, "slotKey"], "slotKey is a unique lower_snake token (at most 41 characters)");
+    const amount = own(b, "amount");
+    const amountOk = typeof amount === "number" && Number.isInteger(amount) && amount > 0;
+    if (!amountOk) p.add(C.INVALID_PAYLOAD, [...bat, "amount"], "amount is a positive integer");
+    const raw = own(b, "abilityKinds");
+    const kinds = Array.isArray(raw) ? raw.map((t: unknown, j: number) => readEnum(t, ABILITY_KINDS, [...bat, "abilityKinds", j], p, C.INVALID_PAYLOAD, "Ability kind")).filter((t): t is AbilityKind => t !== null) : [];
+    if (!Array.isArray(raw) || kinds.length === 0 || kinds.length !== raw.length || new Set(kinds).size !== kinds.length) p.add(C.INVALID_PAYLOAD, [...bat, "abilityKinds"], "abilityKinds lists the Ability kinds the slot accepts: SPELL, MANEUVER or both, distinct");
+    if (keyOk && amountOk && kinds.length > 0) out.push({ slotKey: slotKey as string, amount: amount as number, abilityKinds: ABILITY_KINDS.filter((k) => kinds.includes(k)) });
+  });
+  return out;
+}
+
+/** RULES-WO2 (W2-G14): [{ adjustmentKey, amount, minimum }] — a unique lower_snake key, a non-zero whole amount, a positive
+ * whole minimum. */
+function readPowerAdjustments(v: unknown, at: readonly PathSegment[], p: Problems): SkillBenefitPowerAdjustment[] {
+  const out: SkillBenefitPowerAdjustment[] = [];
+  if (!Array.isArray(v)) { p.add(C.INVALID_PAYLOAD, at, "powerAdjustments is an array of { adjustmentKey, amount, minimum }"); return out; }
+  v.forEach((x: unknown, i: number) => {
+    const bat = [...at, i];
+    const b = readRecord(x, bat, p, C.INVALID_PAYLOAD, ["adjustmentKey", "amount", "minimum"], ["adjustmentKey", "amount", "minimum"]);
+    if (b === null) return;
+    const adjustmentKey = own(b, "adjustmentKey");
+    const keyOk = typeof adjustmentKey === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(adjustmentKey) && !out.some((y) => y.adjustmentKey === adjustmentKey);
+    if (!keyOk) p.add(C.INVALID_PAYLOAD, [...bat, "adjustmentKey"], "adjustmentKey is a unique lower_snake token (at most 41 characters)");
+    const amount = own(b, "amount");
+    const amountOk = typeof amount === "number" && Number.isInteger(amount) && amount !== 0;
+    if (!amountOk) p.add(C.INVALID_PAYLOAD, [...bat, "amount"], "amount is a non-zero integer");
+    const minimum = own(b, "minimum");
+    const minimumOk = typeof minimum === "number" && Number.isInteger(minimum) && minimum > 0;
+    if (!minimumOk) p.add(C.INVALID_PAYLOAD, [...bat, "minimum"], "minimum is a positive integer");
+    if (keyOk && amountOk && minimumOk) out.push({ adjustmentKey: adjustmentKey as string, amount: amount as number, minimum: minimum as number });
+  });
+  return out;
+}
+
 function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): SkillBenefitPayload | null {
   const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];
   // RULES-WO2 (W2-G05): version 2 also ALLOWS savingThrowBonuses (optional; every earlier version-2 benefit lacks it).
-  // RULES-WO2 (W2-G06): and resistanceChoices (optional).
-  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses", "resistanceChoices"] : FIELDS, FIELDS);
+  // RULES-WO2 (W2-G06): and resistanceChoices (optional); (W2-G14) signatureSlots and powerAdjustments (optional).
+  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses", "resistanceChoices", "signatureSlots", "powerAdjustments"] : FIELDS, FIELDS);
   if (r === null) return null;
   const before = p.count;
   const benefitKey = own(r, "benefitKey");
@@ -427,8 +497,12 @@ function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problem
   const savingThrowBonuses = rawSaves === undefined ? null : readSavingThrowBonuses(rawSaves, [...at, "savingThrowBonuses"], p);
   const rawResistances = schemaVersion === 2 ? own(r, "resistanceChoices") : undefined;
   const resistanceChoices = rawResistances === undefined ? null : readResistanceChoices(rawResistances, [...at, "resistanceChoices"], p);
+  const rawSlots = schemaVersion === 2 ? own(r, "signatureSlots") : undefined;
+  const signatureSlots = rawSlots === undefined ? null : readSignatureSlots(rawSlots, [...at, "signatureSlots"], p);
+  const rawPower = schemaVersion === 2 ? own(r, "powerAdjustments") : undefined;
+  const powerAdjustments = rawPower === undefined ? null : readPowerAdjustments(rawPower, [...at, "powerAdjustments"], p);
   if (p.count > before || skill === null || writtenBenefit === null || source === null) return null;
-  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }), ...(resistanceChoices === null ? {} : { resistanceChoices }) };
+  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }), ...(resistanceChoices === null ? {} : { resistanceChoices }), ...(signatureSlots === null ? {} : { signatureSlots }), ...(powerAdjustments === null ? {} : { powerAdjustments }) };
 }
 
 function readConcentrationRule(value: unknown, at: readonly PathSegment[], p: Problems): ConcentrationRulePayload | null {

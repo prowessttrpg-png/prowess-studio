@@ -1,4 +1,4 @@
-import { evaluateFormula } from "@prowess/rules";
+import { evaluateFormula, evaluateModifiers } from "@prowess/rules";
 import { deepFreeze } from "../internal/plain-data.js";
 import type { ProwessDefinitionRef } from "../definition/envelope.js";
 import type { DamageProfile, FormulaSlot, TraitContract } from "../definition/equipment-payload.js";
@@ -10,7 +10,9 @@ import type { AttackScaling, WeaponGrip } from "../vocabulary/equipment.js";
  * would roll for this Character — it never rolls, never subtracts Armor, never applies Resistance and never spends
  * anything. Every number comes from M4: the Power multiplier and the repeated dice count are the Release's own
  * POWER_SCALING Formulas, the Dual Wield Power is the Release's own Dual Wield Formula. The Versatile die step is the
- * Release's own DIE_STEP table, applied BEFORE Power (§30); a multi-die base fails closed (§31).
+ * Release's own DIE_STEP table, applied BEFORE Power (§30); a multi-die base fails closed (§31). RULES-WO2 (W2-G14): a
+ * GRANTED Skill benefit's Power adjustment ("–1 Power Rating (min 2)", Martial Expert) applies to the effective Power,
+ * after any Dual Wield adjustment, through the M4 Modifier engine; the Weapon record is never changed.
  */
 
 export interface DiceExpression {
@@ -20,7 +22,7 @@ export interface DiceExpression {
 }
 
 export interface DamagePreviewStep {
-  readonly step: "BASE" | "VERSATILE_STEP" | "EFFECTIVE_POWER" | "POWER_MULTIPLIER" | "REPEATED_DICE" | "STATIC";
+  readonly step: "BASE" | "VERSATILE_STEP" | "EFFECTIVE_POWER" | "SKILL_POWER_ADJUSTMENT" | "POWER_MULTIPLIER" | "REPEATED_DICE" | "STATIC";
   readonly detail: string;
   readonly source: ProwessDefinitionRef | null;
 }
@@ -35,7 +37,16 @@ export interface DamagePreview {
   /** The die after the Versatile step (two-handed grip of a Versatile Weapon), else null. */
   readonly gripAdjusted: DiceExpression | null;
   /** Power-scaled only: authored Power, the Dual Wield adjustment, the effective Power (never below the floor). */
-  readonly power: { readonly authored: number; readonly adjustment: number; readonly adjusted: number; readonly minimum: number; readonly scalingStat: string; readonly statScore: number } | null;
+  readonly power: {
+    readonly authored: number;
+    readonly adjustment: number;
+    readonly adjusted: number;
+    readonly minimum: number;
+    readonly scalingStat: string;
+    readonly statScore: number;
+    /** RULES-WO2 (W2-G14): each Skill-benefit Power adjustment applied, with its source (absent when none applies). */
+    readonly skillAdjustments?: readonly { readonly benefit: ProwessDefinitionRef; readonly adjustmentKey: string; readonly amount: number; readonly minimum: number; readonly from: number; readonly to: number }[];
+  } | null;
   readonly multiplier: number | null;
   readonly final: DiceExpression | null;
   readonly steps: readonly DamagePreviewStep[];
@@ -48,6 +59,31 @@ export interface PowerAdjustment {
   readonly sequenceIndex: number;
   readonly rule: ProwessDefinitionRef;
   readonly formula: FormulaSlot;
+}
+
+/** RULES-WO2 (W2-G14): one GRANTED Skill benefit's Power adjustment (Power + amount, never brought below `minimum` by it). */
+export interface SkillPowerAdjustment {
+  readonly benefit: ProwessDefinitionRef;
+  readonly adjustmentKey: string;
+  readonly amount: number;
+  readonly minimum: number;
+}
+
+const modify = (value: number, modifiers: readonly { readonly operation: "ADD" | "MIN" | "MAX"; readonly operand: number; readonly phaseOrder: number }[]): number | null => {
+  const out = evaluateModifiers({
+    targets: [{ targetKey: "attack.power", kind: "NUMERIC", value }],
+    modifiers: modifiers.map((m, order) => ({ modifierKey: `attack.power.${order}`, targetKey: "attack.power", operation: m.operation, operand: m.operand, phase: { phaseKey: `skill-power-${m.phaseOrder}`, phaseOrder: m.phaseOrder }, priority: 0, order, condition: null, stacking: { policy: "STACK" as const }, source: { sourceType: "skill.benefit", sourceKey: "power_adjustment", sourceId: null }, provenance: null })),
+  });
+  const target = out.success && out.data !== null ? out.data.finalTargets.find((t) => t.targetKey === "attack.power") : undefined;
+  return target !== undefined && target.kind === "NUMERIC" ? target.value : null;
+};
+/**
+ * Power after one Skill-benefit adjustment, by the M4 Modifier engine: the floor is the lower of the current Power and
+ * the stated minimum (an adjustment never raises a Power already below its minimum), then Power + amount, not below it.
+ */
+export function skillAdjustedPower(power: number, adjustment: SkillPowerAdjustment): number | null {
+  const floor = modify(adjustment.minimum, [{ operation: "MIN", operand: power, phaseOrder: 0 }]);
+  return floor === null ? null : modify(power, [{ operation: "ADD", operand: adjustment.amount, phaseOrder: 0 }, { operation: "MAX", operand: floor, phaseOrder: 1 }]);
 }
 
 const ONE_DIE = 1;
@@ -72,6 +108,7 @@ export function previewAttackDamage(request: {
   readonly grip: WeaponGrip;
   readonly stats: Readonly<Partial<Record<string, number>>>;
   readonly powerAdjustment?: PowerAdjustment | null;
+  readonly skillPowerAdjustments?: readonly SkillPowerAdjustment[];
 }): DamagePreview {
   const { weapon, attack, profile, grip } = request;
   const steps: DamagePreviewStep[] = [];
@@ -117,6 +154,14 @@ export function previewAttackDamage(request: {
     adjusted = value;
     steps.push({ step: "EFFECTIVE_POWER", detail: `Power ${authored} → ${adjusted} (Dual Wield +${adj.adjustment}, sequence ${adj.sequenceIndex})`, source: adj.rule });
   }
+  const skillAdjustments: { benefit: ProwessDefinitionRef; adjustmentKey: string; amount: number; minimum: number; from: number; to: number }[] = [];
+  for (const sk of request.skillPowerAdjustments ?? []) {
+    const next = skillAdjustedPower(adjusted, sk);
+    if (next === null) return fail("the Skill-benefit Power adjustment did not evaluate", { gripAdjusted });
+    steps.push({ step: "SKILL_POWER_ADJUSTMENT", detail: `Power ${adjusted} → ${next} (Skill benefit ${sk.amount > 0 ? "+" : ""}${sk.amount}, minimum ${sk.minimum})`, source: sk.benefit });
+    skillAdjustments.push({ benefit: sk.benefit, adjustmentKey: sk.adjustmentKey, amount: sk.amount, minimum: sk.minimum, from: adjusted, to: next });
+    adjusted = next;
+  }
   const multiplier = evaluateSlot(contract.multiplier, { stat_score: statScore, power: adjusted, minimum_power: contract.minimumPower });
   if (multiplier === null) return fail("the Power multiplier Formula did not evaluate", { gripAdjusted });
   steps.push({ step: "POWER_MULTIPLIER", detail: `${contract.stat} ${statScore} ÷ Power ${adjusted} (minimum ${contract.minimumPower}) → ×${multiplier}`, source: rule.use.trait });
@@ -126,7 +171,7 @@ export function previewAttackDamage(request: {
   steps.push({ step: "REPEATED_DICE", detail: `${rolled.expression} × ${multiplier} → ${final.expression}`, source: rule.use.trait });
   return out({
     gripAdjusted,
-    power: { authored, adjustment: adj?.adjustment ?? 0, adjusted, minimum: contract.minimumPower, scalingStat: contract.stat, statScore },
+    power: { authored, adjustment: adj?.adjustment ?? 0, adjusted, minimum: contract.minimumPower, scalingStat: contract.stat, statScore, ...(skillAdjustments.length === 0 ? {} : { skillAdjustments }) },
     multiplier,
     final,
   });

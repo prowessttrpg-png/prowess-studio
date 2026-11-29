@@ -25,7 +25,11 @@
  * before it records (53), a recorded choice is never updated (54), the sheet states that play does not apply Resistance
  * (55), the curated Survival benefits keep every governed Damage Type (56), a Release without Resistance gets none on its
  * sheet (57), the wizards ask for pending Resistance choices (58), and the prompt is shown only when a choice is still
- * to make (59). */
+ * to make (59); typed Signature capacity (W2-G14, owner decision): a restricted slot accepts only its kind (60), restricted
+ * slots are filled before flexible ones (61), the whole set must fit (62), a construction SKILL_SLOT must accept the
+ * Ability's kind (63) and uses no shared slot (64), a Release without Skill-benefit slots is unchanged (65); –1 Power
+ * Rating never raises a Power below its minimum (66) and reaches the weapon preview (67); the Studio shows each slot's
+ * restriction and source (68); the curated Arcana slot is Spell-only (69). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -43,6 +47,8 @@ const prompt = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-save-prom
 const saves = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-saving-throws.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const resist = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-resistances.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const resistUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-resistance-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
+const slots = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-signature-slots.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const slotsUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-signature-capacity-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -63,6 +69,8 @@ const PACKS = "packages/prowess-db/src/content-pack/service.ts";
 const SAVES = "packages/prowess-game/src/character/saving-throw-bonuses.ts";
 const RESIST = "packages/prowess-game/src/character/resistance-choices.ts";
 const RESIST_MIGRATION = "packages/prowess-db/prisma/migrations/20261129010000_rules_wo2_character_resistance_choices/migration.sql";
+const SLOTS = "packages/prowess-game/src/character/signature-slots.ts";
+const LEGALITY_SLOTS = "packages/prowess-game/src/construction/legality.ts";
 const SAVES_MIGRATION = "packages/prowess-db/prisma/migrations/20261127010000_rules_wo2_character_saving_throw_choices/migration.sql";
 
 const rows = [
@@ -125,6 +133,16 @@ const rows = [
   ["57 a Release without Resistance gets Resistances on its sheet", "packages/prowess-db/src/character/sheet-service.ts", [["const resistances = releaseHasResistanceChoices(bundle) ? resistancesFor(", "const resistances = (true as boolean) ? resistancesFor("]], gate, /only the CHOICE is stored, once: one table \(insert-only, governed Damage Types\)/],
   ["58 the wizards no longer ask for the Resistance choices", "apps/studio/app/characters/_components/AdvancementWizard.tsx", [["      } else if (resist !== null) {\n        setResistPrompt(resist);", "      } else if ((false as boolean) && resist !== null) {\n        setResistPrompt(resist);"]], gate, /the prompts and the sheet record through the one ResistanceChoiceForm/],
   ["59 the Resistance prompt is shown when nothing is left to choose", "apps/studio/app/characters/_components/ResistancePrompt.tsx", [['return view.resistances.some((r) => r.status === "CHOICE_NEEDED") ? view : null;', "return view;"]], resistUi, /pendingResistances: a view only when a choice is still to make/],
+  ["60 a restricted Signature slot accepts the other Ability kind", SLOTS, [["  pass((s, a) => s.scope === restrictedTo(a.kind));", '  pass((s) => s.scope === "SPELL_ONLY" || s.scope === "MANEUVER_ONLY");']], slots, /all-Spell and all-Maneuver limits/],
+  ["61 flexible slots are filled before restricted ones", SLOTS, [['  pass((s, a) => s.scope === restrictedTo(a.kind));\n  pass((s) => s.scope === "FLEXIBLE");', '  pass((s) => s.scope === "FLEXIBLE");\n  pass((s, a) => s.scope === restrictedTo(a.kind));']], slots, /restricted slots first/],
+  ["62 a candidate is accepted although the whole set does not fit", SLOTS, [["  if (allocation.overCapacity) return deepFreeze(", "  if ((false as boolean) && allocation.overCapacity) return deepFreeze("]], slots, /the candidate's construction input/],
+  ["63 a SKILL_SLOT of another Ability kind is accepted by construction", LEGALITY_SLOTS, [["if (d === undefined || slot === undefined || !slot.abilityKinds.includes(abilityKind)) {", "if (d === undefined || slot === undefined) {"]], gate, /a SKILL_SLOT must be the exact benefit's slot/],
+  ["64 a Skill-benefit slot also charges a shared slot", LEGALITY_SLOTS, [['slotUse === "SKILL_SLOT" ? NO_SHARED_SLOT : R.signature.defaultSlotCost;', 'slotUse === "SKILL_SLOT" ? R.signature.defaultSlotCost : R.signature.defaultSlotCost;']], gate, /a SKILL_SLOT must be the exact benefit's slot/],
+  ["65 a Release without Skill-benefit slots goes through the typed allocation", "packages/prowess-db/src/character/signature-capacity.ts", [["  if (!releaseHasSkillSignatureSlots(ctx.bundle)) return { usedSlots: others.length,", "  if ((false as boolean) && !releaseHasSkillSignatureSlots(ctx.bundle)) return { usedSlots: others.length,"]], gate, /a Release without Skill-benefit slots is unchanged/],
+  ["66 –1 Power Rating raises a Power below its minimum", "packages/prowess-game/src/equipment/damage.ts", [['const floor = modify(adjustment.minimum, [{ operation: "MIN", operand: power, phaseOrder: 0 }]);', 'const floor = modify(adjustment.minimum, [{ operation: "SET", operand: adjustment.minimum, phaseOrder: 0 }]);']], slots, /never below 2/],
+  ["67 the weapon preview ignores the Skill-benefit Power adjustment", "packages/prowess-game/src/equipment/library.ts", [["...(skillPowerAdjustments.length === 0 ? {} : { skillPowerAdjustments })", "...({})"]], gate, /–1 Power Rating goes through the M4 Modifier engine/],
+  ["68 the capacity summary hides each slot's restriction and source", "apps/studio/app/characters/_components/SignatureCapacitySummary.tsx", [["{`${x.amount} ${SCOPE_LABELS[x.scope] ?? x.scope} — from ${x.name ?? x.benefit.canonicalKey}`}", "{`${x.amount} slot`}"]], slotsUi, /total, restrictions with their sources/],
+  ["69 the curated Arcana slot accepts Maneuvers", "content/core-playtest/b2-skill-arcana.json", [['"slotKey": "signature_spell",\n      "amount": 1,\n      "abilityKinds": [\n       "SPELL"\n      ]', '"slotKey": "signature_spell",\n      "amount": 1,\n      "abilityKinds": [\n       "SPELL",\n       "MANEUVER"\n      ]']], content, /Arcana: one Spell-only slot/],
 ];
 
 runControls({

@@ -1,3 +1,4 @@
+import type { SignatureCandidate } from "../construction/legality.js";
 import type { JsonObject } from "@prowess/model";
 import { createRulesetContext, evaluateFormula, orchestrateRulesEvaluation } from "@prowess/rules";
 import { readKeywordCatalog } from "../affinity/definitions.js";
@@ -336,7 +337,8 @@ const issueOf = (q: ProwessProblem | { readonly code: string; readonly path: str
 
 /**
  * Evaluates one Character-owned Spell composition against the Character's exact Release and mechanical profile.
- * `usedSlots` is the Signature capacity already used by the Character's OTHER finalized Signature Abilities.
+ * `usedSlots` is the shared Signature capacity already used by the Character's OTHER finalized Signature Abilities, and
+ * `signatureCandidate` how this one uses capacity (RULES-WO2, W2-G14: a Skill-benefit slot or a shared slot).
  */
 export function evaluateCharacterSignatureSpell(request: {
   readonly bundle: ProwessDefinitionBundle;
@@ -345,6 +347,8 @@ export function evaluateCharacterSignatureSpell(request: {
   readonly keywords: unknown;
   readonly draft: SignatureSpellDraft;
   readonly usedSlots: number;
+  /** RULES-WO2 (W2-G14): how the candidate uses capacity (from `signatureUseFor`); a shared DEFAULT slot when absent. */
+  readonly signatureCandidate?: SignatureCandidate;
   readonly subject: CharacterSpellSubject;
 }, capture?: (plan: Compiled<CharacterSpellSubject>) => void): SignatureSpellEvaluation {
   const { bundle, draft, profile, subject } = request;
@@ -381,7 +385,7 @@ export function evaluateCharacterSignatureSpell(request: {
     character: constructionCharacterOf(profile),
     keywords: request.keywords,
     // Explicit Signature state; the candidate uses the default slot cost (no exemption is ever self-granted, §15).
-    signature: { usedSlots: request.usedSlots, candidate: { slotUse: "DEFAULT" } },
+    signature: { usedSlots: request.usedSlots, candidate: request.signatureCandidate ?? { slotUse: "DEFAULT" } },
   };
   const ability = compileAuthoredAbilityCore(p1, r, subjectKey, context.value, bundle, catalog, { authored: payload, spell: true, subjectRefs: [], definition: subject });
   if (!ability.ok) return fail(ability.problems.map((q) => issueOf(q, componentKeys)));

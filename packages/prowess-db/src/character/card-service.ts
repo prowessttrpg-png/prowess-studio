@@ -25,6 +25,7 @@ import {
   type SpellCard,
   type WeaponCard,
 } from "@prowess/game";
+import { signatureUseOf } from "./signature-capacity.js";
 import { loadSignatureContext, type SignatureContext } from "./signature-context.js";
 import { getCharacterSignatureManeuver } from "./signature-maneuver-service.js";
 import { performanceForDisplay } from "./signature-maneuver-presentation.js";
@@ -88,7 +89,6 @@ export interface CharacterActionDirectoryView {
 const UNREADABLE = { code: "CARD.REVISION_UNREADABLE", reason: "the stored payload no longer reads against its contract" };
 const OTHER_RELEASE = { code: "CARD.REVISION_OTHER_RELEASE", reason: "this revision is pinned to another Release and is never re-evaluated against the Character's Release" };
 const identityOf = (kind: "SPELL" | "MANEUVER", a: StoredSignatureAbility, revisionNumber: number | null, role: CardAbilityIdentity["revisionRole"]): CardAbilityIdentity => ({ kind, abilityId: a.id, revisionNumber, revisionRole: role });
-const activeCount = (all: readonly StoredSignatureAbility[], except: string | null) => all.filter((a) => a.status === "ACTIVE" && a.id !== except).length;
 const storedSpell = (raw: unknown): SignatureSpellDraft | null => {
   const out = readSignatureSpellDraft(raw);
   return out.ok ? out.value : null;
@@ -101,12 +101,12 @@ function spellEntries(ctx: SignatureContext, all: readonly StoredSignatureAbilit
   return all
     .filter((a) => a.abilityKind === "SPELL")
     .map((a) => {
-      const used = activeCount(all, a.id);
+      const used = signatureUseOf(ctx, all, a.id, "SPELL"); // RULES-WO2 (W2-G14): the shared allocation
       const slot = (raw: unknown, releaseId: string | null, revisionNumber: number | null, role: CardAbilityIdentity["revisionRole"]): CardSlot<SpellCard> => {
         const draft = storedSpell(raw);
         if (draft === null) return { revisionNumber, card: null, unavailable: UNREADABLE };
         if (releaseId !== null && releaseId !== ctx.c.rulesetReleaseId) return { revisionNumber, card: null, unavailable: OTHER_RELEASE };
-        const evaluation = evaluateCharacterSignatureSpell({ bundle: ctx.bundle, ruleset: ctx.ruleset, profile: ctx.profile, keywords: ctx.keywords, draft, usedSlots: used, subject: { kind: "CHARACTER_SIGNATURE_SPELL", characterId: ctx.c.id, signatureAbilityId: a.id, revisionNumber } });
+        const evaluation = evaluateCharacterSignatureSpell({ bundle: ctx.bundle, ruleset: ctx.ruleset, profile: ctx.profile, keywords: ctx.keywords, draft, usedSlots: used.usedSlots, signatureCandidate: used.signatureCandidate, subject: { kind: "CHARACTER_SIGNATURE_SPELL", characterId: ctx.c.id, signatureAbilityId: a.id, revisionNumber } });
         return { revisionNumber, card: projectSpellCard({ evaluation, draft, context: { characterId: ctx.c.id, characterReleaseId: ctx.c.rulesetReleaseId, identity: identityOf("SPELL", a, revisionNumber, role), names } }), unavailable: null };
       };
       const rev = a.revisions.find((r) => r.id === a.currentRevisionId) ?? null;
