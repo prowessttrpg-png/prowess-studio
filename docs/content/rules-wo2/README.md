@@ -609,3 +609,32 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   entries; 154 sections are COMPLETE.
 - Still open: W2-G06's damage application, W2-C22, W2-C24 and the earlier questions. **B2** stays not complete
   (`b2-capability-gaps.md`).
+
+## 19. Checkpoint 15 — B3 Healing Spells and Medicine's cost reduction
+
+- **W2-C24 decided (owner ruling).** Martial Expert's −1 Power Rating applies after the Dual Wield adjustment; it cannot
+  take Power below 2 and never increases a Power already below 2. That is the checkpoint-14 behaviour; nothing changed.
+- **Healing Spell Branch (s914–s928).** Direct Healing (6 MP per Character Die; Single Target, Touch, Projectile),
+  Stabilization (10 MP; Touch; 0 HP → 1 HP) and Self Healing (4 MP per Character Die; Self) are SPELL_EFFECT version-2
+  records with ranked Native Affinity access, Instant, not Sustainable, dice capped at Prowess (s638). Authoring and
+  calculation only: play does not change HP (**W2-G22**, RULES-WO3).
+  - **Held:** Area Healing (its radius scaling is the area-pricing question W2-C16), Ongoing Healing (needs the Rounds /
+    Combat / Scene / Mission Durations and per-round ticks) and Revival (needs a revival operation, its window and the
+    Fatigued Condition).
+  - **P-04 (provisional):** the two listed Access Requirements are read as both required — Arcana Expert and Medicine
+    Trained (**W2-C25**).
+  - **The Healing Keyword is held (W2-C26).** Every released Demo workspace carries `keyword.healing` without a Category;
+    P-03 covers only `keyword.damage` and `keyword.instant_effect`, so adding it would make the candidate a Conflict in
+    Demo workspaces again. Until the owner decides, Affinity Strengths and Weaknesses that name Healing do not apply.
+- **W2-G17 — Medicine's base-MP reduction applied.** SKILL_BENEFIT version 2 gains optional `spellCostReductions`
+  ({ reductionKey, effectFamily, amount }). Medicine Trained reduces the base MP of each Healing-family Effect use by 1;
+  Expert by another 1 (−2 in total, as the section states). The reduction is its own "Skill benefit" row in the Spell's
+  cost breakdown, subtracted before the net percentage. Still open: the Sustain-cost part (no Sustainable Healing Effect
+  yet), the healing-die reroll (play rolls no healing) and whether Cleanse Effects count (**W2-C27**).
+- Older Releases and Characters are unchanged: a Release without `spellCostReductions` compiles exactly the same cost plan.
+- **Evidence.** `rules-wo2-healing.test.ts` (game), `rules-wo2-content.test.ts` (Healing and Medicine content),
+  `rules-wo2-healing-ui.test.tsx`, the pack proof (three Healing Spells on the installed candidate, each with one −1 MP row;
+  a caster without Medicine refused; restart and restore), the browser journey (Direct Healing at 14 MP, finalized and
+  reloaded), RULES-WO2 controls 70–77.
+- **B2 stays incomplete.** `b2-capability-gaps.md` now lists every outstanding item — Climb / Swim, Concentration,
+  Attunement and the rest — with its planned batch and acceptance evidence.

@@ -11,7 +11,7 @@ import path from "node:path";
  *
  *   up    source DB   → scripts/content/prepare-core-playtest.ts publishes the candidate Release → export the .prowesspack
  *         workspace DB → a fresh workspace installs that pack (preview, then install) and gets one Arcana-Trained Human
- *         prints { workspaceUrl, releaseId, casterId, draftId, advancerId, pro, archiveSha256 } as one JSON line
+ *         prints { workspaceUrl, releaseId, casterId, draftId, advancerId, healerId, pro, archiveSha256 } as one JSON line
  *   down  drops both databases
  *
  * Database names derive from DATABASE_URL's and end in `_test` on a loopback host.

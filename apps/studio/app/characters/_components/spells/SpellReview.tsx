@@ -71,7 +71,7 @@ export function CostInspector({ evaluation, release, names }: { evaluation: Spel
             <th scope="row">
               {formatEnumLabel(q.source)}: <ComponentLink refDto={q.definition} release={release} names={names} /> <span className="gov-muted">({q.contributionKey})</span>
             </th>
-            <td>{q.value} MP</td>
+            <td data-testid="spell-cost-row-value">{q.operation === "SUBTRACT_MP" ? `−${q.value}` : q.value} MP</td>
           </tr>
         ))}
         <tr>

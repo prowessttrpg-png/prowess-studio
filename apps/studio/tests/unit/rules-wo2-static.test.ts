@@ -22,6 +22,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     expect(Object.keys(entry.changedFiles).sort()).toEqual(
       [
         "ability/maneuver-cost.ts", // W2-G14: a Signature Maneuver may occupy a Skill-benefit SKILL_SLOT (never an exemption)
+        "ability/spell-cost.ts", // W2-G17: a GRANTED Skill benefit's base-MP reduction of matching Effect uses (SKILL_BENEFIT rows)
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
         "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses; W2-G05 applied Save bonuses
@@ -54,8 +55,8 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     );
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
     // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts; W2-G14 adds
-    // character/signature-slots.ts and character/skill-power.ts.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    // character/signature-slots.ts and character/skill-power.ts; W2-G17 adds character/skill-spell-cost.ts.
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -248,7 +249,7 @@ describe("RULES-WO2 gate — chosen Resistance (W2-G06)", () => {
     expect(reader).toContain("const choice = choices.find((c) => c.benefit.entityId === d.entityId && c.benefit.entityVersionId === d.entityVersionId && c.choiceKey === r.choiceKey && options.includes(c.damageType));");
     expect(reader).toContain('stacking: { policy: "STACK" as const },');
     expect(reader).toContain("appliedInPlay: false as const");
-    expect(read(G + "definition/rules-authoring-payload.ts")).toContain('[...FIELDS, "savingThrowBonuses", "resistanceChoices", "signatureSlots", "powerAdjustments"]');
+    expect(read(G + "definition/rules-authoring-payload.ts")).toContain('[...FIELDS, "savingThrowBonuses", "resistanceChoices", "signatureSlots", "powerAdjustments", "spellCostReductions"]');
     for (const f of ["character/sheet.ts", "play/engine.ts", "character/advancement.ts"]) expect(read(G + f), f).not.toContain("resistance");
     expect(read("packages/prowess-db/src/character/play-service.ts")).not.toContain("ResistanceChoice");
   });
@@ -322,5 +323,18 @@ describe("RULES-WO2 gate — typed Signature capacity and the Skill-benefit Powe
     const summary = read(C + "SignatureCapacitySummary.tsx");
     expect(summary).not.toMatch(/\.reduce\(|Math\.|fetch\(/);
     for (const f of ["spells/AbilitiesPanel.tsx", "spells/SpellBuilder.tsx", "maneuvers/ManeuverBuilder.tsx", "maneuvers/ManeuverDetail.tsx"]) expect(read(C + f), f).toContain("<SignatureCapacitySummary signature={data.signature}");
+  });
+});
+
+describe("RULES-WO2 gate — Medicine's Healing Spell cost reduction (W2-G17)", () => {
+  it("only GRANTED benefits, only Effect uses of the named family; the cost stage SUBTRACTS each as its own row", () => {
+    const match = read(G + "character/skill-spell-cost.ts");
+    expect(match).toContain("if (!granted.has(b.entityVersionId)) continue;");
+    expect(match).toContain("if (family === r.effectFamily) out.push(");
+    const cost = read(G + "ability/spell-cost.ts");
+    expect(cost).toContain('add({ contributionKey: `${sr.componentKey}.skill.${sr.reductionKey}`, source: "SKILL_BENEFIT", componentKey: sr.componentKey, definition: sr.benefit, operation: "SUBTRACT_MP", rule: "SKILL_BENEFIT_REDUCTION", selected: null }, null, { units: 1, included: 0, rate: sr.amount });');
+    expect(read(G + "character/signature-spell.ts")).toContain('sourceKey: "character.signature_spell", sourceId }, skillReductions) : null;');
+    // The authored-Spell cost API (Compendium Spells) is unchanged: no Character, no reduction.
+    expect(cost).toContain("return compileSpellCostCore(p, r, plan, pro, { subjectRefs: [plan.definition], sourceKey: plan.definition.canonicalKey, sourceId: plan.definition.entityVersionId });");
   });
 });

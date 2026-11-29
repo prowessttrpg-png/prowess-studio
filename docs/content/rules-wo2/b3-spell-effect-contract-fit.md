@@ -1,4 +1,4 @@
-# RULES-WO2 B3 — Spell Effects: what the contract can carry (checkpoint 8; updated checkpoint 9)
+# RULES-WO2 B3 — Spell Effects: what the contract can carry (checkpoint 8; updated checkpoints 9 and 15)
 
 Read before populating the Spell Effect library. It compares the packet's Damage branch (s832–s848, the "baseline model
 for all offensive spell design", s842 b21) with the M5 Effect contract the Spell builder and play read
@@ -7,6 +7,11 @@ for all offensive spell design", s842 b21) with the M5 Effect contract the Spell
 **Checkpoint 9 status.** F1–F4 are implemented as SPELL_EFFECT version 2 (version 1 unchanged) and Direct Damage is
 populated with them. F5 and F6 are registered as W2-C16 and W2-C17 and their Effects are held. F2's application to HP
 is W2-G21 (RULES-WO3).
+
+**Checkpoint 15 status.** The Healing branch fits the existing contract (version 2 for ranked access; an AUTOMATIC
+resolution and an inert HEAL operation): Direct Healing, Stabilization and Self Healing are populated. Area Healing shares
+F5 (W2-C16); Ongoing Healing shares F7 (Durations and per-round ticks); Revival needs a revival operation. The Healing
+Keyword is held (W2-C26). Applying healing to HP is W2-G22 (RULES-WO3).
 
 The shipped `effects.ts` is **representative M5-WO7 grammar, not packet content** (its header says so): its Direct Damage
 always uses an Attack Roll, offers PHYSICAL / FIRE / ICE / LIGHTNING / ARCANE with ARCANE by default and has no Affinity

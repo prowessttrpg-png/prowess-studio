@@ -42,6 +42,7 @@ import {
  */
 
 export { loadSignatureContext as loadSpellContext } from "./signature-context.js";
+import { skillSpellCostReductionsFor } from "@prowess/game";
 import { noSlotMessage, signatureCapacityViewNamed, signatureUseOf, type SignatureCapacityView } from "./signature-capacity.js";
 import { loadSignatureContext as loadSpellContext, type SignatureContext as SpellContext } from "./signature-context.js";
 export type { SignatureContext as SpellContext } from "./signature-context.js";
@@ -97,7 +98,9 @@ export interface CharacterAbilitiesView {
 }
 
 async function namesFor(ctx: SpellContext, drafts: readonly (SignatureSpellDraft | null)[], extra: readonly ProwessDefinitionRef[] = []): Promise<Record<string, string>> {
-  return { ...(await namesOf([...drafts.flatMap((d) => (d === null ? [] : signatureSpellComponentRefs(d))), ...extra])), ...(await statNamesOf(ctx)) };
+  // RULES-WO2 (W2-G17): the Skill benefits behind a spell-cost reduction row are named too.
+  const reductions = drafts.flatMap((d) => (d === null ? [] : skillSpellCostReductionsFor({ bundle: ctx.bundle, profile: ctx.profile, effects: d.effects.map((u) => ({ componentKey: u.componentKey, definition: u.definition })) }).map((r) => r.benefit)));
+  return { ...(await namesOf([...drafts.flatMap((d) => (d === null ? [] : signatureSpellComponentRefs(d))), ...extra, ...reductions])), ...(await statNamesOf(ctx)) };
 }
 /**
  * RULES-WO2: the display names of the Release's own STAT Definitions, keyed `stat:<STAT>` (for example `stat:AGI` →

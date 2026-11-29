@@ -1,4 +1,4 @@
-# RULES-WO2 — B2 remaining application gaps, by capability (checkpoint 11)
+# RULES-WO2 — B2 remaining application gaps, by capability (checkpoint 15)
 
 Every B2 section has an entry-level review (`entry-reviews/b2.json`). **B2 is not complete.** Reviewing a section records
 what it says and where it stands; it does not make the rule work. This summary groups the open gaps of the decision
@@ -35,39 +35,58 @@ until the owner accepts the proposal.
 | 9 | **Weapon Moves play cannot execute** | W2-G13 | Authoring; sheet and Attack Library previews (Burst dice and −2, Auto Save, Dual Wield sequences with requirements and Power) | Play refuses an Attack's own accuracy modifier, a weapon Saving Throw, and Dual Wield sequences | **RULES-WO3** (§11); encounter-turn dual attacks also touch **M7-WO2** (M7-WO1 report §8: encounter combat) | Play tests resolving Burst, Auto (half on success) and a dual sequence with the per-turn count |
 | 10 | **Signature slot contributions** | W2-G14 (applied, checkpoint 14; owner decision W2-C23) | Authoring, both builders, cards, the Abilities panel and pack transfer: Arcana a Spell-only slot, Martial a Maneuver-only slot, Lore Trained / Expert a flexible slot each, beside the Release's shared capacity; automatic, order-independent allocation under the Character lock; plain-language totals, restrictions and what is free. Martial Expert –1 Power Rating (min 2) on every Power-scaled Weapon Attack preview, with its source; the weapon record unchanged | The –1 Power Rating order and floor readings (W2-C24, open; no shipped weapon affected) | — | Done: `rules-wo2-signature-slots.test.ts` (game and database: mixed, all-Spell, all-Maneuver, reversed order, concurrent finalization, retirement, older Release), `rules-wo2-signature-capacity-ui.test.tsx`, the pack proof, the browser journey |
 | 11 | **Companions, mounts and vehicles** | W2-G16 | Authoring (rules written on the benefits) | No companion / mount / vehicle model: companions, taming, Tandem Attack, mount Evasion and AP, Damage Transfer | **Owner assignment needed** — no scope text covers a companion or vehicle model (B4's Summon engines are a different system; "summon AI" in RULES-WO1 §4 is not a companion model) | A companion / mount model with its own HP / AP; play tests |
-| 12 | **Skill modifiers to spell costs and rolls** | W2-G17 | Authoring | Medicine −1 / −2 Healing Spell cost and the healing-die reroll | Cost reduction: **WO2 now, with B3** (spell-cost preview is a builder calculation). Reroll in play: **RULES-WO3** (§11) | Spell-cost stage reading the benefit; builder preview test; play reroll test |
+| 12 | **Skill modifiers to spell costs and rolls** | W2-G17 (base MP applied, checkpoint 15) | Authoring and calculation: Medicine Trained −1 and Expert another −1 (−2 total) to the base MP of each Healing-family Effect use, as its own "Skill benefit" row in the Spell cost (builder preview, finalize, cards); Healing Effects Direct Healing, Stabilization and Self Healing are in the candidate (B3) | The Sustain-cost reduction (no Sustainable Healing Effect exists yet); the healing-die reroll (play rolls no healing); whether Cleanse counts (W2-C27) | Sustain reduction: **WO2, with B3** (when a Sustain-eligible Healing Effect or the Sustained Regeneration Trait is populated). Reroll in play: **RULES-WO3** (§11) | Done: `rules-wo2-healing.test.ts`, `rules-wo2-healing-ui.test.tsx`, the pack proof (three Healing Spells with the −1 row). Still to do: a Sustain-cost test with a Sustained Healing Spell; a play reroll test |
 | 13 | **Information, permission and narrative passives** | W2-G18 | Authoring (written on each benefit) | No model for knowledge, permissions, no-roll identification, downtime; Surprised Initiative (Awareness Expert) is executable but unapplied | Surprised Initiative: **M7-WO2** (side initiative, M7-WO1 report §8). The rest: **owner assignment needed** (no scope text; possibly never modelled — owner to confirm) | Owner decision per group; for Initiative, an encounter / play test |
 | 14 | **Environmental endurance** | W2-G12 | Authoring | Ignoring environmental penalties, hazard immunity, doubled food / water endurance | Hazard content: **WO2, B5** (Mission chapter). Application: **RULES-WO3** (§11) | B5 hazard records; play tests |
 
 ## Decisions outstanding before B2 acceptance
 
-- **P-01** and **P-02** — applied provisionally in the candidate, not owner-approved (decision register §B4). A warning
-  label does not resolve them; each needs the owner's answer and, if it differs, the corresponding change.
-- **W2-C20** — whether a recorded Saving Throw choice may be changed later. Today it cannot be changed: a temporary
-  implementation restriction, not a ruling.
-- **W2-C21** — a shared Keyword with a Category on one side only (the released Demo workspace). Proposed treatment
-  **P-03** is applied provisionally and proven on the real Demo upgrade path; it needs the owner's answer.
+- **P-01**, **P-02** and **P-04** — applied provisionally in the candidate, not owner-approved (decision register §B4). A
+  warning label does not resolve them; each needs the owner's answer and, if it differs, the corresponding change.
+- **W2-C20** and **W2-C22** — whether a recorded Saving Throw / Resistance choice may be changed later. Today neither can
+  be changed: a temporary implementation restriction, not a ruling.
+- **W2-C26** — the Healing Keyword in released Demo workspaces (held off the Healing Effects); **W2-C27** — whether
+  Medicine's reduction covers Cleanse Effects; **W2-C25** (P-04).
 - **Canon questions** W2-C02 – W2-C13 (Athletics Expert Throw Distance, Survival save size and Mana cost, generic Shield
   Slam, Martial Unarmed / Duel-Wield tables and Expert HP, Arcana Expert MP / Mana Efficiency, the "Influence" save,
   Analyze Magic's cost, the undefined Crafting system, Aura Projection and Influence Range).
+- Decided since checkpoint 11: W2-C21 (P-03 accepted), W2-C23 (typed Signature slots), W2-C24 (–1 Power Rating order and
+  floor).
 
 ## Unassigned capabilities (owner assignment needed)
 
 - Companions, mounts and vehicles (capability 11, W2-G16).
 - Information, permission and narrative passives other than Surprised Initiative (capability 13, W2-G18).
 
-## B2 work in WO2 scope still to do
+## Every outstanding B2 item — planned batch and acceptance evidence
 
-1. Capability 2 (chosen saves, W2-G05) — **delivered** (row 2; the creation and advancement prompts at checkpoint 11).
-   Remaining: W2-C20 (may a choice change), W2-C10 and W2-C03 (the held lists).
-2. Capability 10 (typed Signature capacity, Power Rating adjustment) — **delivered** at checkpoint 14 (row 10). Remaining:
-   W2-C24 (the Power Rating order / floor reading).
-3. Capability 3 (Resistance on the sheet with a recorded choice) — **delivered** at checkpoint 13 (row 3). Remaining:
-   applying it to damage (RULES-WO3 with B5) and W2-C22 (may a choice change).
-4. Capability 6 (Climb / Swim) once the Base Movement reading is confirmed.
-5. Capability 12 (Healing Spell cost) together with B3 spell costs.
-6. Capability 1 remainder (Concentration with B4; Attunement when a rule exists).
+**B2 stays incomplete** until every row below is resolved. "Planned batch" is the work order (or RULES-WO2 batch) that owns
+the remaining work; nothing is moved out of RULES-WO2 until the owner accepts it. Statuses keep the three layers apart:
+authoring (A), calculation in the builders / sheet (C), live execution in play (E).
 
-Checkpoint 7 closed part of capability 1 (Arcana Trained +5 MP and +1 Mana Efficiency). B3's start (checkpoints 8–9) closes
-none of these items and transfers none of them. Checkpoint 10 closes capability 2; checkpoint 11 completes its user flow. Checkpoint 13 delivers capability 3's sheet value
-and choice; checkpoint 14 delivers capability 10.
+| Item | Capability | Status now (A / C / E) | Blocked by | Planned batch | Acceptance evidence |
+| --- | --- | --- | --- | --- | --- |
+| **Climb / Swim speeds** (Athletics Expert "equal Base Movement", W2-G09: s238) | 6 | A done / C not started / E not started | Owner confirmation of which Movement value "Base Movement" means | **RULES-WO2, B2** (sheet values) once confirmed | Calculated values on the sheet for an Athletics-Expert Character; older Release unchanged |
+| **Fall damage and its halving** (W2-G09: s419; Survival Expert Fall Hardening) | 6 | A done / C — / E not started | B5 damage order | **RULES-WO3** (§11) with B5 | Play fall-damage test, halved for Survival Expert |
+| **Concentration** (Arcana Expert's Concentration bonus) | 1 | A done / C not started / E not started | The B4 Concentration rule (OV-01–OV-03) and the M5-WO13 active-magic policy not yet in the candidate (W2-G19) | **RULES-WO2, B4** | Concentration Save total on the sheet with the bonus; active-magic policy in the candidate; play Concentration check |
+| **Attunement** (Crafting's Attunement benefits) | 1 | A done / C not started / E not started | No Attunement rule exists in this Release | **RULES-WO2, B2** once an Attunement rule is authored (owner) | Attunement capacity on the sheet from the rule; refusal above it |
+| **Conditional / situational bonuses** (Friendly Contractor, Pack Tactics, path-specific Crafting checks) | 1 | A done / C — / E not started | The moment-of-roll condition | **RULES-WO3** (§8 remaining integration) | Play test applying each only when its condition holds |
+| **Damage-type Resistance applied to damage** | 3 | A, C done / E not started | B5 damage order | **RULES-WO3** with B5 | Play damage test reduced by the recorded Resistance |
+| **Changing a recorded choice** (Saves W2-C20, Resistance W2-C22) | 2, 3 | temporary restriction | Owner ruling | **RULES-WO2, B2** after the ruling | A change test per the ruling |
+| **Held Save lists** (Animal Handling Expert W2-C10; Survival W2-C03) | 2 | held | Owner rulings | **RULES-WO2, B2** | Curated lists with tests |
+| **Limited-use features** | 4 | A done / E not started | Play runtime | **RULES-WO3** | Use counters with reset timing, refusals, restart persistence |
+| **Action effects beyond cost** | 5 | A done / E not started | Play runtime | **RULES-WO3** | Per-effect execution tests |
+| **Worn Armor: Stealth Disadvantage; P-01** | 7 | A, C done / E not enforced | P-01 owner answer; play Skill checks | P-01: **RULES-WO2**; enforcement: **RULES-WO3** | Owner answer; play Skill-check mode |
+| **Reference-only weapon properties** | 8 | A done / E not started | Play state | **RULES-WO3** | Ammunition / reload state with refusals |
+| **Weapon Moves play cannot execute** | 9 | A, C done / E refused | Play runtime; encounter turns | **RULES-WO3**; encounter part **M7-WO2** | Play tests for Burst, Auto, Dual Wield sequences |
+| **Companions, mounts, vehicles** | 11 | A done | Owner assignment | **Owner assignment needed** | A companion / mount model with play tests |
+| **Medicine: Sustain-cost reduction** | 12 | A partly / C not applicable yet | No Sustainable Healing Effect | **RULES-WO2, B3** with Sustained Healing | Sustain-cost test |
+| **Medicine: healing-die reroll; Death-Save Advantage** | 12, 13 | A done / E not started | Play rolls no healing / Death Saves | **RULES-WO3** | Play reroll / Death-Save tests |
+| **Information and narrative passives** (except Surprised Initiative) | 13 | A done | Owner assignment | **Owner assignment needed** | Owner decision per group |
+| **Surprised Initiative** (Awareness Expert) | 13 | A done / E not applied | Side initiative | **M7-WO2** | Encounter initiative test |
+| **Environmental endurance** | 14 | A done | B5 hazard tables (H-01) | Hazards **RULES-WO2, B5**; application **RULES-WO3** | B5 hazard records; play tests |
+| **P-02** (Martial Expert +1 To-Hit stacking) | 1 | applied provisionally | Owner answer | **RULES-WO2** | Owner answer |
+
+Delivered (kept for the record): capability 2 (checkpoints 10–11), capability 3's sheet value and choice (checkpoint 13),
+capability 10 (checkpoint 14), capability 12's base-MP reduction (checkpoint 15), capability 1's flat bonuses (W2-G04) and
+Arcana Trained +5 MP / +1 Mana Efficiency (checkpoint 7).

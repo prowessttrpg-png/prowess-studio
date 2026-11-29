@@ -695,3 +695,36 @@ describe("RULES-WO2 B2 — typed Signature slots and the Power adjustment (W2-G1
     expect(all.filter((d) => d.payload.powerAdjustments !== undefined).map((d) => d.canonicalKey)).toEqual(["benefit.martial.expert"]);
   });
 });
+
+describe("RULES-WO2 B3 — Healing Spell Branch (s914–s928) and Medicine's reduction (s377, s383, W2-G17)", () => {
+  const healing = read("content/core-playtest/b3-spell-healing.json").definitions as Def[];
+  const p = (k: string) => healing.find((d) => d.canonicalKey === k)!.payload as { effectFamily: string; keywords: string[]; costContributions: Array<{ data: Record<string, unknown> }>; compatibility: Array<{ allow: string[] }>; rules: { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string }>; affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> }; effect: { parameters: Array<{ parameter: string; maximum: unknown }>; duration: { allowed: string[]; sustainEligible: boolean } } } };
+  const HEAL = [{ reductionKey: "healing_base_mp", effectFamily: "HEALING", amount: 1 }];
+  it("Direct Healing 6 / CD, Self Healing 4 / CD, Stabilization 10 flat; Targeting as listed; dice capped at Prowess (s638)", () => {
+    expect(healing.map((d) => d.canonicalKey).sort()).toEqual(["spell.effect.direct_healing", "spell.effect.self_healing", "spell.effect.stabilization"]);
+    expect(p("spell.effect.direct_healing").costContributions[0]!.data).toEqual({ kind: "PER_UNIT", parameter: "dice", amount: 6, includedUnits: 0 });
+    expect(p("spell.effect.self_healing").costContributions[0]!.data).toEqual({ kind: "PER_UNIT", parameter: "dice", amount: 4, includedUnits: 0 });
+    expect(p("spell.effect.stabilization").costContributions[0]!.data).toEqual({ kind: "FIXED", amount: 10 });
+    expect([p("spell.effect.direct_healing").compatibility[0]!.allow, p("spell.effect.self_healing").compatibility[0]!.allow, p("spell.effect.stabilization").compatibility[0]!.allow]).toEqual([["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["SELF"], ["TOUCH"]]);
+    for (const k of ["spell.effect.direct_healing", "spell.effect.self_healing"]) expect(p(k).rules.effect.parameters.find((x) => x.parameter === "dice")!.maximum, k).toEqual({ kind: "STAT", stat: "PRO" });
+  });
+  it("each is a HEALING Effect, Instant, not Sustainable, needs Arcana Expert and Medicine Trained (P-04), and holds the Healing Keyword (W2-C26)", () => {
+    for (const d of healing) {
+      const x = p(d.canonicalKey);
+      expect(x.effectFamily, d.canonicalKey).toBe("HEALING");
+      expect(x.keywords, d.canonicalKey).not.toContain("keyword.healing");
+      expect([x.rules.effect.duration.allowed, x.rules.effect.duration.sustainEligible]).toEqual([["INSTANT"], false]);
+      expect(x.rules.construction.prerequisites.map((q) => [q.skillKey, q.minimumRank])).toEqual([["skill.arcana", "EXPERT"], ["skill.medicine", "TRAINED"]]);
+      expect(x.rules.construction.affinityAccess.map((a) => [a.affinity.$ref, a.minimumRank])).toEqual([["affinity.enhancement", "TRAINED"], ["affinity.divination", "TRAINED"], ["affinity.manipulation", "EXPERT"], ["affinity.transmutation", "EXPERT"]]);
+      expect((d as unknown as { rulesText: string }).rulesText).toContain("play does not change HP");
+    }
+    // Area / Ongoing Healing and Revival are held (W2-C16; Durations and ticks; revival operation).
+    expect(healing.some((d) => /area_healing|ongoing_healing|revival/.test(d.canonicalKey))).toBe(false);
+  });
+  it("Medicine Trained and Expert each reduce Healing Effects' base MP by 1 (−2 in total at Expert); Master adds none", () => {
+    const m = read("content/core-playtest/b2-skill-medicine.json").definitions as Def[];
+    for (const k of ["benefit.medicine.trained", "benefit.medicine.expert"]) expect(m.find((d) => d.canonicalKey === k)!.payload.spellCostReductions, k).toEqual(HEAL);
+    expect(m.find((d) => d.canonicalKey === "benefit.medicine.master")?.payload.spellCostReductions).toBeUndefined();
+    expect((read("content/core-playtest/candidate.json").sources as Array<{ curated?: string }>).some((x) => x.curated === "b3-spell-healing.json")).toBe(true);
+  });
+});

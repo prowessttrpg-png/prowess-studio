@@ -29,7 +29,10 @@
  * slots are filled before flexible ones (61), the whole set must fit (62), a construction SKILL_SLOT must accept the
  * Ability's kind (63) and uses no shared slot (64), a Release without Skill-benefit slots is unchanged (65); –1 Power
  * Rating never raises a Power below its minimum (66) and reaches the weapon preview (67); the Studio shows each slot's
- * restriction and source (68); the curated Arcana slot is Spell-only (69). */
+ * restriction and source (68); the curated Arcana slot is Spell-only (69); Medicine's Healing cost reduction (W2-G17):
+ * only the named Effect family (70), only GRANTED benefits (71), a subtraction (72) the Character layer passes on (73);
+ * Healing access keeps Medicine (74), the Healing Keyword stays held (75), the cost row shows the subtraction (76), and
+ * Medicine Expert adds −1 (not −2) beside Trained's (77). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -49,6 +52,8 @@ const resist = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-resist
 const resistUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-resistance-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const slots = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-signature-slots.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const slotsUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-signature-capacity-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
+const healing = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-healing.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const healingUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-healing-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -143,6 +148,14 @@ const rows = [
   ["67 the weapon preview ignores the Skill-benefit Power adjustment", "packages/prowess-game/src/equipment/library.ts", [["...(skillPowerAdjustments.length === 0 ? {} : { skillPowerAdjustments })", "...({})"]], gate, /–1 Power Rating goes through the M4 Modifier engine/],
   ["68 the capacity summary hides each slot's restriction and source", "apps/studio/app/characters/_components/SignatureCapacitySummary.tsx", [["{`${x.amount} ${SCOPE_LABELS[x.scope] ?? x.scope} — from ${x.name ?? x.benefit.canonicalKey}`}", "{`${x.amount} slot`}"]], slotsUi, /total, restrictions with their sources/],
   ["69 the curated Arcana slot accepts Maneuvers", "content/core-playtest/b2-skill-arcana.json", [['"slotKey": "signature_spell",\n      "amount": 1,\n      "abilityKinds": [\n       "SPELL"\n      ]', '"slotKey": "signature_spell",\n      "amount": 1,\n      "abilityKinds": [\n       "SPELL",\n       "MANEUVER"\n      ]']], content, /Arcana: one Spell-only slot/],
+  ["70 the Healing reduction applies to any Effect family", "packages/prowess-game/src/character/skill-spell-cost.ts", [["if (family === r.effectFamily) out.push(", "if (family !== null) out.push("]], healing, /each GRANTED benefit reduces each Effect use of the HEALING family once/],
+  ["71 a benefit not yet reached reduces Healing costs", "packages/prowess-game/src/character/skill-spell-cost.ts", [["      if (!granted.has(b.entityVersionId)) continue;\n", ""]], healing, /each GRANTED benefit reduces each Effect use of the HEALING family once/],
+  ["72 the Medicine reduction is added instead of subtracted", "packages/prowess-game/src/ability/spell-cost.ts", [['definition: sr.benefit, operation: "SUBTRACT_MP", rule: "SKILL_BENEFIT_REDUCTION"', 'definition: sr.benefit, operation: "ADD_MP", rule: "SKILL_BENEFIT_REDUCTION"']], gate, /only GRANTED benefits, only Effect uses of the named family/],
+  ["73 the Character layer drops the Skill-benefit reductions", "packages/prowess-game/src/character/signature-spell.ts", [['sourceKey: "character.signature_spell", sourceId }, skillReductions) : null;', 'sourceKey: "character.signature_spell", sourceId }, []) : null;']], gate, /only GRANTED benefits, only Effect uses of the named family/],
+  ["74 Direct Healing no longer requires Medicine", "content/core-playtest/b3-spell-healing.json", [['"amount": 6,\n       "includedUnits": 0\n      }\n     }\n    ],\n    "rules": {\n     "construction": {\n      "prerequisites": [\n       {\n        "prerequisiteKey": "ARCANA_EXPERT",\n        "kind": "SKILL_RANK_AT_LEAST",\n        "skillKey": "skill.arcana",\n        "minimumRank": "EXPERT"\n       },\n       {\n        "prerequisiteKey": "MEDICINE_TRAINED",\n        "kind": "SKILL_RANK_AT_LEAST",\n        "skillKey": "skill.medicine",', '"amount": 6,\n       "includedUnits": 0\n      }\n     }\n    ],\n    "rules": {\n     "construction": {\n      "prerequisites": [\n       {\n        "prerequisiteKey": "ARCANA_EXPERT",\n        "kind": "SKILL_RANK_AT_LEAST",\n        "skillKey": "skill.arcana",\n        "minimumRank": "EXPERT"\n       },\n       {\n        "prerequisiteKey": "MEDICINE_TRAINED",\n        "kind": "SKILL_RANK_AT_LEAST",\n        "skillKey": "skill.arcana",']], content, /needs Arcana Expert and Medicine Trained/],
+  ["75 the held Healing Keyword is added to Direct Healing", "content/core-playtest/b3-spell-healing.json", [['"keywords": [\n     "keyword.instant_effect",\n     "keyword.scaling",\n     "keyword.single_target"\n    ]', '"keywords": [\n     "keyword.healing",\n     "keyword.instant_effect",\n     "keyword.scaling",\n     "keyword.single_target"\n    ]']], content, /holds the Healing Keyword/],
+  ["76 the cost breakdown hides that a row is subtracted", "apps/studio/app/characters/_components/spells/SpellReview.tsx", [['{q.operation === "SUBTRACT_MP" ? `−${q.value}` : q.value} MP', "{q.value} MP"]], healingUi, /is a subtraction row named by the Skill benefit/],
+  ["77 Medicine Expert counts the stated total again", "content/core-playtest/b2-skill-medicine.json", [['"amount": 1\n     }\n    ]\n   }\n  }\n ]\n}', '"amount": 2\n     }\n    ]\n   }\n  }\n ]\n}']], content, /Medicine Trained and Expert each reduce Healing Effects' base MP by 1/],
 ];
 
 runControls({

@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) and the Instant Duration (s656–s658); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Instant Duration (s656–s658) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B3",
   "sections": {
     "s628": {
@@ -167,6 +167,45 @@
         "b3-b9": {
           "status": "REFERENCE_ONLY",
           "note": "examples of Effect-chosen Saves"
+        }
+      }
+    },
+    "s656": {
+      "status": "POPULATED",
+      "records": [
+        "spell.duration.instant"
+      ],
+      "note": "a Spell without a Duration is incomplete in the builder"
+    },
+    "s657": {
+      "status": "UNIMPLEMENTED",
+      "note": "Durations other than Instant are not in the candidate yet (B3)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.instant"
+          ]
+        },
+        "t1r8": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-045",
+          "note": "Permanent: special rules only, deferred by ruling"
+        }
+      }
+    },
+    "s658": {
+      "status": "POPULATED",
+      "records": [
+        "spell.duration.instant"
+      ],
+      "entries": {
+        "b5-b11": {
+          "status": "REFERENCE_ONLY",
+          "note": "examples"
         }
       }
     },
@@ -560,97 +599,6 @@
       "status": "REFERENCE_ONLY",
       "note": "example"
     },
-    "s2001": {
-      "status": "POPULATED",
-      "records": [
-        "maneuver.targeting.line",
-        "maneuver.targeting.cone",
-        "maneuver.targeting.radius",
-        "maneuver.targeting.zone"
-      ],
-      "note": "origin modes on each Maneuver Targeting record (geometry only, M5-SC-015 / M5-SC-017)",
-      "entries": {
-        "t1r0": {
-          "status": "REFERENCE_ONLY"
-        }
-      }
-    },
-    "s2002": {
-      "status": "RULED",
-      "ruling": "M5-SC-018",
-      "records": [
-        "maneuver.targeting.radius"
-      ],
-      "note": "Martial Rank Base x STR"
-    },
-    "s2003": {
-      "status": "RULED",
-      "ruling": "M5-SC-018",
-      "records": [
-        "maneuver.targeting.radius"
-      ],
-      "note": "rank_base (Trained 5, Expert 10, Master 15 ft) x STR",
-      "entries": {
-        "t1r0": {
-          "status": "REFERENCE_ONLY"
-        }
-      }
-    },
-    "s2004": {
-      "status": "REFERENCE_ONLY",
-      "note": "worked examples"
-    },
-    "s2006": {
-      "status": "DUPLICATE",
-      "of": "s2003",
-      "records": [
-        "maneuver.targeting.radius"
-      ],
-      "entries": {
-        "t1r0": {
-          "status": "REFERENCE_ONLY"
-        }
-      }
-    },
-    "s656": {
-      "status": "POPULATED",
-      "records": [
-        "spell.duration.instant"
-      ],
-      "note": "a Spell without a Duration is incomplete in the builder"
-    },
-    "s657": {
-      "status": "UNIMPLEMENTED",
-      "note": "Durations other than Instant are not in the candidate yet (B3)",
-      "entries": {
-        "t1r0": {
-          "status": "REFERENCE_ONLY"
-        },
-        "t1r1": {
-          "status": "POPULATED",
-          "records": [
-            "spell.duration.instant"
-          ]
-        },
-        "t1r8": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "M5-SC-045",
-          "note": "Permanent: special rules only, deferred by ruling"
-        }
-      }
-    },
-    "s658": {
-      "status": "POPULATED",
-      "records": [
-        "spell.duration.instant"
-      ],
-      "entries": {
-        "b5-b11": {
-          "status": "REFERENCE_ONLY",
-          "note": "examples"
-        }
-      }
-    },
     "s834": {
       "status": "POPULATED",
       "records": [
@@ -882,6 +830,349 @@
         "t1r6": {
           "status": "UNIMPLEMENTED",
           "note": "Ongoing Damage (s847)"
+        }
+      }
+    },
+    "s914": {
+      "status": "REFERENCE_ONLY",
+      "note": "Healing Branch introduction",
+      "entries": {
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.direct_healing",
+            "spell.effect.stabilization",
+            "spell.effect.self_healing"
+          ],
+          "note": "written on each Healing Effect; no Effect removes Conditions, restores MP, prevents damage, grants Resistance or revives"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY",
+          "note": "whether Medicine's reduction covers Cleanse Effects: W2-C27"
+        }
+      }
+    },
+    "s916": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_healing",
+        "spell.effect.self_healing"
+      ],
+      "note": "Character Dice parameter (dice COUNT, maximum PRO, s638); healing bought with MP per die",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s917": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G22",
+      "records": [
+        "spell.effect.direct_healing",
+        "spell.effect.stabilization",
+        "spell.effect.self_healing"
+      ],
+      "note": "the maximum-HP cap is a play rule; healing is calculated, not applied"
+    },
+    "s918": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_healing",
+        "spell.effect.stabilization",
+        "spell.effect.self_healing"
+      ],
+      "note": "no populated Healing Effect or Trait grants any of these; written on the records",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s919": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G20",
+      "records": [
+        "spell.effect.direct_healing",
+        "spell.effect.stabilization",
+        "spell.effect.self_healing"
+      ],
+      "note": "willing / unwilling targets are adjudicated at the table (play takes the declared targets)",
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.direct_healing",
+            "spell.targeting.projectile"
+          ],
+          "note": "Projectile's Ranged Attack Roll delivery check"
+        }
+      }
+    },
+    "s920": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.direct_healing"
+      ],
+      "note": "SPELL_EFFECT version 2 (ranked Native Affinity access)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C26",
+          "records": [
+            "spell.effect.direct_healing"
+          ],
+          "note": "Keywords populated except Healing, which is held (released Demo workspaces carry keyword.healing uncategorized; P-03 does not cover it)"
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "note": "the healing is calculated and shown; play does not change HP"
+        },
+        "b9": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "records": [
+            "spell.effect.direct_healing"
+          ],
+          "note": "unwilling targets: table adjudication"
+        },
+        "b13": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C25",
+          "records": [
+            "spell.effect.direct_healing"
+          ],
+          "note": "Arcana Expert and Medicine Trained both required — provisional reading P-04"
+        },
+        "b14": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "note": "the healing is calculated and shown; play does not change HP"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s921": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "W2-C16",
+      "note": "Area Healing held: its '+5 ft radius +3 MP' prices the area beside the Targeting (the F5 question)"
+    },
+    "s922": {
+      "status": "UNIMPLEMENTED",
+      "note": "Ongoing Healing: needs the Rounds / Combat / Scene / Mission Durations and per-round healing ticks (like Ongoing Damage, F7)"
+    },
+    "s923": {
+      "status": "UNIMPLEMENTED",
+      "note": "Ongoing Healing durations and their Prowess requirements: with the Duration records (s656–s662)"
+    },
+    "s925": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.stabilization"
+      ],
+      "note": "SPELL_EFFECT version 2",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C26",
+          "records": [
+            "spell.effect.stabilization"
+          ],
+          "note": "Keywords populated except Healing, which is held (released Demo workspaces carry keyword.healing uncategorized; P-03 does not cover it)"
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stabilization"
+          ],
+          "note": "a HEAL operation restoring a 0 HP target to 1 HP (calculated, not applied: W2-G22)"
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G20",
+          "records": [
+            "spell.effect.stabilization"
+          ],
+          "note": "willing or unconscious: table adjudication"
+        },
+        "b11": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C25",
+          "records": [
+            "spell.effect.stabilization"
+          ],
+          "note": "Arcana Expert and Medicine Trained both required — provisional reading P-04"
+        },
+        "b12": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b13-b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "note": "the healing is calculated and shown; play does not change HP"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s926": {
+      "status": "UNIMPLEMENTED",
+      "note": "Revival held: needs a revival operation, the revival window (1 minute × RES and its upgrades), the Fatigued Condition and the Ritual keyword"
+    },
+    "s927": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.self_healing"
+      ],
+      "note": "SPELL_EFFECT version 2",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C26",
+          "records": [
+            "spell.effect.self_healing"
+          ],
+          "note": "Keywords populated except Healing, which is held (released Demo workspaces carry keyword.healing uncategorized; P-03 does not cover it)"
+        },
+        "b10": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C25",
+          "records": [
+            "spell.effect.self_healing"
+          ],
+          "note": "Arcana Expert and Medicine Trained both required — provisional reading P-04"
+        },
+        "b11": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b12": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b13": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "note": "the healing is calculated and shown; play does not change HP"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s928": {
+      "status": "DUPLICATE",
+      "of": "s920",
+      "note": "summary of s920–s927",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "DUPLICATE",
+          "of": "s920",
+          "records": [
+            "spell.effect.direct_healing"
+          ]
+        },
+        "t1r2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C16"
+        },
+        "t1r3": {
+          "status": "UNIMPLEMENTED"
+        },
+        "t1r4": {
+          "status": "DUPLICATE",
+          "of": "s925",
+          "records": [
+            "spell.effect.stabilization"
+          ]
+        },
+        "t1r5": {
+          "status": "UNIMPLEMENTED"
+        },
+        "t1r6": {
+          "status": "DUPLICATE",
+          "of": "s927",
+          "records": [
+            "spell.effect.self_healing"
+          ]
+        }
+      }
+    },
+    "s2001": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.targeting.line",
+        "maneuver.targeting.cone",
+        "maneuver.targeting.radius",
+        "maneuver.targeting.zone"
+      ],
+      "note": "origin modes on each Maneuver Targeting record (geometry only, M5-SC-015 / M5-SC-017)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s2002": {
+      "status": "RULED",
+      "ruling": "M5-SC-018",
+      "records": [
+        "maneuver.targeting.radius"
+      ],
+      "note": "Martial Rank Base x STR"
+    },
+    "s2003": {
+      "status": "RULED",
+      "ruling": "M5-SC-018",
+      "records": [
+        "maneuver.targeting.radius"
+      ],
+      "note": "rank_base (Trained 5, Expert 10, Master 15 ft) x STR",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s2004": {
+      "status": "REFERENCE_ONLY",
+      "note": "worked examples"
+    },
+    "s2006": {
+      "status": "DUPLICATE",
+      "of": "s2003",
+      "records": [
+        "maneuver.targeting.radius"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
         }
       }
     }

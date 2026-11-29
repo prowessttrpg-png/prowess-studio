@@ -1774,7 +1774,7 @@
         "b2": {
           "status": "APPLICATION_GAP",
           "gap": "W2-G17",
-          "note": "−1 base MP and Sustain cost of Healing Spell Effects — no Skill-benefit spell-cost modifier",
+          "note": "−1 base MP applied to each Healing-family Effect use (spellCostReductions, its own cost row); the Sustain-cost part is not applied — no Sustainable Healing Effect exists yet",
           "records": [
             "benefit.medicine.trained"
           ]
@@ -1822,7 +1822,7 @@
     "s383": {
       "status": "APPLICATION_GAP",
       "gap": "W2-G17",
-      "note": "−2 (total) Healing Spell cost (b1) and the healing-die reroll (b2)",
+      "note": "−2 (total) Healing Spell base MP applied (another −1 beside Trained's); its Sustain part (b1) and the healing-die reroll (b2, play rolls no healing — RULES-WO3) are not",
       "records": [
         "benefit.medicine.expert"
       ],

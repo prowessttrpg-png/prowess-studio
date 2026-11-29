@@ -1,4 +1,5 @@
 import type { SignatureCandidate } from "../construction/legality.js";
+import { skillSpellCostReductionsFor } from "./skill-spell-cost.js";
 import type { JsonObject } from "@prowess/model";
 import { createRulesetContext, evaluateFormula, orchestrateRulesEvaluation } from "@prowess/rules";
 import { readKeywordCatalog } from "../affinity/definitions.js";
@@ -394,7 +395,9 @@ export function evaluateCharacterSignatureSpell(request: {
   const pro = profile.constructionContext.stats.PRO;
   const p2 = new Problems();
   const sourceId = subject.signatureAbilityId ?? `${subject.characterId}:draft`;
-  const costPlan = typeof pro === "number" ? compileSpellCostCore(p2, r, ability.value, pro, { subjectRefs: [], sourceKey: "character.signature_spell", sourceId }) : null;
+  // RULES-WO2 (W2-G17): the Character's GRANTED Skill-benefit reductions of matching Effect uses (Medicine: Healing).
+  const skillReductions = skillSpellCostReductionsFor({ bundle, profile, effects: draft.effects.map((u) => ({ componentKey: u.componentKey, definition: u.definition })) });
+  const costPlan = typeof pro === "number" ? compileSpellCostCore(p2, r, ability.value, pro, { subjectRefs: [], sourceKey: "character.signature_spell", sourceId }, skillReductions) : null;
   let cost: SpellCostResult<CharacterSpellSubject> | null = null;
   let authored: AuthoredAbilityResult<CharacterSpellSubject> | null = null;
   const costUnresolved: { path: string; message: string }[] = [];

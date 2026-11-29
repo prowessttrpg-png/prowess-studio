@@ -5,6 +5,7 @@ import { Problems, isToken, own, readEnum, readRecord, readSafeInteger } from ".
 import { BONUS_TARGETS, DERIVED_STATISTICS, PROWESS_STATS, type BonusTarget, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
 import { DAMAGE_TYPES, type DamageType } from "../vocabulary/equipment.js";
 import { ABILITY_KINDS, type AbilityKind } from "../vocabulary/families.js";
+import { SPELL_EFFECT_FAMILIES, type SpellEffectFamily } from "../vocabulary/effect.js";
 import { DEFINITION_ERROR_CODES as C } from "./codes.js";
 import { readSource, type CoreDefinitionSource } from "./core-payload.js";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
@@ -129,6 +130,18 @@ export interface SkillBenefitPayload {
    * benefit is GRANTED — "–1 Power Rating (min 2)": `amount` −1, `minimum` 2. The weapon record is never changed.
    */
   readonly powerAdjustments?: readonly SkillBenefitPowerAdjustment[];
+  /**
+   * Version 2, optional (RULES-WO2, W2-G17): a reduction of the base MP cost of each Spell Effect of an Effect family while
+   * the benefit is GRANTED — Medicine "−1 to Base MP Cost … of Healing Spell Effects" (`effectFamily` HEALING, `amount`
+   * 1). Expert's "−2 (Total)" is a second −1 that adds to Trained's. Sustain cost is not covered here.
+   */
+  readonly spellCostReductions?: readonly SkillBenefitSpellCostReduction[];
+}
+/** One spell-cost reduction of a version-2 Skill benefit: −`amount` base MP for each Spell Effect of `effectFamily`. */
+export interface SkillBenefitSpellCostReduction {
+  readonly reductionKey: string;
+  readonly effectFamily: SpellEffectFamily;
+  readonly amount: number;
 }
 /** One Signature-slot grant of a version-2 Skill benefit: `amount` slots usable by the listed Ability kinds. */
 export interface SkillBenefitSignatureSlot {
@@ -425,11 +438,32 @@ function readPowerAdjustments(v: unknown, at: readonly PathSegment[], p: Problem
   return out;
 }
 
+/** RULES-WO2 (W2-G17): [{ reductionKey, effectFamily, amount }] — a unique lower_snake key, a governed Effect family, a
+ * positive whole amount. */
+function readSpellCostReductions(v: unknown, at: readonly PathSegment[], p: Problems): SkillBenefitSpellCostReduction[] {
+  const out: SkillBenefitSpellCostReduction[] = [];
+  if (!Array.isArray(v)) { p.add(C.INVALID_PAYLOAD, at, "spellCostReductions is an array of { reductionKey, effectFamily, amount }"); return out; }
+  v.forEach((x: unknown, i: number) => {
+    const bat = [...at, i];
+    const b = readRecord(x, bat, p, C.INVALID_PAYLOAD, ["reductionKey", "effectFamily", "amount"], ["reductionKey", "effectFamily", "amount"]);
+    if (b === null) return;
+    const reductionKey = own(b, "reductionKey");
+    const keyOk = typeof reductionKey === "string" && /^[a-z][a-z0-9_]{0,40}$/.test(reductionKey) && !out.some((y) => y.reductionKey === reductionKey);
+    if (!keyOk) p.add(C.INVALID_PAYLOAD, [...bat, "reductionKey"], "reductionKey is a unique lower_snake token (at most 41 characters)");
+    const effectFamily = readEnum(own(b, "effectFamily"), SPELL_EFFECT_FAMILIES, [...bat, "effectFamily"], p, C.INVALID_PAYLOAD, "Effect family");
+    const amount = own(b, "amount");
+    const amountOk = typeof amount === "number" && Number.isInteger(amount) && amount > 0;
+    if (!amountOk) p.add(C.INVALID_PAYLOAD, [...bat, "amount"], "amount is a positive integer (the MP the base cost is reduced by)");
+    if (keyOk && effectFamily !== null && amountOk) out.push({ reductionKey: reductionKey as string, effectFamily, amount: amount as number });
+  });
+  return out;
+}
+
 function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problems, schemaVersion = 1): SkillBenefitPayload | null {
   const FIELDS = ["benefitKey", "skill", "minimumRankKey", "contributions", "grantedActions", "prerequisiteGroups", "writtenBenefit", "source", ...(schemaVersion === 2 ? ["bonuses"] : [])];
   // RULES-WO2 (W2-G05): version 2 also ALLOWS savingThrowBonuses (optional; every earlier version-2 benefit lacks it).
-  // RULES-WO2 (W2-G06): and resistanceChoices (optional); (W2-G14) signatureSlots and powerAdjustments (optional).
-  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses", "resistanceChoices", "signatureSlots", "powerAdjustments"] : FIELDS, FIELDS);
+  // RULES-WO2 (W2-G06): and resistanceChoices (optional); (W2-G14) signatureSlots and powerAdjustments; (W2-G17) spellCostReductions (all optional).
+  const r = readRecord(value, at, p, C.INVALID_PAYLOAD, schemaVersion === 2 ? [...FIELDS, "savingThrowBonuses", "resistanceChoices", "signatureSlots", "powerAdjustments", "spellCostReductions"] : FIELDS, FIELDS);
   if (r === null) return null;
   const before = p.count;
   const benefitKey = own(r, "benefitKey");
@@ -501,8 +535,10 @@ function readSkillBenefit(value: unknown, at: readonly PathSegment[], p: Problem
   const signatureSlots = rawSlots === undefined ? null : readSignatureSlots(rawSlots, [...at, "signatureSlots"], p);
   const rawPower = schemaVersion === 2 ? own(r, "powerAdjustments") : undefined;
   const powerAdjustments = rawPower === undefined ? null : readPowerAdjustments(rawPower, [...at, "powerAdjustments"], p);
+  const rawReductions = schemaVersion === 2 ? own(r, "spellCostReductions") : undefined;
+  const spellCostReductions = rawReductions === undefined ? null : readSpellCostReductions(rawReductions, [...at, "spellCostReductions"], p);
   if (p.count > before || skill === null || writtenBenefit === null || source === null) return null;
-  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }), ...(resistanceChoices === null ? {} : { resistanceChoices }), ...(signatureSlots === null ? {} : { signatureSlots }), ...(powerAdjustments === null ? {} : { powerAdjustments }) };
+  return { benefitKey: benefitKey as string, skill, minimumRankKey: minimumRankKey as string, contributions, grantedActions, prerequisiteGroups, writtenBenefit, source, ...(schemaVersion === 2 ? { bonuses } : {}), ...(savingThrowBonuses === null ? {} : { savingThrowBonuses }), ...(resistanceChoices === null ? {} : { resistanceChoices }), ...(signatureSlots === null ? {} : { signatureSlots }), ...(powerAdjustments === null ? {} : { powerAdjustments }), ...(spellCostReductions === null ? {} : { spellCostReductions }) };
 }
 
 function readConcentrationRule(value: unknown, at: readonly PathSegment[], p: Problems): ConcentrationRulePayload | null {

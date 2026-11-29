@@ -18,7 +18,7 @@ test.describe.configure({ mode: "serial" });
 const ROOT = path.resolve(process.cwd(), "../.."); // Playwright runs from apps/studio
 const PORT = 3101;
 const BASE = `http://127.0.0.1:${PORT}`;
-type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; pro: number; workspaceUrl: string };
+type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; healerId: string; pro: number; workspaceUrl: string };
 let world: World;
 let server: ChildProcess | null = null;
 const world_ = (command: "up" | "down") => spawnSync(process.execPath, ["scripts/distribution/rules-wo2-e2e-world.mjs", command], { cwd: ROOT, encoding: "utf8", env: process.env, timeout: 900_000, maxBuffer: 8_000_000 });
@@ -133,6 +133,43 @@ test("RULES-WO2 a Save-based Direct Damage Spell (Agility chosen) is built, fina
 type SheetJson = { mechanics: { stats: Array<{ stat: string; savingThrow: { value: number } }>; savingThrowBonuses: { bonuses: Array<{ benefit: { entityVersionId: string; canonicalKey: string }; bonusKey: string; status: string; stat: string | null }> } } };
 const sheetOf = async () => (await (await fetch(`${BASE}/api/characters/${world.casterId}/sheet`)).json()).data as SheetJson;
 const signed = (n: number) => (n >= 0 ? `+${n}` : String(n));
+
+// RULES-WO2 (B3 Healing, W2-G17): a Medicine-Trained healer (Arcana Expert) builds Direct Healing (s920) from the installed
+// candidate. 2 Character Dice: 6 + 6 MP, Single Target 3 MP, Medicine — Trained −1 MP = 14 MP. The healing is calculated,
+// not applied; the reduction is its own row in the cost breakdown, and it survives finalize and reload.
+test("RULES-WO2 Direct Healing with Medicine's −1 MP: built, finalized and kept after a reload", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(`${BASE}/characters/${world.healerId}?view=abilities`);
+  await expect(page.getByTestId("abilities-panel")).toBeVisible();
+  await page.getByTestId("abilities-new-spell").click();
+  await page.getByTestId("spell-new-name").fill("Mending Touch");
+  await page.getByTestId("spell-new-start").click();
+  await expect(page.getByTestId("spell-builder")).toBeVisible();
+  await step(page, "AUTHORITY");
+  await page.getByTestId("spell-authority-ARCANE_AUTHORITY").check();
+  await step(page, "TARGETING");
+  await option(page, "spell-targeting-picker", "Single Target (Spell)").getByRole("radio").check();
+  await step(page, "EFFECTS");
+  const pick = option(page, "spell-effect-picker", "Direct Healing");
+  await expect(pick.getByTestId("spell-option-eligibility")).toHaveAttribute("data-status", "ELIGIBLE"); // Arcana Expert + Medicine Trained
+  await pick.getByTestId("spell-option-add").click();
+  const effect = page.getByTestId("spell-effect");
+  await effect.getByTestId("spell-parameter-dice").fill("2");
+  await step(page, "DURATION");
+  await option(page, "spell-duration-picker", "Instant").getByRole("radio").check();
+  await saved(page);
+  await step(page, "REVIEW");
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("14 MP");
+  await page.getByText("Inspect cost").first().click();
+  const row = page.getByTestId("spell-cost-inspector").first().getByTestId("spell-cost-row").filter({ hasText: "Medicine" });
+  await expect(row.getByTestId("spell-cost-row-value")).toHaveText("−1 MP");
+  await step(page, "FINALIZE");
+  await page.getByTestId("spell-finalize").click();
+  await expect(page.getByTestId("spell-detail")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("spell-detail-status")).toHaveText("Active");
+  await page.reload();
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("14 MP");
+});
 
 // RULES-WO2 (W2-G14): typed Signature capacity — the Arcana-Trained caster has a Spell-only slot beside the shared
 // capacity; the server allocates both finalized Spells; the Abilities panel says so in plain words.

@@ -1,0 +1,452 @@
+{
+ "$comment": "RULES-WO2 B3 — Healing Spell Branch (s914–s928): Direct Healing (s920), Stabilization (s925) and Self Healing (s927) as SPELL_EFFECT version-2 records (ranked Native Affinity access, F4). Core rules: Healing scaling in Character Dice (s916), at most the caster's Prowess per Effect (s638), the healing limit (s917), restrictions (s918) and willing targets (s919). Held, not populated: Area Healing (s921 — its '+5 ft radius +3 MP' is the area-pricing question W2-C16), Ongoing Healing (s922–s923 — waits on the Rounds / Combat / Scene / Mission Durations and per-round healing ticks, like Ongoing Damage F7) and Revival (s926 — needs a revival operation, the revival window and the Fatigued Condition). Keyword mapping: Instant is keyword.instant_effect; Self, Touch and Emergency are new Keywords. The Healing Keyword (keyword.healing) is HELD (decision register W2-C26): every released Demo workspace carries keyword.healing without a Category, the candidate defines it in Affinity Alignment, and the accepted treatment P-03 covers only keyword.damage and keyword.instant_effect — adding it would make the candidate a Conflict in Demo workspaces again. Until the owner decides, Affinity Strengths and Weaknesses that name Healing do not apply to these Effects. The two listed Access Requirements are read as both required (P-04, provisional; W2-C25).",
+ "keywords": [
+  {
+   "canonicalKey": "keyword.self",
+   "name": "Self"
+  },
+  {
+   "canonicalKey": "keyword.touch",
+   "name": "Touch"
+  },
+  {
+   "canonicalKey": "keyword.emergency",
+   "name": "Emergency"
+  }
+ ],
+ "definitions": [
+  {
+   "canonicalKey": "spell.effect.direct_healing",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Direct Healing",
+   "shortDescription": "Healing — Restoration (s920): restore X Character Dice HP to one living target; 6 MP per Character Die.",
+   "rulesText": "Direct Healing (s920). Restore X Character Dice HP to one living target; it applies immediately. Targeting: Single Target, Touch or Projectile (a Projectile may need a Spell Attack Roll to deliver it). Cost: 6 MP per Character Die; dice cannot exceed the caster's Prowess (s638). No roll for a willing target; an unwilling target cannot be healed unless a spell feature allows it. Duration Instant; Sustain not allowed. Access: Arcana Expert and Medicine Trained — both required (provisional reading P-04 of the two listed requirements; decision register W2-C25). Native Affinity access: Enhancement Trained, Divination Trained, Manipulation Expert, Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). The Healing Keyword is held (W2-C26): Affinity Strengths and Weaknesses that name Healing do not apply yet.",
+   "payload": {
+    "effectFamily": "HEALING",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "HEAL",
+         "data": {
+          "diceParameter": "dice"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.instant_effect",
+     "keyword.scaling",
+     "keyword.single_target"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "PROJECTILE",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.direct_healing.dice",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "dice",
+       "amount": 6,
+       "includedUnits": 0
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT"
+       },
+       {
+        "prerequisiteKey": "MEDICINE_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.medicine",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "RESTORATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "dice",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "STAT",
+         "stat": "PRO"
+        },
+        "increment": 1,
+        "default": 1
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.stabilization",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Stabilization",
+   "shortDescription": "Healing — Emergency (s925): a target at 0 HP is stabilized and restored to 1 HP; 10 MP.",
+   "rulesText": "Stabilization (s925). A target at 0 HP is stabilized and restored to 1 HP; it does not restore Character Dice of HP. Targeting: Touch. Cost: 10 MP; no scaling. No roll; the target must be willing or unconscious. Duration Instant; Sustain not allowed. Access: Arcana Expert and Medicine Trained — both required (provisional reading P-04 of the two listed requirements; decision register W2-C25). Native Affinity access: Enhancement Trained, Divination Trained, Manipulation Expert, Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). The Healing Keyword is held (W2-C26): Affinity Strengths and Weaknesses that name Healing do not apply yet.",
+   "payload": {
+    "effectFamily": "HEALING",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "HEAL",
+         "data": {
+          "targetAtHp": 0,
+          "restoreToHp": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.emergency",
+     "keyword.instant_effect",
+     "keyword.touch"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.stabilization.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT"
+       },
+       {
+        "prerequisiteKey": "MEDICINE_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.medicine",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "RESTORATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.self_healing",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Self Healing",
+   "shortDescription": "Healing — Self (s927): restore X Character Dice HP to yourself; 4 MP per Character Die.",
+   "rulesText": "Self Healing (s927). Restore X Character Dice HP to yourself; it cannot exceed your maximum HP. Targeting: Self. Cost: 4 MP per Character Die; dice cannot exceed your Prowess (s638). No roll. Duration Instant; Sustain not allowed. Access: Arcana Expert and Medicine Trained — both required (provisional reading P-04 of the two listed requirements; decision register W2-C25). Native Affinity access: Enhancement Trained, Divination Trained, Manipulation Expert, Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). The Healing Keyword is held (W2-C26): Affinity Strengths and Weaknesses that name Healing do not apply yet.",
+   "payload": {
+    "effectFamily": "HEALING",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "HEAL",
+         "data": {
+          "diceParameter": "dice"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.instant_effect",
+     "keyword.scaling",
+     "keyword.self"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.self_healing.dice",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "dice",
+       "amount": 4,
+       "includedUnits": 0
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT"
+       },
+       {
+        "prerequisiteKey": "MEDICINE_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.medicine",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "RESTORATION",
+      "targetCategories": [
+       "SELF"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "dice",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "STAT",
+         "stat": "PRO"
+        },
+        "increment": 1,
+        "default": 1
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  }
+ ]
+}

@@ -72,7 +72,8 @@ const LATEST = /latest|newest|mostRecent|findFirst|getCurrent|current\w*(Release
 describe("M6-WO7 gate — Character-owned, never canon (§6–§9, §105, M6-I077 M6-I078 M6-I095)", () => {
   it("M6-I077 the adapter cites NO subject Definition and never extends the Release bundle with a synthetic Spell", () => {
     expect(EVALUATE).toMatch(/compileAuthoredAbilityCore\(p1, r, subjectKey, context\.value, bundle, catalog, \{ authored: payload, spell: true, subjectRefs: \[\], definition: subject \}\)/);
-    expect(EVALUATE).toMatch(/compileSpellCostCore\(p2, r, ability\.value, pro, \{ subjectRefs: \[\], sourceKey: "character\.signature_spell", sourceId \}\)/);
+    // RULES-WO2 (W2-G17): the Character's GRANTED Skill-benefit reductions (Medicine) are passed to the same cost stage.
+    expect(EVALUATE).toMatch(/compileSpellCostCore\(p2, r, ability\.value, pro, \{ subjectRefs: \[\], sourceKey: "character\.signature_spell", sourceId \}, skillReductions\)/);
     expect(EVALUATE).toMatch(/definitions: bundle,/);
     for (const f of WO7_GAME) {
       const src = strip(read(f));

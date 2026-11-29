@@ -52,7 +52,8 @@ export const SPELL_COST_ERROR_CODES = Object.freeze({
 });
 const K = SPELL_COST_ERROR_CODES;
 
-export type SpellCostSource = "TARGETING" | "EFFECT" | "TRAIT" | "DURATION" | "CASTING_CONDITION";
+/** RULES-WO2 (W2-G17) adds SKILL_BENEFIT: a GRANTED Skill benefit's reduction of an Effect use's base MP. */
+export type SpellCostSource = "TARGETING" | "EFFECT" | "TRAIT" | "DURATION" | "CASTING_CONDITION" | "SKILL_BENEFIT";
 export type SpellCostOperation = "ADD_MP" | "SUBTRACT_MP" | "ADD_AP" | "SUBTRACT_AP";
 /** A listed contribution's structured currency selects its ADD operation (vocabulary lookup, not a Resource-name branch). */
 const ADD_OPERATION: Readonly<Record<"MP" | "AP", SpellCostOperation>> = { MP: "ADD_MP", AP: "ADD_AP" };
@@ -164,7 +165,7 @@ export function compileSpellCost(request: unknown): ProwessOutcome<ProwessSpellC
  * subject citation differs: `subjectRefs` (the Spell Definition, or none for a Character-owned Spell) and the source
  * identity of the minimum-AP modifier. Internal (not part of the public surface).
  */
-export function compileSpellCostCore<S>(p: Problems, r: Record<string, unknown>, plan: ProwessAbilityDefinitionCompiledPlan<S>, pro: number, subject: { readonly subjectRefs: readonly ProwessDefinitionRef[]; readonly sourceKey: string; readonly sourceId: string }): ProwessOutcome<ProwessSpellCostCompiledPlan<S>> {
+export function compileSpellCostCore<S>(p: Problems, r: Record<string, unknown>, plan: ProwessAbilityDefinitionCompiledPlan<S>, pro: number, subject: { readonly subjectRefs: readonly ProwessDefinitionRef[]; readonly sourceKey: string; readonly sourceId: string }, skillReductions: readonly { readonly componentKey: string; readonly benefit: ProwessDefinitionRef; readonly reductionKey: string; readonly amount: number }[] = []): ProwessOutcome<ProwessSpellCostCompiledPlan<S>> {
   const steps: EvaluationStep[] = plan.evaluationPlan.steps.map((s) => clonePlainData(s));
   const entries: ProwessSourceMapEntry[] = plan.sourceMap.entries.map((e) => clonePlainData(e));
   const subjectRefs = subject.subjectRefs;
@@ -222,6 +223,12 @@ export function compileSpellCostCore<S>(p: Problems, r: Record<string, unknown>,
   }
   // WO7 Effects (each exact Effect use once).
   for (const e of plan.effects) for (const c of e.plan.outputs.costContributions) listed("EFFECT", e.plan.subject.componentKey, e.plan.outputs.effect.definition, c);
+  // RULES-WO2 (W2-G17): a GRANTED Skill benefit's reduction of an Effect use's base MP (Medicine: Healing Spell Effects),
+  // matched by the Character layer; one exact SUBTRACT per matched Effect use. Nothing is added when there is none.
+  for (const sr of skillReductions) {
+    if (!plan.effects.some((e) => e.plan.subject.componentKey === sr.componentKey)) { unresolved(["skillReductions", sr.componentKey], "a Skill-benefit reduction names an Effect use the Spell does not have"); continue; }
+    add({ contributionKey: `${sr.componentKey}.skill.${sr.reductionKey}`, source: "SKILL_BENEFIT", componentKey: sr.componentKey, definition: sr.benefit, operation: "SUBTRACT_MP", rule: "SKILL_BENEFIT_REDUCTION", selected: null }, null, { units: 1, included: 0, rate: sr.amount });
+  }
   // WO8 Traits: listed contributions, and the exact COST/ADD modification (a structured flat addition); MULTIPLY / SET
   // have no authored meaning for total Spell cost and fail closed.
   for (const tr of plan.traits) {

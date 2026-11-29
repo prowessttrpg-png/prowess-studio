@@ -382,7 +382,7 @@ s379,B2,Stabilize (1 AP),5,0,0,5,5,APPLICATION_GAP,yes,Stabilize's 1 AP is spent
 s380,B2,Diagnose Condition (1 AP),6,0,0,6,6,APPLICATION_GAP,yes,Diagnose Condition's 1 AP is spent; the diagnosis is resolved at the table
 s381,B2,EXPERT MEDICINE,0,0,0,0,0,STRUCTURAL,no,
 s382,B2,Saving Throw Bonus,1,1,0,0,0,COMPLETE,yes,"chosen save bonus — applied on the sheet (Skill benefit version 2 savingThrowBonuses; a choice is recorded once by the Character, W2-G05)"
-s383,B2,PASSIVE BENEFITS (EXPERT),3,0,0,3,3,APPLICATION_GAP,yes,−2 (total) Healing Spell cost (b1) and the healing-die reroll (b2)
+s383,B2,PASSIVE BENEFITS (EXPERT),3,0,0,3,3,APPLICATION_GAP,yes,"−2 (total) Healing Spell base MP applied (another −1 beside Trained's); its Sustain part (b1) and the healing-die reroll (b2, play rolls no healing — RULES-WO3) are not"
 s384,B2,SKILL ACTION UPGRADES (EXPERT),0,0,0,0,0,STRUCTURAL,no,
 s385,B2,First Aid (Improved),12,1,1,11,11,PARTIAL,yes,First Aid (Improved) and Pain Management (2 AP): healing and effects are not applied
 s386,B2,Emergency Intervention (Counter Action),5,0,0,5,5,APPLICATION_GAP,yes,"Emergency Intervention: once per Scene, the ally drops to 1 HP instead — the Counter Action is spent; the HP floor and use limit are not applied"
@@ -913,21 +913,21 @@ s910,B3,Distribution,7,0,0,0,7,UNIMPLEMENTED,no,
 s911,B3,Impact,9,0,0,0,9,UNIMPLEMENTED,no,
 s912,B3,Damage Manipulation,9,0,0,0,9,UNIMPLEMENTED,no,
 s913,B3,Save Refinement,3,0,0,0,3,UNIMPLEMENTED,no,
-s914,B3,HEALING SPELL BRANCH,3,0,0,0,3,UNIMPLEMENTED,no,
+s914,B3,HEALING SPELL BRANCH,3,3,0,0,0,COMPLETE,yes,Healing Branch introduction
 s915,B3,I. CORE HEALING RULES,0,0,0,0,0,STRUCTURAL,no,
-s916,B3,Healing Scaling,4,0,0,0,4,UNIMPLEMENTED,no,
-s917,B3,Healing Limit,2,0,0,0,2,UNIMPLEMENTED,no,
-s918,B3,Healing Restrictions,8,0,0,0,8,UNIMPLEMENTED,no,
-s919,B3,Willing Targets,3,0,0,0,3,UNIMPLEMENTED,no,
-s920,B3,II. DIRECT HEALING,24,0,0,0,24,UNIMPLEMENTED,no,
-s921,B3,III. AREA HEALING,23,0,0,0,23,UNIMPLEMENTED,no,
-s922,B3,IV. ONGOING HEALING,10,0,0,0,10,UNIMPLEMENTED,no,
-s923,B3,Duration Options,23,0,0,0,23,UNIMPLEMENTED,no,
+s916,B3,Healing Scaling,4,4,0,0,0,COMPLETE,yes,"Character Dice parameter (dice COUNT, maximum PRO, s638); healing bought with MP per die"
+s917,B3,Healing Limit,2,0,0,2,2,APPLICATION_GAP,yes,"the maximum-HP cap is a play rule; healing is calculated, not applied"
+s918,B3,Healing Restrictions,8,8,0,0,0,COMPLETE,yes,no populated Healing Effect or Trait grants any of these; written on the records
+s919,B3,Willing Targets,3,1,0,2,2,PARTIAL,yes,willing / unwilling targets are adjudicated at the table (play takes the declared targets)
+s920,B3,II. DIRECT HEALING,24,19,0,3,5,PARTIAL,yes,SPELL_EFFECT version 2 (ranked Native Affinity access)
+s921,B3,III. AREA HEALING,23,0,0,0,23,UNRESOLVED_CANON,yes,Area Healing held: its '+5 ft radius +3 MP' prices the area beside the Targeting (the F5 question)
+s922,B3,IV. ONGOING HEALING,10,0,0,0,10,UNIMPLEMENTED,yes,"Ongoing Healing: needs the Rounds / Combat / Scene / Mission Durations and per-round healing ticks (like Ongoing Damage, F7)"
+s923,B3,Duration Options,23,0,0,0,23,UNIMPLEMENTED,yes,Ongoing Healing durations and their Prowess requirements: with the Duration records (s656–s662)
 s924,B3,V. REVIVAL & STABILIZATION,0,0,0,0,0,STRUCTURAL,no,
-s925,B3,Stabilization,19,0,0,0,19,UNIMPLEMENTED,no,
-s926,B3,Revival,26,0,0,0,26,UNIMPLEMENTED,no,
-s927,B3,VI. SELF HEALING,18,0,0,0,18,UNIMPLEMENTED,no,
-s928,B3,HEALING EFFECT SUMMARY TABLE,7,0,0,0,7,PROVISIONAL,no,
+s925,B3,Stabilization,19,14,0,3,5,PARTIAL,yes,SPELL_EFFECT version 2
+s926,B3,Revival,26,0,0,0,26,UNIMPLEMENTED,yes,"Revival held: needs a revival operation, the revival window (1 minute × RES and its upgrades), the Fatigued Condition and the Ritual keyword"
+s927,B3,VI. SELF HEALING,18,15,0,1,3,PARTIAL,yes,SPELL_EFFECT version 2
+s928,B3,HEALING EFFECT SUMMARY TABLE,7,4,0,0,3,PARTIAL,yes,summary of s920–s927
 s929,B3,CLEANSE EFFECTS,5,0,0,0,5,UNIMPLEMENTED,no,
 s930,B3,VII. CORE CLEANSE RULES,0,0,0,0,0,STRUCTURAL,no,
 s931,B3,Cleanse Scope,5,0,0,0,5,UNIMPLEMENTED,no,

@@ -529,6 +529,7 @@ export { releaseHasSavingThrowBonuses, savingThrowBonusesFor, savingThrowChoiceP
 export { releaseHasResistanceChoices, resistanceChoiceProblem, resistancesFor, type ResistanceChoice, type ResistanceReading, type ResistanceTotal, type ResistancesResult } from "./character/resistance-choices.js";
 export { allocateSignatureSlots, releaseHasSkillSignatureSlots, signatureCapacitySources, signatureUseFor, type SignatureAbilityRef, type SignatureAllocation, type SignatureCapacitySources, type SignaturePlacement, type SignatureSlotScope, type SkillSignatureSlot } from "./character/signature-slots.js";
 export { skillPowerAdjustmentsFor } from "./character/skill-power.js";
+export { releaseHasSkillSpellCostReductions, skillSpellCostReductionsFor, type SkillSpellCostReduction } from "./character/skill-spell-cost.js";
 export { SPELL_COST_POLICY } from "./content/core-playtest-v0.1/spell-cost.js";
 
 // M5-WO11: final Maneuver cost, attack floors and Signature reduction — composes with compileAbilityDefinition.
