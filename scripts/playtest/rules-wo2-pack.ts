@@ -346,8 +346,9 @@ async function conflict() {
   const before = await counts();
   const preview = await previewContentPack(bytes);
   assert.equal(preview.state, "Conflict");
-  const conflicts = [...preview.conflicts].sort();
-  assert.deepEqual(conflicts.map((c) => c.replace(/\[[^\]]*\]/, "[…]")), ["Conflicting keyword-definitions identity […]: keyword.damage already exists here with a different Keyword Category", "Conflicting keyword-definitions identity […]: keyword.instant_effect already exists here with a different Keyword Category"]);
+  // The message carries the record id; compare without it, in a stable order (the ids are random per run).
+  const conflicts = preview.conflicts.map((c) => c.replace(/\[[^\]]*\]/, "[…]")).sort();
+  assert.deepEqual(conflicts, ["Conflicting keyword-definitions identity […]: keyword.damage already exists here with a different Keyword Category", "Conflicting keyword-definitions identity […]: keyword.instant_effect already exists here with a different Keyword Category"]);
   let refused = false;
   try { await installContentPack(bytes, preview.previewFingerprint); } catch { refused = true; }
   assert(refused, "install is refused");
