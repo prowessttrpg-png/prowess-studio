@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Instant Duration (s656–s658) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Durations (s656–s662; checkpoint 17: Timed Durations populated, Sustained / Mana Lock / Permanent held) and Casting Conditions (s669–s676, checkpoint 17) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B3",
   "sections": {
     "s628": {
@@ -178,17 +178,52 @@
       "note": "a Spell without a Duration is incomplete in the builder"
     },
     "s657": {
-      "status": "UNIMPLEMENTED",
-      "note": "Durations other than Instant are not in the candidate yet (B3)",
+      "status": "POPULATED",
+      "records": [
+        "spell.duration.instant",
+        "spell.duration.rounds",
+        "spell.duration.combat",
+        "spell.duration.scene",
+        "spell.duration.mission"
+      ],
+      "note": "Instant and the Timed Durations (checkpoint 17); Sustained, Mana Lock and Permanent held",
       "entries": {
         "t1r0": {
           "status": "REFERENCE_ONLY"
         },
-        "t1r1": {
+        "t1r2": {
           "status": "POPULATED",
           "records": [
-            "spell.duration.instant"
+            "spell.duration.rounds"
           ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.combat"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.scene"
+          ]
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.mission"
+          ]
+        },
+        "t1r6": {
+          "status": "UNIMPLEMENTED_LATER_BATCH",
+          "batch": "B4",
+          "note": "Sustained: upkeep needs the active-magic policy under the owner's Concentration override (OV-01–OV-03; Q-01–Q-04)"
+        },
+        "t1r7": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-052",
+          "note": "Mana Lock: no exact reservation amount"
         },
         "t1r8": {
           "status": "UNRESOLVED_CANON",
@@ -1170,6 +1205,256 @@
       "entries": {
         "t1r0": {
           "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s659": {
+      "status": "APPLICATION_GAP",
+      "gap": "W2-G24",
+      "records": [
+        "spell.duration.rounds",
+        "spell.duration.combat",
+        "spell.duration.scene",
+        "spell.duration.mission"
+      ],
+      "note": "Timed Durations are authored and selectable; play does not yet track or end them",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3-b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.rounds",
+            "spell.duration.combat",
+            "spell.duration.scene",
+            "spell.duration.mission"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.duration.rounds",
+            "spell.duration.combat",
+            "spell.duration.scene",
+            "spell.duration.mission"
+          ],
+          "note": "no Sustain (futureRuntime.sustain false); no general upfront price is listed — an Effect prices its own duration"
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY",
+          "note": "guidance"
+        }
+      }
+    },
+    "s660": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B4",
+      "note": "Sustained upkeep (AP, Sustain MP, Concentration) — held with the Sustained Duration until the Concentration override is decided (Q-01–Q-04)"
+    },
+    "s661": {
+      "status": "UNIMPLEMENTED_LATER_BATCH",
+      "batch": "B4",
+      "note": "Sustained upkeep (AP, Sustain MP, Concentration) — held with the Sustained Duration until the Concentration override is decided (Q-01–Q-04)"
+    },
+    "s669": {
+      "status": "POPULATED",
+      "records": [
+        "spell.casting_condition.verbal",
+        "spell.casting_condition.somatic",
+        "spell.casting_condition.immobile",
+        "spell.casting_condition.anchored",
+        "spell.casting_condition.charge",
+        "spell.casting_condition.limited_use"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY",
+          "note": "a finalized Signature Spell is changed only by a new governed revision"
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G24",
+          "records": [
+            "spell.casting_condition.verbal",
+            "spell.casting_condition.somatic"
+          ],
+          "note": "runtime requirements are recorded (REQUIREMENT_CONTRACT_ONLY); play does not check them"
+        }
+      }
+    },
+    "s670": {
+      "status": "POPULATED",
+      "records": [
+        "spell.casting_condition.verbal",
+        "spell.casting_condition.somatic"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.verbal"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.somatic"
+          ]
+        },
+        "t1r3": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044",
+          "note": "Material: the benefit is not stated"
+        }
+      }
+    },
+    "s671": {
+      "status": "REFERENCE_ONLY",
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.verbal",
+            "spell.casting_condition.somatic"
+          ],
+          "note": "a Spell with no Casting Condition has no Condition reduction"
+        }
+      }
+    },
+    "s672": {
+      "status": "POPULATED",
+      "records": [
+        "spell.casting_condition.verbal"
+      ],
+      "entries": {
+        "b2-b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G24",
+          "records": [
+            "spell.casting_condition.verbal"
+          ],
+          "note": "the vocalization requirement is recorded; play does not check Silenced / gagged"
+        }
+      }
+    },
+    "s673": {
+      "status": "POPULATED",
+      "records": [
+        "spell.casting_condition.somatic"
+      ],
+      "entries": {
+        "b3-b12": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G24",
+          "records": [
+            "spell.casting_condition.somatic"
+          ],
+          "note": "the motion requirement is recorded; play does not check grapples, restraints or occupied hands"
+        },
+        "b15": {
+          "status": "REFERENCE_ONLY",
+          "note": "no such feature is in the candidate"
+        }
+      }
+    },
+    "s674": {
+      "status": "UNRESOLVED_CANON",
+      "decision": "M5-SC-044",
+      "note": "Material: no stated benefit; not in the candidate"
+    },
+    "s675": {
+      "status": "POPULATED",
+      "records": [
+        "spell.casting_condition.immobile",
+        "spell.casting_condition.anchored",
+        "spell.casting_condition.charge",
+        "spell.casting_condition.limited_use"
+      ],
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.immobile"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.anchored"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.charge"
+          ]
+        },
+        "t1r4": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044",
+          "note": "Delayed: deferred in the shipped module (what activates it is a trigger, M5-SC-049)"
+        },
+        "t1r5": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044",
+          "note": "Environmental: deferred in the shipped module (which terrain, weather or light fact satisfies it)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.limited_use"
+          ],
+          "note": "play does not count uses (W2-G24)"
+        },
+        "t1r7": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044",
+          "note": "Risk"
+        },
+        "t1r8": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044",
+          "note": "Focus"
+        },
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s676": {
+      "status": "RULED",
+      "ruling": "M5-SC-021",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "flat 30% Casting Condition cap (conditionPolicy.spellMpPercentMaximum), not the rank table",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b1": {
+          "status": "RULED",
+          "ruling": "M5-SC-028",
+          "records": [
+            "construction.ability_rules"
+          ],
+          "note": "Casting Conditions join the Affinity stages in one net percentage, applied once"
         }
       }
     }

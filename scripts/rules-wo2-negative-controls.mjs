@@ -33,7 +33,7 @@
  * only the named Effect family (70), only GRANTED benefits (71), a subtraction (72) the Character layer passes on (73);
  * Healing access keeps Medicine (74), the Healing Effects carry the Healing Keyword (75), the cost row shows the subtraction (76), and
  * Medicine Expert adds −1 (not −2) beside Trained's (77); a cost contribution's identity names its originating Definition (78); P-03 is never broadened past the nine
- * approved records (79). */
+ * approved records (79); the Casting Conditions keep the source's benefits (80) and are in the candidate (81). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -160,6 +160,8 @@ const rows = [
   ["77 Medicine Expert counts the stated total again", "content/core-playtest/b2-skill-medicine.json", [['"amount": 1\n     }\n    ]\n   }\n  }\n ]\n}', '"amount": 2\n     }\n    ]\n   }\n  }\n ]\n}']], content, /Medicine Trained and Expert each reduce Healing Effects' base MP by 1/],
   ["78 a Skill-benefit contribution's identity omits its originating benefit", "packages/prowess-game/src/ability/spell-cost.ts", [["const identity = `${c.source}:${c.componentKey}:${c.definition.entityVersionId}:${c.contributionKey}`;", "const identity = `${c.source}:${c.componentKey}:${c.contributionKey}`;"], ["add({ contributionKey: `${sr.componentKey}.skill.${sr.benefit.canonicalKey}.${sr.reductionKey}`,", "add({ contributionKey: `${sr.componentKey}.skill.${sr.reductionKey}`,"]], reductions, /two distinct benefits with the same reduction key/],
   ["79 P-03 is broadened to a further Demo Keyword (keyword.buff)", "packages/prowess-db/src/content-pack/sharing.ts", [['  { id: "0f2a3721-463b-4af6-99f5-875f410f114c", canonicalKey: "keyword.healing", createdAt: "2026-11-24T06:39:00.240Z", source: DEMO_0_1_3 },\n', '  { id: "0f2a3721-463b-4af6-99f5-875f410f114c", canonicalKey: "keyword.healing", createdAt: "2026-11-24T06:39:00.240Z", source: DEMO_0_1_3 },\n  { id: "b23b0ad9-58ea-458c-b7de-09961dae703e", canonicalKey: "keyword.buff", createdAt: "2026-11-24T06:39:00.240Z", source: DEMO_0_1_3 },\n']], sharing, /names exactly the nine released records/],
+  ["80 Verbal reduces MP by 20% instead of the source's 10%", "content/core-playtest/b3-durations-casting-conditions.json", [['"contributionKey": "verbal.mp",\n      "currency": "MP",\n      "data": {\n       "kind": "FIXED",\n       "amount": 10,', '"contributionKey": "verbal.mp",\n      "currency": "MP",\n      "data": {\n       "kind": "FIXED",\n       "amount": 20,']], content, /executable Casting Conditions with the source's benefits/],
+  ["81 the candidate omits the Durations and Casting Conditions", "content/core-playtest/candidate.json", [['    { "curated": "b3-spell-healing.json" },\n    { "curated": "b3-durations-casting-conditions.json" }\n', '    { "curated": "b3-spell-healing.json" }\n']], content, /holds Sustained, Mana Lock, Permanent/],
 ];
 
 runControls({

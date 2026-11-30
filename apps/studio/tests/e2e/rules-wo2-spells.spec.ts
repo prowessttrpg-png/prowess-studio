@@ -203,6 +203,40 @@ test("RULES-WO2 Direct Healing for a Medicine Expert: two attributed −1 MP row
   for (const name of ["Medicine — Trained", "Medicine — Expert"]) await expect(inspector.getByTestId("spell-cost-row").filter({ hasText: name }).getByTestId("spell-cost-row-value")).toHaveText("−1 MP");
 });
 
+// RULES-WO2 B3 (checkpoint 17): a Casting Condition from the installed candidate. Verbal (−10% MP, s672) on the Medicine
+// Expert's Direct Healing (Arcane Authority, base 13): one net percentage 90%; 13 × 0.9 = 11.7 → 12 MP; kept after reload.
+test("RULES-WO2 Direct Healing with the Verbal Casting Condition: 13 × 90% = 11.7 → 12 MP, kept after a reload", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(`${BASE}/characters/${world.expertHealerId}?view=abilities`);
+  await expect(page.getByTestId("abilities-panel")).toBeVisible();
+  await page.getByTestId("abilities-new-spell").click();
+  await page.getByTestId("spell-new-name").fill("Spoken Mending");
+  await page.getByTestId("spell-new-start").click();
+  await expect(page.getByTestId("spell-builder")).toBeVisible();
+  await step(page, "AUTHORITY");
+  await page.getByTestId("spell-authority-ARCANE_AUTHORITY").check();
+  await step(page, "TARGETING");
+  await option(page, "spell-targeting-picker", "Single Target (Spell)").getByRole("radio").check();
+  await step(page, "EFFECTS");
+  await option(page, "spell-effect-picker", "Direct Healing").getByTestId("spell-option-add").click();
+  await page.getByTestId("spell-effect").getByTestId("spell-parameter-dice").fill("2");
+  await step(page, "DURATION");
+  // The Timed Durations are offered by the Release; Direct Healing is Instant.
+  await expect(option(page, "spell-duration-picker", "Rounds")).toHaveCount(1);
+  await option(page, "spell-duration-picker", "Instant").getByRole("radio").check();
+  await step(page, "CASTING_CONDITIONS");
+  await option(page, "spell-condition-picker", "Verbal").getByTestId("spell-option-add").click();
+  await expect(page.getByTestId("spell-condition").filter({ hasText: "Verbal" })).toHaveCount(1);
+  await saved(page);
+  await step(page, "REVIEW");
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("12 MP");
+  await step(page, "FINALIZE");
+  await page.getByTestId("spell-finalize").click();
+  await expect(page.getByTestId("spell-detail")).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("12 MP");
+});
+
 // RULES-WO2 (W2-G14): typed Signature capacity — the Arcana-Trained caster has a Spell-only slot beside the shared
 // capacity; the server allocates both finalized Spells; the Abilities panel says so in plain words.
 test("RULES-WO2 the Abilities panel shows the Signature capacity: shared slots plus Arcana's Spell-only slot, allocated by the server", async ({ page }) => {

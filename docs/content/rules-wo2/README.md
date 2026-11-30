@@ -680,3 +680,44 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   (the healing records and their rejections), `rules-wo2-content.test.ts`, the pack proof (prices, the Medicine Expert
   Character, the Affinity-Authority refusal, three conflicts in the WO12 world), the Demo upgrade proof (0.1.3, 0.1.0 and
   0.1.2 workspaces; re-export; later Release; restart and restore), the browser journey, RULES-WO2 controls 75, 78, 79.
+
+## 21. Checkpoint 17 — Spell Durations and Casting Conditions; prepared decisions
+
+- **Populated (B3, s656–s676).** Copied unchanged from the shipped M5-WO9 module, under the existing rulings M5-SC-021
+  (one flat 30% Casting Condition cap, not the s676 rank table) and M5-SC-028 (one net percentage with the Affinity
+  stages). File: `content/core-playtest/b3-durations-casting-conditions.json`.
+  - **Timed Durations:** Rounds, Combat, Scene and Mission. They are executable with no listed cost, because s659 gives no
+    general price and an Effect prices its own duration. No candidate Effect allows them yet: Direct Damage and the
+    Healing Effects are Instant, and choosing Rounds for Direct Healing is refused.
+  - **Casting Conditions:** Verbal −10% MP, Somatic −1 AP (minimum 1), Immobile −10%, Anchored −15%, Charge −10% MP and
+    +1 AP per extra AP, and Limited Use −10% / −20% / −30% for Scene / Combat / Mission. Capacity follows Arcane Rank,
+    under the shipped rule (Expert 2).
+- **Proven on the installed pack** (Direct Healing, 2 CD, Single Target; Medicine Trained, base 14):
+
+  | Affinity | Casting Conditions | Net % | Result |
+  | --- | --- | --- | --- |
+  | Enhancement | Verbal | 80 | 11.2 → 11 MP |
+  | Enhancement | Limited Use (Mission) + Anchored (45% listed, 30% effective) | 60 | 8.4 → 8 MP |
+  | Evocation | Limited Use (Mission) | 100 | 14 MP |
+  | Evocation | Somatic | 130 | 18 MP; AP 2 → 1 |
+  | Evocation | Charge, 2 extra AP | 110 | 15.4 → 15 MP; AP 2 → 4 |
+
+  A third Casting Condition exceeds an Arcana Expert's capacity and is refused. In the browser, the Medicine Expert's
+  Verbal Direct Healing is 13 × 90% = 11.7 → **12 MP** after reload.
+- **Held:**
+  - Sustained (s660–s662) and Mana Lock: their upkeep needs the active-magic policy, which waits on the owner's
+    Concentration override (Q-01–Q-04) and M5-SC-052.
+  - Permanent (M5-SC-045).
+  - Material, Risk and Focus (M5-SC-044).
+  - Delayed and Environmental: deferred in the shipped module; now listed under M5-SC-044.
+- **New gap W2-G24.** Durations and Casting Conditions are priced and shown, not enforced in play. Play does not end a
+  Timed Duration, count Limited Use, or check Silenced, Grappled, Restrained and similar states (RULES-WO3).
+- **Prepared for the owner, not applied:**
+  - `w2-g23-w2-c25-decision.md`: which basic Targeting and Duration components every Affinity can use; whether the
+    Affinity rank replaces Healing's Arcana requirement under Affinity Authority; whether Medicine stays required. It
+    cites the passages and gives four example Characters.
+  - `demo-keyword-compatibility-proposal.md` (P-05): the 54 remaining released Demo Keyword records (26 Keywords),
+    exact ids and creation times. It keeps the compatibility question separate from which Keywords an Effect carries,
+    and lists which mappings are exact and which need confirming. P-03 is unchanged.
+- **Still open:** W2-C25 (P-04 provisional), W2-C27 (separate), W2-G23, W2-C16–C20, W2-C22, P-01, P-02.
+- **B2 stays incomplete.** `b2-capability-gaps.md` lists every item, including Climb / Swim, Concentration and Attunement.

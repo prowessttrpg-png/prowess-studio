@@ -728,3 +728,41 @@ describe("RULES-WO2 B3 — Healing Spell Branch (s914–s928) and Medicine's red
     expect((read("content/core-playtest/candidate.json").sources as Array<{ curated?: string }>).some((x) => x.curated === "b3-spell-healing.json")).toBe(true);
   });
 });
+
+describe("RULES-WO2 B3 — Spell Durations and Casting Conditions (s656–s676; M5-SC-021, M5-SC-028)", () => {
+  const dc = read("content/core-playtest/b3-durations-casting-conditions.json").definitions as Def[];
+  const q = (k: string) => dc.find((d) => d.canonicalKey === k)!.payload as { durationConcept?: string; costContributions: Array<{ contributionKey: string; currency: string; data: Record<string, unknown> }>; rules: { duration?: { availability: string; costStatus: string; futureRuntime: { sustain: boolean; manaLock: boolean; persists: boolean } }; condition?: { availability: string } } };
+  it("populates the Timed Durations Rounds, Combat, Scene, Mission (s657, s659): executable, no listed cost, no Sustain", () => {
+    const durations = dc.filter((d) => d.definitionKind === "SPELL_DURATION");
+    expect(durations.map((d) => [d.canonicalKey, (d.payload as { durationConcept: string }).durationConcept])).toEqual([["spell.duration.rounds", "ROUNDS"], ["spell.duration.combat", "COMBAT"], ["spell.duration.scene", "SCENE"], ["spell.duration.mission", "MISSION"]]);
+    for (const d of durations) {
+      const r = q(d.canonicalKey).rules.duration!;
+      expect([r.availability, r.costStatus, r.futureRuntime.sustain, r.futureRuntime.manaLock, q(d.canonicalKey).costContributions], d.canonicalKey).toEqual(["EXECUTABLE", "UNLISTED", false, false, []]);
+    }
+  });
+  it("populates the executable Casting Conditions with the source's benefits (s670, s672–s675)", () => {
+    const amounts = (k: string) => q(k).costContributions.map((c) => [c.currency, c.data.modifier, c.data.amount ?? c.data.amounts]);
+    expect(amounts("spell.casting_condition.verbal")).toEqual([["MP", "MP_PERCENT_REDUCTION", 10]]);
+    expect(amounts("spell.casting_condition.somatic")).toEqual([["AP", "AP_REDUCTION", 1]]);
+    expect(amounts("spell.casting_condition.immobile")).toEqual([["MP", "MP_PERCENT_REDUCTION", 10]]);
+    expect(amounts("spell.casting_condition.anchored")).toEqual([["MP", "MP_PERCENT_REDUCTION", 15]]);
+    expect(amounts("spell.casting_condition.charge")).toEqual([["MP", "MP_PERCENT_REDUCTION", 10], ["AP", "AP_COMMITMENT", 1]]);
+    expect(amounts("spell.casting_condition.limited_use")).toEqual([["MP", "MP_PERCENT_REDUCTION", { SCENE: 10, COMBAT: 20, MISSION: 30 }]]);
+    for (const d of dc.filter((x) => x.definitionKind === "SPELL_CASTING_CONDITION")) expect(q(d.canonicalKey).rules.condition!.availability, d.canonicalKey).toBe("EXECUTABLE");
+  });
+  it("holds Sustained, Mana Lock, Permanent, Material, Delayed, Environmental, Risk and Focus; keeps the flat 30% cap", () => {
+    const held = ["sustained", "mana_lock", "permanent_by_special_rule"].map((k) => `spell.duration.${k}`).concat(["material", "delayed", "environmental", "risk", "focus"].map((k) => `spell.casting_condition.${k}`));
+    for (const k of held) expect(dc.some((d) => d.canonicalKey === k), k).toBe(false);
+    const policy = (read("content/core-playtest/b3-construction-revision.json").definitions as Def[])[0]!.payload.conditionPolicy as { spellMpPercentMaximum: number };
+    expect(policy.spellMpPercentMaximum).toBe(30);
+    expect(CANDIDATE.sources.some((x) => x.curated === "b3-durations-casting-conditions.json")).toBe(true);
+  });
+  it("every record is accepted by the real M5 reader and names its source sections", () => {
+    for (const d of dc) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: d.payload } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+      expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/\(s6[5-7]\d/);
+    }
+  });
+});

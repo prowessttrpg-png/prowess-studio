@@ -201,7 +201,8 @@ async function receiver() {
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
   assert.equal(kinds.SPELL_EFFECT, 4); // checkpoint 9: Direct Damage (version 2); checkpoint 15: Direct Healing, Stabilization, Self Healing. Held: Area / Line / Cone / Chain Damage (W2-C16, W2-C17), Area / Ongoing Healing, Revival
-  assert.equal(kinds.SPELL_DURATION, 1); // Instant
+  assert.equal(kinds.SPELL_DURATION, 5); // Instant; checkpoint 17: Rounds, Combat, Scene, Mission (Sustained, Mana Lock, Permanent held)
+  assert.equal(kinds.SPELL_CASTING_CONDITION, 6); // checkpoint 17: Verbal, Somatic, Immobile, Anchored, Charge, Limited Use (Material, Delayed, Environmental, Risk, Focus held)
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
   const projectileBase = (def("spell.targeting.projectile").costContributions as Array<{ contributionKey: string; data: { kind: string; amount?: number } }>).find((c) => c.contributionKey === "targeting.base")!.data;
   assert.deepEqual(projectileBase, { kind: "BASE", amount: 3 }, "Projectile Base MP 3 (M5-SC-039)");
@@ -500,6 +501,55 @@ async function receiver() {
     // records carry none, so the Spell is INVALID and cannot be finalized under Affinity Authority. Arcane Authority above.
     assert.deepEqual([evaluation?.state, evaluation?.construction?.affinityAccess?.map((x) => [x.componentKey, x.satisfied]), refusedFinal], ["INVALID", [["targeting", false], ["effect1", true], ["duration", false]], "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE"], JSON.stringify(healing.affinityAuthority));
   }
+
+  // B3 Durations and Casting Conditions (s656–s676; copied from the shipped M5-WO9 module) on the INSTALLED pack.
+  // Casting Conditions join the Affinity stages in ONE net percentage (M5-SC-028), capped at a flat 30% (M5-SC-021).
+  type CondCost = PricedCost & { finalApCost: number; baseAp: number; pro: number; castingConditions: { listedPercent: number; effectivePercent: number; maximumPercent: number } | null; apModifiers?: unknown };
+  const conditionHeal = async (who: { id: string }, name: string, affinityKey: string, conditions: Array<[string, Record<string, unknown>]>, duration = "spell.duration.instant") => {
+    const created = await createCharacterSignatureSpell(who.id, { name });
+    const draft = { ...healDraft(name, "spell.effect.direct_healing", "spell.targeting.single_target", { dice: 2 }), affinity: pin(affinityKey), duration: { definition: pin(duration), parameters: {} }, castingConditions: conditions.map(([k, parameters], i) => ({ componentKey: `condition${i + 1}`, order: i + 1, definition: pin(k), parameters })) };
+    const saved = await updateCharacterSignatureSpellDraft(who.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft });
+    return { created, saved };
+  };
+  const finalizedCost = async (who: { id: string }, t: Awaited<ReturnType<typeof conditionHeal>>) => {
+    const done = await finalizeCharacterSignatureSpell(who.id, t.created.spell.id, { expectedVersion: t.saved.spell.lockVersion });
+    const view = JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, done.spell.id))) as { spell: { status: string; current: { evaluation: { cost: CondCost } } } };
+    assert.equal(view.spell.status, "ACTIVE", JSON.stringify(view.spell.current.evaluation).slice(0, 1500));
+    assert.deepEqual(JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, done.spell.id))).spell.current.evaluation.cost, view.spell.current.evaluation.cost, "read back identically");
+    return view.spell.current.evaluation.cost;
+  };
+  const conditions: Record<string, unknown> = {};
+  {
+    const enh = await pricedHealer("affinity.enhancement", false);
+    const evo = await pricedHealer("affinity.evocation", false);
+    // Verbal alone: Enhancement −10, Verbal −10 → 80%; 14 × 0.8 = 11.2 → 11.
+    const verbal = await finalizedCost(enh, await conditionHeal(enh, "Spoken Mending", "affinity.enhancement", [["spell.casting_condition.verbal", {}]]));
+    assert.deepEqual([verbal.baseMp, verbal.netPercent, verbal.unroundedMp, verbal.finalMpCost, verbal.castingConditions?.listedPercent, verbal.castingConditions?.effectivePercent], [14, 80, 11.2, 11, 10, 10], JSON.stringify(verbal.percentages));
+    // Limited Use (Mission) + Anchored: 45% listed, 30% effective (flat cap); Enhancement −10 → 60%; 14 × 0.6 = 8.4 → 8.
+    const capped = await finalizedCost(enh, await conditionHeal(enh, "Rooted Mending", "affinity.enhancement", [["spell.casting_condition.limited_use", { period: "MISSION" }], ["spell.casting_condition.anchored", {}]]));
+    assert.deepEqual([capped.netPercent, capped.unroundedMp, capped.finalMpCost, capped.castingConditions?.listedPercent, capped.castingConditions?.effectivePercent, capped.castingConditions?.maximumPercent], [60, 8.4, 8, 45, 30, 30], JSON.stringify(capped.percentages));
+    // Casting Condition capacity follows Arcane Rank (shipped construction rule: Expert 2): a third Condition is refused.
+    const third = await conditionHeal(enh, "Overbound Mending", "affinity.enhancement", [["spell.casting_condition.verbal", {}], ["spell.casting_condition.immobile", {}], ["spell.casting_condition.anchored", {}]]);
+    const thirdRefused = await refusal(() => finalizeCharacterSignatureSpell(enh.id, third.created.spell.id, { expectedVersion: third.saved.spell.lockVersion }));
+    assert.equal(thirdRefused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "three Casting Conditions exceed an Arcana Expert's capacity of 2");
+    // Weakness and a Condition in the same net percentage: Evocation +30, Limited Use (Mission) −30 → 100%; 14 MP.
+    const limited = await finalizedCost(evo, await conditionHeal(evo, "Once a Mission", "affinity.evocation", [["spell.casting_condition.limited_use", { period: "MISSION" }]]));
+    assert.deepEqual([limited.netPercent, limited.finalMpCost], [100, 14], JSON.stringify(limited.percentages));
+    // Somatic: −1 AP (minimum 1) after the MP-based AP.
+    const somatic = await finalizedCost(evo, await conditionHeal(evo, "Gestured Mending", "affinity.evocation", [["spell.casting_condition.somatic", {}]]));
+    assert.deepEqual([somatic.finalMpCost, somatic.finalApCost], [18, Math.max(1, somatic.baseAp - 1)], JSON.stringify(somatic.apModifiers ?? null));
+    // Charge with 2 extra AP: −20% MP and +2 AP. Evocation +30 −20 → 110%; 14 × 1.1 = 15.4 → 15.
+    const charge = await finalizedCost(evo, await conditionHeal(evo, "Charged Mending", "affinity.evocation", [["spell.casting_condition.charge", { extraAp: 2 }]]));
+    assert.deepEqual([charge.netPercent, charge.finalMpCost, charge.finalApCost], [110, 15, charge.baseAp + 2], JSON.stringify(charge));
+    // A Timed Duration is in the Release, but the Healing Effects allow only Instant: the draft is not finalizable.
+    const timed = await conditionHeal(enh, "Lasting Mending", "affinity.enhancement", [], "spell.duration.rounds");
+    const timedRefused = await refusal(() => finalizeCharacterSignatureSpell(enh.id, timed.created.spell.id, { expectedVersion: timed.saved.spell.lockVersion }));
+    assert.equal(timedRefused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Direct Healing allows only the Instant Duration (s920 b9)");
+    for (const k of ["spell.duration.rounds", "spell.duration.combat", "spell.duration.scene", "spell.duration.mission", "spell.casting_condition.verbal", "spell.casting_condition.somatic", "spell.casting_condition.immobile", "spell.casting_condition.anchored", "spell.casting_condition.charge", "spell.casting_condition.limited_use"]) pin(k);
+    for (const k of ["spell.duration.sustained", "spell.duration.mana_lock", "spell.duration.permanent_by_special_rule", "spell.casting_condition.material", "spell.casting_condition.delayed", "spell.casting_condition.environmental", "spell.casting_condition.risk", "spell.casting_condition.focus"]) assert.equal(bundle.definitions.some((d) => d.canonicalKey === k), false, `${k} is held`);
+    Object.assign(conditions, { verbal: [verbal.netPercent, verbal.finalMpCost], capped: [capped.castingConditions, capped.finalMpCost], limitedMission: [limited.netPercent, limited.finalMpCost], somatic: [somatic.finalMpCost, somatic.baseAp, somatic.finalApCost], charge: [charge.netPercent, charge.finalMpCost, charge.baseAp, charge.finalApCost], thirdRefused, timedRefused });
+  }
+  healing.conditions = conditions;
 
   // W2-G14 typed Signature capacity on the INSTALLED pack (owner decision): Arcana Trained adds one Spell-only slot beside
   // the shared capacity (the Release's SIGNATURE_ABILITY_SLOTS rule). The caster's two finalized Spells are allocated by

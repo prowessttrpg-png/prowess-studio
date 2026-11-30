@@ -52,9 +52,9 @@ describe("CI gate inventory (M5-CLOSEOUT-03)", () => {
       "scripts/pre-m7-wo1-negative-controls.mjs": 13,
       "scripts/m7-wo1-negative-controls.mjs": 10,
       "scripts/rules-wo1-negative-controls.mjs": 13,
-      "scripts/rules-wo2-negative-controls.mjs": 79,
+      "scripts/rules-wo2-negative-controls.mjs": 81,
     });
-    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(838);
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(840);
     expect(inventory.gates.length).toBe(49); // + RULES-WO1, RULES-WO2
   });
 

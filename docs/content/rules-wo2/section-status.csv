@@ -656,11 +656,11 @@ s653,B4,Channeling Rules,6,0,0,0,6,UNIMPLEMENTED,no,
 s654,B4,Channeling Example,8,0,0,0,8,PROVISIONAL,no,
 s655,B4,Interrupting Channeling,6,0,0,0,6,UNIMPLEMENTED,no,
 s656,B3,DURATION,2,2,0,0,0,COMPLETE,yes,a Spell without a Duration is incomplete in the builder
-s657,B3,Duration Types,9,2,0,0,7,PARTIAL,yes,Durations other than Instant are not in the candidate yet (B3)
+s657,B3,Duration Types,9,6,0,0,3,PARTIAL,yes,"Instant and the Timed Durations (checkpoint 17); Sustained, Mana Lock and Permanent held"
 s658,B3,INSTANT SPELLS,11,11,0,0,0,COMPLETE,yes,
-s659,B3,TIMED SPELLS,8,0,0,0,8,UNIMPLEMENTED,no,
-s660,B3,SUSTAINED SPELLS,6,0,0,0,6,UNIMPLEMENTED,no,
-s661,B3,Sustain Formula,6,0,0,0,6,UNIMPLEMENTED,no,
+s659,B3,TIMED SPELLS,8,7,0,1,1,PARTIAL,yes,Timed Durations are authored and selectable; play does not yet track or end them
+s660,B3,SUSTAINED SPELLS,6,0,0,0,6,LATER_BATCH,yes,"Sustained upkeep (AP, Sustain MP, Concentration) — held with the Sustained Duration until the Concentration override is decided (Q-01–Q-04)"
+s661,B3,Sustain Formula,6,0,0,0,6,LATER_BATCH,yes,"Sustained upkeep (AP, Sustain MP, Concentration) — held with the Sustained Duration until the Concentration override is decided (Q-01–Q-04)"
 s662,B3,Permanent Sustain Condition,9,0,0,0,9,UNRESOLVED_CANON,no,
 s663,B4,CONCENTRATION,8,0,0,0,8,UNIMPLEMENTED,no,
 s664,B4,Concentration Capacity,3,0,0,0,3,UNIMPLEMENTED,no,
@@ -668,14 +668,14 @@ s665,B4,Concentration Save,5,0,0,0,5,UNIMPLEMENTED,no,
 s666,B4,Concentration DC Table,6,0,0,0,6,UNIMPLEMENTED,no,
 s667,B4,When to Roll Concentration,10,0,0,0,10,UNIMPLEMENTED,no,
 s668,B4,Concentration Failure,6,0,0,0,6,UNIMPLEMENTED,no,
-s669,B3,CASTING CONDITIONS,6,0,0,0,6,UNIMPLEMENTED,no,
-s670,B3,CASTING COMPONENTS,7,0,0,0,7,UNIMPLEMENTED,no,
-s671,B3,No Casting Conditions,3,0,0,0,3,UNIMPLEMENTED,no,
-s672,B3,Verbal,8,0,0,0,8,UNIMPLEMENTED,no,
-s673,B3,Somatic,15,0,0,0,15,UNIMPLEMENTED,no,
-s674,B3,Material,16,0,0,0,16,UNRESOLVED_CANON,no,
-s675,B3,ADDITIONAL CASTING CONDITIONS,11,0,0,0,11,UNRESOLVED_CANON,no,
-s676,B3,Casting Condition Reduction Caps,5,0,0,0,5,UNIMPLEMENTED,no,
+s669,B3,CASTING CONDITIONS,6,5,0,1,1,PARTIAL,yes,
+s670,B3,CASTING COMPONENTS,7,6,0,0,1,PARTIAL,yes,
+s671,B3,No Casting Conditions,3,3,0,0,0,COMPLETE,yes,
+s672,B3,Verbal,8,3,0,5,5,PARTIAL,yes,
+s673,B3,Somatic,15,5,0,10,10,PARTIAL,yes,
+s674,B3,Material,16,0,0,0,16,UNRESOLVED_CANON,yes,Material: no stated benefit; not in the candidate
+s675,B3,ADDITIONAL CASTING CONDITIONS,11,7,0,0,4,PARTIAL,yes,
+s676,B3,Casting Condition Reduction Caps,5,5,0,0,0,COMPLETE,yes,"flat 30% Casting Condition cap (conditionPolicy.spellMpPercentMaximum), not the rank table"
 s677,B2,ARCANE RANK,8,8,0,0,0,COMPLETE,yes,Arcane Rank (the Arcana Skill rank) overview
 s678,B2,AFFINITY,5,5,0,0,0,COMPLETE,yes,"Affinity overview: cost and access, not prohibition (applied by s684–s686)"
 s679,B2,The Six Affinities,7,7,0,0,0,COMPLETE,yes,the six Affinities

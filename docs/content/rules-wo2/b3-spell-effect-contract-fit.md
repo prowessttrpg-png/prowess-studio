@@ -16,6 +16,10 @@ Keyword is held (W2-C26). Applying healing to HP is W2-G22 (RULES-WO3).
 **Checkpoint 16 status.** The Healing Keyword is applied (W2-C26 decided; P-03 extended to the three released Demo
 records). Affinity-Authority construction of these Spells waits on Targeting / Duration Affinity access (W2-G23).
 
+**Checkpoint 17 status.** The Timed Durations (Rounds, Combat, Scene, Mission) and six Casting Conditions are in the
+candidate (s656–s676). F7 (Ongoing Damage / Healing) now waits only on its per-round pricing and ticks; Durations are
+not tracked in play (W2-G24).
+
 The shipped `effects.ts` is **representative M5-WO7 grammar, not packet content** (its header says so): its Direct Damage
 always uses an Attack Roll, offers PHYSICAL / FIRE / ICE / LIGHTNING / ARCANE with ARCANE by default and has no Affinity
 access. It is not copied into the candidate.
