@@ -144,7 +144,7 @@ async function install(api, bytes) {
   if (p.state !== "Ready") return p;
   return (await api("/api/content-packs/install", pack(bytes, { "x-prowess-pack-preview": p.previewFingerprint }))).json();
 }
-const keywordRows = (name) => query(name, "SELECT k.id, k.canonical_key, k.category_id, c.canonical_key AS category_key, k.name, k.created_at FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key IN ('keyword.damage', 'keyword.instant_effect') ORDER BY k.canonical_key");
+const keywordRows = (name) => query(name, "SELECT k.id, k.canonical_key, k.category_id, c.canonical_key AS category_key, k.name, k.created_at FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key IN ('keyword.damage', 'keyword.healing', 'keyword.instant_effect') ORDER BY k.canonical_key");
 const receipts = (name) => query(name, "SELECT content_digest, archive_sha256, release_id, installed_at FROM content_pack_receipts ORDER BY installed_at, content_digest");
 const MAGIC = Buffer.from("PROWESSPACK\x01", "ascii"); // archive header: magic, then the manifest's byte length (UInt32BE)
 const manifestOf = async (bytes) => {
@@ -248,7 +248,7 @@ try {
   assert.equal(reviewed.manifest.release.releaseId, packageManifest.demo.release, "the launcher's Release check");
   assert.equal((await (await server.api("/api/content-packs/install", pack(demoBytes, { "x-prowess-pack-preview": reviewed.previewFingerprint }))).json()).state, "Installed");
   const demoKeywords = await keywordRows(demo);
-  assert.deepEqual(demoKeywords.map((k) => [k.canonical_key, k.category_id]), [["keyword.damage", null], ["keyword.instant_effect", null]], "the Demo's two Keywords are uncategorized");
+  assert.deepEqual(demoKeywords.map((k) => [k.canonical_key, k.category_id]), [["keyword.damage", null], ["keyword.healing", null], ["keyword.instant_effect", null]], "the Demo's three shared Keywords are uncategorized (W2-C21, W2-C26)");
   const snapshot = async () => { const s = await snapshotOf(demo); return Object.fromEntries(PRESERVED_TABLES.map((t) => [t, s[t]])); };
   const record = await prepareUpgradeState(server.api, { sampleReleaseId: packageManifest.demo.release, snapshot, label: "Demo upgrade" });
   record.refusedByPrevious = await previousRefusesPack(server.api, coreBytes, { snapshot });
@@ -279,8 +279,8 @@ try {
   assert.deepEqual(await keywordRows(demo).then((rows) => rows.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() }))), demoKeywords.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() })), "the Demo Keywords are kept exactly (still uncategorized; no second keyword.damage)");
   // The Core Definitions name their Keywords by canonical key (the pack has no explicit assignment rows for these two), so
   // the installed Release resolves keyword.damage / keyword.instant_effect to the Demo's own records: there is one of each.
-  const counts = await query(demo, "SELECT canonical_key, count(*)::int AS n FROM keyword_definitions WHERE canonical_key IN ('keyword.damage', 'keyword.instant_effect') GROUP BY canonical_key ORDER BY 1");
-  assert.deepEqual(counts.map((r) => [r.canonical_key, r.n]), [["keyword.damage", 1], ["keyword.instant_effect", 1]]);
+  const counts = await query(demo, "SELECT canonical_key, count(*)::int AS n FROM keyword_definitions WHERE canonical_key IN ('keyword.damage', 'keyword.healing', 'keyword.instant_effect') GROUP BY canonical_key ORDER BY 1");
+  assert.deepEqual(counts.map((r) => [r.canonical_key, r.n]), [["keyword.damage", 1], ["keyword.healing", 1], ["keyword.instant_effect", 1]]);
   const assigned = await query(demo, "SELECT DISTINCT keyword_id FROM entity_version_keywords WHERE keyword_id = ANY($1::uuid[])", [demoKeywords.map((k) => k.id)]);
   const receiptRows = await receipts(demo);
   assert.deepEqual(receiptRows.map((r) => [r.release_id, r.content_digest]), [[packageManifest.demo.release, packageManifest.demo.contentDigest], [coreRelease, coreManifest.contentDigest]], "the Demo receipt is kept; the Core receipt records the original pack");

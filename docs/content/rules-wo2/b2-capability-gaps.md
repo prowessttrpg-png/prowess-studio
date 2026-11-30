@@ -45,7 +45,7 @@ until the owner accepts the proposal.
   warning label does not resolve them; each needs the owner's answer and, if it differs, the corresponding change.
 - **W2-C20** and **W2-C22** — whether a recorded Saving Throw / Resistance choice may be changed later. Today neither can
   be changed: a temporary implementation restriction, not a ruling.
-- **W2-C26** — the Healing Keyword in released Demo workspaces (held off the Healing Effects); **W2-C27** — whether
+- **W2-C26** — decided at checkpoint 15, applied at checkpoint 16 (the Healing Keyword; P-03 extended). **W2-C27** — whether
   Medicine's reduction covers Cleanse Effects; **W2-C25** (P-04).
 - **Canon questions** W2-C02 – W2-C13 (Athletics Expert Throw Distance, Survival save size and Mana cost, generic Shield
   Slam, Martial Unarmed / Duel-Wield tables and Expert HP, Arcana Expert MP / Mana Efficiency, the "Influence" save,

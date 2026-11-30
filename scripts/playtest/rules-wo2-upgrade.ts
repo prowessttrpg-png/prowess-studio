@@ -66,7 +66,7 @@ async function previous() {
   // equivalent. The released Demo workspace itself is proven by verify-rules-wo2-demo-upgrade.mjs (the released 0.1.3
   // package's unchanged Demo pack; P-03, provisional). The WO12 test world's own uncategorized Keywords still conflict.
   const category = await db.createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
-  for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.instant_effect", "Instant Effect"]]) await db.createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
+  for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.healing", "Healing"], ["keyword.instant_effect", "Instant Effect"]]) await db.createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
   const { world } = await preparePlaytestRelease(runId!);
   const old = await db.createCharacter({ name: "RULES-WO2 released-build Character", rulesetReleaseId: world.release.id });
   const saved = await db.saveCharacterCreation(old.id, { expectedLockVersion: old.lockVersion, candidate: workedChoices(world.pins) });

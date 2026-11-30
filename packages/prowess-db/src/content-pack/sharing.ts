@@ -36,6 +36,11 @@ export function onlyKeywordIdentityDiffers(incoming: ContentPackManifest, instal
  * creation time and an unset Category — may be treated as the same Keyword as the Core candidate's Affinity Alignment
  * Keyword. Nothing else is: any other uncategorized Keyword, any other Category, an edited Category, or a record without
  * the released provenance stays a conflict.
+ *
+ * W2-C26 (approved by the owner at checkpoint 15): the same treatment extends to exactly the three released
+ * `keyword.healing` records of the same artifacts, which the Core candidate's Healing Effects now name — under the same
+ * exact-record, Affinity Alignment and provenance checks. No other Keyword is covered; later shared Keywords are listed in
+ * `docs/content/rules-wo2/w2-c21-demo-keywords.md` and each needs its own decision.
  */
 export const LEGACY_DEMO_CATEGORY_KEY = "keyword_category.affinity_alignment";
 export type LegacyDemoSource =
@@ -46,8 +51,8 @@ export interface LegacyDemoKeyword { readonly id: string; readonly canonicalKey:
 const DEMO_0_1_0: LegacyDemoSource = { kind: "BACKUP", appVersion: "0.1.0", releaseId: "376355f5-f4b6-4843-822b-5f972926cb27", manifestHash: "a9bd71274d6e9b33f5001d5ae44f6f48b06d8d43b2ed393e9da69606c4812880", backupSha256: "52239be5b55eb497e15b708fc4744c4c9df80285f6889f8d2caad9c784e0c254" };
 const DEMO_0_1_2: LegacyDemoSource = { kind: "PACK", appVersion: "0.1.2", releaseId: "e608d9e6-989e-4285-8960-5bc5214aee38", contentDigest: "b48ecfbca9b965a85b21884b6ef9221daec1057384d0ecb2abfcf65ed303bcd8", archiveSha256: "451a3934de1644718fd0783259ec876956f055277ee195b64a253d351d38547d" };
 const DEMO_0_1_3: LegacyDemoSource = { kind: "PACK", appVersion: "0.1.3", releaseId: "e5174e66-f114-4c74-a1fd-2538940aaa65", contentDigest: "c3c93eb8c208617775d13253378a2e118d50a115d5318d7981ba29ba9cfc2754", archiveSha256: "4c49874acfcd04a14ae725c1d53f0b48e48c2c9d7f4a075ab25c71a0b16beddf" };
-/** The six released Demo Keyword records (read from the installed 0.1.0, 0.1.2 and 0.1.3 packages, whose package
- * identities name these artifact digests). */
+/** The nine released Demo Keyword records (read from the installed 0.1.0, 0.1.2 and 0.1.3 packages, whose package
+ * identities name these artifact digests): keyword.damage and keyword.instant_effect (W2-C21) and keyword.healing (W2-C26). */
 export const LEGACY_DEMO_KEYWORDS: readonly LegacyDemoKeyword[] = Object.freeze([
   { id: "1f7920ac-abbe-4b6b-9595-664ce3fdd459", canonicalKey: "keyword.damage", createdAt: "2026-11-12T06:19:47.999Z", source: DEMO_0_1_0 },
   { id: "82c8f9e1-e7d4-4571-b144-8a86aa49cc31", canonicalKey: "keyword.instant_effect", createdAt: "2026-11-12T06:19:48.005Z", source: DEMO_0_1_0 },
@@ -55,6 +60,10 @@ export const LEGACY_DEMO_KEYWORDS: readonly LegacyDemoKeyword[] = Object.freeze(
   { id: "8bbf788e-96af-4c4e-90a6-bcbfb1d2fa55", canonicalKey: "keyword.instant_effect", createdAt: "2026-11-16T04:27:28.567Z", source: DEMO_0_1_2 },
   { id: "8a82e18b-e2be-480d-97d3-29fedeba285a", canonicalKey: "keyword.damage", createdAt: "2026-11-24T06:39:00.218Z", source: DEMO_0_1_3 },
   { id: "bcbba44b-bf97-422a-a1a7-85ec4031defa", canonicalKey: "keyword.instant_effect", createdAt: "2026-11-24T06:39:00.247Z", source: DEMO_0_1_3 },
+  // W2-C26 (checkpoint 16): the three released keyword.healing records.
+  { id: "22467d8a-0313-4d5d-a8e2-e2b2d0187486", canonicalKey: "keyword.healing", createdAt: "2026-11-12T06:19:48.004Z", source: DEMO_0_1_0 },
+  { id: "cef03f65-97ff-4fe1-9fe9-88c90c64bcdf", canonicalKey: "keyword.healing", createdAt: "2026-11-16T04:27:28.559Z", source: DEMO_0_1_2 },
+  { id: "0f2a3721-463b-4af6-99f5-875f410f114c", canonicalKey: "keyword.healing", createdAt: "2026-11-24T06:39:00.240Z", source: DEMO_0_1_3 },
 ]);
 
 const instant = (value: unknown): string | null => {

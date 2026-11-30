@@ -45,8 +45,8 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords wi
   const held = { ownerReceipt: receipt013, release: null, carriedStatement: false };
   const none = { ownerReceipt: null, release: null, carriedStatement: false };
 
-  it("names exactly the six released records: keyword.damage and keyword.instant_effect of the 0.1.0, 0.1.2 and 0.1.3 Demo artifacts", () => {
-    expect(LEGACY_DEMO_KEYWORDS.map((k) => `${k.source.appVersion} ${k.canonicalKey}`).sort()).toEqual(["0.1.0 keyword.damage", "0.1.0 keyword.instant_effect", "0.1.2 keyword.damage", "0.1.2 keyword.instant_effect", "0.1.3 keyword.damage", "0.1.3 keyword.instant_effect"]);
+  it("names exactly the nine released records: keyword.damage, keyword.instant_effect (W2-C21) and keyword.healing (W2-C26) of the 0.1.0, 0.1.2 and 0.1.3 Demo artifacts", () => {
+    expect(LEGACY_DEMO_KEYWORDS.map((k) => `${k.source.appVersion} ${k.canonicalKey}`).sort()).toEqual(["0.1.0 keyword.damage", "0.1.0 keyword.healing", "0.1.0 keyword.instant_effect", "0.1.2 keyword.damage", "0.1.2 keyword.healing", "0.1.2 keyword.instant_effect", "0.1.3 keyword.damage", "0.1.3 keyword.healing", "0.1.3 keyword.instant_effect"]);
     expect(legacyDemoKeywordOf(legacyRow())).toBe(demo013);
     // Not the record any more: another id, another creation time, or a Category added since.
     expect(legacyDemoKeywordOf(legacyRow(demo013, { id: ID(1) }))).toBeNull();
@@ -101,5 +101,37 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords wi
     expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [])).toMatch(/does not carry as released/);
     expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [{ ...record, categoryId: ID(3) }])).toMatch(/does not carry as released/);
     expect(keywordProvenanceProblem([legacyClaimOf(demo013)], [{ ...record, createdAt: new Date("2026-11-24T06:39:00.219Z") }])).toMatch(/does not carry as released/);
+  });
+});
+
+describe("RULES-WO2 P-03 extended to the released keyword.healing records (W2-C26) — the same safeguards", () => {
+  const AA = "keyword_category.affinity_alignment";
+  const healing = (v: string) => LEGACY_DEMO_KEYWORDS.find((k) => k.source.appVersion === v && k.canonicalKey === "keyword.healing")!;
+  const row = (k: ReturnType<typeof healing>, extra: Record<string, unknown> = {}) => ({ id: k.id, canonicalKey: k.canonicalKey, name: "healing", categoryId: null, description: null, deprecated: false, createdAt: new Date(k.createdAt), ...extra });
+  const core = { id: ID(90), canonicalKey: "keyword.healing", name: "Healing", categoryId: ID(91), description: null, deprecated: false, createdAt: "2026-11-30T00:00:00.000Z" };
+  const receipt013 = { contentDigest: "c3c93eb8c208617775d13253378a2e118d50a115d5318d7981ba29ba9cfc2754", archiveSha256: "4c49874acfcd04a14ae725c1d53f0b48e48c2c9d7f4a075ab25c71a0b16beddf", releaseId: "e5174e66-f114-4c74-a1fd-2538940aaa65" };
+  const held = { ownerReceipt: receipt013, release: null, carriedStatement: false };
+  const none = { ownerReceipt: null, release: null, carriedStatement: false };
+  it("the exact released records, read from the artifacts", () => {
+    expect([healing("0.1.0").id, healing("0.1.2").id, healing("0.1.3").id]).toEqual(["22467d8a-0313-4d5d-a8e2-e2b2d0187486", "cef03f65-97ff-4fe1-9fe9-88c90c64bcdf", "0f2a3721-463b-4af6-99f5-875f410f114c"]);
+    expect(legacyDemoKeywordOf(row(healing("0.1.3")))).toBe(healing("0.1.3"));
+    expect(legacyDemoKeywordOf(row(healing("0.1.3"), { createdAt: new Date("2026-11-24T06:39:00.241Z") }))).toBeNull();
+    expect(legacyDemoKeywordOf(row(healing("0.1.3"), { categoryId: ID(3) }))).toBeNull();
+    // Another released Demo Keyword with the same shape (keyword.buff) is NOT covered.
+    expect(legacyDemoKeywordOf({ ...row(healing("0.1.3")), id: "b23b0ad9-58ea-458c-b7de-09961dae703e", canonicalKey: "keyword.buff" })).toBeNull();
+  });
+  it("with its provenance it is the Core Affinity Alignment Keyword; another Category, an unrelated record or no provenance stays a conflict", () => {
+    expect(legacyDemoKeywordMatch({ local: row(healing("0.1.3")), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: held, incomingReleaseId: ID(60) })).toBe("LOCAL_LEGACY");
+    expect(legacyDemoKeywordMatch({ local: row(healing("0.1.3")), incoming: core, localCategoryKey: null, incomingCategoryKey: "keyword_category.damage_type", localProvenance: held, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: row(healing("0.1.3")), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: none, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: { ...row(healing("0.1.3")), id: ID(92) }, incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: held, incomingReleaseId: ID(60) })).toBeNull();
+    // The 0.1.2 record with the 0.1.3 receipt is not its provenance.
+    expect(legacyDemoKeywordMatch({ local: row(healing("0.1.2")), incoming: core, localCategoryKey: null, incomingCategoryKey: AA, localProvenance: held, incomingReleaseId: ID(60) })).toBeNull();
+    expect(legacyDemoKeywordMatch({ local: core, incoming: row(healing("0.1.0")), localCategoryKey: AA, incomingCategoryKey: null, localProvenance: none, incomingReleaseId: ID(60) })).toBe("INCOMING_LEGACY");
+  });
+  it("provenance statements for a healing record are checked like the others", () => {
+    expect(keywordProvenanceProblem([legacyClaimOf(healing("0.1.3"))], [row(healing("0.1.3"))])).toBeNull();
+    expect(keywordProvenanceProblem([{ ...legacyClaimOf(healing("0.1.3")), source: healing("0.1.2").source }], [row(healing("0.1.3"))])).toMatch(/does not match the released record/);
+    expect(keywordProvenanceProblem([legacyClaimOf(healing("0.1.3"))], [row(healing("0.1.3"), { categoryId: ID(5) })])).toMatch(/does not carry as released/);
   });
 });

@@ -708,11 +708,11 @@ describe("RULES-WO2 B3 — Healing Spell Branch (s914–s928) and Medicine's red
     expect([p("spell.effect.direct_healing").compatibility[0]!.allow, p("spell.effect.self_healing").compatibility[0]!.allow, p("spell.effect.stabilization").compatibility[0]!.allow]).toEqual([["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["SELF"], ["TOUCH"]]);
     for (const k of ["spell.effect.direct_healing", "spell.effect.self_healing"]) expect(p(k).rules.effect.parameters.find((x) => x.parameter === "dice")!.maximum, k).toEqual({ kind: "STAT", stat: "PRO" });
   });
-  it("each is a HEALING Effect, Instant, not Sustainable, needs Arcana Expert and Medicine Trained (P-04), and holds the Healing Keyword (W2-C26)", () => {
+  it("each is a HEALING Effect, Instant, not Sustainable, needs Arcana Expert and Medicine Trained (P-04), and carries the Healing Keyword (W2-C26)", () => {
     for (const d of healing) {
       const x = p(d.canonicalKey);
       expect(x.effectFamily, d.canonicalKey).toBe("HEALING");
-      expect(x.keywords, d.canonicalKey).not.toContain("keyword.healing");
+      expect(x.keywords, d.canonicalKey).toContain("keyword.healing");
       expect([x.rules.effect.duration.allowed, x.rules.effect.duration.sustainEligible]).toEqual([["INSTANT"], false]);
       expect(x.rules.construction.prerequisites.map((q) => [q.skillKey, q.minimumRank])).toEqual([["skill.arcana", "EXPERT"], ["skill.medicine", "TRAINED"]]);
       expect(x.rules.construction.affinityAccess.map((a) => [a.affinity.$ref, a.minimumRank])).toEqual([["affinity.enhancement", "TRAINED"], ["affinity.divination", "TRAINED"], ["affinity.manipulation", "EXPERT"], ["affinity.transmutation", "EXPERT"]]);

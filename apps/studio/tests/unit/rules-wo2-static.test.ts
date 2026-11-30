@@ -196,10 +196,13 @@ describe("RULES-WO2 gate — content-pack Keyword sharing is narrow", () => {
     expect(service).toContain("const unusedNewCategories = (toInsert.get(\"keyword-categories\") ?? []).filter((r) => !usedCategories.has(r.id)).length;");
     expect(read("packages/prowess-db/src/content-pack/sharing.ts")).toContain('const KEYWORD_IDENTITY_FILES: ReadonlySet<string> = new Set(["keyword-categories", "keyword-definitions", "entity-keywords", "entity-version-keywords"]);');
   });
-  it("P-03 (provisional, W2-C21): only the six released Demo Keyword records, only against Affinity Alignment, only with their provenance", () => {
+  it("P-03 (W2-C21, extended by W2-C26): only the nine released Demo Keyword records, only against Affinity Alignment, only with their provenance", () => {
     const sharing = read("packages/prowess-db/src/content-pack/sharing.ts");
     expect(sharing).toContain('export const LEGACY_DEMO_CATEGORY_KEY = "keyword_category.affinity_alignment";');
     expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.(damage|instant_effect)", createdAt: "[^"]+", source: DEMO_0_1_[023] \}/g) ?? []).length).toBe(6);
+    expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.healing", createdAt: "[^"]+", source: DEMO_0_1_[023] \}/g) ?? []).length).toBe(3);
+    // No other Keyword: every listed record is one of the three approved keys.
+    expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.[a-z_]+", createdAt:/g) ?? []).length).toBe(9);
     expect(sharing).toContain("return LEGACY_DEMO_KEYWORDS.find((k) => k.id === row.id && k.canonicalKey === row.canonicalKey && k.createdAt === createdAt && (row.categoryId ?? null) === null) ?? null;");
     expect(sharing).toContain('incomingCategoryKey === LEGACY_DEMO_CATEGORY_KEY && (legacyProvenanceHolds(localLegacy, input.localProvenance) || sameReleaseReExport(input.localProvenance, input.incomingReleaseId))) return "LOCAL_LEGACY";');
     expect(sharing).toContain('if (incomingLegacy !== null && localLegacy === null && localCategoryKey === LEGACY_DEMO_CATEGORY_KEY) return "INCOMING_LEGACY";');

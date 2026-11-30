@@ -61,7 +61,7 @@ async function snapshot(id: string) {
 }
 const releaseSnapshot = async (id: string) => JSON.parse(JSON.stringify({ release: await getRulesetRelease(id), bundle: (await materializeProwessDefinitionsFromRelease(id)).bundle })) as unknown;
 
-async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf", caster: boolean | "healer" = false, finalize = true) {
+async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | "ancestry.dwarf", caster: boolean | "healer" = false, finalize = true, casterAffinity = "affinity.evocation") {
   const c = await createCharacter({ name: `RULES-WO2 ${ancestryKey}${caster === "healer" ? " healer" : caster ? " caster" : ""}`, rulesetReleaseId: releaseId });
   const ctx = await getCharacterCreationContext(c.id);
   const sel = (list: ReadonlyArray<{ ref: { canonicalKey: string; entityId: string; entityVersionId: string } }>, key: string) => {
@@ -82,7 +82,7 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
         // B3 Healing (W2-G17): the healer takes Medicine instead of Awareness.
         { skill: sel(ctx.skills, caster === "healer" ? "skill.medicine" : "skill.awareness"), sourceKind: "FREE", sourceGrantKey: null },
       ],
-      primaryAffinity: sel(ctx.affinities, "affinity.evocation"),
+      primaryAffinity: sel(ctx.affinities, casterAffinity),
     }
     : ancestryKey === "ancestry.human"
     ? {
@@ -133,7 +133,7 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
  */
 async function equivalentSharedKeywords() {
   const category = await createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
-  for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.instant_effect", "Instant Effect"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
+  for (const [canonicalKey, name] of [["keyword.damage", "Damage"], ["keyword.healing", "Healing"], ["keyword.instant_effect", "Instant Effect"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
 }
 
 async function receiver() {
@@ -430,6 +430,77 @@ async function receiver() {
   assert.deepEqual(JSON.parse(JSON.stringify(await getCharacterSignatureSpell(expertHealer.id, expertDone.spell.id))).spell.current.evaluation.cost, expertView.spell.current.evaluation.cost, "read back identically");
   healing.expertDirect = { finalMp: 13, rows: expertRows };
 
+  // W2-C26 Healing prices on the INSTALLED pack: the Healing Effects carry keyword.healing, so a Spell that names its
+  // caster's owned Affinity is priced by that Affinity's Strengths and Weaknesses (WO4 stages, one net percentage).
+  // Order (unchanged): base MP (listed costs − Medicine's separate row) → one net percentage → round half up once.
+  // Each Character is a Medicine-Trained, Arcana-Expert Human whose PRIMARY (Trained) Affinity is the one named.
+  const halfUpOnce = (x: number) => Math.floor(x + 0.5);
+  type PricedCost = Cost & { baseMp: number; netPercent: number; unroundedMp: number; percentages: Array<{ source: string; operation: string; percent: number; applied: boolean }> };
+  const pricedHealer = async (affinityKey: string, expert: boolean) => {
+    const who = await coreCharacter(coreId, "ancestry.human", "healer", true, affinityKey);
+    const plan = expert ? [["PER", null], ["PRO", arcanaSkill], ["CON", null], ["RES", medicineSkill]] as const : [["PER", null], ["PRO", arcanaSkill]] as const;
+    for (const [stat, skill] of plan) {
+      const row = await prisma.character.findUniqueOrThrow({ where: { id: who.id } });
+      await advanceCharacter(who.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: skill === null ? [] : [{ action: "UPGRADE", skill: { entityId: skill.entityId, entityVersionId: skill.entityVersionId } }], affinityChoice: null } });
+    }
+    return who;
+  };
+  const pricedHeal = async (who: { id: string }, name: string, affinityKey: string, effect: string, targeting: string, parameters: Record<string, unknown>) => {
+    const created = await createCharacterSignatureSpell(who.id, { name });
+    const draft = { ...healDraft(name, effect, targeting, parameters), affinity: pin(affinityKey) };
+    const saved = await updateCharacterSignatureSpellDraft(who.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft });
+    const done = await finalizeCharacterSignatureSpell(who.id, created.spell.id, { expectedVersion: saved.spell.lockVersion });
+    const view = JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, done.spell.id))) as { spell: { status: string; current: { evaluation: { cost: PricedCost } } } };
+    assert.equal(view.spell.status, "ACTIVE", JSON.stringify(view.spell.current.evaluation).slice(0, 1500));
+    assert.deepEqual(JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, done.spell.id))).spell.current.evaluation.cost, view.spell.current.evaluation.cost, `${name}: read back identically`);
+    return view.spell.current.evaluation.cost;
+  };
+  // Expected net percentage per Affinity (affinity.json; Strength discount from the WO4 rank rule at Trained; only the
+  // HIGHEST matching Weakness applies): Enhancement Strength HEALING −10; Evocation Weakness HEALING +30; Conjuration
+  // HEALING_OR_BUFF +30 and INSTANT_EFFECT +20 → highest only, +30; Divination HEALING +30; Manipulation HEALING +20.
+  const expectedNet: Record<string, number> = { "affinity.enhancement": 90, "affinity.evocation": 130, "affinity.conjuration": 130, "affinity.divination": 130, "affinity.manipulation": 120 };
+  const healingSpells = [["direct", "spell.effect.direct_healing", "spell.targeting.single_target", { dice: 2 }], ["self", "spell.effect.self_healing", "spell.targeting.self", { dice: 2 }], ["stabilization", "spell.effect.stabilization", "spell.targeting.touch", {}]] as const;
+  const healingPrices: Record<string, unknown> = {};
+  for (const [affinityKey, net] of Object.entries(expectedNet)) {
+    for (const expert of affinityKey === "affinity.enhancement" || affinityKey === "affinity.evocation" ? [false, true] : [false]) {
+      const who = await pricedHealer(affinityKey, expert);
+      for (const [label, effect, targeting, parameters] of healingSpells) {
+        if (expert && label !== "direct") continue;
+        const c = await pricedHeal(who, `${affinityKey} ${label}${expert ? " expert" : ""}`, affinityKey, effect, targeting, parameters);
+        const medicine = c.contributions.filter((x) => x.source === "SKILL_BENEFIT").map((x) => [x.operation, x.value, x.definition.canonicalKey]).sort();
+        assert.deepEqual(medicine, expert ? [["SUBTRACT_MP", 1, "benefit.medicine.expert"], ["SUBTRACT_MP", 1, "benefit.medicine.trained"]] : [["SUBTRACT_MP", 1, "benefit.medicine.trained"]], `${affinityKey} ${label}: Medicine is its own row(s) in base MP`);
+        const listed = sum({ ...c, contributions: c.contributions.filter((x) => x.source !== "SKILL_BENEFIT") });
+        assert.equal(c.baseMp, listed - medicine.length, `${affinityKey} ${label}: base MP = listed costs − Medicine`);
+        assert.equal(c.netPercent, net, `${affinityKey} ${label}: net percentage ${JSON.stringify(c.percentages)}`);
+        assert.equal(c.unroundedMp, (c.baseMp * net) / 100, `${affinityKey} ${label}: unrounded = base × net ÷ 100`);
+        assert.equal(c.finalMpCost, halfUpOnce((c.baseMp * net) / 100), `${affinityKey} ${label}: rounded half up once`);
+        const applied = c.percentages.filter((x) => x.applied && x.percent !== 0).map((x) => x.source).sort();
+        assert.deepEqual(applied, net < 100 ? ["AFFINITY_STRENGTH"] : ["AFFINITY_WEAKNESS"], `${affinityKey} ${label}: ${JSON.stringify(c.percentages)}`);
+        // For comparison only (NOT the rule): Medicine taken AFTER the percentage and rounding.
+        const reductionAfter = halfUpOnce((listed * net) / 100) - medicine.length;
+        healingPrices[`${affinityKey.replace("affinity.", "")}.${label}${expert ? ".expert" : ""}`] = { listed, medicine: -medicine.length, baseMp: c.baseMp, netPercent: c.netPercent, unroundedMp: c.unroundedMp, finalMp: c.finalMpCost, ifReductionAfterPercent: reductionAfter, percentages: c.percentages };
+      }
+    }
+  }
+  // The worked examples (Direct Healing, 2 CD, Single Target; listed 15).
+  const priceOf = (k: string) => (healingPrices[k] as { finalMp: number }).finalMp;
+  assert.deepEqual([priceOf("enhancement.direct"), priceOf("enhancement.direct.expert"), priceOf("evocation.direct"), priceOf("evocation.direct.expert"), priceOf("conjuration.direct"), priceOf("divination.direct"), priceOf("manipulation.direct")], [13, 12, 18, 17, 18, 18, 17], JSON.stringify(healingPrices));
+  healing.prices = healingPrices;
+  // Affinity AUTHORITY (construction through the Affinity, not Arcana): record whether the candidate's Healing Spell is
+  // buildable that way (its Targeting and Duration records need Affinity access too).
+  {
+    const who = await pricedHealer("affinity.enhancement", false);
+    const created = await createCharacterSignatureSpell(who.id, { name: "Enhancement Authority mending" });
+    const draft = { ...healDraft("Enhancement Authority mending", "spell.effect.direct_healing", "spell.targeting.single_target", { dice: 2 }), authority: "AFFINITY_AUTHORITY", affinity: pin("affinity.enhancement") };
+    const saved = await updateCharacterSignatureSpellDraft(who.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft });
+    const evaluation = saved.spell.draft?.evaluation ?? null;
+    const refusedFinal = await refusal(() => finalizeCharacterSignatureSpell(who.id, created.spell.id, { expectedVersion: saved.spell.lockVersion }));
+    healing.affinityAuthority = { state: evaluation?.state ?? null, affinityAccess: evaluation?.construction?.affinityAccess ?? null, finalizeRefused: refusedFinal, missing: evaluation?.missing ?? null, issues: (evaluation?.issues ?? []).map((x) => (x as { code?: string; message?: string }).code ?? "") };
+    // Recorded gap W2-G23 (not a ruling): the Effect has Enhancement access, the candidate's Single Target and Instant
+    // records carry none, so the Spell is INVALID and cannot be finalized under Affinity Authority. Arcane Authority above.
+    assert.deepEqual([evaluation?.state, evaluation?.construction?.affinityAccess?.map((x) => [x.componentKey, x.satisfied]), refusedFinal], ["INVALID", [["targeting", false], ["effect1", true], ["duration", false]], "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE"], JSON.stringify(healing.affinityAuthority));
+  }
+
   // W2-G14 typed Signature capacity on the INSTALLED pack (owner decision): Arcana Trained adds one Spell-only slot beside
   // the shared capacity (the Release's SIGNATURE_ABILITY_SLOTS rule). The caster's two finalized Spells are allocated by
   // the server: one in the Spell-only slot, one in a shared slot.
@@ -469,7 +540,7 @@ async function receiver() {
 }
 
 /**
- * A workspace whose keyword.damage and keyword.instant_effect are UNCATEGORIZED test-world records (the WO12 world built
+ * A workspace whose keyword.damage, keyword.healing and keyword.instant_effect are UNCATEGORIZED test-world records (the WO12 world built
  * here, with new ids — not the released Demo records): the candidate pack is a Conflict on preview, install is refused,
  * and nothing is written. P-03 (provisional) accepts only the released Demo records with their provenance.
  */
@@ -483,7 +554,7 @@ async function conflict() {
   assert.equal(preview.state, "Conflict");
   // The message carries the record id; compare without it, in a stable order (the ids are random per run).
   const conflicts = preview.conflicts.map((c) => c.replace(/\[[^\]]*\]/, "[…]")).sort();
-  assert.deepEqual(conflicts, ["Conflicting keyword-definitions identity […]: keyword.damage already exists here with a different Keyword Category", "Conflicting keyword-definitions identity […]: keyword.instant_effect already exists here with a different Keyword Category"]);
+  assert.deepEqual(conflicts, ["Conflicting keyword-definitions identity […]: keyword.damage already exists here with a different Keyword Category", "Conflicting keyword-definitions identity […]: keyword.healing already exists here with a different Keyword Category", "Conflicting keyword-definitions identity […]: keyword.instant_effect already exists here with a different Keyword Category"]);
   let refused = false;
   try { await installContentPack(bytes, preview.previewFingerprint); } catch { refused = true; }
   assert(refused, "install is refused");

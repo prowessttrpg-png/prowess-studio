@@ -920,12 +920,11 @@
           "status": "REFERENCE_ONLY"
         },
         "b2": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "W2-C26",
+          "status": "POPULATED",
           "records": [
             "spell.effect.direct_healing"
           ],
-          "note": "Keywords populated except Healing, which is held (released Demo workspaces carry keyword.healing uncategorized; P-03 does not cover it)"
+          "note": "Keywords populated, including the governed Affinity Alignment Keyword keyword.healing (W2-C26 decided, checkpoint 15: P-03 extended to the three released Demo keyword.healing records)"
         },
         "b4": {
           "status": "APPLICATION_GAP",
@@ -991,12 +990,11 @@
           "status": "REFERENCE_ONLY"
         },
         "b2": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "W2-C26",
+          "status": "POPULATED",
           "records": [
             "spell.effect.stabilization"
           ],
-          "note": "Keywords populated except Healing, which is held (released Demo workspaces carry keyword.healing uncategorized; P-03 does not cover it)"
+          "note": "Keywords populated, including the governed Affinity Alignment Keyword keyword.healing (W2-C26 decided, checkpoint 15: P-03 extended to the three released Demo keyword.healing records)"
         },
         "b3": {
           "status": "POPULATED",
@@ -1052,12 +1050,11 @@
           "status": "REFERENCE_ONLY"
         },
         "b2": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "W2-C26",
+          "status": "POPULATED",
           "records": [
             "spell.effect.self_healing"
           ],
-          "note": "Keywords populated except Healing, which is held (released Demo workspaces carry keyword.healing uncategorized; P-03 does not cover it)"
+          "note": "Keywords populated, including the governed Affinity Alignment Keyword keyword.healing (W2-C26 decided, checkpoint 15: P-03 extended to the three released Demo keyword.healing records)"
         },
         "b10": {
           "status": "UNRESOLVED_CANON",

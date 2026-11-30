@@ -13,6 +13,9 @@ resolution and an inert HEAL operation): Direct Healing, Stabilization and Self 
 F5 (W2-C16); Ongoing Healing shares F7 (Durations and per-round ticks); Revival needs a revival operation. The Healing
 Keyword is held (W2-C26). Applying healing to HP is W2-G22 (RULES-WO3).
 
+**Checkpoint 16 status.** The Healing Keyword is applied (W2-C26 decided; P-03 extended to the three released Demo
+records). Affinity-Authority construction of these Spells waits on Targeting / Duration Affinity access (W2-G23).
+
 The shipped `effects.ts` is **representative M5-WO7 grammar, not packet content** (its header says so): its Direct Damage
 always uses an Attack Roll, offers PHYSICAL / FIRE / ICE / LIGHTNING / ARCANE with ARCANE by default and has no Affinity
 access. It is not copied into the candidate.

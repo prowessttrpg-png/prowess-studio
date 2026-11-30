@@ -87,6 +87,58 @@ Still conflicts:
 - The CI `windows-upgrade` job should now pass the candidate-pack install (same code path as the local proof). It has not
   run.
 
+## W2-C26 — P-03 extended to `keyword.healing` (owner, checkpoint 15; applied at checkpoint 16)
+
+Direct Healing, Stabilization and Self Healing now carry the governed Affinity Alignment Keyword `keyword.healing`. Every
+released Demo artifact carries `keyword.healing` without a Category, so P-03 now also covers exactly these three
+records — nine records in all — under the same checks (exact id, canonical key and creation time, still uncategorized;
+only against Affinity Alignment; only with the workspace's provenance, a same-Release re-export, or a consistent
+provenance statement):
+
+| Package | `keyword.healing` id | Created |
+| --- | --- | --- |
+| 0.1.0 backup | `22467d8a-0313-4d5d-a8e2-e2b2d0187486` | 2026-11-12T06:19:48.004Z |
+| 0.1.2 pack | `cef03f65-97ff-4fe1-9fe9-88c90c64bcdf` | 2026-11-16T04:27:28.559Z |
+| 0.1.3 pack | `0f2a3721-463b-4af6-99f5-875f410f114c` | 2026-11-24T06:39:00.240Z |
+
+A workspace whose `keyword.healing` is uncategorized without that provenance (the WO12 test world) is a Conflict with
+three conflicts (damage, healing, instant_effect), and nothing is written. Controls 75 (the Keyword stays on the Effects)
+and 79 (P-03 is not broadened to another Keyword) guard the change.
+
+## Shared Demo Keywords expected to conflict in later batches (not covered — each needs its own decision)
+
+A pack Keyword conflicts in a Demo workspace only when a candidate Definition names it (then the pack carries it,
+categorized). P-03 covers only `keyword.damage`, `keyword.instant_effect` and `keyword.healing`. The rest of the Demo's
+uncategorized Keywords:
+
+- In all three artifacts (17 Keywords; 14 not covered): `area_effect`, `buff`, `control`, `debuff`, `detection`,
+  `direct_damage`, `elemental_alteration`, `interference`, `knowledge`, `persistent_creation`, `recovery`,
+  `reinforcement`, `summon`, `utility`.
+- In the 0.1.0 backup only (all 29 Affinity Alignment keys; 12 more): `aoe_scaling`, `channeled_output`, `construct`,
+  `illusion`, `mind_effect`, `persistent_effect`, `predictive_effect`, `reactive_effect`, `redirection`, `resistance`,
+  `sustained_output`, `terrain_alteration`.
+
+Where the source's Effect Keyword lines (read across s700–s2200) name them, so a conflict is expected when the Effect is
+populated:
+
+| Keyword | Source Keyword lines | Expected batch | Artifacts |
+| --- | --- | --- | --- |
+| `keyword.debuff` | "Debuff" on 26 Effects (from s987 Encumbering Pressure) | B3 Debuff Effects | all three |
+| `keyword.control` | "Control" on 26 Effects (from s1086 Stun) | B3 Control Effects | all three |
+| `keyword.buff` | "Buff" on 19 Effects (from s1040 Stat Enhancement) | B3 Buff Effects | all three |
+| `keyword.summon` | "Summoning" (s1152 Summon) — key mapping to `summon` needs confirming | B3 Summoning | all three |
+| `keyword.resistance` | "Resistance" (s1046 Elemental Resistance, s1380 Sanctuary Zone) | B3 Buff / Totem Effects | 0.1.0 only |
+| `keyword.illusion` | "Illusion" (s1135 Illusory Control) | B3 Control | 0.1.0 only |
+| `keyword.interference` | "Spell Interference" (s1121) — mapping needs confirming | B3 Interference | all three |
+| `keyword.persistent_effect`, `keyword.persistent_creation` | "Persistent", "Creation" (s1152) — mapping needs confirming | B3 Summoning | 0.1.0 / all three |
+| `keyword.area_effect` | none by that name; Area Effects list "Radius" / "Zone" (W2-C16) | B3 Area Effects, if mapped | all three |
+| `keyword.direct_damage` | none (W2-C18: s842's line omits it) | only if W2-C18 adds it | all three |
+
+The other keys (`detection`, `elemental_alteration`, `knowledge`, `recovery`, `reinforcement`, `utility`,
+`aoe_scaling`, `channeled_output`, `construct`, `mind_effect`, `predictive_effect`, `reactive_effect`, `redirection`,
+`sustained_output`, `terrain_alteration`) appear in the Affinity Strength / Weakness tables but on no Effect Keyword line
+read so far. Each would still conflict if a later record names it. The exception is **not** broadened automatically.
+
 ## Alternatives for the owner
 
 - **(a) No exception.** Keep every Category difference a conflict, and provide a Demo revision or migration.
@@ -100,4 +152,4 @@ Still conflicts:
   Core pack, onward transfer, restart and restore. It also covers the 0.1.0 backup and the 0.1.2 pack.
 - `packages/prowess-db/tests/unit/rules-wo2-keyword-sharing.test.ts` (P-03 decisions).
 - `tests/integration/rules-wo2-keyword-sharing.test.ts` (P-03 in real databases).
-- RULES-WO2 controls 42–44.
+- RULES-WO2 controls 42–44, 75 and 79.

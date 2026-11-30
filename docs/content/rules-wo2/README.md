@@ -626,6 +626,7 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   - **The Healing Keyword is held (W2-C26).** Every released Demo workspace carries `keyword.healing` without a Category;
     P-03 covers only `keyword.damage` and `keyword.instant_effect`, so adding it would make the candidate a Conflict in
     Demo workspaces again. Until the owner decides, Affinity Strengths and Weaknesses that name Healing do not apply.
+    (Decided at checkpoint 15; applied at checkpoint 16 — section 20.)
 - **W2-G17 — Medicine's base-MP reduction applied.** SKILL_BENEFIT version 2 gains optional `spellCostReductions`
   ({ reductionKey, effectFamily, amount }). Medicine Trained reduces the base MP of each Healing-family Effect use by 1;
   Expert by another 1 (−2 in total, as the section states). The reduction is its own "Skill benefit" row in the Spell's
@@ -638,3 +639,44 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   reloaded), RULES-WO2 controls 70–77.
 - **B2 stays incomplete.** `b2-capability-gaps.md` now lists every outstanding item — Climb / Swim, Concentration,
   Attunement and the rest — with its planned batch and acceptance evidence.
+
+## 20. Checkpoint 16 — the Medicine Expert fix; the Healing Keyword (W2-C26)
+
+- **Fix (commit `63dc200`, separate from the decisions below).** Two distinct Skill benefits naming the same reduction key
+  for the same Effect use (Medicine Trained and Expert, both `healing_base_mp`) were refused as a duplicate contribution.
+  The cost-stage identity now names the exact originating Definition, and a Skill-benefit contribution key names its
+  benefit and reduction key. The same contribution counted twice is still refused. An Arcana Expert / Medicine Expert
+  Character builds Direct Healing (2 CD, Single Target) on the installed candidate at 3 + 12 − 1 − 1 = **13 MP** with two
+  attributed rows, read back after reload, restart and restore. Older Releases compile unchanged. Control 78.
+- **W2-C26 decided (owner, option (a)).** Direct Healing, Stabilization and Self Healing carry `keyword.healing`. P-03
+  covers exactly the three released Demo `keyword.healing` records, with the same exact-record, Affinity Alignment and
+  provenance checks (nine records in all). No other Keyword is covered; the Keywords expected to conflict in later
+  batches are listed in `w2-c21-demo-keywords.md`. Control 79 guards against broadening.
+- **Healing prices.** A Healing Spell that names its caster's owned Affinity is priced by that Affinity: base MP (listed
+  costs, then Medicine's own −1 row per benefit) → one net percentage (Strength discount, or only the highest matching
+  Weakness) → round half up once. Direct Healing (2 CD, Single Target; listed 15):
+
+  | Affinity (Trained) | Medicine | Base MP | Net % | Unrounded | Final MP | If Medicine were taken after rounding |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Enhancement (Strength −10) | Trained | 14 | 90 | 12.6 | 13 | 13 |
+  | Enhancement | Expert | 13 | 90 | 11.7 | 12 | 12 |
+  | Evocation (Weakness +30) | Trained | 14 | 130 | 18.2 | 18 | 19 |
+  | Evocation | Expert | 13 | 130 | 16.9 | 17 | 18 |
+  | Conjuration (+30 Healing / Buff and +20 Instant: highest only) | Trained | 14 | 130 | 18.2 | 18 | 19 |
+  | Divination (+30) | Trained | 14 | 130 | 18.2 | 18 | 19 |
+  | Manipulation (+20) | Trained | 14 | 120 | 16.8 | 17 | 17 |
+
+  Self Healing (listed 8) and Stabilization (listed 11) are proven the same way (for example Manipulation Self Healing:
+  7 × 1.2 = 8.4 → 8, where taking Medicine after rounding would give 9). The last column is a comparison only, not a rule.
+- **New gap W2-G23 (found, not changed).** Under Affinity Authority every component needs access through the governing
+  Affinity. The Healing Effects list theirs, but the candidate's Single Target / Self / Touch Targeting and Instant
+  Duration list none, so an Enhancement-Authority Healing Spell is INVALID and cannot be finalized (proven for Direct
+  Healing with Single Target), although the source
+  names "Enhancement Healing" as an Affinity Authority example (s682 b8). The prices above are proven under Arcane
+  Authority.
+- **Still open:** W2-C25 (Healing prerequisites, P-04 provisional) and W2-C27 (whether Cleanse counts for Medicine), with
+  W2-C16–C20, C22, P-01 and P-02. B2 stays incomplete as listed in `b2-capability-gaps.md`.
+- **Evidence.** `rules-wo2-spell-cost-reductions.test.ts` (the real cost compiler), `rules-wo2-keyword-sharing.test.ts`
+  (the healing records and their rejections), `rules-wo2-content.test.ts`, the pack proof (prices, the Medicine Expert
+  Character, the Affinity-Authority refusal, three conflicts in the WO12 world), the Demo upgrade proof (0.1.3, 0.1.0 and
+  0.1.2 workspaces; re-export; later Release; restart and restore), the browser journey, RULES-WO2 controls 75, 78, 79.
