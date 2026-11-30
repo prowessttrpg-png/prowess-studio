@@ -240,7 +240,7 @@
   "RULES-WO2": {
     "changedFiles": {
       "packages/prowess-game/src/ability/maneuver-cost.ts": "500b6f514e845350ba5c4e0ae794784cf7e6a77cc180afe68eac06a99c911f1c",
-      "packages/prowess-game/src/ability/spell-cost.ts": "421788ce9c8d7d6a899be3e4524216e471b76aad1afb5d6cf8623e87c4c3913c",
+      "packages/prowess-game/src/ability/spell-cost.ts": "e15a8a79e3e6049db7d99b91cd2a4b24304c3742da5b4f54e0400913efd140db",
       "packages/prowess-game/src/character-creation.test.ts": "2c19e0509f9a6391d9aad651ef711a90c7b0a94bba3dfa69b6166135411eea8a",
       "packages/prowess-game/src/character/advancement.ts": "44e8bf35224daee96adbbbe3898f2dc36adc3a434beeece19e6615b5dba94fdf",
       "packages/prowess-game/src/character/eligibility.ts": "7f7d1f36160bdfe7ef5c7f9673e199b70f1461f6726751967b0ab371df01c0e7",
@@ -284,6 +284,7 @@
       "packages/prowess-game/src/rules-wo2-saving-throws.test.ts": "6411b26c4db1bcd82e1df92b3485297fc0344c08dcc8dca44f6ab9d7ff870080",
       "packages/prowess-game/src/rules-wo2-signature-slots.test.ts": "a202aca875aa928524f0cf18ebcb870d451ed42c240407918b1c9b37a75d1bf2",
       "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "97d8e9556d32c66f883e2c40bb5c914023522cead4bd222ce6124298bbd8dcd6",
+      "packages/prowess-game/src/rules-wo2-spell-cost-reductions.test.ts": "0177b470685d0d0123b777bbaaab43bf8166a9a97041861cf80562860bc02d00",
       "packages/prowess-game/src/rules-wo2-spell-effect-v2.test.ts": "6e965f0a5634b57552b7e0cc01ac150fb77a101b41f153439cc844d287a7fbab",
       "packages/prowess-game/src/rules-wo2-worn-armor.test.ts": "61379c851f99583852a2a96e50171f46a29fbe9f3ab7aeb6a9a4e958c517a5d9"
     }

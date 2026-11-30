@@ -18,7 +18,7 @@ test.describe.configure({ mode: "serial" });
 const ROOT = path.resolve(process.cwd(), "../.."); // Playwright runs from apps/studio
 const PORT = 3101;
 const BASE = `http://127.0.0.1:${PORT}`;
-type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; healerId: string; pro: number; workspaceUrl: string };
+type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; healerId: string; expertHealerId: string; pro: number; workspaceUrl: string };
 let world: World;
 let server: ChildProcess | null = null;
 const world_ = (command: "up" | "down") => spawnSync(process.execPath, ["scripts/distribution/rules-wo2-e2e-world.mjs", command], { cwd: ROOT, encoding: "utf8", env: process.env, timeout: 900_000, maxBuffer: 8_000_000 });
@@ -169,6 +169,38 @@ test("RULES-WO2 Direct Healing with Medicine's −1 MP: built, finalized and kep
   await expect(page.getByTestId("spell-detail-status")).toHaveText("Active");
   await page.reload();
   await expect(page.getByTestId("spell-final-mp").first()).toHaveText("14 MP");
+});
+
+// RULES-WO2 (W2-G17 regression): Arcana Expert / Medicine Expert — Medicine Trained and Expert are two separate −1 MP
+// rows: 3 + 12 − 2 = 13 MP; kept after finalize and reload.
+test("RULES-WO2 Direct Healing for a Medicine Expert: two attributed −1 MP rows, 13 MP, kept after a reload", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(`${BASE}/characters/${world.expertHealerId}?view=abilities`);
+  await expect(page.getByTestId("abilities-panel")).toBeVisible();
+  await page.getByTestId("abilities-new-spell").click();
+  await page.getByTestId("spell-new-name").fill("Expert Mending");
+  await page.getByTestId("spell-new-start").click();
+  await expect(page.getByTestId("spell-builder")).toBeVisible();
+  await step(page, "AUTHORITY");
+  await page.getByTestId("spell-authority-ARCANE_AUTHORITY").check();
+  await step(page, "TARGETING");
+  await option(page, "spell-targeting-picker", "Single Target (Spell)").getByRole("radio").check();
+  await step(page, "EFFECTS");
+  await option(page, "spell-effect-picker", "Direct Healing").getByTestId("spell-option-add").click();
+  await page.getByTestId("spell-effect").getByTestId("spell-parameter-dice").fill("2");
+  await step(page, "DURATION");
+  await option(page, "spell-duration-picker", "Instant").getByRole("radio").check();
+  await saved(page);
+  await step(page, "REVIEW");
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("13 MP");
+  await step(page, "FINALIZE");
+  await page.getByTestId("spell-finalize").click();
+  await expect(page.getByTestId("spell-detail")).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("13 MP");
+  await page.getByText("Inspect cost").first().click();
+  const inspector = page.getByTestId("spell-cost-inspector").first();
+  for (const name of ["Medicine — Trained", "Medicine — Expert"]) await expect(inspector.getByTestId("spell-cost-row").filter({ hasText: name }).getByTestId("spell-cost-row-value")).toHaveText("−1 MP");
 });
 
 // RULES-WO2 (W2-G14): typed Signature capacity — the Arcana-Trained caster has a Spell-only slot beside the shared

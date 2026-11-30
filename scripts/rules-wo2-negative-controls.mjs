@@ -32,7 +32,7 @@
  * restriction and source (68); the curated Arcana slot is Spell-only (69); Medicine's Healing cost reduction (W2-G17):
  * only the named Effect family (70), only GRANTED benefits (71), a subtraction (72) the Character layer passes on (73);
  * Healing access keeps Medicine (74), the Healing Keyword stays held (75), the cost row shows the subtraction (76), and
- * Medicine Expert adds −1 (not −2) beside Trained's (77). */
+ * Medicine Expert adds −1 (not −2) beside Trained's (77); a cost contribution's identity names its originating Definition (78). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -54,6 +54,7 @@ const slots = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-signatu
 const slotsUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-signature-capacity-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
 const healing = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-healing.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const healingUi = vitestGuard(root, "apps/studio", ["tests/unit/rules-wo2-healing-ui.test.tsx", "--maxWorkers=1", "--reporter=dot"], options);
+const reductions = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-spell-cost-reductions.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -156,6 +157,7 @@ const rows = [
   ["75 the held Healing Keyword is added to Direct Healing", "content/core-playtest/b3-spell-healing.json", [['"keywords": [\n     "keyword.instant_effect",\n     "keyword.scaling",\n     "keyword.single_target"\n    ]', '"keywords": [\n     "keyword.healing",\n     "keyword.instant_effect",\n     "keyword.scaling",\n     "keyword.single_target"\n    ]']], content, /holds the Healing Keyword/],
   ["76 the cost breakdown hides that a row is subtracted", "apps/studio/app/characters/_components/spells/SpellReview.tsx", [['{q.operation === "SUBTRACT_MP" ? `−${q.value}` : q.value} MP', "{q.value} MP"]], healingUi, /is a subtraction row named by the Skill benefit/],
   ["77 Medicine Expert counts the stated total again", "content/core-playtest/b2-skill-medicine.json", [['"amount": 1\n     }\n    ]\n   }\n  }\n ]\n}', '"amount": 2\n     }\n    ]\n   }\n  }\n ]\n}']], content, /Medicine Trained and Expert each reduce Healing Effects' base MP by 1/],
+  ["78 a Skill-benefit contribution's identity omits its originating benefit", "packages/prowess-game/src/ability/spell-cost.ts", [["const identity = `${c.source}:${c.componentKey}:${c.definition.entityVersionId}:${c.contributionKey}`;", "const identity = `${c.source}:${c.componentKey}:${c.contributionKey}`;"], ["add({ contributionKey: `${sr.componentKey}.skill.${sr.benefit.canonicalKey}.${sr.reductionKey}`,", "add({ contributionKey: `${sr.componentKey}.skill.${sr.reductionKey}`,"]], reductions, /two distinct benefits with the same reduction key/],
 ];
 
 runControls({

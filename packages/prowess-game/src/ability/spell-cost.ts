@@ -186,7 +186,9 @@ export function compileSpellCostCore<S>(p: Problems, r: Record<string, unknown>,
   const contributions: SpellCostContributionPlan[] = [];
   const seen = new Set<string>();
   const add = (c: Omit<SpellCostContributionPlan, "stepKey">, stepKey: string | null, scale: { units: number; included: number; rate: number } | null) => {
-    const identity = `${c.source}:${c.componentKey}:${c.contributionKey}`;
+    // The originating Definition is part of the identity (RULES-WO2): two distinct Skill benefits may name the same reduction
+    // key for the same Effect use (Medicine Trained and Expert); the same contribution counted twice is still refused.
+    const identity = `${c.source}:${c.componentKey}:${c.definition.entityVersionId}:${c.contributionKey}`;
     if (seen.has(identity)) {
       p.add(K.DUPLICATE_CONTRIBUTION, [c.componentKey, c.contributionKey], "a component contribution is counted exactly once");
       return;
@@ -227,7 +229,7 @@ export function compileSpellCostCore<S>(p: Problems, r: Record<string, unknown>,
   // matched by the Character layer; one exact SUBTRACT per matched Effect use. Nothing is added when there is none.
   for (const sr of skillReductions) {
     if (!plan.effects.some((e) => e.plan.subject.componentKey === sr.componentKey)) { unresolved(["skillReductions", sr.componentKey], "a Skill-benefit reduction names an Effect use the Spell does not have"); continue; }
-    add({ contributionKey: `${sr.componentKey}.skill.${sr.reductionKey}`, source: "SKILL_BENEFIT", componentKey: sr.componentKey, definition: sr.benefit, operation: "SUBTRACT_MP", rule: "SKILL_BENEFIT_REDUCTION", selected: null }, null, { units: 1, included: 0, rate: sr.amount });
+    add({ contributionKey: `${sr.componentKey}.skill.${sr.benefit.canonicalKey}.${sr.reductionKey}`, source: "SKILL_BENEFIT", componentKey: sr.componentKey, definition: sr.benefit, operation: "SUBTRACT_MP", rule: "SKILL_BENEFIT_REDUCTION", selected: null }, null, { units: 1, included: 0, rate: sr.amount });
   }
   // WO8 Traits: listed contributions, and the exact COST/ADD modification (a structured flat addition); MULTIPLY / SET
   // have no authored meaning for total Spell cost and fail closed.

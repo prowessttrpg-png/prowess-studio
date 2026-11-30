@@ -410,6 +410,25 @@ async function receiver() {
     healing[label] = { listed, finalMp: e.cost.finalMpCost, rows: rows(e.cost) };
   }
   for (const e of [direct, self, stab]) assert.deepEqual([e.effects[0]!.family, e.effects[0]!.resolution], ["HEALING", "AUTOMATIC"], "a Healing Effect, no roll; play applies no healing (RULES-WO3)");
+  // W2-G17 regression on the INSTALLED pack: Arcana Expert and Medicine Expert (Medicine advanced at Level 5). Medicine
+  // Trained and Expert both name `healing_base_mp`; each is its own row, attributed to its benefit. Direct Healing with
+  // two dice and Single Target: 3 + 12 − 1 − 1 = 13 MP. It is read back again after finalizing (and after restart and
+  // restore through the state snapshot).
+  const expertHealer = await coreCharacter(coreId, "ancestry.human", "healer");
+  const medicineSkill = bundle.definitions.find((d) => d.canonicalKey === "skill.medicine")!;
+  for (const [stat, skill] of [["PER", null], ["PRO", arcanaSkill], ["CON", null], ["RES", medicineSkill]] as const) {
+    const row = await prisma.character.findUniqueOrThrow({ where: { id: expertHealer.id } });
+    await advanceCharacter(expertHealer.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: skill === null ? [] : [{ action: "UPGRADE", skill: { entityId: skill.entityId, entityVersionId: skill.entityVersionId } }], affinityChoice: null } });
+  }
+  const expertTry = await tryHealing(expertHealer, "Expert Mending", "spell.effect.direct_healing", "spell.targeting.single_target", { dice: 2 });
+  const expertDone = await finalizeCharacterSignatureSpell(expertHealer.id, expertTry.created.spell.id, { expectedVersion: expertTry.saved.spell.lockVersion });
+  const expertView = JSON.parse(JSON.stringify(await getCharacterSignatureSpell(expertHealer.id, expertDone.spell.id))) as { spell: { status: string; current: { evaluation: { cost: Cost } } } };
+  const expertRows = rows(expertView.spell.current.evaluation.cost);
+  assert.equal(expertView.spell.status, "ACTIVE");
+  assert.deepEqual(expertRows.filter((r) => r[0] === "SKILL_BENEFIT").sort(), [["SKILL_BENEFIT", "SUBTRACT_MP", 1, "benefit.medicine.expert"], ["SKILL_BENEFIT", "SUBTRACT_MP", 1, "benefit.medicine.trained"]], "Medicine Trained and Expert: two rows, each attributed");
+  assert.equal(expertView.spell.current.evaluation.cost.finalMpCost, 13, "Direct Healing (2 CD, Single Target): 3 + 12 − 2 = 13 MP");
+  assert.deepEqual(JSON.parse(JSON.stringify(await getCharacterSignatureSpell(expertHealer.id, expertDone.spell.id))).spell.current.evaluation.cost, expertView.spell.current.evaluation.cost, "read back identically");
+  healing.expertDirect = { finalMp: 13, rows: expertRows };
 
   // W2-G14 typed Signature capacity on the INSTALLED pack (owner decision): Arcana Trained adds one Spell-only slot beside
   // the shared capacity (the Release's SIGNATURE_ABILITY_SLOTS rule). The caster's two finalized Spells are allocated by
@@ -442,8 +461,8 @@ async function receiver() {
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(enc.id))), olderBefore.encounter, "the older encounter is unchanged");
 
   const state = {
-    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id, stacker: stacker.id, diversifier: diversifier.id, martialist: martialist.id, healer: healer.id }, encounter: enc.id,
-    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), stacker: await snapshot(stacker.id), diversifier: await snapshot(diversifier.id), martialist: await snapshot(martialist.id), healer: await snapshot(healer.id), encounter: olderBefore.encounter },
+    releases: { older: world.release.id, core: coreId }, characters: { older: oldId, human: human.id, dwarf: dwarf.id, caster: caster.id, stacker: stacker.id, diversifier: diversifier.id, martialist: martialist.id, healer: healer.id, expertHealer: expertHealer.id }, encounter: enc.id,
+    snapshots: { olderRelease: olderBefore.release, coreRelease: await releaseSnapshot(coreId), older: await snapshot(oldId), human: await snapshot(human.id), dwarf: await snapshot(dwarf.id), caster: await snapshot(caster.id), stacker: await snapshot(stacker.id), diversifier: await snapshot(diversifier.id), martialist: await snapshot(martialist.id), healer: await snapshot(healer.id), expertHealer: await snapshot(expertHealer.id), encounter: olderBefore.encounter },
   };
   await writeFile(STATE, JSON.stringify(state, null, 2));
   console.log(JSON.stringify({ stage: "receiver", workspace: "equivalent-Keyword (constructed; not the released Demo workspace)", coreRelease: { id: coreId, versionLabel: core.versionLabel, manifestHash: core.manifestHash }, definitions: bundle.definitions.length, kinds, previewWritesNothing: true, tamperedRefused: true, replayUnchanged: true, human: { armor: human.armor, str: human.str, maximumHp: human.maximumHp, movement: human.movement, skillBenefits: human.skillBenefits, throwDistanceFromBonuses: human.throwDistance?.total ?? null }, dwarf: { armor: dwarf.armor, str: dwarf.str, stoneBuild: dwarf.armor - dwarf.strengthArmor, shielded, wornArmor }, savingThrows, resistances, spells, signatureCapacity, healing, olderUnchanged: true }));
@@ -501,15 +520,22 @@ async function e2eInstall() {
     const row = await prisma.character.findUniqueOrThrow({ where: { id: healer.id } });
     await advanceCharacter(healer.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: arcanaE.entityId, entityVersionId: arcanaE.entityVersionId } }] : [], affinityChoice: null } });
   }
-  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, draftId: draft.id, advancerId: advancer.id, healerId: healer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
+  // W2-G17: an Arcana Expert / Medicine Expert healer (Medicine advanced at Level 5) for the two-reduction journey.
+  const expertHealer = await coreCharacter(coreId, "ancestry.human", "healer");
+  const medicineE = bundleE.definitions.find((d) => d.canonicalKey === "skill.medicine")!;
+  for (const [stat, skill] of [["PER", null], ["PRO", arcanaE], ["CON", null], ["RES", medicineE]] as const) {
+    const row = await prisma.character.findUniqueOrThrow({ where: { id: expertHealer.id } });
+    await advanceCharacter(expertHealer.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: skill === null ? [] : [{ action: "UPGRADE", skill: { entityId: skill.entityId, entityVersionId: skill.entityVersionId } }], affinityChoice: null } });
+  }
+  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, draftId: draft.id, advancerId: advancer.id, healerId: healer.id, expertHealerId: expertHealer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
 }
 
 async function resume() {
-  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string; stacker: string; diversifier: string; martialist: string; healer: string }; encounter: string; snapshots: Record<string, unknown> };
+  const state = JSON.parse(await readFile(STATE, "utf8")) as { releases: { older: string; core: string }; characters: { older: string; human: string; dwarf: string; caster: string; stacker: string; diversifier: string; martialist: string; healer: string; expertHealer: string }; encounter: string; snapshots: Record<string, unknown> };
   const before = await counts();
   assert.deepEqual(await releaseSnapshot(state.releases.older), state.snapshots.olderRelease, "the older Release reads identically");
   assert.deepEqual(await releaseSnapshot(state.releases.core), state.snapshots.coreRelease, "the Core Playtest Release reads identically");
-  for (const k of ["older", "human", "dwarf", "caster", "stacker", "diversifier", "martialist", "healer"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
+  for (const k of ["older", "human", "dwarf", "caster", "stacker", "diversifier", "martialist", "healer", "expertHealer"] as const) assert.deepEqual(await snapshot(state.characters[k]), state.snapshots[k], `the ${k} Character reads identically`);
   assert.deepEqual(JSON.parse(JSON.stringify(await getEncounter(state.encounter))), state.snapshots.encounter, "the encounter reads identically");
   assert.deepEqual(await counts(), before, "reading writes nothing");
   console.log(JSON.stringify({ stage: "resume", database: new URL(process.env.DATABASE_URL!).pathname.slice(1), unchanged: true }));
