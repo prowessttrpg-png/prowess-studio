@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — Healing Spell Branch (s914–s928): Direct Healing (s920), Stabilization (s925) and Self Healing (s927) as SPELL_EFFECT version-2 records (ranked Native Affinity access, F4). Core rules: Healing scaling in Character Dice (s916), at most the caster's Prowess per Effect (s638), the healing limit (s917), restrictions (s918) and willing targets (s919). Held, not populated: Area Healing (s921 — its '+5 ft radius +3 MP' is the area-pricing question W2-C16), Ongoing Healing (s922–s923 — waits on the Rounds / Combat / Scene / Mission Durations and per-round healing ticks, like Ongoing Damage F7) and Revival (s926 — needs a revival operation, the revival window and the Fatigued Condition). Keyword mapping: Instant is keyword.instant_effect; Self, Touch and Emergency are new Keywords. Healing is the governed Affinity Alignment Keyword keyword.healing (W2-C26, approved at checkpoint 15): Affinity Strengths and Weaknesses that name Healing apply. Released Demo workspaces carry keyword.healing without a Category; P-03 now covers exactly those three released records (same checks). The two listed Access Requirements are read as both required (P-04, provisional; W2-C25).",
+ "$comment": "RULES-WO2 B3 — Healing Spell Branch (s914–s928): Direct Healing (s920), Stabilization (s925) and Self Healing (s927) as SPELL_EFFECT version-2 records (ranked Native Affinity access, F4). Core rules: Healing scaling in Character Dice (s916), at most the caster's Prowess per Effect (s638), the healing limit (s917), restrictions (s918) and willing targets (s919). Held, not populated: Area Healing (s921 — its '+5 ft radius +3 MP' is the area-pricing question W2-C16), Ongoing Healing (s922–s923 — waits on the Rounds / Combat / Scene / Mission Durations and per-round healing ticks, like Ongoing Damage F7) and Revival (s926 — needs a revival operation, the revival window and the Fatigued Condition). Keyword mapping: Instant is keyword.instant_effect; Self, Touch and Emergency are new Keywords. Healing is the governed Affinity Alignment Keyword keyword.healing (W2-C26, approved at checkpoint 15): Affinity Strengths and Weaknesses that name Healing apply. Released Demo workspaces carry keyword.healing without a Category; P-03 now covers exactly those three released records (same checks). Access (W2-C25 decided, checkpoint 18): Medicine Trained always; Arcana Expert under Arcane Authority only — under Affinity Authority the Native Affinity Access rank stands in for it (an Authority-scoped prerequisite, SPELL_EFFECT version 2).",
  "keywords": [
   {
    "canonicalKey": "keyword.self",
@@ -21,7 +21,7 @@
    "schemaVersion": 2,
    "displayName": "Direct Healing",
    "shortDescription": "Healing — Restoration (s920): restore X Character Dice HP to one living target; 6 MP per Character Die.",
-   "rulesText": "Direct Healing (s920). Restore X Character Dice HP to one living target; it applies immediately. Targeting: Single Target, Touch or Projectile (a Projectile may need a Spell Attack Roll to deliver it). Cost: 6 MP per Character Die; dice cannot exceed the caster's Prowess (s638). No roll for a willing target; an unwilling target cannot be healed unless a spell feature allows it. Duration Instant; Sustain not allowed. Access: Arcana Expert and Medicine Trained — both required (provisional reading P-04 of the two listed requirements; decision register W2-C25). Native Affinity access: Enhancement Trained, Divination Trained, Manipulation Expert, Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). Keyword Healing: Affinity Strengths and Weaknesses that name Healing apply (Enhancement's Strength; the Weaknesses of Evocation, Conjuration, Divination and Manipulation).",
+   "rulesText": "Direct Healing (s920). Restore X Character Dice HP to one living target; it applies immediately. Targeting: Single Target, Touch or Projectile (a Projectile may need a Spell Attack Roll to deliver it). Cost: 6 MP per Character Die; dice cannot exceed the caster's Prowess (s638). No roll for a willing target; an unwilling target cannot be healed unless a spell feature allows it. Duration Instant; Sustain not allowed. Access (owner decision W2-C25, options 2a and 3a): Medicine Trained is always required; under Arcane Authority Arcana Expert is also required; under Affinity Authority the governing Affinity's Native Affinity Access rank stands in for Arcana — Enhancement Trained, Divination Trained, Manipulation Expert or Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). Keyword Healing: Affinity Strengths and Weaknesses that name Healing apply (Enhancement's Strength; the Weaknesses of Evocation, Conjuration, Divination and Manipulation).",
    "payload": {
     "effectFamily": "HEALING",
     "resolution": {
@@ -90,7 +90,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        },
        {
         "prerequisiteKey": "MEDICINE_TRAINED",
@@ -172,7 +175,7 @@
    "schemaVersion": 2,
    "displayName": "Stabilization",
    "shortDescription": "Healing — Emergency (s925): a target at 0 HP is stabilized and restored to 1 HP; 10 MP.",
-   "rulesText": "Stabilization (s925). A target at 0 HP is stabilized and restored to 1 HP; it does not restore Character Dice of HP. Targeting: Touch. Cost: 10 MP; no scaling. No roll; the target must be willing or unconscious. Duration Instant; Sustain not allowed. Access: Arcana Expert and Medicine Trained — both required (provisional reading P-04 of the two listed requirements; decision register W2-C25). Native Affinity access: Enhancement Trained, Divination Trained, Manipulation Expert, Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). Keyword Healing: Affinity Strengths and Weaknesses that name Healing apply (Enhancement's Strength; the Weaknesses of Evocation, Conjuration, Divination and Manipulation).",
+   "rulesText": "Stabilization (s925). A target at 0 HP is stabilized and restored to 1 HP; it does not restore Character Dice of HP. Targeting: Touch. Cost: 10 MP; no scaling. No roll; the target must be willing or unconscious. Duration Instant; Sustain not allowed. Access (owner decision W2-C25, options 2a and 3a): Medicine Trained is always required; under Arcane Authority Arcana Expert is also required; under Affinity Authority the governing Affinity's Native Affinity Access rank stands in for Arcana — Enhancement Trained, Divination Trained, Manipulation Expert or Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). Keyword Healing: Affinity Strengths and Weaknesses that name Healing apply (Enhancement's Strength; the Weaknesses of Evocation, Conjuration, Divination and Manipulation).",
    "payload": {
     "effectFamily": "HEALING",
     "resolution": {
@@ -238,7 +241,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        },
        {
         "prerequisiteKey": "MEDICINE_TRAINED",
@@ -308,7 +314,7 @@
    "schemaVersion": 2,
    "displayName": "Self Healing",
    "shortDescription": "Healing — Self (s927): restore X Character Dice HP to yourself; 4 MP per Character Die.",
-   "rulesText": "Self Healing (s927). Restore X Character Dice HP to yourself; it cannot exceed your maximum HP. Targeting: Self. Cost: 4 MP per Character Die; dice cannot exceed your Prowess (s638). No roll. Duration Instant; Sustain not allowed. Access: Arcana Expert and Medicine Trained — both required (provisional reading P-04 of the two listed requirements; decision register W2-C25). Native Affinity access: Enhancement Trained, Divination Trained, Manipulation Expert, Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). Keyword Healing: Affinity Strengths and Weaknesses that name Healing apply (Enhancement's Strength; the Weaknesses of Evocation, Conjuration, Divination and Manipulation).",
+   "rulesText": "Self Healing (s927). Restore X Character Dice HP to yourself; it cannot exceed your maximum HP. Targeting: Self. Cost: 4 MP per Character Die; dice cannot exceed your Prowess (s638). No roll. Duration Instant; Sustain not allowed. Access (owner decision W2-C25, options 2a and 3a): Medicine Trained is always required; under Arcane Authority Arcana Expert is also required; under Affinity Authority the governing Affinity's Native Affinity Access rank stands in for Arcana — Enhancement Trained, Divination Trained, Manipulation Expert or Transmutation Expert.\nThe app calculates the healing; play does not change HP (RULES-WO3). Healing never raises a target above maximum HP (s917) and normally affects willing targets only (s919); which targets are willing is decided at the table (W2-G20). Medicine reduces the base MP cost: −1 at Trained, −2 in total at Expert (s377, s383). Keyword Healing: Affinity Strengths and Weaknesses that name Healing apply (Enhancement's Strength; the Weaknesses of Evocation, Conjuration, Divination and Manipulation).",
    "payload": {
     "effectFamily": "HEALING",
     "resolution": {
@@ -375,7 +381,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        },
        {
         "prerequisiteKey": "MEDICINE_TRAINED",

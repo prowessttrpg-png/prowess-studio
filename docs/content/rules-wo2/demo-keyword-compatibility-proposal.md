@@ -1,7 +1,9 @@
-# Proposal P-05 — compatibility for the remaining released Demo Keywords (for the owner's decision)
+# P-05 — compatibility for the remaining released Demo Keywords
 
-**Status: proposed, not applied.** P-03 is unchanged. It covers only `keyword.damage`, `keyword.instant_effect` (W2-C21)
-and `keyword.healing` (W2-C26): nine records. Nothing here changes which Keywords any Effect carries.
+**Status: approved by the owner and applied at checkpoint 18** (section A: the 54 exact records, every P-03 safeguard
+unchanged). Section B's exact mappings Debuff and Control are now carried by ten Effects; Buff, Resistance and Illusion
+wait on W2-G25 and the Control Traits; the mappings marked "to confirm" stay open. Before checkpoint 18, P-03 covered only `keyword.damage`, `keyword.instant_effect` (W2-C21) and `keyword.healing`
+(W2-C26): nine records. Compatibility (A) changes no Effect's Keywords.
 
 The proposal separates two questions that are easy to mix up:
 

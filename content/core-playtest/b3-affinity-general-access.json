@@ -1,0 +1,945 @@
+{
+ "$comment": "RULES-WO2 B3 — owner decision W2-G23 option 1a (checkpoint 18): every basic Spell Targeting Type (s628) is open to every Affinity under Affinity Authority. Governed revisions of the shipped M5-WO7 Spell Targeting records (targeting.json), unchanged except for rules.construction.affinityAccess listing all six Affinities. Projectile and Line carry the same access in b3-targeting-amendments.json; the Durations and Casting Conditions in their own files. Effect and Trait access, compatibility and capacity are unchanged.",
+ "definitions": [
+  {
+   "canonicalKey": "spell.targeting.self",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Self (Spell)",
+   "shortDescription": null,
+   "rulesText": "Self (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "SELF",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 0
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "SELF_DELIVERY",
+      "cardinality": {
+       "kind": "ONE"
+      },
+      "validTargets": [
+       "SELF"
+      ],
+      "range": {
+       "model": "SELF"
+      },
+      "measures": [],
+      "origin": {
+       "modes": [
+        "CASTER"
+       ],
+       "default": "CASTER"
+      },
+      "placement": "NONE",
+      "lineOfSight": "NOT_REQUIRED",
+      "lineOfEffect": "NOT_REQUIRED",
+      "cover": "NOT_APPLICABLE",
+      "radiusCapable": false,
+      "parameters": []
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.touch",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Touch (Spell)",
+   "shortDescription": null,
+   "rulesText": "Touch (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "TOUCH",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 1
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "DIRECT_ATTACK_DELIVERY",
+      "cardinality": {
+       "kind": "ONE"
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT"
+      ],
+      "range": {
+       "model": "TOUCH"
+      },
+      "measures": [],
+      "origin": {
+       "modes": [
+        "CASTER"
+       ],
+       "default": "CASTER"
+      },
+      "placement": "CHOOSE_TARGETS",
+      "lineOfSight": "NOT_REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": false,
+      "parameters": []
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.single_target",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Single Target (Spell)",
+   "shortDescription": null,
+   "rulesText": "Single Target (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "SINGLE_TARGET",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 3
+      }
+     },
+     {
+      "contributionKey": "targeting.range_extension",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_STEP",
+       "parameter": "rangeExtension",
+       "amount": 2,
+       "step": {
+        "size": 15,
+        "unit": "ft"
+       }
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "TARGETED_DELIVERY",
+      "cardinality": {
+       "kind": "ONE"
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT",
+       "POINT"
+      ],
+      "range": {
+       "model": "DEFAULT_SPELL_RANGE",
+       "formula": {
+        "expression": "base_range + range_extension * 15",
+        "rounding": "NONE",
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "base_range",
+          "source": {
+           "kind": "DERIVED",
+           "statistic": "BASE_RANGE"
+          }
+         },
+         {
+          "variable": "range_extension",
+          "source": {
+           "kind": "PARAMETER",
+           "parameter": "rangeExtension"
+          }
+         }
+        ]
+       }
+      },
+      "measures": [],
+      "origin": {
+       "modes": [
+        "CASTER"
+       ],
+       "default": "CASTER"
+      },
+      "placement": "CHOOSE_TARGETS",
+      "lineOfSight": "REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": false,
+      "parameters": [
+       {
+        "parameter": "rangeExtension",
+        "kind": "STEPS",
+        "minimum": 0,
+        "default": 0
+       }
+      ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.multi_target",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Multi-Target (Spell)",
+   "shortDescription": null,
+   "rulesText": "Multi-Target (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "MULTI_TARGET",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 5
+      }
+     },
+     {
+      "contributionKey": "targeting.range_extension",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_STEP",
+       "parameter": "rangeExtension",
+       "amount": 2,
+       "step": {
+        "size": 15,
+        "unit": "ft"
+       }
+      }
+     },
+     {
+      "contributionKey": "targeting.additional_target",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_ADDITIONAL_TARGET",
+       "parameter": "targetCount",
+       "amount": 3
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "TARGETED_DELIVERY",
+      "cardinality": {
+       "kind": "SELECTED",
+       "parameter": "targetCount",
+       "minimum": 2
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT",
+       "POINT"
+      ],
+      "range": {
+       "model": "DEFAULT_SPELL_RANGE",
+       "formula": {
+        "expression": "base_range + range_extension * 15",
+        "rounding": "NONE",
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "base_range",
+          "source": {
+           "kind": "DERIVED",
+           "statistic": "BASE_RANGE"
+          }
+         },
+         {
+          "variable": "range_extension",
+          "source": {
+           "kind": "PARAMETER",
+           "parameter": "rangeExtension"
+          }
+         }
+        ]
+       }
+      },
+      "measures": [],
+      "origin": {
+       "modes": [
+        "CASTER"
+       ],
+       "default": "CASTER"
+      },
+      "placement": "CHOOSE_TARGETS",
+      "lineOfSight": "REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": false,
+      "parameters": [
+       {
+        "parameter": "targetCount",
+        "kind": "COUNT",
+        "minimum": 2
+       },
+       {
+        "parameter": "rangeExtension",
+        "kind": "STEPS",
+        "minimum": 0,
+        "default": 0
+       }
+      ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.cone",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Cone (Spell)",
+   "shortDescription": null,
+   "rulesText": "Cone (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "CONE",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 5
+      }
+     },
+     {
+      "contributionKey": "targeting.cone_length_extension",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_STEP",
+       "parameter": "lengthExtension",
+       "amount": 3,
+       "step": {
+        "size": 10,
+        "unit": "ft"
+       }
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "AREA_DELIVERY",
+      "cardinality": {
+       "kind": "AREA"
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT",
+       "AREA"
+      ],
+      "range": {
+       "model": "SELF"
+      },
+      "measures": [
+       {
+        "measure": "LENGTH",
+        "valueStatus": "FORMULA",
+        "formula": {
+         "expression": "10 * pro + length_extension * 10",
+         "rounding": "NONE",
+         "unit": "ft",
+         "variables": [
+          {
+           "variable": "pro",
+           "source": {
+            "kind": "STAT",
+            "stat": "PRO"
+           }
+          },
+          {
+           "variable": "length_extension",
+           "source": {
+            "kind": "PARAMETER",
+            "parameter": "lengthExtension"
+           }
+          }
+         ]
+        }
+       }
+      ],
+      "origin": {
+       "modes": [
+        "CASTER",
+        "POINT_IN_RANGE"
+       ],
+       "default": "CASTER"
+      },
+      "placement": "FROM_ORIGIN",
+      "lineOfSight": "REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": false,
+      "parameters": [
+       {
+        "parameter": "lengthExtension",
+        "kind": "STEPS",
+        "minimum": 0,
+        "default": 0
+       }
+      ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.radius",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Radius (Spell)",
+   "shortDescription": null,
+   "rulesText": "Radius (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "RADIUS",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 6
+      }
+     },
+     {
+      "contributionKey": "targeting.range_extension",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_STEP",
+       "parameter": "rangeExtension",
+       "amount": 2,
+       "step": {
+        "size": 15,
+        "unit": "ft"
+       }
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "AREA_DELIVERY",
+      "cardinality": {
+       "kind": "AREA"
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT",
+       "AREA"
+      ],
+      "range": {
+       "model": "DEFAULT_SPELL_RANGE",
+       "formula": {
+        "expression": "base_range + range_extension * 15",
+        "rounding": "NONE",
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "base_range",
+          "source": {
+           "kind": "DERIVED",
+           "statistic": "BASE_RANGE"
+          }
+         },
+         {
+          "variable": "range_extension",
+          "source": {
+           "kind": "PARAMETER",
+           "parameter": "rangeExtension"
+          }
+         }
+        ]
+       }
+      },
+      "measures": [
+       {
+        "measure": "RADIUS",
+        "valueStatus": "FORMULA",
+        "formula": {
+         "expression": "5 * pro",
+         "rounding": "NONE",
+         "unit": "ft",
+         "variables": [
+          {
+           "variable": "pro",
+           "source": {
+            "kind": "STAT",
+            "stat": "PRO"
+           }
+          }
+         ]
+        }
+       }
+      ],
+      "origin": {
+       "modes": [
+        "POINT_IN_RANGE"
+       ],
+       "default": "POINT_IN_RANGE"
+      },
+      "placement": "CHOOSE_POINT",
+      "lineOfSight": "REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": true,
+      "parameters": [
+       {
+        "parameter": "rangeExtension",
+        "kind": "STEPS",
+        "minimum": 0,
+        "default": 0
+       }
+      ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.zone",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Zone (Spell)",
+   "shortDescription": null,
+   "rulesText": "Zone (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "ZONE",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 8
+      }
+     },
+     {
+      "contributionKey": "targeting.range_extension",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_STEP",
+       "parameter": "rangeExtension",
+       "amount": 2,
+       "step": {
+        "size": 15,
+        "unit": "ft"
+       }
+      }
+     },
+     {
+      "contributionKey": "targeting.mobile_zone",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "mobile",
+       "amount": 5,
+       "values": [
+        true
+       ]
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "AREA_DELIVERY",
+      "cardinality": {
+       "kind": "AREA"
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT",
+       "AREA",
+       "SPACE"
+      ],
+      "range": {
+       "model": "DEFAULT_SPELL_RANGE",
+       "formula": {
+        "expression": "base_range + range_extension * 15",
+        "rounding": "NONE",
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "base_range",
+          "source": {
+           "kind": "DERIVED",
+           "statistic": "BASE_RANGE"
+          }
+         },
+         {
+          "variable": "range_extension",
+          "source": {
+           "kind": "PARAMETER",
+           "parameter": "rangeExtension"
+          }
+         }
+        ]
+       }
+      },
+      "measures": [
+       {
+        "measure": "RADIUS",
+        "valueStatus": "FORMULA",
+        "formula": {
+         "expression": "5 * pro",
+         "rounding": "NONE",
+         "unit": "ft",
+         "variables": [
+          {
+           "variable": "pro",
+           "source": {
+            "kind": "STAT",
+            "stat": "PRO"
+           }
+          }
+         ]
+        }
+       }
+      ],
+      "origin": {
+       "modes": [
+        "POINT_IN_RANGE"
+       ],
+       "default": "POINT_IN_RANGE"
+      },
+      "placement": "CHOOSE_POINT",
+      "lineOfSight": "REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": true,
+      "parameters": [
+       {
+        "parameter": "rangeExtension",
+        "kind": "STEPS",
+        "minimum": 0,
+        "default": 0
+       },
+       {
+        "parameter": "mobile",
+        "kind": "FLAG",
+        "default": false
+       }
+      ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.targeting.aura",
+   "definitionKind": "SPELL_TARGETING",
+   "schemaVersion": 1,
+   "displayName": "Aura (Spell)",
+   "shortDescription": null,
+   "rulesText": "Aura (Spell) (s628, s750–s778): the shipped M5-WO7 Spell Targeting record, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "semanticShape": "AURA",
+    "geometry": {},
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "targeting.base",
+      "currency": "MP",
+      "data": {
+       "kind": "BASE",
+       "amount": 6
+      }
+     },
+     {
+      "contributionKey": "targeting.aura_source",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "sourceRef",
+       "amount": 4,
+       "values": [
+        "SUMMON",
+        "OBJECT",
+        "ANCHOR"
+       ]
+      }
+     }
+    ],
+    "rules": {
+     "targeting": {
+      "deliveryFamily": "EMANATION_DELIVERY",
+      "cardinality": {
+       "kind": "AREA"
+      },
+      "validTargets": [
+       "CREATURE",
+       "OBJECT",
+       "AREA"
+      ],
+      "range": {
+       "model": "SELF"
+      },
+      "measures": [
+       {
+        "measure": "RADIUS",
+        "valueStatus": "FORMULA",
+        "formula": {
+         "expression": "5 * pro",
+         "rounding": "NONE",
+         "unit": "ft",
+         "variables": [
+          {
+           "variable": "pro",
+           "source": {
+            "kind": "STAT",
+            "stat": "PRO"
+           }
+          }
+         ]
+        }
+       }
+      ],
+      "origin": {
+       "modes": [
+        "SOURCE"
+       ],
+       "default": "SOURCE",
+       "sources": [
+        "CASTER",
+        "SUMMON",
+        "OBJECT",
+        "ANCHOR"
+       ],
+       "defaultSource": "CASTER"
+      },
+      "placement": "FOLLOWS_SOURCE",
+      "lineOfSight": "NOT_REQUIRED",
+      "lineOfEffect": "REQUIRED",
+      "cover": "EXPOSED_TO_RESOLUTION",
+      "radiusCapable": true,
+      "parameters": [
+       {
+        "parameter": "sourceRef",
+        "kind": "TOKEN",
+        "allowed": [
+         "CASTER",
+         "SUMMON",
+         "OBJECT",
+         "ANCHOR"
+        ],
+        "default": "CASTER"
+       }
+      ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

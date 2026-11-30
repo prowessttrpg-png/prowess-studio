@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LEGACY_DEMO_KEYWORDS, claimStates, keywordProvenanceProblem, legacyClaimOf, legacyDemoKeywordMatch, legacyDemoKeywordOf, onlyKeywordIdentityDiffers, sharedSemantics } from "../../src/content-pack/sharing";
 import type { ContentPackManifest } from "../../src/content-pack/manifest";
@@ -45,8 +47,12 @@ describe("RULES-WO2 P-03 (provisional, W2-C21) — the released Demo Keywords wi
   const held = { ownerReceipt: receipt013, release: null, carriedStatement: false };
   const none = { ownerReceipt: null, release: null, carriedStatement: false };
 
-  it("names exactly the nine released records: keyword.damage, keyword.instant_effect (W2-C21) and keyword.healing (W2-C26) of the 0.1.0, 0.1.2 and 0.1.3 Demo artifacts", () => {
-    expect(LEGACY_DEMO_KEYWORDS.map((k) => `${k.source.appVersion} ${k.canonicalKey}`).sort()).toEqual(["0.1.0 keyword.damage", "0.1.0 keyword.healing", "0.1.0 keyword.instant_effect", "0.1.2 keyword.damage", "0.1.2 keyword.healing", "0.1.2 keyword.instant_effect", "0.1.3 keyword.damage", "0.1.3 keyword.healing", "0.1.3 keyword.instant_effect"]);
+  it("names exactly the 63 released records — every Keyword record of the 0.1.0, 0.1.2 and 0.1.3 Demo artifacts (W2-C21, W2-C26, P-05), read from the artifacts", () => {
+    const read = JSON.parse(readFileSync(path.join(__dirname, "../fixtures/rules-wo2-demo-keyword-records.json"), "utf8")) as { records: Array<{ appVersion: string; canonicalKey: string; id: string; createdAt: string }> };
+    const listed = LEGACY_DEMO_KEYWORDS.map((k) => [k.source.appVersion, k.canonicalKey, k.id, k.createdAt].join(" ")).sort();
+    expect(listed).toEqual(read.records.map((r) => [r.appVersion, r.canonicalKey, r.id, r.createdAt].join(" ")).sort());
+    expect(listed).toHaveLength(63);
+    expect(new Set(LEGACY_DEMO_KEYWORDS.map((k) => k.id)).size).toBe(63);
     expect(legacyDemoKeywordOf(legacyRow())).toBe(demo013);
     // Not the record any more: another id, another creation time, or a Category added since.
     expect(legacyDemoKeywordOf(legacyRow(demo013, { id: ID(1) }))).toBeNull();
@@ -117,7 +123,7 @@ describe("RULES-WO2 P-03 extended to the released keyword.healing records (W2-C2
     expect(legacyDemoKeywordOf(row(healing("0.1.3")))).toBe(healing("0.1.3"));
     expect(legacyDemoKeywordOf(row(healing("0.1.3"), { createdAt: new Date("2026-11-24T06:39:00.241Z") }))).toBeNull();
     expect(legacyDemoKeywordOf(row(healing("0.1.3"), { categoryId: ID(3) }))).toBeNull();
-    // Another released Demo Keyword with the same shape (keyword.buff) is NOT covered.
+    // Another record's id with this record's key and time is not a released record.
     expect(legacyDemoKeywordOf({ ...row(healing("0.1.3")), id: "b23b0ad9-58ea-458c-b7de-09961dae703e", canonicalKey: "keyword.buff" })).toBeNull();
   });
   it("with its provenance it is the Core Affinity Alignment Keyword; another Category, an unrelated record or no provenance stays a conflict", () => {
@@ -133,5 +139,48 @@ describe("RULES-WO2 P-03 extended to the released keyword.healing records (W2-C2
     expect(keywordProvenanceProblem([legacyClaimOf(healing("0.1.3"))], [row(healing("0.1.3"))])).toBeNull();
     expect(keywordProvenanceProblem([{ ...legacyClaimOf(healing("0.1.3")), source: healing("0.1.2").source }], [row(healing("0.1.3"))])).toMatch(/does not match the released record/);
     expect(keywordProvenanceProblem([legacyClaimOf(healing("0.1.3"))], [row(healing("0.1.3"), { categoryId: ID(5) })])).toMatch(/does not carry as released/);
+  });
+});
+
+describe("RULES-WO2 P-05 — the remaining 54 released Demo records, under P-03's unchanged safeguards", () => {
+  const AA = "keyword_category.affinity_alignment";
+  const rec = (v: string, key: string) => LEGACY_DEMO_KEYWORDS.find((k) => k.source.appVersion === v && k.canonicalKey === key)!;
+  const row = (k: ReturnType<typeof rec>, extra: Record<string, unknown> = {}) => ({ id: k.id, canonicalKey: k.canonicalKey, name: k.canonicalKey.slice(8).replace(/_/g, " "), categoryId: null, description: null, deprecated: false, createdAt: new Date(k.createdAt), ...extra });
+  const core = (key: string) => ({ id: ID(80), canonicalKey: key, name: key, categoryId: ID(81), description: null, deprecated: false, createdAt: "2026-11-30T00:00:00.000Z" });
+  const receipt013 = { contentDigest: "c3c93eb8c208617775d13253378a2e118d50a115d5318d7981ba29ba9cfc2754", archiveSha256: "4c49874acfcd04a14ae725c1d53f0b48e48c2c9d7f4a075ab25c71a0b16beddf", releaseId: "e5174e66-f114-4c74-a1fd-2538940aaa65" };
+  const backup010 = { ownerReceipt: null, release: { id: "376355f5-f4b6-4843-822b-5f972926cb27", manifestHash: "a9bd71274d6e9b33f5001d5ae44f6f48b06d8d43b2ed393e9da69606c4812880" }, carriedStatement: false };
+  const held013 = { ownerReceipt: receipt013, release: null, carriedStatement: false };
+  const none = { ownerReceipt: null, release: null, carriedStatement: false };
+  const match = (local: unknown, incoming: unknown, localCategoryKey: string | null, incomingCategoryKey: string | null, localProvenance: typeof none | typeof held013 | typeof backup010) => legacyDemoKeywordMatch({ local: local as never, incoming: incoming as never, localCategoryKey, incomingCategoryKey, localProvenance: localProvenance as never, incomingReleaseId: ID(61) });
+  it("every Keyword of the packs and the backup is covered once per artifact; 0.1.0-only keys only in 0.1.0", () => {
+    expect(LEGACY_DEMO_KEYWORDS.filter((k) => k.source.appVersion === "0.1.0")).toHaveLength(29);
+    expect(LEGACY_DEMO_KEYWORDS.filter((k) => k.source.appVersion === "0.1.2")).toHaveLength(17);
+    expect(LEGACY_DEMO_KEYWORDS.filter((k) => k.source.appVersion === "0.1.3")).toHaveLength(17);
+    for (const key of ["keyword.resistance", "keyword.illusion"]) expect(LEGACY_DEMO_KEYWORDS.filter((k) => k.canonicalKey === key).map((k) => k.source.appVersion), key).toEqual(["0.1.0"]);
+  });
+  it.each(["keyword.debuff", "keyword.control", "keyword.buff"])("%s (0.1.3): with the pack's receipt it is the Core Keyword; another Category, no provenance or an edited record stays a conflict", (key) => {
+    const k = rec("0.1.3", key);
+    expect(legacyDemoKeywordOf(row(k))).toBe(k);
+    expect(match(row(k), core(key), null, AA, held013)).toBe("LOCAL_LEGACY");
+    expect(match(row(k), core(key), null, "keyword_category.damage_type", held013)).toBeNull();
+    expect(match(row(k), core(key), null, AA, none)).toBeNull();
+    expect(match(row(k, { createdAt: new Date(Date.parse(k.createdAt) + 1) }), core(key), null, AA, held013)).toBeNull();
+    expect(match(row(k, { categoryId: ID(5) }), core(key), "keyword_category.other", AA, held013)).toBeNull();
+    expect(match(core(key), row(k), AA, null, none)).toBe("INCOMING_LEGACY");
+  });
+  it.each(["keyword.resistance", "keyword.illusion"])("%s (0.1.0 only): with the backup's Demo Release it is the Core Keyword; a pack receipt is not its provenance", (key) => {
+    const k = rec("0.1.0", key);
+    expect(match(row(k), core(key), null, AA, backup010)).toBe("LOCAL_LEGACY");
+    expect(match(row(k), core(key), null, AA, held013)).toBeNull();
+    expect(match(row(k), core(key), null, AA, none)).toBeNull();
+  });
+  it("a Keyword the artifacts do not contain is never covered, even with every other check met", () => {
+    expect(legacyDemoKeywordOf({ id: ID(90), canonicalKey: "keyword.single_target", name: "single target", categoryId: null, description: null, deprecated: false, createdAt: new Date("2026-11-24T06:39:00.240Z") })).toBeNull();
+    expect(legacyDemoKeywordOf({ ...row(rec("0.1.3", "keyword.buff")), canonicalKey: "keyword.debuff" })).toBeNull();
+  });
+  it("provenance statements for a P-05 record are checked like the others", () => {
+    const k = rec("0.1.2", "keyword.control");
+    expect(keywordProvenanceProblem([legacyClaimOf(k)], [row(k)])).toBeNull();
+    expect(keywordProvenanceProblem([{ ...legacyClaimOf(k), source: rec("0.1.3", "keyword.control").source }], [row(k)])).toMatch(/does not match the released record/);
   });
 });

@@ -1339,12 +1339,14 @@
         "apps/studio/tests/unit/rules-wo2-signature-capacity-ui.test.tsx",
         "packages/prowess-game/src/rules-wo2-healing.test.ts",
         "apps/studio/tests/unit/rules-wo2-healing-ui.test.tsx",
-        "packages/prowess-game/src/rules-wo2-spell-cost-reductions.test.ts"
+        "packages/prowess-game/src/rules-wo2-spell-cost-reductions.test.ts",
+        "packages/prowess-game/src/rules-wo2-authority-prerequisites.test.ts",
+        "packages/prowess-game/src/rules-wo2-save-choice.test.ts"
       ],
       "allOf": [],
       "controls": {
         "script": "scripts/rules-wo2-negative-controls.mjs",
-        "count": 81
+        "count": 85
       },
       "smoke": [],
       "previous": [],

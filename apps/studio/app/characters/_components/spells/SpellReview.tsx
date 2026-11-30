@@ -156,7 +156,7 @@ export function EffectOutcome({ effect, names }: { effect: SpellEvaluationDto["e
         </ul>
       ) : null}
       {effect.problems.length > 0 ? <p className="gov-error">Still to do: {effect.problems.map(effectProblemText).join("; ")}</p> : null}
-      <p className="gov-muted" data-testid="spell-review-not-applied">Calculated outcome only — play does not apply this damage to HP yet.</p>
+      <p className="gov-muted" data-testid="spell-review-not-applied">{effect.damage ? "Calculated outcome only — play does not apply this damage to HP yet." : "Calculated outcome only — play does not apply this Effect yet."}</p>
     </div>
   );
 }

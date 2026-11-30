@@ -92,11 +92,33 @@
      },
      "delivery": {
       "check": "RANGED_ATTACK_ROLL"
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     }
    },
    "displayName": "Projectile (Spell)",
-   "rulesText": "Projectile: Base MP 3 (designer ruling M5-SC-039, M5-WO7 amendment); range extensions +2 MP per 15 ft."
+   "rulesText": "Projectile: Base MP 3 (designer ruling M5-SC-039, M5-WO7 amendment); range extensions +2 MP per 15 ft. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged."
   },
   {
    "canonicalKey": "spell.targeting.line",
@@ -236,11 +258,33 @@
         "default": 0
        }
       ]
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     }
    },
    "displayName": "Line (Spell)",
-   "rulesText": "Line: 10 ft × PRO long and 5 ft × ceil(PRO / 2) wide (designer ruling M5-SC-040, M5-WO7 amendment)."
+   "rulesText": "Line: 10 ft × PRO long and 5 ft × ceil(PRO / 2) wide (designer ruling M5-SC-040, M5-WO7 amendment). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged."
   }
  ]
 }

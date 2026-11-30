@@ -30,7 +30,9 @@
     { "curated": "b3-construction-revision.json" },
     { "curated": "b3-spell-direct-damage.json" },
     { "curated": "b3-spell-healing.json" },
-    { "curated": "b3-durations-casting-conditions.json" }
+    { "curated": "b3-durations-casting-conditions.json" },
+    { "curated": "b3-affinity-general-access.json" },
+    { "curated": "b3-spell-debuff-control.json" }
   ],
   "overrides": {
     "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)",
@@ -38,7 +40,15 @@
     "core.derived.base_mana_efficiency": "W2-G15: Base Mana Efficiency gains its bonuses term so Arcana Trained's +1 Mana Efficiency applies (PRO unchanged)",
     "spell.targeting.projectile": "M5-WO7 current canon: Projectile Base MP 3 (designer ruling M5-SC-039)",
     "spell.targeting.line": "M5-WO7 current canon: Line width 5 ft x ceil(PRO / 2) (designer ruling M5-SC-040)",
-    "construction.ability_rules": "W2-G19: adds the shipped M5-WO9 condition, M5-WO11 Maneuver cost and M5-WO12 Effect Chain policies the builders and play require (WO5 fields unchanged; active magic waits on OV-01-OV-03)"
+    "construction.ability_rules": "W2-G19: adds the shipped M5-WO9 condition, M5-WO11 Maneuver cost and M5-WO12 Effect Chain policies the builders and play require (WO5 fields unchanged; active magic waits on OV-01-OV-03)",
+    "spell.targeting.self": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.touch": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.single_target": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.multi_target": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.cone": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.radius": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.zone": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged",
+    "spell.targeting.aura": "W2-G23 option 1a (owner, checkpoint 18): open to every Affinity under Affinity Authority (all six Affinities listed as access); the shipped M5-WO7 record is otherwise unchanged"
   },
   "exclude": {
     "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner's approval (decision register D)",

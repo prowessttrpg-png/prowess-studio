@@ -1,7 +1,12 @@
-# W2-G23 and W2-C25 — Affinity access and Healing requirements (for the owner's decision)
+# W2-G23 and W2-C25 — Affinity access and Healing requirements
 
-**Status: open.** Nothing below is applied. The candidate keeps today's behaviour, marked "today" in each table, until
-the owner decides. W2-C27 (whether Medicine's reduction covers Cleanse) is a separate question and stays open.
+**Status: decided by the owner and applied at checkpoint 18 — options 1a, 2a and 3a.** General Casting Conditions are
+also open to every Affinity, subject to their authored requirements and capacity. The pack proof built the examples:
+Vessa, Corin and Bram build Enhancement-Authority Direct Healing at 7 MP; Ilse is refused on both paths; Corin's
+Affinity-Authority build with Verbal is 6 MP. Two follow-on questions were found and are open: Casting Condition
+capacity under Affinity Authority (W2-C28 — Bram has none, because the shipped rule reads Arcane Rank) and whether 2a
+extends to other Effects with Native Affinity Access (W2-C29). W2-C27 stays separately open. The analysis below is kept
+as it was presented ("today" meant before checkpoint 18).
 
 ## Governing passages
 

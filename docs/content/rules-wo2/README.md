@@ -721,3 +721,52 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
     and lists which mappings are exact and which need confirming. P-03 is unchanged.
 - **Still open:** W2-C25 (P-04 provisional), W2-C27 (separate), W2-G23, W2-C16–C20, W2-C22, P-01, P-02.
 - **B2 stays incomplete.** `b2-capability-gaps.md` lists every item, including Climb / Swim, Concentration and Attunement.
+
+## 22. Checkpoint 18 — owner decisions applied; Debuff and Control Effects
+
+- **W2-G23 option 1a.** Every Spell Targeting record (s628), Duration and general Casting Condition lists all six
+  Affinities as access. They are revisions of the shipped records; the eight module Targeting records go through new
+  candidate overrides. Effect and Trait access, compatibility and capacity are unchanged.
+- **W2-C25 options 2a and 3a.** SPELL_EFFECT version 2 gains Authority-scoped prerequisites. A prerequisite may name the
+  Authorities it applies under; the construction rule skips it on other paths, and the builder's eligibility says
+  "(Arcane Authority only)". This is a registered, version-gated M5 change, so earlier Releases read the same. On the
+  Healing Effects, Arcana Expert applies only under Arcane Authority, and Medicine Trained on both.
+  - Pack proof, Direct Healing (1 CD, Single Target):
+    - Vessa (Arcana Expert), Corin (Arcana Trained) and Bram (no Arcana) build it through Enhancement at
+      (6 + 3 − 1) × 90% = 7.2 → **7 MP**.
+    - Ilse (no Medicine) is refused on both paths, and Corin is refused through Arcane Authority.
+    - Corin's Enhancement build with **Verbal**: 8 × 80% = 6.4 → **6 MP**.
+  - Bram cannot add Verbal, because the shipped rule takes Casting Condition capacity from Arcane Rank (new open question
+    **W2-C28**). Whether 2a extends to Direct Damage, Debuff and Control is **W2-C29**.
+- **P-05.** P-03 now covers all 63 released Demo Keyword records, each compared with the artifacts by a fixture read
+  from them. Every safeguard is unchanged. The manifest's provenance statement admits up to 64 entries.
+- **Delayed and Environmental (M5-SC-044, reconciled with RULES-WO1's exact instances).** Environmental — Darkness and
+  Environmental — Light are populated: −15% MP each, mutually exclusive. Proven: Enhancement with Darkness is 14 × 75%
+  = 10.5 → 11 MP.
+  - Still missing: the specific terrain, weather and nearby material for the other Environmental instances, and for
+    Delayed, the set time's unit and limits, or trigger semantics (M5-SC-049).
+- **Debuff and Control Effects (s987–s994, s1086–s1092).** Ten Effects carry the governed `keyword.debuff` /
+  `keyword.control` and new Keywords:
+  - **Debuffs:** Encumbering Pressure, Weapon Tax, Mana Disruption, Combat Interference and Weaken.
+  - **Control:** Stun, Paralyze, Root, Grasping Bind and Freeze.
+  - Two bounded SPELL_EFFECT version-2 additions: `saveChoice` (the Save chosen when the Spell is built, s979 / s1080)
+    and `durationRounds` (the Effect's per-round price reads the Spell's Rounds Duration count).
+  - Proven on the pack:
+    - Encumbering Pressure, 2 rounds, CON: 17 MP.
+    - Combat Interference, Damage Rolls: 13 MP.
+    - Stun naming Enhancement (Weakness Control +10): 21 × 110% = 23 MP.
+    - Refused: a Save not chosen, rounds set on the Effect, Instant, and Arcana Master missing.
+  - Proven in the browser: Encumbering Pressure at 17 MP after reload.
+  - Play applies none of these (**W2-G26**, RULES-WO3).
+- **Held, with reasons:**
+  - Saving Throw Distortion (the chosen Save may not be the resisting one).
+  - Poisoned State (the Poisoned Condition).
+  - Armor Shear, Evasion Suppression and Expose (the qualifying Rank Value, **W2-G25**).
+  - Corrode (Object targeting, start-of-turn ticks).
+  - Vulnerable, Sleep, and the other Debuff and Control categories.
+  - Every Buff, including Elemental Resistance (prices by the chosen Duration, **W2-G25**).
+  - Illusory Control (a Control Trait).
+- **Resistance and Illusion.** The Keywords are approved for compatibility, and they appear only on held Effects or
+  Traits.
+- **Still open:** W2-C27 (separate), W2-C28, W2-C29, W2-C16–C20, W2-C22, P-01, P-02. **B2 stays incomplete**, as listed
+  in `b2-capability-gaps.md`.

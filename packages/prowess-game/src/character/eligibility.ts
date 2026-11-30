@@ -8,7 +8,7 @@ import { componentConstructionReadOptions, readComponentConstructionRules, type 
 import { definitionRefOf, type ProwessDefinitionEnvelope, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { Problems } from "../internal/problems.js";
 import { deepFreeze } from "../internal/plain-data.js";
-import { AFFINITY_RANKS, type AffinityRank } from "../vocabulary/affinity.js";
+import { AFFINITY_RANKS, SPELL_CONSTRUCTION_AUTHORITIES, type AffinityRank } from "../vocabulary/affinity.js";
 import type { ProwessDefinitionKind } from "../vocabulary/families.js";
 import type { CharacterMechanicalProfile } from "./advancement.js";
 import { rankAtLeast, requirementMet } from "./requirements.js";
@@ -36,6 +36,8 @@ export interface RequirementResult {
   /** null when the requirement could not be evaluated (UNRESOLVED). */
   readonly satisfied: boolean | null;
   readonly source: ProwessDefinitionRef;
+  /** RULES-WO2 (W2-C25 option 2a): the Spell construction Authorities this requirement applies under (absent: all). */
+  readonly authorities?: readonly string[];
 }
 
 export interface ComponentEligibility {
@@ -105,7 +107,7 @@ function rankPrerequisites(ctx: Ctx, prerequisites: readonly ConstructionPrerequ
       const actual = skillRank(ctx, q.skillKey);
       const satisfied = required === undefined || actual === null ? null : rankAtLeast(skillFactKey(q.skillKey), actual, required);
       if (required === undefined) unresolved.push(`${q.prerequisiteKey}: ${q.minimumRank} is not a rank of the Skill rank ladder`);
-      requirements.push({ prerequisiteKey: q.prerequisiteKey, kind: q.kind, required: { skillKey: q.skillKey, affinity: null, rankKey: q.minimumRank }, actual: { rankKey: actual?.rankKey ?? "", owned: actual?.owned ?? false }, satisfied, source: ref });
+      requirements.push({ prerequisiteKey: q.prerequisiteKey, kind: q.kind, required: { skillKey: q.skillKey, affinity: null, rankKey: q.minimumRank }, actual: { rankKey: actual?.rankKey ?? "", owned: actual?.owned ?? false }, satisfied, source: ref, ...(q.authorities === undefined ? {} : { authorities: [...q.authorities] }) });
     } else {
       // The EXACT Affinity the Definition names — never another Affinity with overlapping Keywords (§105–§106).
       const entry = findAffinityEntry(index, q.affinity);
@@ -118,7 +120,7 @@ function rankPrerequisites(ctx: Ctx, prerequisites: readonly ConstructionPrerequ
         if (owned !== null) children.push({ kind: "RANK_AT_LEAST", factKey: affinityFactKey(entry.ref), requiredRankKey: required.rank, requiredOrder: required.order, provenance: null });
         satisfied = requirementMet({ kind: "ALL", children, provenance: null }, { ownedEntityIds: ctx.profile.affinityProfile.affinities.map((a) => a.affinity.entityId), ranks: owned === null ? [] : [{ key: affinityFactKey(entry.ref), rankKey: owned.rank, order: rankEntry(index, owned.rank).order }] });
       }
-      requirements.push({ prerequisiteKey: q.prerequisiteKey, kind: q.kind, required: { skillKey: null, affinity: q.affinity, rankKey: q.minimumRank }, actual: { rankKey: owned?.rank ?? UNOWNED, owned: owned !== null }, satisfied, source: ref });
+      requirements.push({ prerequisiteKey: q.prerequisiteKey, kind: q.kind, required: { skillKey: null, affinity: q.affinity, rankKey: q.minimumRank }, actual: { rankKey: owned?.rank ?? UNOWNED, owned: owned !== null }, satisfied, source: ref, ...(q.authorities === undefined ? {} : { authorities: [...q.authorities] }) });
     }
   }
 }
@@ -137,6 +139,16 @@ export function evaluateRankPrerequisites(request: { readonly bundle: ProwessDef
   return deepFreeze({ requirements, unresolved });
 }
 
+/**
+ * Every unscoped requirement holds and, for at least one Spell construction Authority, every requirement scoped to it
+ * holds (RULES-WO2, W2-C25 option 2a). With no scoped requirement this is exactly "every requirement holds", as before.
+ */
+function metOnSomePath(requirements: readonly RequirementResult[]): boolean {
+  if (!requirements.filter((r) => r.authorities === undefined).every((r) => r.satisfied === true)) return false;
+  const scoped = requirements.filter((r) => r.authorities !== undefined);
+  return scoped.length === 0 || SPELL_CONSTRUCTION_AUTHORITIES.some((a) => scoped.filter((r) => r.authorities!.includes(a)).every((r) => r.satisfied === true));
+}
+
 function evaluate(ctx: Ctx, envelope: ProwessDefinitionEnvelope): ComponentEligibility {
   const ref = definitionRefOf(envelope);
   const provenance = { rulesetId: ctx.bundle.rulesetProvenance.rulesetId, manifestId: ctx.bundle.rulesetProvenance.manifestId };
@@ -150,7 +162,7 @@ function evaluate(ctx: Ctx, envelope: ProwessDefinitionEnvelope): ComponentEligi
   if (ctx.ladder === null) unresolved.push("the Release's Skill rank ladder could not be read");
   if (!ctx.affinity.ok) unresolved.push("the Release's Affinity rules could not be read");
   if (read !== null && ctx.ladder !== null && ctx.affinity.ok) rankPrerequisites(ctx, read.prerequisites, ref, requirements, unresolved);
-  const status: EligibilityStatus = unresolved.length > 0 || requirements.some((r) => r.satisfied === null) ? "UNRESOLVED" : requirements.every((r) => r.satisfied === true) ? "ELIGIBLE" : "INELIGIBLE";
+  const status: EligibilityStatus = unresolved.length > 0 || requirements.some((r) => r.satisfied === null) ? "UNRESOLVED" : metOnSomePath(requirements) ? "ELIGIBLE" : "INELIGIBLE";
   return deepFreeze({ definition: ref, status, requirements, unresolved, provenance });
 }
 

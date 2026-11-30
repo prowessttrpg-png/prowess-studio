@@ -97,7 +97,7 @@ const manifestBody = z.strictObject({
     })).max(256),
   }),
   files: z.array(z.discriminatedUnion("type", [recordFile, assetFile])).min(CORE_RECORD_KINDS.length).max(MAX_FILES),
-  keywordProvenance: z.array(keywordProvenanceEntry).min(1).max(16).optional(),
+  keywordProvenance: z.array(keywordProvenanceEntry).min(1).max(64).optional(), // P-05: up to the 63 released records
   exportedAt: timestamp.optional(),
 });
 

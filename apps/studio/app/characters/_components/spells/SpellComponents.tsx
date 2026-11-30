@@ -16,8 +16,10 @@ export { ParameterFields } from "../abilities/ParameterFields";
 const requirementText = (r: NonNullable<SpellComponentOptionDto["eligibility"]>["requirements"][number], arcanaKey: string | null): string => {
   const q = r.required as { rankKey?: string; skillKey?: string; affinity?: unknown };
   const skill = q.skillKey === undefined ? "" : q.skillKey === arcanaKey ? "Arcane Authority Skill" : formatEnumLabel(String(q.skillKey).split(".").at(-1) ?? "");
-  if (q.rankKey) return `Requires ${formatEnumLabel(q.rankKey)} ${skill}`.trim();
-  return formatEnumLabel(r.prerequisiteKey);
+  // RULES-WO2 (W2-C25 option 2a): a requirement scoped to some Authorities says so (e.g. Arcana only under Arcane Authority).
+  const scope = r.authorities === undefined ? "" : ` (${r.authorities.map((a) => (a === "ARCANE_AUTHORITY" ? "Arcane Authority" : a === "AFFINITY_AUTHORITY" ? "Affinity Authority" : formatEnumLabel(a))).join(" or ")} only)`;
+  if (q.rankKey) return `Requires ${formatEnumLabel(q.rankKey)} ${skill}${scope}`.trim();
+  return `${formatEnumLabel(r.prerequisiteKey)}${scope}`;
 };
 
 /** Locked / unresolved reasons straight from the eligibility map (§32, §84). */

@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Durations (s656–s662; checkpoint 17: Timed Durations populated, Sustained / Mana Lock / Permanent held) and Casting Conditions (s669–s676, checkpoint 17) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Durations (s656–s662; checkpoint 17: Timed Durations populated, Sustained / Mana Lock / Permanent held) and Casting Conditions (s669–s676, checkpoint 17), five Debuff and five Control Effects (s987–s994, s1086–s1092, checkpoint 18) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B3",
   "sections": {
     "s628": {
@@ -978,12 +978,11 @@
           "note": "unwilling targets: table adjudication"
         },
         "b13": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "W2-C25",
+          "status": "POPULATED",
           "records": [
             "spell.effect.direct_healing"
           ],
-          "note": "Arcana Expert and Medicine Trained both required — provisional reading P-04"
+          "note": "W2-C25 decided (owner, checkpoint 18; options 2a and 3a): Medicine Trained always; Arcana Expert under Arcane Authority only — under Affinity Authority the Native Affinity Access rank stands in for it"
         },
         "b14": {
           "status": "REFERENCE_ONLY"
@@ -1050,12 +1049,11 @@
           "note": "willing or unconscious: table adjudication"
         },
         "b11": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "W2-C25",
+          "status": "POPULATED",
           "records": [
             "spell.effect.stabilization"
           ],
-          "note": "Arcana Expert and Medicine Trained both required — provisional reading P-04"
+          "note": "W2-C25 decided (owner, checkpoint 18; options 2a and 3a): Medicine Trained always; Arcana Expert under Arcane Authority only — under Affinity Authority the Native Affinity Access rank stands in for it"
         },
         "b12": {
           "status": "REFERENCE_ONLY"
@@ -1092,12 +1090,11 @@
           "note": "Keywords populated, including the governed Affinity Alignment Keyword keyword.healing (W2-C26 decided, checkpoint 15: P-03 extended to the three released Demo keyword.healing records)"
         },
         "b10": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "W2-C25",
+          "status": "POPULATED",
           "records": [
             "spell.effect.self_healing"
           ],
-          "note": "Arcana Expert and Medicine Trained both required — provisional reading P-04"
+          "note": "W2-C25 decided (owner, checkpoint 18; options 2a and 3a): Medicine Trained always; Arcana Expert under Arcane Authority only — under Affinity Authority the Native Affinity Access rank stands in for it"
         },
         "b11": {
           "status": "REFERENCE_ONLY"
@@ -1408,12 +1405,15 @@
         "t1r4": {
           "status": "UNRESOLVED_CANON",
           "decision": "M5-SC-044",
-          "note": "Delayed: deferred in the shipped module (what activates it is a trigger, M5-SC-049)"
+          "note": "Delayed: the generic template stays deferred; an exact instance needs the set time's unit and limits, or a trigger with executable semantics (M5-SC-049) — no source-stated instance"
         },
         "t1r5": {
-          "status": "UNRESOLVED_CANON",
-          "decision": "M5-SC-044",
-          "note": "Environmental: deferred in the shipped module (which terrain, weather or light fact satisfies it)"
+          "status": "POPULATED",
+          "records": [
+            "spell.casting_condition.environmental_darkness",
+            "spell.casting_condition.environmental_light"
+          ],
+          "note": "exact authored instances for darkness and light (checkpoint 18, RULES-WO1 exact instances); terrain, weather and nearby-material instances need their named subject (M5-SC-044); play does not check the environment (W2-G24)"
         },
         "t1r6": {
           "status": "POPULATED",
@@ -1455,6 +1455,1582 @@
             "construction.ability_rules"
           ],
           "note": "Casting Conditions join the Affinity stages in one net percentage, applied once"
+        }
+      }
+    },
+    "s987": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.encumbering_pressure"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s988": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.weapon_tax"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weapon_tax"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weapon_tax"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s989": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.mana_disruption"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b12": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.mana_disruption"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s991": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.combat_interference"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b13": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "b17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.combat_interference"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s994": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.weaken"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b13": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b16": {
+          "status": "TABLE_JUDGMENT",
+          "records": [
+            "spell.effect.weaken"
+          ],
+          "note": "off-lane access at GM approval: written on the record; the GM decides"
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.weaken"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s1086": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.stun"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "b20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b21": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b22": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s1087": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.paralyze"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b20": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "b21": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b22": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.paralyze"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s1090": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.root"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "b19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.root"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s1091": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.grasping_bind"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "b19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.grasping_bind"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s1092": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.freeze"
+      ],
+      "note": "checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY",
+          "note": "the Effect's label"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b18": {
+          "status": "TABLE_JUDGMENT",
+          "records": [
+            "spell.effect.freeze"
+          ],
+          "note": "off-lane access at GM approval: written on the record; the GM decides"
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "b20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ],
+          "note": "written on the record; play does not apply the Effect"
+        },
+        "b21": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.freeze"
+          ],
+          "note": "written on the record; play does not apply the Effect"
         }
       }
     }

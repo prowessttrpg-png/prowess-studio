@@ -26,17 +26,17 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
         "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses; W2-G05 applied Save bonuses
-        "character/eligibility.ts", // B3: reads ranked Affinity access of a SPELL_EFFECT version 2
+        "character/eligibility.ts", // B3: reads ranked Affinity access of a SPELL_EFFECT version 2; W2-C25 Authority-scoped requirements
         "character/signature-maneuver.ts", // W2-G14: the candidate's slot use comes from the shared allocation
         "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank
         "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes; W2-G14 slot use
-        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT
+        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply
         "core-contracts.test.ts",
-        "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries (SPELL_EFFECT version 2 only)
+        "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries and (W2-C25) Authority-scoped prerequisites (SPELL_EFFECT version 2 only)
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
-        "definition/effect-payload.ts", // B3: the version-2 resolution choice and damage rule (version 1 unchanged)
+        "definition/effect-payload.ts", // B3: the version-2 resolution choice, damage rule, Save choice and Rounds-Duration round count (version 1 unchanged)
         "definition/payload.ts", // passes the schema version to the character and rules-authoring readers; SPELL_EFFECT v2 reading
-        "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type and derived damage outcomes
+        "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type, derived damage outcomes and the Rounds-Duration round count
         "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses and (W2-G05) savingThrowBonuses (version 1 unchanged)
         "equipment/damage.ts", // W2-G14: a GRANTED Skill benefit's Power adjustment (M4 Modifier engine), with its source
         "equipment/library.ts", // W2-G14: passes the Character's Skill-benefit Power adjustments to the preview
@@ -56,7 +56,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
     // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts; W2-G14 adds
     // character/signature-slots.ts and character/skill-power.ts; W2-G17 adds character/skill-spell-cost.ts.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-cost-reductions.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-authority-prerequisites.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-save-choice.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-cost-reductions.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -65,12 +65,14 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     const effect = read(G + "definition/effect-payload.ts");
     expect(effect).toContain('import { DAMAGE_OUTCOMES, DAMAGE_TYPES, type DamageOutcome, type DamageType } from "../vocabulary/equipment.js";');
     expect(effect).toContain('const v2 = schemaVersion >= 2 && branch === "SPELL";');
-    expect(effect).toContain('...(v2 ? ["resolutionChoice", "damage"] : [])');
+    expect(effect).toContain('...(v2 ? ["resolutionChoice", "damage", "saveChoice", "durationRounds"] : [])'); // checkpoint 18: Save chosen at construction; Rounds-Duration count
     expect(read(G + "definition/payload.ts")).toContain("if (schemaVersion >= 2 && branch === \"SPELL\" && effectFamily !== null && usesSpellEffectV2((payload as unknown as EffectDefinitionPayload).rules as JsonObject)) readSpellEffectV2(");
     const compile = read(G + "effect/compile.ts");
     expect(compile).toContain("amount, applied: false");
     expect(compile).toContain("readEffectRules(rawEffectRules, payload.effectFamily, branch, payload.resolution, [...eAt, \"rules\", \"effect\"], p, envelope.schemaVersion)");
-    expect(read(G + "definition/ability-construction-payload.ts")).toContain('d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true } : {}');
+    expect(read(G + "definition/ability-construction-payload.ts")).toContain('d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true, authorityScopedPrerequisites: true } : {}');
+    // W2-C25 (checkpoint 18): a prerequisite scoped to other Authorities does not apply on this path.
+    expect(read(G + "construction/legality.ts")).toContain("if (q.authorities !== undefined && !(q.authorities as readonly string[]).includes(path)) continue;");
   });
 
   it("only ANCESTRY and SKILL_BENEFIT gain a version (version 1 unchanged); the bonus targets gain only MAXIMUM_HP", () => {
@@ -196,13 +198,13 @@ describe("RULES-WO2 gate — content-pack Keyword sharing is narrow", () => {
     expect(service).toContain("const unusedNewCategories = (toInsert.get(\"keyword-categories\") ?? []).filter((r) => !usedCategories.has(r.id)).length;");
     expect(read("packages/prowess-db/src/content-pack/sharing.ts")).toContain('const KEYWORD_IDENTITY_FILES: ReadonlySet<string> = new Set(["keyword-categories", "keyword-definitions", "entity-keywords", "entity-version-keywords"]);');
   });
-  it("P-03 (W2-C21, extended by W2-C26): only the nine released Demo Keyword records, only against Affinity Alignment, only with their provenance", () => {
+  it("P-03 (W2-C21, extended by W2-C26 and P-05): only the 63 released Demo Keyword records, only against Affinity Alignment, only with their provenance", () => {
     const sharing = read("packages/prowess-db/src/content-pack/sharing.ts");
     expect(sharing).toContain('export const LEGACY_DEMO_CATEGORY_KEY = "keyword_category.affinity_alignment";');
     expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.(damage|instant_effect)", createdAt: "[^"]+", source: DEMO_0_1_[023] \}/g) ?? []).length).toBe(6);
     expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.healing", createdAt: "[^"]+", source: DEMO_0_1_[023] \}/g) ?? []).length).toBe(3);
-    // No other Keyword: every listed record is one of the three approved keys.
-    expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.[a-z_]+", createdAt:/g) ?? []).length).toBe(9);
+    // Every listed record is one of the artifacts' own (the unit test compares them with the records read from the artifacts).
+    expect((sharing.match(/\{ id: "[0-9a-f-]{36}", canonicalKey: "keyword\.[a-z_]+", createdAt: "[^"]+", source: DEMO_0_1_[023] \}/g) ?? []).length).toBe(63);
     expect(sharing).toContain("return LEGACY_DEMO_KEYWORDS.find((k) => k.id === row.id && k.canonicalKey === row.canonicalKey && k.createdAt === createdAt && (row.categoryId ?? null) === null) ?? null;");
     expect(sharing).toContain('incomingCategoryKey === LEGACY_DEMO_CATEGORY_KEY && (legacyProvenanceHolds(localLegacy, input.localProvenance) || sameReleaseReExport(input.localProvenance, input.incomingReleaseId))) return "LOCAL_LEGACY";');
     expect(sharing).toContain('if (incomingLegacy !== null && localLegacy === null && localCategoryKey === LEGACY_DEMO_CATEGORY_KEY) return "INCOMING_LEGACY";');
@@ -219,7 +221,7 @@ describe("RULES-WO2 gate — content-pack Keyword sharing is narrow", () => {
     expect(service).toContain("const carriedStatement = owner !== null && legacy !== null && claimStates(");
     expect(sharing).toContain("if (provenance.carriedStatement && provenance.ownerReceipt !== null) return true;");
     expect(sharing).toContain("if (canonicalJson(entry) !== canonicalJson(legacyClaimOf(legacy))) return");
-    expect(read("packages/prowess-db/src/content-pack/manifest.ts")).toContain("keywordProvenance: z.array(keywordProvenanceEntry).min(1).max(16).optional(),");
+    expect(read("packages/prowess-db/src/content-pack/manifest.ts")).toContain("keywordProvenance: z.array(keywordProvenanceEntry).min(1).max(64).optional(),");
   });
 });
 

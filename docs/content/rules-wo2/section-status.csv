@@ -674,7 +674,7 @@ s671,B3,No Casting Conditions,3,3,0,0,0,COMPLETE,yes,
 s672,B3,Verbal,8,3,0,5,5,PARTIAL,yes,
 s673,B3,Somatic,15,5,0,10,10,PARTIAL,yes,
 s674,B3,Material,16,0,0,0,16,UNRESOLVED_CANON,yes,Material: no stated benefit; not in the candidate
-s675,B3,ADDITIONAL CASTING CONDITIONS,11,7,0,0,4,PARTIAL,yes,
+s675,B3,ADDITIONAL CASTING CONDITIONS,11,8,0,0,3,PARTIAL,yes,
 s676,B3,Casting Condition Reduction Caps,5,5,0,0,0,COMPLETE,yes,"flat 30% Casting Condition cap (conditionPolicy.spellMpPercentMaximum), not the rank table"
 s677,B2,ARCANE RANK,8,8,0,0,0,COMPLETE,yes,Arcane Rank (the Arcana Skill rank) overview
 s678,B2,AFFINITY,5,5,0,0,0,COMPLETE,yes,"Affinity overview: cost and access, not prohibition (applied by s684–s686)"
@@ -919,14 +919,14 @@ s916,B3,Healing Scaling,4,4,0,0,0,COMPLETE,yes,"Character Dice parameter (dice C
 s917,B3,Healing Limit,2,0,0,2,2,APPLICATION_GAP,yes,"the maximum-HP cap is a play rule; healing is calculated, not applied"
 s918,B3,Healing Restrictions,8,8,0,0,0,COMPLETE,yes,no populated Healing Effect or Trait grants any of these; written on the records
 s919,B3,Willing Targets,3,1,0,2,2,PARTIAL,yes,willing / unwilling targets are adjudicated at the table (play takes the declared targets)
-s920,B3,II. DIRECT HEALING,24,20,0,3,4,PARTIAL,yes,SPELL_EFFECT version 2 (ranked Native Affinity access)
+s920,B3,II. DIRECT HEALING,24,21,0,3,3,PARTIAL,yes,SPELL_EFFECT version 2 (ranked Native Affinity access)
 s921,B3,III. AREA HEALING,23,0,0,0,23,UNRESOLVED_CANON,yes,Area Healing held: its '+5 ft radius +3 MP' prices the area beside the Targeting (the F5 question)
 s922,B3,IV. ONGOING HEALING,10,0,0,0,10,UNIMPLEMENTED,yes,"Ongoing Healing: needs the Rounds / Combat / Scene / Mission Durations and per-round healing ticks (like Ongoing Damage, F7)"
 s923,B3,Duration Options,23,0,0,0,23,UNIMPLEMENTED,yes,Ongoing Healing durations and their Prowess requirements: with the Duration records (s656–s662)
 s924,B3,V. REVIVAL & STABILIZATION,0,0,0,0,0,STRUCTURAL,no,
-s925,B3,Stabilization,19,15,0,3,4,PARTIAL,yes,SPELL_EFFECT version 2
+s925,B3,Stabilization,19,16,0,3,3,PARTIAL,yes,SPELL_EFFECT version 2
 s926,B3,Revival,26,0,0,0,26,UNIMPLEMENTED,yes,"Revival held: needs a revival operation, the revival window (1 minute × RES and its upgrades), the Fatigued Condition and the Ritual keyword"
-s927,B3,VI. SELF HEALING,18,16,0,1,2,PARTIAL,yes,SPELL_EFFECT version 2
+s927,B3,VI. SELF HEALING,18,17,0,1,1,PARTIAL,yes,SPELL_EFFECT version 2
 s928,B3,HEALING EFFECT SUMMARY TABLE,7,4,0,0,3,PARTIAL,yes,summary of s920–s927
 s929,B3,CLEANSE EFFECTS,5,0,0,0,5,UNIMPLEMENTED,no,
 s930,B3,VII. CORE CLEANSE RULES,0,0,0,0,0,STRUCTURAL,no,
@@ -986,14 +986,14 @@ s983,B3,Cost Increase Cap,4,0,0,0,4,UNIMPLEMENTED,no,
 s984,B3,Numeric Penalty Cap,1,0,0,0,1,UNIMPLEMENTED,no,
 s985,B3,DEBUFF CATEGORIES,7,0,0,0,7,UNIMPLEMENTED,no,
 s986,B3,COST INCREASE DEBUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
-s987,B3,Encumbering Pressure,20,0,0,0,20,UNIMPLEMENTED,no,
-s988,B3,Weapon Tax,20,0,0,0,20,UNIMPLEMENTED,no,
-s989,B3,Mana Disruption,22,0,0,0,22,UNIMPLEMENTED,no,
+s987,B3,Encumbering Pressure,20,15,0,5,5,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
+s988,B3,Weapon Tax,20,15,0,5,5,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
+s989,B3,Mana Disruption,22,15,0,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s990,B3,ROLL IMPAIRMENT DEBUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
-s991,B3,Combat Interference,25,0,0,0,25,UNIMPLEMENTED,no,
+s991,B3,Combat Interference,25,18,0,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s992,B3,Saving Throw Distortion,20,0,0,0,20,UNIMPLEMENTED,no,
 s993,B3,Poisoned State,25,0,0,0,25,UNIMPLEMENTED,no,
-s994,B3,Weaken,23,0,0,0,23,UNIMPLEMENTED,no,
+s994,B3,Weaken,23,16,1,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s995,B3,DEFENSE DEGRADATION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
 s996,B3,Armor Shear,23,0,0,0,23,UNIMPLEMENTED,no,
 s997,B3,Evasion Suppression,22,0,0,0,22,UNIMPLEMENTED,no,
@@ -1085,13 +1085,13 @@ s1082,B3,Control and Projectile Delivery,3,0,0,0,3,UNIMPLEMENTED,no,
 s1083,B3,II. CONTROL CATEGORIES,8,0,0,0,8,UNIMPLEMENTED,no,
 s1084,B3,III. CONTROL RANK VALUE,6,0,0,0,6,UNIMPLEMENTED,no,
 s1085,B3,IV. HARD LOCK CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
-s1086,B3,Stun,26,0,0,0,26,UNIMPLEMENTED,no,
-s1087,B3,Paralyze,26,0,0,0,26,UNIMPLEMENTED,no,
+s1086,B3,Stun,26,15,0,11,11,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
+s1087,B3,Paralyze,26,15,0,11,11,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s1088,B3,Sleep,27,0,0,0,27,UNIMPLEMENTED,no,
 s1089,B3,V. MOVEMENT LOCK CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
-s1090,B3,Root,24,0,0,0,24,UNIMPLEMENTED,no,
-s1091,B3,Grasping Bind,23,0,0,0,23,UNIMPLEMENTED,no,
-s1092,B3,Freeze,25,0,0,0,25,UNIMPLEMENTED,no,
+s1090,B3,Root,24,15,0,9,9,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
+s1091,B3,Grasping Bind,23,15,0,8,8,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
+s1092,B3,Freeze,25,16,1,9,9,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s1093,B3,VI. FORCED MOVEMENT CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
 s1094,B3,Force Push,19,0,0,0,19,UNIMPLEMENTED,no,
 s1095,B3,Force Pull,18,0,0,0,18,UNIMPLEMENTED,no,

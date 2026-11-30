@@ -2,7 +2,7 @@ import type { JsonObject } from "@prowess/model";
 import { validateFormulaProgram } from "@prowess/rules";
 import { isPlainObject, type PathSegment } from "../internal/plain-data.js";
 import { Problems, isExactCanonicalKey, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
-import { AFFINITY_RANKS, type AffinityRank } from "../vocabulary/affinity.js";
+import { AFFINITY_RANKS, SPELL_CONSTRUCTION_AUTHORITIES, type AffinityRank, type SpellConstructionAuthority } from "../vocabulary/affinity.js";
 import {
   AFFINITY_AUTHORITY_CAPACITY_SOURCES,
   CASTING_CONDITION_CAPACITY_SOURCES,
@@ -270,9 +270,15 @@ export function readAbilityConstructionRulePayload(value: unknown, at: readonly 
 
 // ---- Component `rules.construction` sub-contract (§38) ----------------------------------------------------------------
 
-export type ConstructionPrerequisite =
+/**
+ * RULES-WO2 (SPELL_EFFECT version 2 only; owner decision W2-C25 option 2a): `authorities` limits a prerequisite to the
+ * named Spell construction Authorities ("Arcana: Expert" applies under Arcane Authority; under Affinity Authority the
+ * Effect's ranked Native Affinity Access stands in for it). Absent → the prerequisite applies on every path, as before.
+ */
+export type ConstructionPrerequisite = (
   | { readonly prerequisiteKey: string; readonly kind: "SKILL_RANK_AT_LEAST"; readonly skillKey: string; readonly minimumRank: string }
-  | { readonly prerequisiteKey: string; readonly kind: "AFFINITY_RANK_AT_LEAST"; readonly affinity: ProwessDefinitionRef; readonly minimumRank: AffinityRank };
+  | { readonly prerequisiteKey: string; readonly kind: "AFFINITY_RANK_AT_LEAST"; readonly affinity: ProwessDefinitionRef; readonly minimumRank: AffinityRank }
+) & { readonly authorities?: readonly SpellConstructionAuthority[] };
 
 export type StackLimit = { readonly kind: "FIXED"; readonly maximum: number } | { readonly kind: "TRACK_RANK_VALUE"; readonly track: ConstructionSkillTrack };
 
@@ -294,10 +300,12 @@ export interface ComponentConstructionRules {
 }
 
 export const NO_COMPONENT_CONSTRUCTION_RULES: ComponentConstructionRules = Object.freeze({ prerequisites: Object.freeze([]), stacking: Object.freeze({ stackable: false as const }), affinityAccess: Object.freeze([]) });
-/** Options of the construction sub-contract reader: `rankedAffinityAccess` admits `{ affinity, minimumRank }` entries. */
-export interface ComponentConstructionReadOptions { readonly rankedAffinityAccess?: boolean }
-/** RULES-WO2: the construction reading a component Definition's own kind and schema version admit (SPELL_EFFECT v2: ranked access). */
-export const componentConstructionReadOptions = (d: { readonly definitionKind: string; readonly schemaVersion: number }): ComponentConstructionReadOptions => (d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true } : {});
+/** Options of the construction sub-contract reader: `rankedAffinityAccess` admits `{ affinity, minimumRank }` entries;
+ * `authorityScopedPrerequisites` admits a prerequisite's `authorities` list. */
+export interface ComponentConstructionReadOptions { readonly rankedAffinityAccess?: boolean; readonly authorityScopedPrerequisites?: boolean }
+/** RULES-WO2: the construction reading a component Definition's own kind and schema version admit (SPELL_EFFECT v2:
+ * ranked access and Authority-scoped prerequisites). Every other kind and version reads exactly as before. */
+export const componentConstructionReadOptions = (d: { readonly definitionKind: string; readonly schemaVersion: number }): ComponentConstructionReadOptions => (d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true, authorityScopedPrerequisites: true } : {});
 
 /** Reads `rules.construction` of a component payload. Errors are Definition defects (§41), never INVALID constructions. */
 export function readComponentConstructionRules(rules: JsonObject, at: readonly PathSegment[], p: Problems, options: ComponentConstructionReadOptions = {}): ComponentConstructionRules | null {
@@ -321,8 +329,20 @@ export function readComponentConstructionRules(rules: JsonObject, at: readonly P
       const kind = readEnum(own(x, "kind"), CONSTRUCTION_PREREQUISITE_KINDS, [...pat, "kind"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "prerequisite kind");
       if (kind === null) return;
       const fields = kind === "SKILL_RANK_AT_LEAST" ? ["prerequisiteKey", "kind", "skillKey", "minimumRank"] : ["prerequisiteKey", "kind", "affinity", "minimumRank"];
-      const q = readRecord(x, pat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, fields, fields);
+      const allowed = options.authorityScopedPrerequisites === true ? [...fields, "authorities"] : fields;
+      const q = readRecord(x, pat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, allowed, fields);
       if (q === null) return;
+      let scope: { readonly authorities?: readonly SpellConstructionAuthority[] } = {};
+      const rawScope = own(q, "authorities");
+      if (rawScope !== undefined) {
+        const list = Array.isArray(rawScope) ? rawScope : null;
+        const read = list === null ? [] : list.map((a, j) => readEnum(a, SPELL_CONSTRUCTION_AUTHORITIES, [...pat, "authorities", j], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "Spell construction Authority"));
+        if (list === null || list.length === 0 || read.some((a) => a === null) || new Set(read).size !== read.length) {
+          p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...pat, "authorities"], "authorities is a non-empty list of distinct Spell construction Authorities");
+          return;
+        }
+        scope = { authorities: read as SpellConstructionAuthority[] };
+      }
       const prerequisiteKey = own(q, "prerequisiteKey");
       if (!isToken(prerequisiteKey) || prerequisites.some((y) => y.prerequisiteKey === prerequisiteKey)) {
         p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...pat, "prerequisiteKey"], "prerequisiteKey is a unique SCREAMING_SNAKE token");
@@ -333,11 +353,11 @@ export function readComponentConstructionRules(rules: JsonObject, at: readonly P
         const minimumRank = own(q, "minimumRank");
         if (!isExactCanonicalKey(skillKey)) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...pat, "skillKey"], "skillKey is an exact Skill canonical key");
         else if (!isToken(minimumRank)) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...pat, "minimumRank"], "minimumRank is a SKILL-ladder rank token");
-        else prerequisites.push({ prerequisiteKey, kind, skillKey, minimumRank });
+        else prerequisites.push({ prerequisiteKey, kind, skillKey, minimumRank, ...scope });
       } else {
         const affinity = readDefinitionRef(own(q, "affinity"), [...pat, "affinity"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES);
         const minimumRank = readEnum(own(q, "minimumRank"), AFFINITY_RANKS, [...pat, "minimumRank"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "Affinity Rank");
-        if (affinity !== null && minimumRank !== null) prerequisites.push({ prerequisiteKey, kind, affinity, minimumRank });
+        if (affinity !== null && minimumRank !== null) prerequisites.push({ prerequisiteKey, kind, affinity, minimumRank, ...scope });
       }
     });
 

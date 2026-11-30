@@ -21,9 +21,12 @@ export function EffectChoiceFields({ option, values, names, onChange }: { option
   const base = useId();
   const choice = option.resolutionChoice;
   if (!choice) return null;
-  const chosen = modeOf(values[choice.parameter]);
+  // RULES-WO2 (checkpoint 18): a Saving Throw Effect whose Save alone is chosen now (no Attack / Save mode choice).
+  const saveOnly = choice.parameter === null;
+  const chosen: Mode | null = saveOnly ? "SAVING_THROW" : modeOf(values[choice.parameter!]);
   const save = typeof values[choice.savingThrowParameter] === "string" ? (values[choice.savingThrowParameter] as string) : "";
   const pick = (mode: Mode) => {
+    if (choice.parameter === null) return;
     const next = { ...values, [choice.parameter]: mode };
     if (CHOICES[mode].role !== "save") delete next[choice.savingThrowParameter];
     onChange(next);
@@ -36,14 +39,15 @@ export function EffectChoiceFields({ option, values, names, onChange }: { option
   return (
     <fieldset className="prowess-spell__parameters" data-testid="spell-resolution-choice">
       <legend>How this Spell resolves (chosen now, written on the Spell)</legend>
-      <div role="radiogroup" aria-label="How this Spell resolves">
+      {saveOnly ? <p data-testid="spell-resolution-save-only">Saving Throw — the target resists. Choose which Save it makes.</p> : null}
+      {saveOnly ? null : <div role="radiogroup" aria-label="How this Spell resolves">
         {(Object.keys(CHOICES) as Mode[]).map((m) => (
           <label key={m} className="prowess-authoring__check">
             <input type="radio" name={`${base}-mode`} checked={chosen === m} onChange={() => pick(m)} data-testid={CHOICES[m].testId} /> {CHOICES[m].words}
             {outcome(m) ? <span className="gov-muted"> ({outcome(m)})</span> : null}
           </label>
         ))}
-      </div>
+      </div>}
       {chosen === null ? <p className="gov-muted" data-testid="spell-resolution-pending">Choose one: nothing is assumed.</p> : null}
       {chosen !== null && CHOICES[chosen].role === "save" ? (
         <div className="gov-field">
@@ -76,5 +80,6 @@ export function EffectChoiceFields({ option, values, names, onChange }: { option
 /** The Effect's other parameters (the choice parameters are edited by EffectChoiceFields). */
 export function withoutChoiceParameters(option: SpellComponentOptionDto): SpellComponentOptionDto["parameters"] {
   const c = option.resolutionChoice;
-  return c ? option.parameters.filter((p) => p.parameter !== c.parameter && p.parameter !== c.savingThrowParameter) : option.parameters;
+  const bound = option.durationRoundsParameter; // set by the Rounds Duration (RULES-WO2, checkpoint 18)
+  return option.parameters.filter((p) => (c ? p.parameter !== c.parameter && p.parameter !== c.savingThrowParameter : true) && p.parameter !== bound);
 }

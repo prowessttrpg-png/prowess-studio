@@ -210,7 +210,7 @@ describe("RULES-WO2 W2-G04 — the stated HP, Movement and Initiative bonuses ar
     expect([shipped.formula.expression, revised.formula.expression]).toEqual(["base_hp + con", "base_hp + con + bonuses"]);
     expect(revised.formula.variables).toEqual([...shipped.formula.variables, { variable: "bonuses", source: { kind: "EXPLICIT_BONUSES" } }]);
     expect([revised.statistic, revised.bonusTarget]).toEqual(["MAXIMUM_HP", "MAXIMUM_HP"]);
-    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/), "core.derived.maximum_mp": expect.stringMatching(/W2-G15/), "core.derived.base_mana_efficiency": expect.stringMatching(/W2-G15/), "spell.targeting.projectile": expect.stringMatching(/M5-SC-039/), "spell.targeting.line": expect.stringMatching(/M5-SC-040/), "construction.ability_rules": expect.stringMatching(/W2-G19/) });
+    expect((CANDIDATE as unknown as { overrides: Record<string, string> }).overrides).toEqual({ "core.derived.maximum_hp": expect.stringMatching(/W2-G04/), "core.derived.maximum_mp": expect.stringMatching(/W2-G15/), "core.derived.base_mana_efficiency": expect.stringMatching(/W2-G15/), "spell.targeting.projectile": expect.stringMatching(/M5-SC-039/), "spell.targeting.line": expect.stringMatching(/M5-SC-040/), "construction.ability_rules": expect.stringMatching(/W2-G19/), ...Object.fromEntries(["self", "touch", "single_target", "multi_target", "cone", "radius", "zone", "aura"].map((k) => [`spell.targeting.${k}`, expect.stringMatching(/W2-G23 option 1a/)])) });
     // W2-G15: Maximum MP and Base Mana Efficiency gain only a bonuses term (Base MP + RES and PRO unchanged).
     const revisions = read("content/core-playtest/b2-core-revisions.json").definitions as Array<{ canonicalKey: string; payload: { statistic: string; bonusTarget: string; formula: { expression: string } } }>;
     expect(revisions.filter((d) => d.canonicalKey !== "core.derived.maximum_hp").map((d) => [d.payload.statistic, d.payload.formula.expression, d.payload.bonusTarget])).toEqual([["MAXIMUM_MP", "base_mp + res + bonuses", "MAXIMUM_MP"], ["BASE_MANA_EFFICIENCY", "pro + bonuses", "MANA_EFFICIENCY"]]);
@@ -569,7 +569,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     // closed rather than decide).
     // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
     // must answer", "the GM approves", "unless the GM rules", "GM-defined").
-    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840"]); // s840 b3 (B3): which listed Save fits the spell
+    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s994", "s1092"]); // s994 b16 / s1092 b18 (checkpoint 18): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
@@ -763,6 +763,87 @@ describe("RULES-WO2 B3 — Spell Durations and Casting Conditions (s656–s676; 
       const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: d.payload } } });
       expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
       expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toMatch(/\(s6[5-7]\d/);
+    }
+  });
+});
+
+describe("RULES-WO2 B3 — exact authored Environmental instances (s675; RULES-WO1 exact instances; checkpoint 18)", () => {
+  const dc = read("content/core-playtest/b3-durations-casting-conditions.json").definitions as Def[];
+  const q = (k: string) => dc.find((d) => d.canonicalKey === k)!.payload as { costContributions: Array<{ data: Record<string, unknown> }>; restriction: { restrictionKey: string }; rules: { condition: { availability: string; runtimeRequirements: Array<{ requirement: { factKey: string } }>; incompatibleRestrictions: string[] } } };
+  it("Darkness and Light: −15% MP each (s675), executable, each names its environment and excludes the other", () => {
+    for (const [k, rk, fact, other] of [["spell.casting_condition.environmental_darkness", "ENVIRONMENTAL_DARKNESS", "runtime.inDarkness", "ENVIRONMENTAL_LIGHT"], ["spell.casting_condition.environmental_light", "ENVIRONMENTAL_LIGHT", "runtime.inLight", "ENVIRONMENTAL_DARKNESS"]]) {
+      const x = q(k!);
+      expect([x.restriction.restrictionKey, x.costContributions.map((c) => [c.data.modifier, c.data.amount]), x.rules.condition.availability, x.rules.condition.runtimeRequirements.map((r) => r.requirement.factKey), x.rules.condition.incompatibleRestrictions], k).toEqual([rk, [["MP_PERCENT_REDUCTION", 15]], "EXECUTABLE", [fact], [other]]);
+    }
+  });
+  it("no generic Environmental or Delayed template, and no terrain, weather or material instance without its named subject", () => {
+    const keys = dc.map((d) => d.canonicalKey);
+    expect(keys.filter((k) => /environmental|delayed/.test(k)).sort()).toEqual(["spell.casting_condition.environmental_darkness", "spell.casting_condition.environmental_light"]);
+  });
+  it("every general Targeting, Duration and Casting Condition record lists all six Affinities (W2-G23 option 1a)", () => {
+    const all = ["b3-affinity-general-access.json", "b3-targeting-amendments.json", "b3-durations-casting-conditions.json", "b3-spell-direct-damage.json"].flatMap((f) => read(`content/core-playtest/${f}`).definitions as Def[]).filter((d) => ["SPELL_TARGETING", "SPELL_DURATION", "SPELL_CASTING_CONDITION"].includes(d.definitionKind));
+    expect(all.length).toBe(10 + 5 + 8);
+    for (const d of all) expect(((d.payload.rules as { construction: { affinityAccess: Array<{ $ref: string }> } }).construction.affinityAccess.map((a) => a.$ref)), d.canonicalKey).toEqual(["affinity.evocation", "affinity.conjuration", "affinity.transmutation", "affinity.divination", "affinity.enhancement", "affinity.manipulation"]);
+  });
+  it("the Healing Effects keep their ranked Native Affinity access and scope Arcana to Arcane Authority (W2-C25 2a + 3a)", () => {
+    for (const d of read("content/core-playtest/b3-spell-healing.json").definitions as Def[]) {
+      const c = (d.payload.rules as { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string; authorities?: string[] }>; affinityAccess: unknown[] } }).construction;
+      expect(c.prerequisites.map((x) => [x.skillKey, x.minimumRank, x.authorities ?? null]), d.canonicalKey).toEqual([["skill.arcana", "EXPERT", ["ARCANE_AUTHORITY"]], ["skill.medicine", "TRAINED", null]]);
+      expect(c.affinityAccess).toHaveLength(4);
+    }
+  });
+});
+
+describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effects, checked against the source", () => {
+  const dc = read("content/core-playtest/b3-spell-debuff-control.json") as { definitions: Def[]; keywords: Array<{ canonicalKey: string }> };
+  type P = { effectFamily: string; keywords: string[]; compatibility: Array<{ allow: string[] }>; costContributions: Array<{ data: Record<string, unknown> }>; resolution: { mode: string }; rules: { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string; authorities?: string[] }>; affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> }; effect: { saveChoice: { validSaves: string[] }; durationRounds: { parameter: string }; duration: { allowed: string[] } } } };
+  const p = (k: string) => dc.definitions.find((d) => d.canonicalKey === `spell.effect.${k}`)!.payload as unknown as P;
+  const resolveAffinityRefs = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(resolveAffinityRefs);
+    if (v !== null && typeof v === "object") {
+      const r = v as Record<string, unknown>;
+      if (Object.keys(r).length === 1 && typeof r.$ref === "string") return { entityId: fakeId(r.$ref, 1), entityVersionId: fakeId(r.$ref, 2), canonicalKey: r.$ref, definitionKind: "AFFINITY", systemFamily: PROWESS_DEFINITION_KINDS.AFFINITY.family };
+      return Object.fromEntries(Object.entries(r).map(([k, x]) => [k, resolveAffinityRefs(x)]));
+    }
+    return v;
+  };
+  // [key, family, base MP (or per-selection), per extra round, Saves, Arcana rank, Native access, Targeting, source Keywords]
+  const SOURCE: Array<[string, string, unknown, number, string[], string, string[], string[], string[]]> = [
+    ["encumbering_pressure", "DEBUFF", 10, 4, ["STR", "CON", "PRO"], "EXPERT", ["manipulation TRAINED", "transmutation EXPERT", "enhancement EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET", "ZONE"], ["action", "conditional", "debuff", "duration", "movement"]],
+    ["weapon_tax", "DEBUFF", 12, 4, ["STR", "AGI", "PRO"], "EXPERT", ["manipulation EXPERT", "transmutation EXPERT", "enhancement MASTER"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["action", "conditional", "debuff", "duration", "weapon"]],
+    ["mana_disruption", "DEBUFF", 14, 5, ["RES", "PRO", "PER"], "MASTER", ["manipulation EXPERT", "divination EXPERT", "evocation MASTER"], ["AURA", "PROJECTILE", "SINGLE_TARGET", "ZONE"], ["action", "conditional", "debuff", "duration", "mana", "spell"]],
+    ["combat_interference", "DEBUFF", { ATTACK_ROLLS: 8, DAMAGE_ROLLS: 10 }, 4, ["RES", "PER", "PRO"], "TRAINED", ["manipulation TRAINED", "divination TRAINED", "enhancement EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["conditional", "debuff", "duration", "roll"]],
+    ["weaken", "DEBUFF", 8, 3, ["CON", "STR", "RES"], "EXPERT", ["enhancement EXPERT", "manipulation EXPERT", "transmutation EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["debuff", "duration", "roll", "strength"]],
+    ["stun", "CONTROL", 18, 6, ["RES", "CON", "PRO"], "EXPERT", ["manipulation EXPERT", "divination EXPERT", "enhancement MASTER"], ["PROJECTILE", "SINGLE_TARGET"], ["condition", "control", "duration", "stunned"]],
+    ["paralyze", "CONTROL", 16, 5, ["CON", "STR", "RES"], "EXPERT", ["manipulation EXPERT", "transmutation EXPERT", "enhancement MASTER"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["condition", "control", "duration", "paralyzed"]],
+    ["root", "CONTROL", 12, 4, ["STR", "CON", "PRO"], "TRAINED", ["transmutation TRAINED", "manipulation TRAINED", "evocation EXPERT"], ["SINGLE_TARGET", "TOUCH", "ZONE"], ["anchored", "condition", "control", "duration"]],
+    ["grasping_bind", "CONTROL", 14, 4, ["STR", "AGI", "PRO"], "EXPERT", ["conjuration TRAINED", "manipulation TRAINED", "transmutation EXPERT"], ["SINGLE_TARGET", "TOUCH", "ZONE"], ["condition", "control", "duration", "restrained"]],
+    ["freeze", "CONTROL", 10, 3, ["STR", "CON", "AGI"], "EXPERT", ["transmutation TRAINED", "evocation EXPERT", "conjuration EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH", "ZONE"], ["condition", "control", "duration", "frozen"]],
+  ];
+  it.each(SOURCE)("%s: family, price, per-round price, Saves, access, Targeting and Keywords as the source lists them", (key, family, base, perRound, saves, arcana, access, targeting, keywords) => {
+    const x = p(key);
+    expect(x.effectFamily).toBe(family);
+    const [b, r] = x.costContributions.map((c) => c.data);
+    expect(typeof base === "number" ? b : b!.amounts).toEqual(typeof base === "number" ? { kind: "FIXED", amount: base } : base);
+    expect(r).toEqual({ kind: "PER_UNIT", parameter: "rounds", amount: perRound, includedUnits: 1 });
+    expect([x.resolution.mode, x.rules.effect.saveChoice.validSaves, x.rules.effect.durationRounds, x.rules.effect.duration.allowed]).toEqual(["SAVING_THROW", saves, { parameter: "rounds" }, ["ROUNDS"]]);
+    expect(x.rules.construction.prerequisites).toEqual([{ prerequisiteKey: `ARCANA_${arcana}`, kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: arcana }]);
+    expect(x.rules.construction.affinityAccess.map((a) => `${a.affinity.$ref.slice(9)} ${a.minimumRank}`)).toEqual(access);
+    expect(x.compatibility[0]!.allow).toEqual(targeting);
+    expect(x.keywords).toEqual(keywords.map((k) => `keyword.${k}`));
+  });
+  it("carries the governed Affinity Alignment Keywords keyword.debuff / keyword.control (P-05), and defines only new Keywords", () => {
+    expect(dc.definitions.every((d) => (d.payload as unknown as P).keywords.includes(d.payload.effectFamily === "DEBUFF" ? "keyword.debuff" : "keyword.control"))).toBe(true);
+    const affinity = (read("packages/prowess-game/src/content/core-playtest-v0.1/affinity.json") as { keywords: Array<{ canonicalKey: string }> }).keywords.map((k) => k.canonicalKey);
+    for (const k of dc.keywords) expect(affinity, k.canonicalKey).not.toContain(k.canonicalKey);
+    expect(CANDIDATE.sources.some((x) => x.curated === "b3-spell-debuff-control.json")).toBe(true);
+  });
+  it("every Effect is accepted by the real M5 reader and says play does not apply it", () => {
+    for (const d of dc.definitions) {
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolveAffinityRefs(d.payload) } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+      expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toContain("play does not apply it yet");
     }
   });
 });

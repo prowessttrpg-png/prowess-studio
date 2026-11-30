@@ -545,6 +545,8 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
     const cr = componentRules.get(c.use.componentKey) ?? null;
     if (cr === null) continue;
     for (const q of cr.prerequisites) {
+      // RULES-WO2 (W2-C25 option 2a): a prerequisite scoped to other Authorities does not apply on this path.
+      if (q.authorities !== undefined && !(q.authorities as readonly string[]).includes(path)) continue;
       const key = `prerequisite.${c.use.componentKey}.${q.prerequisiteKey.toLowerCase()}`;
       if (q.kind === "SKILL_RANK_AT_LEAST") {
         if (!ladder.some((l) => l.rankKey === q.minimumRank)) {

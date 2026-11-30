@@ -60,7 +60,9 @@ export interface SpellComponentOption {
   /** EXECUTABLE / DEFERRED for Durations and Casting Conditions (a DEFERRED component is shown, never offered as usable). */
   readonly availability: string | null;
   /** RULES-WO2 (SPELL_EFFECT version 2 only): the parameters that carry the construction-time Attack / Save choice. */
-  readonly resolutionChoice?: { readonly parameter: string; readonly savingThrowParameter: string; readonly attackType: string | null; readonly validSaves: readonly string[] };
+  readonly resolutionChoice?: { readonly parameter: string | null; readonly savingThrowParameter: string; readonly attackType: string | null; readonly validSaves: readonly string[] };
+  /** RULES-WO2 (checkpoint 18): the Effect parameter the Spell's Rounds Duration sets (never chosen on the Effect). */
+  readonly durationRoundsParameter?: string;
   /** RULES-WO2 (SPELL_EFFECT version 2 Damage only): the dice parameter, default Damage Type and the authored outcomes. */
   readonly damage?: { readonly diceParameter: string; readonly defaultDamageType: string | null; readonly outcomes: Readonly<Record<string, { readonly SUCCESS: string; readonly FAILURE: string }>> };
   /** Effects: the Duration concepts the Effect allows. */
@@ -163,8 +165,11 @@ export function buildSignatureSpellCatalog(request: { readonly bundle: ProwessDe
   const sameAffinity = (x: Record<string, unknown>, ref: ProwessDefinitionRef) => { const r = isPlainObject(own(x, "affinity")) ? (own(x, "affinity") as Record<string, unknown>) : x; return own(r, "entityId") === ref.entityId && own(r, "entityVersionId") === ref.entityVersionId; };
   const effectV2Option = (d: ProwessDefinitionEnvelope, kind: SpellComponentKind, effect: unknown) => {
     if (kind !== "SPELL_EFFECT" || d.schemaVersion < 2 || !isPlainObject(effect)) return {};
-    const choice = own(effect, "resolutionChoice"), damage = own(effect, "damage");
+    const choice = own(effect, "resolutionChoice"), damage = own(effect, "damage"), constructionSave = own(effect, "saveChoice"), durationRounds = own(effect, "durationRounds");
     return {
+      ...(isPlainObject(durationRounds) ? { durationRoundsParameter: String(own(durationRounds, "parameter")) } : {}),
+      // RULES-WO2 (checkpoint 18): a Save chosen when the Spell is built, with no Attack / Save mode choice (parameter null).
+      ...(isPlainObject(constructionSave) ? { resolutionChoice: { parameter: null, savingThrowParameter: String(own(constructionSave, "parameter")), attackType: null, validSaves: strings(own(constructionSave, "validSaves")) } } : {}),
       ...(isPlainObject(choice) ? { resolutionChoice: { parameter: String(own(choice, "parameter")), savingThrowParameter: String(dig(choice, ["save", "parameter"])), attackType: str(dig(choice, ["attack", "attackType"])), validSaves: strings(dig(choice, ["save", "validSaves"])) } } : {}),
       ...(isPlainObject(damage) ? { damage: { diceParameter: String(own(damage, "diceParameter")), defaultDamageType: str(dig(damage, ["damageType", "default"])), outcomes: clonePlainData((own(damage, "outcomes") ?? {}) as Record<string, { SUCCESS: string; FAILURE: string }>) } } : {}),
     };

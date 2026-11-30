@@ -203,7 +203,7 @@
    "schemaVersion": 1,
    "displayName": "Instant",
    "shortDescription": "Instant (s657–s658): the Spell resolves once and ends; no Concentration, no Sustain.",
-   "rulesText": "Instant (s657, s658). The Spell resolves immediately and ends; it needs no Concentration or Sustain and does not remain active. No listed cost. Copied unchanged from the shipped M5-WO9 Duration.",
+   "rulesText": "Instant (s657, s658). The Spell resolves immediately and ends; it needs no Concentration or Sustain and does not remain active. No listed cost. Copied from the shipped M5-WO9 Duration, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -227,6 +227,28 @@
        "concentration": "NONE",
        "persists": false
       }
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     },
     "durationConcept": "INSTANT"

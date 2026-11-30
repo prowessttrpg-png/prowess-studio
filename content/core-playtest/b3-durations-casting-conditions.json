@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — Spell Durations and Casting Conditions (s656–s676), copied unchanged from the shipped M5-WO9 module duration-conditions.ts, under the existing rulings M5-SC-021 (flat 30% Casting Condition cap, not the s676 rank table) and M5-SC-028 (one net percentage with the Affinity stages). Populated: the Timed Durations Rounds, Combat, Scene and Mission (s657, s659; no general listed cost) and the executable Casting Conditions Verbal, Somatic, Immobile, Anchored, Charge and Limited Use (s670–s675). Held: Sustained (s660–s662) and Mana Lock (s648) — their upkeep needs the active-magic policy, which waits on the owner's Concentration override (B4, Q-01–Q-04) and M5-SC-052; Permanent (M5-SC-045); Material, Risk and Focus (M5-SC-044); Delayed and Environmental (deferred in the shipped module: trigger timing and environment facts are runtime). No Effect in the candidate yet allows a Timed Duration (Direct Damage and the Healing Effects are Instant).",
+ "$comment": "RULES-WO2 B3 — Spell Durations and Casting Conditions (s656–s676), copied from the shipped M5-WO9 module duration-conditions.ts (each opened to every Affinity at checkpoint 18, W2-G23 option 1a; nothing else changed), under the existing rulings M5-SC-021 (flat 30% Casting Condition cap, not the s676 rank table) and M5-SC-028 (one net percentage with the Affinity stages). Populated: the Timed Durations Rounds, Combat, Scene and Mission (s657, s659; no general listed cost) and the executable Casting Conditions Verbal, Somatic, Immobile, Anchored, Charge and Limited Use (s670–s675). Environmental — Darkness and Environmental — Light (s675) are exact authored instances (checkpoint 18, RULES-WO1's exact-instance support); terrain, weather and nearby-material instances need the specific terrain, weather or material named. Held: Sustained (s660–s662) and Mana Lock (s648) — their upkeep needs the active-magic policy, which waits on the owner's Concentration override (B4, Q-01–Q-04) and M5-SC-052; Permanent (M5-SC-045); Material, Risk and Focus (M5-SC-044); the generic Delayed and Environmental templates (M5-SC-044); Delayed needs its set time's unit and limits, or a trigger with executable semantics (M5-SC-049). No Effect in the candidate yet allows a Timed Duration (Direct Damage and the Healing Effects are Instant).",
  "definitions": [
   {
    "canonicalKey": "spell.duration.rounds",
@@ -7,7 +7,7 @@
    "schemaVersion": 1,
    "displayName": "Rounds",
    "shortDescription": "Rounds (s657, s659): the Spell lasts a listed number of rounds.",
-   "rulesText": "Rounds (s657, s659). A Timed Duration: the Spell lasts a listed number of rounds; it needs no Sustain AP each round unless stated. No general listed cost (s659 b8 gives none) — an Effect prices its own rounds (for example Ongoing Damage, s847). Copied unchanged from the shipped M5-WO9 Duration. Play does not yet track a Spell's remaining rounds (RULES-WO3).",
+   "rulesText": "Rounds (s657, s659). A Timed Duration: the Spell lasts a listed number of rounds; it needs no Sustain AP each round unless stated. No general listed cost (s659 b8 gives none) — an Effect prices its own rounds (for example Ongoing Damage, s847). Copied from the shipped M5-WO9 Duration, unchanged except for its Affinity access. Play does not yet track a Spell's remaining rounds (RULES-WO3). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -31,6 +31,28 @@
        "concentration": "NONE",
        "persists": true
       }
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     },
     "durationConcept": "ROUNDS"
@@ -42,7 +64,7 @@
    "schemaVersion": 1,
    "displayName": "Combat",
    "shortDescription": "Combat (s657, s659): the Spell lasts until combat ends.",
-   "rulesText": "Combat (s657, s659). A Timed Duration: the Spell lasts until combat ends, with no Sustain AP. No general listed cost. Copied unchanged from the shipped M5-WO9 Duration. Play does not yet end it with the combat (RULES-WO3).",
+   "rulesText": "Combat (s657, s659). A Timed Duration: the Spell lasts until combat ends, with no Sustain AP. No general listed cost. Copied from the shipped M5-WO9 Duration, unchanged except for its Affinity access. Play does not yet end it with the combat (RULES-WO3). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -66,6 +88,28 @@
        "concentration": "NONE",
        "persists": true
       }
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     },
     "durationConcept": "COMBAT"
@@ -77,7 +121,7 @@
    "schemaVersion": 1,
    "displayName": "Scene",
    "shortDescription": "Scene (s657, s659): the Spell lasts for the current scene.",
-   "rulesText": "Scene (s657, s659). A Timed Duration: the Spell lasts for the current scene, with no Sustain AP. No general listed cost. Copied unchanged from the shipped M5-WO9 Duration. Play does not yet track scenes (RULES-WO3).",
+   "rulesText": "Scene (s657, s659). A Timed Duration: the Spell lasts for the current scene, with no Sustain AP. No general listed cost. Copied from the shipped M5-WO9 Duration, unchanged except for its Affinity access. Play does not yet track scenes (RULES-WO3). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -101,6 +145,28 @@
        "concentration": "NONE",
        "persists": true
       }
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     },
     "durationConcept": "SCENE"
@@ -112,7 +178,7 @@
    "schemaVersion": 1,
    "displayName": "Mission",
    "shortDescription": "Mission (s657, s659): the Spell lasts for the mission.",
-   "rulesText": "Mission (s657, s659). A Timed Duration: the Spell lasts for the mission, with no Sustain AP. No general listed cost. Copied unchanged from the shipped M5-WO9 Duration. Play does not yet track missions (RULES-WO3).",
+   "rulesText": "Mission (s657, s659). A Timed Duration: the Spell lasts for the mission, with no Sustain AP. No general listed cost. Copied from the shipped M5-WO9 Duration, unchanged except for its Affinity access. Play does not yet track missions (RULES-WO3). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -136,6 +202,28 @@
        "concentration": "NONE",
        "persists": true
       }
+     },
+     "construction": {
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      }
     },
     "durationConcept": "MISSION"
@@ -147,7 +235,7 @@
    "schemaVersion": 1,
    "displayName": "Verbal",
    "shortDescription": "Verbal (s670, s672): the caster must speak; −10% MP.",
-   "rulesText": "Verbal (s670, s672). The caster must speak or vocalize; it cannot be cast while Silenced, gagged, unable to speak or under an effect preventing vocal casting. Benefit: −10% MP, inside the Spell's single net percentage (M5-SC-028) and the flat 30% Casting Condition cap (M5-SC-021). Copied unchanged from the shipped M5-WO9 Condition.",
+   "rulesText": "Verbal (s670, s672). The caster must speak or vocalize; it cannot be cast while Silenced, gagged, unable to speak or under an effect preventing vocal casting. Benefit: −10% MP, inside the Spell's single net percentage (M5-SC-028) and the flat 30% Casting Condition cap (M5-SC-021). Copied from the shipped M5-WO9 Condition, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -167,7 +255,27 @@
      "construction": {
       "stacking": {
        "stackable": false
-      }
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      },
      "condition": {
       "branch": "SPELL",
@@ -214,7 +322,7 @@
    "schemaVersion": 1,
    "displayName": "Somatic",
    "shortDescription": "Somatic (s670, s673): the caster must move; −1 AP, minimum 1.",
-   "rulesText": "Somatic (s670, s673). The Spell requires physical motion; it cannot normally be cast when the caster cannot perform it (grappled, restrained, hands bound or occupied). Benefit: −1 AP, minimum 1. Copied unchanged from the shipped M5-WO9 Condition.",
+   "rulesText": "Somatic (s670, s673). The Spell requires physical motion; it cannot normally be cast when the caster cannot perform it (grappled, restrained, hands bound or occupied). Benefit: −1 AP, minimum 1. Copied from the shipped M5-WO9 Condition, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -234,7 +342,27 @@
      "construction": {
       "stacking": {
        "stackable": false
-      }
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      },
      "condition": {
       "branch": "SPELL",
@@ -281,7 +409,7 @@
    "schemaVersion": 1,
    "displayName": "Immobile",
    "shortDescription": "Immobile (s675): the caster cannot move for the rest of the round; −10% MP.",
-   "rulesText": "Immobile (s675). The caster cannot move while casting for the rest of the round. Benefit: −10% MP, within the flat 30% cap (M5-SC-021). Copied unchanged from the shipped M5-WO9 Condition.",
+   "rulesText": "Immobile (s675). The caster cannot move while casting for the rest of the round. Benefit: −10% MP, within the flat 30% cap (M5-SC-021). Copied from the shipped M5-WO9 Condition, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -301,7 +429,27 @@
      "construction": {
       "stacking": {
        "stackable": false
-      }
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      },
      "condition": {
       "branch": "SPELL",
@@ -348,7 +496,7 @@
    "schemaVersion": 1,
    "displayName": "Anchored",
    "shortDescription": "Anchored (s675): the caster must remain in a specific space; −15% MP.",
-   "rulesText": "Anchored (s675). The caster must remain in a specific space. Benefit: −15% MP, within the flat 30% cap (M5-SC-021). Copied unchanged from the shipped M5-WO9 Condition.",
+   "rulesText": "Anchored (s675). The caster must remain in a specific space. Benefit: −15% MP, within the flat 30% cap (M5-SC-021). Copied from the shipped M5-WO9 Condition, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -368,7 +516,27 @@
      "construction": {
       "stacking": {
        "stackable": false
-      }
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      },
      "condition": {
       "branch": "SPELL",
@@ -415,7 +583,7 @@
    "schemaVersion": 1,
    "displayName": "Charge",
    "shortDescription": "Charge (s675): extra AP or delayed buildup; −10% MP per +1 AP.",
-   "rulesText": "Charge (s675). The Spell requires additional AP: each +1 AP committed gives −10% MP, within the flat 30% cap (M5-SC-021). Copied unchanged from the shipped M5-WO9 Condition.",
+   "rulesText": "Charge (s675). The Spell requires additional AP: each +1 AP committed gives −10% MP, within the flat 30% cap (M5-SC-021). Copied from the shipped M5-WO9 Condition, unchanged except for its Affinity access. Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -448,7 +616,27 @@
      "construction": {
       "stacking": {
        "stackable": false
-      }
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      },
      "condition": {
       "branch": "SPELL",
@@ -506,7 +694,7 @@
    "schemaVersion": 1,
    "displayName": "Limited Use",
    "shortDescription": "Limited Use (s675): once per Scene, Combat or Mission; −10%, −20% or −30% MP.",
-   "rulesText": "Limited Use (s675). The Spell can be cast once per Scene (−10% MP), Combat (−20%) or Mission (−30%), within the flat 30% cap (M5-SC-021). Copied unchanged from the shipped M5-WO9 Condition; play does not yet count uses (RULES-WO3).",
+   "rulesText": "Limited Use (s675). The Spell can be cast once per Scene (−10% MP), Combat (−20%) or Mission (−30%), within the flat 30% cap (M5-SC-021). Copied from the shipped M5-WO9 Condition, unchanged except for its Affinity access; play does not yet count uses (RULES-WO3). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
    "payload": {
     "keywords": [],
     "parameters": {},
@@ -531,7 +719,27 @@
      "construction": {
       "stacking": {
        "stackable": false
-      }
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
      },
      "condition": {
       "branch": "SPELL",
@@ -580,6 +788,184 @@
     },
     "restriction": {
      "restrictionKey": "LIMITED_USE",
+     "data": {}
+    },
+    "tradeoff": {}
+   }
+  },
+  {
+   "canonicalKey": "spell.casting_condition.environmental_darkness",
+   "definitionKind": "SPELL_CASTING_CONDITION",
+   "schemaVersion": 1,
+   "displayName": "Environmental — Darkness",
+   "shortDescription": "Environmental — Darkness (s675): the Spell can be cast only in darkness; −15% MP.",
+   "rulesText": "Environmental — Darkness (s675, Environmental: \"requires terrain, weather, light, darkness, or material nearby\", −15% MP). An exact authored instance (M5-SC-044 keeps the generic template deferred; RULES-WO1 established exact authored instances): the Spell can be cast only in darkness. Benefit: −15% MP, within the flat 30% cap (M5-SC-021). It cannot be combined with Environmental — Light. Play does not yet check the environment (W2-G24). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "environmental_darkness.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 15,
+       "modifier": "MP_PERCENT_REDUCTION"
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     },
+     "condition": {
+      "branch": "SPELL",
+      "availability": "EXECUTABLE",
+      "deferralKey": null,
+      "parameters": [],
+      "applicability": {
+       "kind": "NUMERIC_COMPARE",
+       "factKey": "mechanic.present",
+       "operator": "==",
+       "expected": 1
+      },
+      "runtimeRequirements": [
+       {
+        "requirementKey": "DARKNESS_PRESENT",
+        "requirement": {
+         "kind": "NUMERIC_COMPARE",
+         "factKey": "runtime.inDarkness",
+         "operator": ">=",
+         "expected": 1
+        },
+        "parameters": []
+       }
+      ],
+      "dependencies": [],
+      "consumesSlot": true,
+      "slotExemption": null,
+      "choice": {
+       "kind": "ALL"
+      },
+      "incompatibleRestrictions": [
+       "ENVIRONMENTAL_LIGHT"
+      ]
+     }
+    },
+    "restriction": {
+     "restrictionKey": "ENVIRONMENTAL_DARKNESS",
+     "data": {}
+    },
+    "tradeoff": {}
+   }
+  },
+  {
+   "canonicalKey": "spell.casting_condition.environmental_light",
+   "definitionKind": "SPELL_CASTING_CONDITION",
+   "schemaVersion": 1,
+   "displayName": "Environmental — Light",
+   "shortDescription": "Environmental — Light (s675): the Spell can be cast only in light; −15% MP.",
+   "rulesText": "Environmental — Light (s675, Environmental: \"requires terrain, weather, light, darkness, or material nearby\", −15% MP). An exact authored instance (M5-SC-044 keeps the generic template deferred; RULES-WO1 established exact authored instances): the Spell can be cast only in light. Benefit: −15% MP, within the flat 30% cap (M5-SC-021). It cannot be combined with Environmental — Darkness. Play does not yet check the environment (W2-G24). Open to every Affinity under Affinity Authority (owner decision W2-G23 option 1a, checkpoint 18): it lists all six Affinities as access; Effect and Trait access are unchanged.",
+   "payload": {
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "environmental_light.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 15,
+       "modifier": "MP_PERCENT_REDUCTION"
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.evocation"
+       },
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.transmutation"
+       },
+       {
+        "$ref": "affinity.divination"
+       },
+       {
+        "$ref": "affinity.enhancement"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     },
+     "condition": {
+      "branch": "SPELL",
+      "availability": "EXECUTABLE",
+      "deferralKey": null,
+      "parameters": [],
+      "applicability": {
+       "kind": "NUMERIC_COMPARE",
+       "factKey": "mechanic.present",
+       "operator": "==",
+       "expected": 1
+      },
+      "runtimeRequirements": [
+       {
+        "requirementKey": "LIGHT_PRESENT",
+        "requirement": {
+         "kind": "NUMERIC_COMPARE",
+         "factKey": "runtime.inLight",
+         "operator": ">=",
+         "expected": 1
+        },
+        "parameters": []
+       }
+      ],
+      "dependencies": [],
+      "consumesSlot": true,
+      "slotExemption": null,
+      "choice": {
+       "kind": "ALL"
+      },
+      "incompatibleRestrictions": [
+       "ENVIRONMENTAL_DARKNESS"
+      ]
+     }
+    },
+    "restriction": {
+     "restrictionKey": "ENVIRONMENTAL_LIGHT",
      "data": {}
     },
     "tradeoff": {}

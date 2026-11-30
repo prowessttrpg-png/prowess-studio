@@ -272,12 +272,14 @@ function readCommon(r: Record<string, unknown>, at: readonly PathSegment[], p: P
   };
 }
 
-/** RULES-WO2: whether a SPELL_EFFECT payload uses a version-2 rule (resolutionChoice, damage, or a ranked access entry). */
+/** RULES-WO2: whether a SPELL_EFFECT payload uses a version-2 rule (resolutionChoice, damage, a ranked access entry, or
+ * an Authority-scoped prerequisite). */
 function usesSpellEffectV2(rules: JsonObject): boolean {
   const effect = own(rules as Record<string, unknown>, "effect");
   const construction = own(rules as Record<string, unknown>, "construction");
   const access = isPlainObject(construction) ? own(construction, "affinityAccess") : undefined;
-  return (isPlainObject(effect) && (own(effect, "resolutionChoice") !== undefined || own(effect, "damage") !== undefined)) || (Array.isArray(access) && access.some((x) => isPlainObject(x) && own(x, "affinity") !== undefined));
+  const prerequisites = isPlainObject(construction) ? own(construction, "prerequisites") : undefined;
+  return (isPlainObject(effect) && (own(effect, "resolutionChoice") !== undefined || own(effect, "damage") !== undefined || own(effect, "saveChoice") !== undefined || own(effect, "durationRounds") !== undefined)) || (Array.isArray(access) && access.some((x) => isPlainObject(x) && own(x, "affinity") !== undefined)) || (Array.isArray(prerequisites) && prerequisites.some((x) => isPlainObject(x) && own(x, "authorities") !== undefined));
 }
 /** RULES-WO2: the SPELL_EFFECT version-2 executable reading (rules.effect required; damage outcomes are derived, not authored). */
 function readSpellEffectV2(payload: EffectDefinitionPayload, at: readonly PathSegment[], p: Problems): void {
@@ -289,7 +291,7 @@ function readSpellEffectV2(payload: EffectDefinitionPayload, at: readonly PathSe
   if (effect?.damage && payload.outcomes.length > 0) p.add(EFFECT_ERROR_CODES.INVALID_OUTCOMES, [...at, "outcomes"], "a Damage Effect with a damage rule derives its success and failure outcomes from that rule; none are authored separately");
   if (effect !== null && !effect.damage) readEffectOutcomes(payload.outcomes, [...at, "outcomes"], p);
   if (effect?.damage && !payload.keywords.includes(effect.damage.damageType.keyword)) p.add(C.INVALID_PAYLOAD, [...at, "keywords"], "the Effect lists its default Damage Type Keyword (s836: exactly one Damage Type Keyword; a converting Trait replaces it)");
-  readComponentConstructionRules(payload.rules, [...at, "rules"], p, { rankedAffinityAccess: true });
+  readComponentConstructionRules(payload.rules, [...at, "rules"], p, { rankedAffinityAccess: true, authorityScopedPrerequisites: true });
 }
 
 /** Validates a version-1 payload of `contract` (structure only). Returns the canonicalized payload, or null. */
