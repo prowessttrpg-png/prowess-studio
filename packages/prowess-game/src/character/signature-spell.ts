@@ -100,9 +100,11 @@ export interface SignatureSpellEffectV2 {
   readonly validSaves: readonly string[];
   readonly damage: NonNullable<AuthoredAbilityResult["effects"][number]["result"]["damage"]> | null;
   readonly outcomes: AuthoredAbilityResult["effects"][number]["result"]["outcomes"];
+  /** RULES-WO2 (W2-G25): Rank-Value-scaled amounts (e.g. Armor Reinforcement's Armor bonus), calculated, not applied. */
+  readonly rankScaled: NonNullable<AuthoredAbilityResult["effects"][number]["result"]["rankScaled"]>;
 }
 const effectV2 = (r: AuthoredAbilityResult["effects"][number]["result"]): Partial<SignatureSpellEffectV2> =>
-  r.resolutionChoice === undefined && r.damage === undefined ? {} : { resolutionChoice: r.resolutionChoice ?? null, validSaves: r.validSaves, damage: r.damage ?? null, outcomes: r.outcomes };
+  ({ ...(r.resolutionChoice === undefined && r.damage === undefined ? {} : { resolutionChoice: r.resolutionChoice ?? null, validSaves: r.validSaves, damage: r.damage ?? null, outcomes: r.outcomes }), ...(r.rankScaled === undefined ? {} : { rankScaled: r.rankScaled }) });
 
 export function emptySignatureSpellDraft(name: string): SignatureSpellDraft {
   return deepFreeze({ schemaVersion: SIGNATURE_SPELL_SCHEMA_VERSION, concept: { name, description: "", visualDescription: "", notes: "", narrativeTags: [] }, authority: null, affinity: null, targeting: null, effects: [], effectChain: null, traits: [], duration: null, castingConditions: [], constructionOptions: { effectSlotsTradedForTraits: 0 }, additionalAffinityTraits: [] });

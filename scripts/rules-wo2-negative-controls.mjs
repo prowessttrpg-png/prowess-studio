@@ -34,7 +34,10 @@
  * Healing access keeps Medicine (74), the Healing Effects carry the Healing Keyword (75), the cost row shows the subtraction (76), and
  * Medicine Expert adds −1 (not −2) beside Trained's (77); a cost contribution's identity names its originating Definition (78); P-03 is never broadened past the 63
  * released records (79); the Casting Conditions keep the source's benefits (80) and are in the candidate (81); Authority-scoped prerequisites are admitted (82) and used by Healing (85); a Save choice has no
- * default (83); the Debuff prices follow the source (84). */
+ * default (83); the Debuff prices follow the source (84); checkpoint 19 — Casting Condition capacity follows the chosen
+ * Authority (86), Native Access replaces Arcana under Affinity Authority (87), the Duration tier is admitted (88), Rank
+ * Value caps follow the source (89) the Buff Duration prices follow the source (90), and a listed Affinity's stated rank is
+ * kept (91). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -60,6 +63,7 @@ const reductions = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-sp
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const authority = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-authority-prerequisites.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const saveChoice = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-save-choice.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const durationTier = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-duration-tier.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
 const CANDIDATE = "content/core-playtest/candidate.json";
@@ -169,6 +173,12 @@ const rows = [
   ["83 a Save choice may carry a default Save", "packages/prowess-game/src/definition/effect-payload.ts", [['if (!q || q.kind !== "TOKEN" || !sameSet(q.allowed, validSaves) || q.default !== null) p.add(E.INVALID_EFFECT_RULES, [...at, "parameter"], `the Save choice is', 'if (!q || q.kind !== "TOKEN" || !sameSet(q.allowed, validSaves)) p.add(E.INVALID_EFFECT_RULES, [...at, "parameter"], `the Save choice is']], saveChoice, /refuses a Save parameter with a default/],
   ["84 Weapon Tax costs 13 MP instead of the source's 12", "content/core-playtest/b3-spell-debuff-control.json", [['"contributionKey": "effect.weapon_tax.base",\n      "currency": "MP",\n      "data": {\n       "kind": "FIXED",\n       "amount": 12', '"contributionKey": "effect.weapon_tax.base",\n      "currency": "MP",\n      "data": {\n       "kind": "FIXED",\n       "amount": 13']], content, /weapon_tax: family, price/],
   ["85 the Healing Effects' Arcana requirement applies under Affinity Authority too", "content/core-playtest/b3-spell-healing.json", [['"amount": 6,\n       "includedUnits": 0\n      }\n     }\n    ],\n    "rules": {\n     "construction": {\n      "prerequisites": [\n       {\n        "prerequisiteKey": "ARCANA_EXPERT",\n        "kind": "SKILL_RANK_AT_LEAST",\n        "skillKey": "skill.arcana",\n        "minimumRank": "EXPERT",\n        "authorities": [\n         "ARCANE_AUTHORITY"\n        ]\n       },', '"amount": 6,\n       "includedUnits": 0\n      }\n     }\n    ],\n    "rules": {\n     "construction": {\n      "prerequisites": [\n       {\n        "prerequisiteKey": "ARCANA_EXPERT",\n        "kind": "SKILL_RANK_AT_LEAST",\n        "skillKey": "skill.arcana",\n        "minimumRank": "EXPERT"\n       },']], content, /scope Arcana to Arcane Authority/],
+  ["86 Casting Condition capacity reads Arcane Rank on every Authority again (W2-C28)", "content/core-playtest/b3-construction-revision.json", [["\"capacitySource\": \"AUTHORITY_RANK\"", "\"capacitySource\": \"ARCANE_RANK\""]], content, /W2-G19: the construction rule revision/],
+  ["87 Direct Damage's Arcana requirement applies under Affinity Authority too (W2-C29)", "content/core-playtest/b3-spell-direct-damage.json", [["\"minimumRank\": \"TRAINED\",\n        \"authorities\": [\n         \"ARCANE_AUTHORITY\"\n        ]\n       }\n      ],", "\"minimumRank\": \"TRAINED\"\n       }\n      ],"]], content, /Direct Damage \(s842\): 4 MP per Character Die/],
+  ["88 the Duration tier is not admitted on a version-2 Spell Effect (W2-G25)", "packages/prowess-game/src/definition/effect-payload.ts", [["\"saveChoice\", \"durationRounds\", \"durationTier\"] : [])", "\"saveChoice\", \"durationRounds\"] : [])"]], durationTier, /version 2 accepts a duration-priced Effect/],
+  ["89 Stat Enhancement's bonus cap no longer follows the Rank Value (W2-G25)", "content/core-playtest/b3-spell-buff.json", [["\"parameter\": \"bonus\",\n        \"kind\": \"COUNT\",\n        \"minimum\": 1,\n        \"maximum\": {\n         \"kind\": \"AUTHORITY_RANK\",\n         \"values\": {\n          \"TRAINED\": 1,\n          \"EXPERT\": 2,", "\"parameter\": \"bonus\",\n        \"kind\": \"COUNT\",\n        \"minimum\": 1,\n        \"maximum\": {\n         \"kind\": \"AUTHORITY_RANK\",\n         \"values\": {\n          \"TRAINED\": 1,\n          \"EXPERT\": 3,"]], content, /base prices: Stat 8 per/],
+  ["90 Stat Enhancement's Combat Duration costs 16 MP instead of the source's 15", "content/core-playtest/b3-spell-buff.json", [["\"contributionKey\": \"effect.stat_enhancement.duration\",\n      \"currency\": \"MP\",\n      \"data\": {\n       \"kind\": \"PER_SELECTION\",\n       \"parameter\": \"durationTier\",\n       \"amounts\": {\n        \"ROUNDS\": 0,\n        \"COMBAT\": 15,", "\"contributionKey\": \"effect.stat_enhancement.duration\",\n      \"currency\": \"MP\",\n      \"data\": {\n       \"kind\": \"PER_SELECTION\",\n       \"parameter\": \"durationTier\",\n       \"amounts\": {\n        \"ROUNDS\": 0,\n        \"COMBAT\": 16,"]], content, /stat_enhancement: Duration prices/],
+  ["91 a listed Affinity's Strength again stands in for its stated rank (W2-C29)", "packages/prowess-game/src/construction/legality.ts", [["if (requiredRank !== null) children.splice(0, children.length, { kind: \"SET_CONTAINS\", factKey: GRANTS_FACT, member: target, provenance: null });", ""]], spell, /a listed Affinity's stated rank is kept/],
 ];
 
 runControls({

@@ -1,0 +1,1232 @@
+{
+ "$comment": "RULES-WO2 B3 (checkpoint 19) — Buff Spell Effects (s1029–s1053). keyword.buff and keyword.resistance are the governed Affinity Alignment Keywords (exact source words; P-05 compatibility approved at checkpoint 18). SPELL_EFFECT version 2: durationTier (the Spell's Duration selects the listed price — W2-G25), durationRounds (the Rounds Duration sets the round count; one unpriced round under other Durations), and AUTHORITY_RANK Rank Value tables read from the caster's current rank on the chosen Authority (s1035 'Use the Rank that qualified the spell'; s896; s1253). Arcana applies under Arcane Authority only (owner decision W2-C29). Held: Evasive Surge (s1047: its Keyword line says Evasion, which canonical content names Dodge — the Keyword mapping needs the owner's confirmation, W2-C30); Tactical Uplink (s1051: its Aura Keyword's mapping is open, and it is priced only by rounds or Sustain); the Sustained Duration for every Buff (s660–s662, waits on the active-magic policy); adding a second roll category to Tactical Advantage and a second Damage Type to Elemental Resistance in one Effect; the Buff Traits (s1054 onward).",
+ "keywords": [
+  {
+   "canonicalKey": "keyword.ap",
+   "name": "AP"
+  },
+  {
+   "canonicalKey": "keyword.armor",
+   "name": "Armor"
+  },
+  {
+   "canonicalKey": "keyword.defense",
+   "name": "Defense"
+  },
+  {
+   "canonicalKey": "keyword.stat",
+   "name": "Stat"
+  }
+ ],
+ "definitions": [
+  {
+   "canonicalKey": "spell.effect.stat_enhancement",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Stat Enhancement",
+   "shortDescription": "Buff — Stat (s1040): 8 MP for +1 to the chosen Stat, +8 MP per additional +1 (up to the caster's Rank Value), +4 MP per extra round; Rounds included; Combat +15 MP; Scene +20 MP; Mission +35 MP.",
+   "rulesText": "Stat Enhancement (s1040; Buff — Stat). Increase one core Stat, chosen when the Spell is created, by +1 per bonus; the bonus cannot exceed the caster's Rank Value (Trained +1, Expert +2, Master +3). Each Stat is enhanced separately. A temporary Stat increase applies to rolls, Saves, DCs and derived values while the Buff lasts, never permanently (s1039). Targeting: Self, Single Target, Touch. Cost: 8 MP for +1 to the chosen Stat, +8 MP per additional +1 (up to the caster's Rank Value). Duration 1 round by default, +4 MP per additional round (the Spell's Rounds Duration sets the count); by the Spell's Duration: Rounds included; Combat +15 MP; Scene +20 MP; Mission +35 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Enhancement Trained, Transmutation Expert, Manipulation Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Sustain is not allowed unless a Trait modifies it. Keywords: Buff, Stat, Scaling, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "INCREASE",
+          "target": "STAT",
+          "statParameter": "stat",
+          "amountParameter": "bonus",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.buff",
+     "keyword.duration",
+     "keyword.scaling",
+     "keyword.stat"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.stat_enhancement.stat",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "stat",
+       "amounts": {
+        "STR": 8,
+        "AGI": 8,
+        "CON": 8,
+        "PRO": 8,
+        "PER": 8,
+        "RES": 8
+       }
+      }
+     },
+     {
+      "contributionKey": "effect.stat_enhancement.bonus",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "bonus",
+       "amount": 8,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.stat_enhancement.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 4,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.stat_enhancement.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 15,
+        "SCENE": 20,
+        "MISSION": 35
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "stat",
+        "kind": "TOKEN",
+        "allowed": [
+         "STR",
+         "AGI",
+         "CON",
+         "PRO",
+         "PER",
+         "RES"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "bonus",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "AUTHORITY_RANK",
+         "values": {
+          "TRAINED": 1,
+          "EXPERT": 2,
+          "MASTER": 3
+         }
+        },
+        "increment": 1,
+        "default": 1
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.tactical_advantage",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Tactical Advantage",
+   "shortDescription": "Buff — Roll (s1042): Attack Roll 8 MP, Saving Throw 6 MP or Skill Check 4 MP, +3 MP per extra round; Rounds included; Combat +12 MP; Scene +18 MP; Mission +25 MP.",
+   "rulesText": "Tactical Advantage (s1042; Buff — Roll). Choose one roll category when the Spell is created — Attack Roll (8 MP), Saving Throw (6 MP) or Skill Check (4 MP). The target gains Advantage on its next roll of that type each round; the benefit is consumed once per round. Advantage does not stack (s1041). Targeting: Self, Single Target, Touch. Cost: Attack Roll 8 MP, Saving Throw 6 MP or Skill Check 4 MP. Duration 1 round by default, +3 MP per additional round (the Spell's Rounds Duration sets the count); by the Spell's Duration: Rounds included; Combat +12 MP; Scene +18 MP; Mission +25 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Trained under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Divination Trained, Enhancement Trained, Manipulation Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Held: adding another roll category (pay that category's base cost) and the Sustained Duration (s660–s662). Keywords: Buff, Roll, Conditional, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "GRANT",
+          "target": "ADVANTAGE",
+          "rollCategoryParameter": "category",
+          "frequency": "FIRST_ROLL_EACH_ROUND",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.buff",
+     "keyword.conditional",
+     "keyword.duration",
+     "keyword.roll"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.tactical_advantage.category",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "category",
+       "amounts": {
+        "ATTACK_ROLL": 8,
+        "SAVING_THROW": 6,
+        "SKILL_CHECK": 4
+       }
+      }
+     },
+     {
+      "contributionKey": "effect.tactical_advantage.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.tactical_advantage.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 12,
+        "SCENE": 18,
+        "MISSION": 25
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "category",
+        "kind": "TOKEN",
+        "allowed": [
+         "ATTACK_ROLL",
+         "SAVING_THROW",
+         "SKILL_CHECK"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.perfect_execution",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Perfect Execution",
+   "shortDescription": "Buff — Roll, Master Upgrade (s1043): Attack Rolls 14 MP, Saving Throws 10 MP or Skill Checks 8 MP, +4 MP per extra round; Rounds included; Combat +12 MP; Scene +18 MP; Mission +25 MP.",
+   "rulesText": "Perfect Execution (s1043; Buff — Roll, Master Upgrade). Choose one roll category when the Spell is created — Attack Rolls (14 MP), Saving Throws (10 MP) or Skill Checks (8 MP). The target gains Advantage on all rolls of that category while the Buff lasts. It replaces Tactical Advantage for that category; a target cannot benefit from both for the same category at once. Targeting: Self, Single Target, Touch. Cost: Attack Rolls 14 MP, Saving Throws 10 MP or Skill Checks 8 MP. Duration 1 round by default, +4 MP per additional round (the Spell's Rounds Duration sets the count); by the Spell's Duration: Rounds included; Combat +12 MP; Scene +18 MP; Mission +25 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Master under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Divination Expert, Enhancement Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Held: the Sustained Duration (s660–s662). Keywords: Buff, Roll, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "GRANT",
+          "target": "ADVANTAGE",
+          "rollCategoryParameter": "category",
+          "frequency": "ALL_ROLLS",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.buff",
+     "keyword.duration",
+     "keyword.roll"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.perfect_execution.category",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "category",
+       "amounts": {
+        "ATTACK_ROLL": 14,
+        "SAVING_THROW": 10,
+        "SKILL_CHECK": 8
+       }
+      }
+     },
+     {
+      "contributionKey": "effect.perfect_execution.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 4,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.perfect_execution.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 12,
+        "SCENE": 18,
+        "MISSION": 25
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "category",
+        "kind": "TOKEN",
+        "allowed": [
+         "ATTACK_ROLL",
+         "SAVING_THROW",
+         "SKILL_CHECK"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.armor_reinforcement",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Armor Reinforcement",
+   "shortDescription": "Buff — Defense: Armor (s1045): 6 MP, +3 MP per extra round; Rounds included; Combat +10 MP; Scene +10 MP; Mission +18 MP.",
+   "rulesText": "Armor Reinforcement (s1045; Buff — Defense: Armor). Increase the target's Armor by the caster's Rank Value (Trained +1, Expert +2, Master +3). It does not stack with itself; with several, use the highest Armor bonus. Targeting: Self, Single Target, Touch. Cost: 6 MP. Duration 1 round by default, +3 MP per additional round (the Spell's Rounds Duration sets the count); by the Spell's Duration: Rounds included; Combat +10 MP; Scene +10 MP; Mission +18 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Trained under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Enhancement Trained, Transmutation Trained, Conjuration Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Held: the Sustained Duration (s660–s662). Keywords: Buff, Defense, Armor, Scaling, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "INCREASE",
+          "target": "ARMOR",
+          "amountFormula": "armorBonus",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.armor",
+     "keyword.buff",
+     "keyword.defense",
+     "keyword.duration",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.armor_reinforcement.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     },
+     {
+      "contributionKey": "effect.armor_reinforcement.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.armor_reinforcement.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 10,
+        "SCENE": 10,
+        "MISSION": 18
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.conjuration"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [
+       {
+        "formulaKey": "armorBonus",
+        "expression": "rankValue",
+        "rounding": "NONE",
+        "minimum": null,
+        "unit": null,
+        "variables": [
+         {
+          "variable": "rankValue",
+          "source": {
+           "kind": "AUTHORITY_RANK",
+           "values": {
+            "TRAINED": 1,
+            "EXPERT": 2,
+            "MASTER": 3
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.elemental_resistance",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Elemental Resistance",
+   "shortDescription": "Buff — Defense: Resistance (s1046): 10 MP per Resistance Step for the chosen Damage Type; Combat included; Scene +10 MP; Mission +20 MP.",
+   "rulesText": "Elemental Resistance (s1046; Buff — Defense: Resistance). Choose one Damage Type when the Spell is created. Increase the target's Resistance to it by +1 Resistance Step per step bought. Steps stack only as the Resistance system allows; it never grants immunity. Targeting: Self, Single Target, Touch. Cost: 10 MP per Resistance Step for the chosen Damage Type. Duration Combat by default; by the Spell's Duration: Combat included; Scene +10 MP; Mission +20 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Enhancement Trained, Transmutation Trained, Conjuration Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Held: a second Damage Type in one Effect (\"pay separately for each type\") — one Damage Type per Effect. Sustain is not allowed unless a Trait modifies it. Keywords: Buff, Defense, Resistance, Scaling, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "INCREASE",
+          "target": "RESISTANCE_STEP",
+          "damageTypeParameter": "damageType",
+          "amountParameter": "steps",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.buff",
+     "keyword.defense",
+     "keyword.duration",
+     "keyword.resistance",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.elemental_resistance.damage_type",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "damageType",
+       "amounts": {
+        "SLASHING": 10,
+        "PIERCING": 10,
+        "BLUDGEONING": 10,
+        "FIRE": 10,
+        "ENERGY": 10,
+        "SHOCK": 10,
+        "ELEMENTAL": 10
+       }
+      }
+     },
+     {
+      "contributionKey": "effect.elemental_resistance.steps",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "steps",
+       "amount": 10,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.elemental_resistance.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "COMBAT": 0,
+        "SCENE": 10,
+        "MISSION": 20
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.conjuration"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "damageType",
+        "kind": "TOKEN",
+        "allowed": [
+         "SLASHING",
+         "PIERCING",
+         "BLUDGEONING",
+         "FIRE",
+         "ENERGY",
+         "SHOCK",
+         "ELEMENTAL"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "steps",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": 1
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "COMBAT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.haste_protocol",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Haste Protocol",
+   "shortDescription": "Buff — Action (s1049): 15 MP, +5 MP per extra round; Rounds included; Combat +20 MP; Scene +30 MP.",
+   "rulesText": "Haste Protocol (s1049; Buff — Action). The target gains +1 AP at the start of its turn. Bonus AP cannot become Counter Actions and is lost if unspent by the end of the target's turn; a creature gains at most +1 AP per turn from Haste Protocol effects. Targeting: Self, Single Target, Touch. Cost: 15 MP. Duration 1 round by default, +5 MP per additional round (the Spell's Rounds Duration sets the count); by the Spell's Duration: Rounds included; Combat +20 MP; Scene +30 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Master under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Enhancement Expert, Manipulation Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Mission is not available. Held: the Sustained Duration (s660–s662). Keywords: Buff, Action, AP, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "INCREASE",
+          "target": "AP_AT_TURN_START",
+          "amount": 1,
+          "limitPerTurn": 1,
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.action",
+     "keyword.ap",
+     "keyword.buff",
+     "keyword.duration"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.haste_protocol.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 15
+      }
+     },
+     {
+      "contributionKey": "effect.haste_protocol.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 5,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.haste_protocol.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 20,
+        "SCENE": 30
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  }
+ ]
+}

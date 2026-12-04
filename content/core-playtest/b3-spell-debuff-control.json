@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — Debuff (s974–s994) and Control (s1074–s1092) Spell Effects whose Keywords are source-exact (P-05 compatibility approved at checkpoint 18; keyword.debuff and keyword.control are the governed Affinity Alignment Keywords). SPELL_EFFECT version 2 with saveChoice (the Save chosen when the Spell is built, s979 / s1080), the Rounds Duration with its per-round price, ranked Native Affinity access. Arcana is required on both Authorities (W2-C25's option 2a was decided for Healing; whether it extends to these Effects is W2-C29). Held: Saving Throw Distortion (s992: the chosen Save may not be the one resisting it — no construction rule yet), Poisoned State (s993: the Poisoned Condition), the Rank-Value Debuffs Armor Shear, Evasion Suppression and Expose (s996, s997, s999: no qualifying-Rank-Value source, W2-G25), Corrode (s998: Object targeting and start-of-turn ticks), Vulnerable (s1000), the Range, Position and Limited Action Debuffs, Sleep (s1088: until disturbed or end of Scene), Forced Movement, Counter Action, Casting Interference and Zone Control, and every Buff (duration-tier prices, W2-G25).",
+ "$comment": "RULES-WO2 B3 — Debuff (s974–s994) and Control (s1074–s1092) Spell Effects whose Keywords are source-exact (P-05 compatibility approved at checkpoint 18; keyword.debuff and keyword.control are the governed Affinity Alignment Keywords). SPELL_EFFECT version 2 with saveChoice (the Save chosen when the Spell is built, s979 / s1080), the Rounds Duration with its per-round price, ranked Native Affinity access. Arcana applies under Arcane Authority only; under Affinity Authority the ranked Native Affinity Access stands in for it (owner decision W2-C29, checkpoint 19). Held: Saving Throw Distortion (s992: the chosen Save may not be the one resisting it — no construction rule yet), Poisoned State (s993: the Poisoned Condition), Evasion Suppression (s997: its Keyword line says Evasion, canonical Dodge — W2-C30), Corrode (s998: Object targeting and start-of-turn ticks), Vulnerable (s1000), the Range, Position and Limited Action Debuffs, Sleep (s1088: until disturbed or end of Scene), Forced Movement, Counter Action, Casting Interference and Zone Control. Armor Shear and Expose (s996, s999) were added at checkpoint 19 with the AUTHORITY_RANK Rank Value (W2-G25); the Buffs are in b3-spell-buff.json.",
  "keywords": [
   {
    "canonicalKey": "keyword.action",
@@ -16,6 +16,10 @@
   {
    "canonicalKey": "keyword.conditional",
    "name": "Conditional"
+  },
+  {
+   "canonicalKey": "keyword.cover",
+   "name": "Cover"
   },
   {
    "canonicalKey": "keyword.duration",
@@ -69,7 +73,7 @@
    "schemaVersion": 2,
    "displayName": "Encumbering Pressure",
    "shortDescription": "Debuff — Movement Cost (s987): 10 MP, +4 MP per extra round; Save chosen from Strength/Constitution/Prowess.",
-   "rulesText": "Encumbering Pressure (s987; Debuff — Movement Cost). Increase the AP cost of the target's movement actions (Move, Run, Sprint, Dash, Leap or similar) by +1 AP; never above double their normal cost (s983). Does not stack with itself. Targeting: Single Target, Projectile, Zone, Aura. Cost: 10 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Constitution, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Manipulation Trained, Transmutation Expert, Enhancement Expert. Keywords: Debuff, Action, Movement, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Encumbering Pressure (s987; Debuff — Movement Cost). Increase the AP cost of the target's movement actions (Move, Run, Sprint, Dash, Leap or similar) by +1 AP; never above double their normal cost (s983). Does not stack with itself. Targeting: Single Target, Projectile, Zone, Aura. Cost: 10 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Constitution, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Trained, Transmutation Expert, Enhancement Expert. Keywords: Debuff, Action, Movement, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "DEBUFF",
     "resolution": {
@@ -152,7 +156,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -240,7 +247,7 @@
    "schemaVersion": 2,
    "displayName": "Weapon Tax",
    "shortDescription": "Debuff — Attack Cost (s988): 12 MP, +4 MP per extra round; Save chosen from Strength/Agility/Prowess.",
-   "rulesText": "Weapon Tax (s988; Debuff — Attack Cost). Increase the AP cost of the target's weapon attacks (melee, ranged, thrown, firearm and weapon-based) by +1 AP; never above double their normal cost (s983). Targeting: Single Target, Projectile, Touch. Cost: 12 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Agility, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Manipulation Expert, Transmutation Expert, Enhancement Master. Keywords: Debuff, Action, Weapon, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Weapon Tax (s988; Debuff — Attack Cost). Increase the AP cost of the target's weapon attacks (melee, ranged, thrown, firearm and weapon-based) by +1 AP; never above double their normal cost (s983). Targeting: Single Target, Projectile, Touch. Cost: 12 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Agility, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Expert, Transmutation Expert, Enhancement Master. Keywords: Debuff, Action, Weapon, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "DEBUFF",
     "resolution": {
@@ -322,7 +329,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -410,7 +420,7 @@
    "schemaVersion": 2,
    "displayName": "Mana Disruption",
    "shortDescription": "Debuff — Spell Cost (s989): 14 MP, +5 MP per extra round; Save chosen from Resolve/Prowess/Perception.",
-   "rulesText": "Mana Disruption (s989; Debuff — Spell Cost). Increase the AP cost of casting spells by +1 AP (not Sustain AP; not MP); never above double the normal AP cost (s983). Targeting: Single Target, Projectile, Aura, Zone. Cost: 14 MP; Duration 1 round, +5 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Prowess, Perception. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Master; Native Affinity Access: Manipulation Expert, Divination Expert, Emission Master. Keywords: Debuff, Action, Mana, Spell, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Mana Disruption (s989; Debuff — Spell Cost). Increase the AP cost of casting spells by +1 AP (not Sustain AP; not MP); never above double the normal AP cost (s983). Targeting: Single Target, Projectile, Aura, Zone. Cost: 14 MP; Duration 1 round, +5 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Prowess, Perception. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Master under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Expert, Divination Expert, Emission Master. Keywords: Debuff, Action, Mana, Spell, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "DEBUFF",
     "resolution": {
@@ -494,7 +504,10 @@
         "prerequisiteKey": "ARCANA_MASTER",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "MASTER"
+        "minimumRank": "MASTER",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -582,7 +595,7 @@
    "schemaVersion": 2,
    "displayName": "Combat Interference",
    "shortDescription": "Debuff — Roll Impairment (s991): Attack Rolls 8 MP or Damage Rolls 10 MP, +4 MP per extra round; Save chosen from Resolve/Perception/Prowess.",
-   "rulesText": "Combat Interference (s991; Debuff — Roll Impairment). Choose one roll type when the Spell is created — Attack Rolls (8 MP) or Damage Rolls (10 MP); the target has Disadvantage on it. Disadvantage does not stack with itself. Targeting: Single Target, Projectile, Aura. Cost: Attack Rolls 8 MP or Damage Rolls 10 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Perception, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Trained; Native Affinity Access: Manipulation Trained, Divination Trained, Enhancement Expert. Keywords: Debuff, Roll, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Combat Interference (s991; Debuff — Roll Impairment). Choose one roll type when the Spell is created — Attack Rolls (8 MP) or Damage Rolls (10 MP); the target has Disadvantage on it. Disadvantage does not stack with itself. Targeting: Single Target, Projectile, Aura. Cost: Attack Rolls 8 MP or Damage Rolls 10 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Perception, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Trained under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Trained, Divination Trained, Enhancement Expert. Keywords: Debuff, Roll, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "DEBUFF",
     "resolution": {
@@ -667,7 +680,10 @@
         "prerequisiteKey": "ARCANA_TRAINED",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "TRAINED"
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -764,7 +780,7 @@
    "schemaVersion": 2,
    "displayName": "Weaken",
    "shortDescription": "Debuff — Offensive Pressure (s994): 8 MP, +3 MP per extra round; Save chosen from Constitution/Strength/Resolve.",
-   "rulesText": "Weaken (s994; Debuff — Offensive Pressure). The target becomes Weakened: Disadvantage on Damage Rolls and Strength Saves. It does not reduce damage directly. Targeting: Single Target, Touch, Projectile. Cost: 8 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Constitution, Strength, Resolve. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Enhancement Expert, Manipulation Expert, Transmutation Expert. Skill Access: Medicine Expert or Martial Expert may qualify off-lane access at GM approval (written; the GM decides). Keywords: Debuff, Roll, Strength, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Weaken (s994; Debuff — Offensive Pressure). The target becomes Weakened: Disadvantage on Damage Rolls and Strength Saves. It does not reduce damage directly. Targeting: Single Target, Touch, Projectile. Cost: 8 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Constitution, Strength, Resolve. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Enhancement Expert, Manipulation Expert, Transmutation Expert. Skill Access: Medicine Expert or Martial Expert may qualify off-lane access at GM approval (written; the GM decides). Keywords: Debuff, Roll, Strength, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "DEBUFF",
     "resolution": {
@@ -849,7 +865,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -937,7 +956,7 @@
    "schemaVersion": 2,
    "displayName": "Stun",
    "shortDescription": "Control — Hard Lock (s1086): 18 MP, +6 MP per extra round; Save chosen from Resolve/Constitution/Prowess.",
-   "rulesText": "Stun (s1086; Control — Hard Lock). The target becomes Stunned: it loses all AP, cannot take actions or Counter Actions, cannot Sustain spells and cannot maintain Concentration-based abilities. Does not stack; reapplying refreshes the duration. Targeting: Single Target, Projectile. Cost: 18 MP; Duration 1 round, +6 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Constitution, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Manipulation Expert, Divination Expert, Enhancement Master. Sustain not allowed. Removable by Cleanse (as a Condition) or Dispel (if maintained by an ongoing magical effect). Keywords: Control, Condition, Stunned, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Stun (s1086; Control — Hard Lock). The target becomes Stunned: it loses all AP, cannot take actions or Counter Actions, cannot Sustain spells and cannot maintain Concentration-based abilities. Does not stack; reapplying refreshes the duration. Targeting: Single Target, Projectile. Cost: 18 MP; Duration 1 round, +6 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Constitution, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Expert, Divination Expert, Enhancement Master. Sustain not allowed. Removable by Cleanse (as a Condition) or Dispel (if maintained by an ongoing magical effect). Keywords: Control, Condition, Stunned, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "CONTROL",
     "resolution": {
@@ -1014,7 +1033,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -1102,7 +1124,7 @@
    "schemaVersion": 2,
    "displayName": "Paralyze",
    "shortDescription": "Control — Hard Lock / Physical Lock (s1087): 16 MP, +5 MP per extra round; Save chosen from Constitution/Strength/Resolve.",
-   "rulesText": "Paralyze (s1087; Control — Hard Lock / Physical Lock). The target becomes Paralyzed: Speed 0, no Counter Actions, no physical actions requiring body movement, no Somatic components; counts as Restrained. Purely mental actions not needing movement, speech or prevented components remain. Targeting: Single Target, Touch, Projectile. Cost: 16 MP; Duration 1 round, +5 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Constitution, Strength, Resolve. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Manipulation Expert, Transmutation Expert, Enhancement Master. Sustain not allowed. Keywords: Control, Condition, Paralyzed, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Paralyze (s1087; Control — Hard Lock / Physical Lock). The target becomes Paralyzed: Speed 0, no Counter Actions, no physical actions requiring body movement, no Somatic components; counts as Restrained. Purely mental actions not needing movement, speech or prevented components remain. Targeting: Single Target, Touch, Projectile. Cost: 16 MP; Duration 1 round, +5 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Constitution, Strength, Resolve. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Expert, Transmutation Expert, Enhancement Master. Sustain not allowed. Keywords: Control, Condition, Paralyzed, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "CONTROL",
     "resolution": {
@@ -1180,7 +1202,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -1268,7 +1293,7 @@
    "schemaVersion": 2,
    "displayName": "Root",
    "shortDescription": "Control — Movement Lock (s1090): 12 MP, +4 MP per extra round; Save chosen from Strength/Constitution/Prowess.",
-   "rulesText": "Root (s1090; Control — Movement Lock). The target becomes Anchored: Speed 0, cannot willingly move from its space and cannot be forcibly moved; it may still take non-movement actions. Targeting: Single Target, Touch, Zone. Cost: 12 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Constitution, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Trained; Native Affinity Access: Transmutation Trained, Manipulation Trained, Emission Expert. Keywords: Control, Condition, Anchored, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Root (s1090; Control — Movement Lock). The target becomes Anchored: Speed 0, cannot willingly move from its space and cannot be forcibly moved; it may still take non-movement actions. Targeting: Single Target, Touch, Zone. Cost: 12 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Constitution, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Trained under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Transmutation Trained, Manipulation Trained, Emission Expert. Keywords: Control, Condition, Anchored, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "CONTROL",
     "resolution": {
@@ -1346,7 +1371,10 @@
         "prerequisiteKey": "ARCANA_TRAINED",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "TRAINED"
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -1434,7 +1462,7 @@
    "schemaVersion": 2,
    "displayName": "Grasping Bind",
    "shortDescription": "Control — Movement Lock (s1091): 14 MP, +4 MP per extra round; Save chosen from Strength/Agility/Prowess.",
-   "rulesText": "Grasping Bind (s1091; Control — Movement Lock). The target becomes Restrained: Speed 0, no benefit from movement actions, no actions requiring free movement unless the GM allows it; affected by any rule that references Restrained. Targeting: Single Target, Touch, Zone. Cost: 14 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Agility, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Conjuration Trained, Manipulation Trained, Transmutation Expert. Keywords: Control, Condition, Restrained, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Grasping Bind (s1091; Control — Movement Lock). The target becomes Restrained: Speed 0, no benefit from movement actions, no actions requiring free movement unless the GM allows it; affected by any rule that references Restrained. Targeting: Single Target, Touch, Zone. Cost: 14 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Agility, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Conjuration Trained, Manipulation Trained, Transmutation Expert. Keywords: Control, Condition, Restrained, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "CONTROL",
     "resolution": {
@@ -1512,7 +1540,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -1600,7 +1631,7 @@
    "schemaVersion": 2,
    "displayName": "Freeze",
    "shortDescription": "Control — Movement Lock (s1092): 10 MP, +3 MP per extra round; Save chosen from Strength/Constitution/Agility.",
-   "rulesText": "Freeze (s1092; Control — Movement Lock). The target becomes Frozen: Speed 0, Disadvantage on Agility Saves, and melee attacks against it have Advantage; it may still act unless the action requires movement Frozen prevents. Targeting: Single Target, Touch, Projectile, Zone. Cost: 10 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Constitution, Agility. A successful Save: no effect; a failed Save: the effect applies for the duration. Access: Arcana Expert; Native Affinity Access: Transmutation Trained, Emission Expert, Conjuration Expert. Skill Access: Engineering Expert or Crafting Expert may qualify off-lane access at GM approval (written; the GM decides). Keywords: Control, Condition, Frozen, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "rulesText": "Freeze (s1092; Control — Movement Lock). The target becomes Frozen: Speed 0, Disadvantage on Agility Saves, and melee attacks against it have Advantage; it may still act unless the action requires movement Frozen prevents. Targeting: Single Target, Touch, Projectile, Zone. Cost: 10 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Strength, Constitution, Agility. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Transmutation Trained, Emission Expert, Conjuration Expert. Skill Access: Engineering Expert or Crafting Expert may qualify off-lane access at GM approval (written; the GM decides). Keywords: Control, Condition, Frozen, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
    "payload": {
     "effectFamily": "CONTROL",
     "resolution": {
@@ -1679,7 +1710,10 @@
         "prerequisiteKey": "ARCANA_EXPERT",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "EXPERT"
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {
@@ -1752,6 +1786,403 @@
         "STR",
         "CON",
         "AGI"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.armor_shear",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Armor Shear",
+   "shortDescription": "Debuff — Defense: Armor (s996): 8 MP, +3 MP per extra round; Save chosen from Constitution/Strength/Prowess; Armor reduced by the caster's Rank Value.",
+   "rulesText": "Armor Shear (s996; Debuff — Defense: Armor). Reduce the target's Armor by the caster's Rank Value (Trained −1, Expert −2, Master −3); Armor cannot be reduced below 0, and the armor itself is not damaged. Targeting: Single Target, Touch, Projectile. Cost: 8 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Constitution, Strength, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Trained under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Transmutation Trained, Manipulation Expert, Enhancement Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s982; W2-G25, checkpoint 19). Sustain is not allowed unless a Trait modifies it. Keywords: Debuff, Defense, Armor, Scaling, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "DECREASE",
+          "target": "ARMOR",
+          "amountFormula": "armorReduction",
+          "floor": 0,
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.armor",
+     "keyword.debuff",
+     "keyword.defense",
+     "keyword.duration",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "PROJECTILE",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.armor_shear.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 8
+      }
+     },
+     {
+      "contributionKey": "effect.armor_shear.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "CON",
+         "STR",
+         "PRO"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [
+       {
+        "formulaKey": "armorReduction",
+        "expression": "rankValue",
+        "rounding": "NONE",
+        "minimum": null,
+        "unit": null,
+        "variables": [
+         {
+          "variable": "rankValue",
+          "source": {
+           "kind": "AUTHORITY_RANK",
+           "values": {
+            "TRAINED": 1,
+            "EXPERT": 2,
+            "MASTER": 3
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "CON",
+        "STR",
+        "PRO"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.expose",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Expose",
+   "shortDescription": "Debuff — Defense Exposure (s999): 8 MP, +3 MP per extra round; Save chosen from Perception/Agility/Prowess; Armor reduced by the caster's Rank Value.",
+   "rulesText": "Expose (s999; Debuff — Defense Exposure). The target becomes Exposed: its Armor is reduced by the caster's Rank Value and it cannot benefit from Partial Cover; Full Cover still blocks direct targeting. It deals no damage by itself. Targeting: Single Target, Projectile, Aura. Cost: 8 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Perception, Agility, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Transmutation Expert, Emission Expert, Manipulation Expert, Divination Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s982; W2-G25, checkpoint 19). Skill Access: Engineering Expert or Martial Trained may qualify off-lane access at GM approval (written; the GM decides). Sustain is not allowed unless a Trait modifies it. Keywords: Debuff, Defense, Cover, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "DECREASE",
+          "target": "ARMOR",
+          "amountFormula": "armorReduction",
+          "floor": 0,
+          "state": "EXPOSED",
+          "denies": [
+           "PARTIAL_COVER"
+          ],
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.cover",
+     "keyword.debuff",
+     "keyword.defense",
+     "keyword.duration"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "AURA",
+       "PROJECTILE",
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.expose.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 8
+      }
+     },
+     {
+      "contributionKey": "effect.expose.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.evocation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "PER",
+         "AGI",
+         "PRO"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [
+       {
+        "formulaKey": "armorReduction",
+        "expression": "rankValue",
+        "rounding": "NONE",
+        "minimum": null,
+        "unit": null,
+        "variables": [
+         {
+          "variable": "rankValue",
+          "source": {
+           "kind": "AUTHORITY_RANK",
+           "values": {
+            "TRAINED": 1,
+            "EXPERT": 2,
+            "MASTER": 3
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "PER",
+        "AGI",
+        "PRO"
        ]
       },
       "durationRounds": {

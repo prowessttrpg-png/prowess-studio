@@ -1,11 +1,11 @@
 {
- "$comment": "RULES-WO2 B3 (W2-G19) — governed revision of the shipped M5-WO5 ABILITY_CONSTRUCTION_RULE (ability-construction.json, the immutable historical module). It adds exactly the later M5 policies the Spell and Maneuver builders and play require, copied from the shipped modules: conditionPolicy (M5-WO9, duration-conditions.ts), maneuverCostPolicy (M5-WO11, maneuver-cost.ts; M5-SC-025) and effectExecutionPolicy (M5-WO12, effect-execution.ts; M5-SC-014). Every WO5 field is unchanged. NOT added: activeMagicPolicy (M5-WO13) — its Concentration capacity and Sustained upkeep are replaced by the owner's Concentration override (OV-01–OV-03), which this policy cannot yet express (B4, Q-01–Q-04); and the M6-WO8 Amendment A extension, which needs an approved Performance Skill the packet does not define.",
+ "$comment": "RULES-WO2 B3 (W2-G19) — governed revision of the shipped M5-WO5 ABILITY_CONSTRUCTION_RULE (ability-construction.json, the immutable historical module). It adds exactly the later M5 policies the Spell and Maneuver builders and play require, copied from the shipped modules: conditionPolicy (M5-WO9, duration-conditions.ts), maneuverCostPolicy (M5-WO11, maneuver-cost.ts; M5-SC-025) and effectExecutionPolicy (M5-WO12, effect-execution.ts; M5-SC-014). Every WO5 field is unchanged except the Casting Condition capacity source (W2-C28, checkpoint 19: AUTHORITY_RANK). NOT added: activeMagicPolicy (M5-WO13) — its Concentration capacity and Sustained upkeep are replaced by the owner's Concentration override (OV-01–OV-03), which this policy cannot yet express (B4, Q-01–Q-04); and the M6-WO8 Amendment A extension, which needs an approved Performance Skill the packet does not define.",
  "definitions": [
   {
    "canonicalKey": "construction.ability_rules",
    "definitionKind": "ABILITY_CONSTRUCTION_RULE",
    "displayName": "Ability Construction Rules",
-   "rulesText": "Spell and Maneuver construction: rank ladder, capacities and Signature rules (M5-WO5), plus Casting / Maneuver Condition limits (M5-WO9), the Maneuver cost rule (M5-WO11) and Effect Chain routing (M5-WO12). Active-magic lifecycle waits on the Concentration override (B4).",
+   "rulesText": "Spell and Maneuver construction: rank ladder, capacities and Signature rules (M5-WO5), plus Casting / Maneuver Condition limits (M5-WO9), the Maneuver cost rule (M5-WO11) and Effect Chain routing (M5-WO12). Active-magic lifecycle waits on the Concentration override (B4). Casting Condition capacity follows the chosen Authority's rank (owner decision W2-C28, checkpoint 19): Arcane Rank under Arcane Authority, the governing Affinity's rank under Affinity Authority — Trained 1, Expert 2, Master 3; never combined.",
    "payload": {
     "rankLadder": "SKILL",
     "formulas": {
@@ -85,7 +85,7 @@
       "capacitySource": "AFFINITY_RANK_RULE"
      },
      "castingConditions": {
-      "capacitySource": "ARCANE_RANK",
+      "capacitySource": "AUTHORITY_RANK",
       "ranks": [
        {
         "rankKey": "UNTRAINED",

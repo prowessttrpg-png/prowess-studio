@@ -113,7 +113,7 @@ export function compileDurationConditions(input: {
       if (q.kind === "COUNT") {
         const bound = (suffix: string, operator: string, expected: number) => check(`wo9.${key}.${q.parameter}.${suffix}`, compare("selection", operator, expected), facts("selection", v as number), refs, [key], E.PARAMETER);
         if (q.minimum !== null) bound("minimum", ">=", q.minimum);
-        if (q.maximum) { const max = q.maximum.kind === "FIXED" ? q.maximum.value : input.stats[q.maximum.stat]; if (!Number.isSafeInteger(max)) p.add(E.PARAMETER, [key, q.parameter], "declared maximum Stat is unavailable"); else bound("maximum", "<=", max!); }
+        if (q.maximum) { const max = q.maximum.kind === "FIXED" ? q.maximum.value : q.maximum.kind === "STAT" ? input.stats[q.maximum.stat] : Number.NaN; if (!Number.isSafeInteger(max)) p.add(E.PARAMETER, [key, q.parameter], "declared maximum Stat is unavailable"); else bound("maximum", "<=", max!); }
         if (q.increment !== null) {
           const step = formula(`${key}.${q.parameter}.increment`, "increment", { value: v as number, minimum: q.minimum ?? 0, increment: q.increment }, refs, [key]);
           check(`wo9.${key}.${q.parameter}.incrementCheck`, compare("increment", "==", 0), facts("increment", 0), refs, [key], E.PARAMETER, [binding(step, "/facts/numeric/0/value")]);

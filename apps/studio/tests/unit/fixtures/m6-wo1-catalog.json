@@ -1621,7 +1621,8 @@
       "AFFINITY_RANK_RULE"
     ],
     "castingConditionCapacitySources": [
-      "ARCANE_RANK"
+      "ARCANE_RANK",
+      "AUTHORITY_RANK"
     ],
     "chainBehaviors": [
       "SUCCESS_ONLY",

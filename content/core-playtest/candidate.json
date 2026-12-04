@@ -32,7 +32,8 @@
     { "curated": "b3-spell-healing.json" },
     { "curated": "b3-durations-casting-conditions.json" },
     { "curated": "b3-affinity-general-access.json" },
-    { "curated": "b3-spell-debuff-control.json" }
+    { "curated": "b3-spell-debuff-control.json" },
+    { "curated": "b3-spell-buff.json" }
   ],
   "overrides": {
     "core.derived.maximum_hp": "W2-G04: Maximum HP gains its bonuses term so the stated +5 HP Skill benefits apply (Base HP + CON unchanged)",

@@ -279,7 +279,7 @@ function usesSpellEffectV2(rules: JsonObject): boolean {
   const construction = own(rules as Record<string, unknown>, "construction");
   const access = isPlainObject(construction) ? own(construction, "affinityAccess") : undefined;
   const prerequisites = isPlainObject(construction) ? own(construction, "prerequisites") : undefined;
-  return (isPlainObject(effect) && (own(effect, "resolutionChoice") !== undefined || own(effect, "damage") !== undefined || own(effect, "saveChoice") !== undefined || own(effect, "durationRounds") !== undefined)) || (Array.isArray(access) && access.some((x) => isPlainObject(x) && own(x, "affinity") !== undefined)) || (Array.isArray(prerequisites) && prerequisites.some((x) => isPlainObject(x) && own(x, "authorities") !== undefined));
+  return (isPlainObject(effect) && (own(effect, "resolutionChoice") !== undefined || own(effect, "damage") !== undefined || own(effect, "saveChoice") !== undefined || own(effect, "durationRounds") !== undefined || own(effect, "durationTier") !== undefined)) || (Array.isArray(access) && access.some((x) => isPlainObject(x) && own(x, "affinity") !== undefined)) || (Array.isArray(prerequisites) && prerequisites.some((x) => isPlainObject(x) && own(x, "authorities") !== undefined));
 }
 /** RULES-WO2: the SPELL_EFFECT version-2 executable reading (rules.effect required; damage outcomes are derived, not authored). */
 function readSpellEffectV2(payload: EffectDefinitionPayload, at: readonly PathSegment[], p: Problems): void {

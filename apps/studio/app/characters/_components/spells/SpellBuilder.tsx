@@ -715,7 +715,7 @@ export function SpellBuilder({ characterId, spellId }: { characterId: string; sp
           <section aria-labelledby="spell-conditions-heading">
             <h2 id="spell-conditions-heading">Casting Conditions</h2>
             <p data-testid="spell-condition-capacity">
-              Casting Conditions: {c ? `${c.usage.conditions} / ${c.capacity.conditions.capacity ?? "—"}` : `${draft.castingConditions.length} chosen`} <span className="gov-muted">(capacity always comes from your Arcane Authority Skill rank)</span>
+              Casting Conditions: {c ? `${c.usage.conditions} / ${c.capacity.conditions.capacity ?? "—"}` : `${draft.castingConditions.length} chosen`} <span className="gov-muted" data-testid="spell-condition-rank-source">{c?.capacity.conditions.source?.track === "AFFINITY" ? `(capacity comes from your governing Affinity's rank: ${formatEnumLabel(c.capacity.conditions.source.rank ?? "")})` : "(capacity comes from your Arcane Authority Skill rank)"}</span>
             </p>
             {evaluation?.cost ? (
               <p>

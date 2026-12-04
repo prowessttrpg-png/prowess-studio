@@ -1,5 +1,5 @@
 {
-  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Durations (s656–s662; checkpoint 17: Timed Durations populated, Sustained / Mana Lock / Permanent held) and Casting Conditions (s669–s676, checkpoint 17), five Debuff and five Control Effects (s987–s994, s1086–s1092, checkpoint 18) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
+  "$comment": "RULES-WO2 entry-level review of batch B3 (Spell and Maneuver construction) — IN PROGRESS. Reviewed so far: Spell Targeting (s628–s632, s750–s778) the Maneuver Targeting geometry (s2001–s2004, s2006), the Damage rules and Direct Damage (s834–s848, checkpoint 9) the Durations (s656–s662; checkpoint 17: Timed Durations populated, Sustained / Mana Lock / Permanent held) and Casting Conditions (s669–s676, checkpoint 17), five Debuff and five Control Effects (s987–s994, s1086–s1092, checkpoint 18; Armor Shear s996, Expose s999 and the Debuff Rank Value, checkpoint 19), the Buff Effects (s1035, s1040–s1049, checkpoint 19) and the Healing Spell Branch's core rules and Effects (s914–s928, checkpoint 15); the Maneuver AoE costs and Targeting Conversion Effects (s1998–s2000, s2005, s2007, s2027–s2030) are reviewed with the Maneuver Effects. Statuses as in b1.json. A Targeting record is POPULATED where the Spell builder and play read it (cost, range, area, target count, per-target resolution); placement and visibility rules play cannot check are APPLICATION_GAP W2-G20. Sections not listed here are unreviewed and stay provisional. Read by scripts/content/rules-wo2-entries.mjs.",
   "batch": "B3",
   "sections": {
     "s628": {
@@ -3031,6 +3031,1439 @@
             "spell.effect.freeze"
           ],
           "note": "written on the record; play does not apply the Effect"
+        }
+      }
+    },
+    "s982": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.armor_shear",
+        "spell.effect.expose"
+      ],
+      "note": "checkpoint 19: the Rank Value table (W2-G25: the caster's current rank on the chosen Authority, s1035 'Use the Rank that qualified the spell')",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear",
+            "spell.effect.expose"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear",
+            "spell.effect.expose"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear",
+            "spell.effect.expose"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear",
+            "spell.effect.expose"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear",
+            "spell.effect.expose"
+          ]
+        }
+      }
+    },
+    "s996": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.armor_shear"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        }
+      }
+    },
+    "s999": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.expose"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b18": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "b20": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1035": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.armor_reinforcement"
+      ],
+      "note": "checkpoint 19: the Rank Value table (W2-G25: the caster's current rank on the chosen Authority, s1035 'Use the Rank that qualified the spell')",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.armor_reinforcement"
+          ]
+        }
+      }
+    },
+    "s1040": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.stat_enhancement"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t2r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b9": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t3r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t3r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t3r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t3r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "b16": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1042": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.tactical_advantage"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b11": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t2r2": {
+          "status": "UNIMPLEMENTED",
+          "note": "a second selection within one Effect is held (one per Effect)"
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t2r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b15": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b16": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b17": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b18": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b20": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t3r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t3r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t3r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t3r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "b21": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b22": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1043": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.perfect_execution"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b10": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b14": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t3r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t3r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t3r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        }
+      }
+    },
+    "s1045": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.armor_reinforcement"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b10": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t3r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t3r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t3r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t3r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b13": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        }
+      }
+    },
+    "s1046": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.elemental_resistance"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b5": {
+          "status": "UNIMPLEMENTED",
+          "note": "a second selection within one Effect is held (one per Effect)"
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t1r2": {
+          "status": "UNIMPLEMENTED",
+          "note": "a second selection within one Effect is held (one per Effect)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "b16": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1049": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.haste_protocol"
+      ],
+      "note": "checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b11": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
         }
       }
     }

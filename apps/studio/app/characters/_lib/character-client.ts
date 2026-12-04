@@ -692,7 +692,7 @@ export interface SpellEvaluationDto {
     capacity: {
       effects: { base: number | null; remaining: number | null };
       traits: { base: number | null; effective: number | null };
-      conditions: { capacity: number | null; source: Record<string, unknown> | null };
+      conditions: { capacity: number | null; source: { track?: string; rank?: string } | null };
       trades: { exchangeAvailable: boolean; maximum: number; requested: number };
     } & Record<string, unknown>;
     usage: { effects: number; traits: number; conditions: number };
@@ -813,6 +813,8 @@ export interface SpellComponentOptionDto {
   resolutionChoice?: { parameter: string | null; savingThrowParameter: string; attackType: string | null; validSaves: string[] };
   /** RULES-WO2 (checkpoint 18): the Effect parameter set by the Spell's Rounds Duration. */
   durationRoundsParameter?: string;
+  /** RULES-WO2 (checkpoint 19): the Effect parameter set by the Spell's Duration as its price tier. */
+  durationTierParameter?: string;
   /** RULES-WO2 (Spell Effect version 2, Damage): dice parameter, default Damage Type, authored outcomes per resolution. */
   damage?: { diceParameter: string; defaultDamageType: string | null; outcomes: Record<string, { SUCCESS: string; FAILURE: string }> };
 }

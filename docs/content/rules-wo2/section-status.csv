@@ -981,7 +981,7 @@ s978,B3,Debuffs Do Not Hard-Lock,18,0,0,0,18,UNIMPLEMENTED,no,
 s979,B3,Debuff Save Rule,7,0,0,0,7,UNIMPLEMENTED,no,
 s980,B3,Debuff Success and Failure,4,0,0,0,4,UNIMPLEMENTED,no,
 s981,B3,Debuff Duration,3,0,0,0,3,UNIMPLEMENTED,no,
-s982,B3,Debuff Rank Value,6,0,0,0,6,UNIMPLEMENTED,no,
+s982,B3,Debuff Rank Value,6,6,0,0,0,COMPLETE,yes,"checkpoint 19: the Rank Value table (W2-G25: the caster's current rank on the chosen Authority, s1035 'Use the Rank that qualified the spell')"
 s983,B3,Cost Increase Cap,4,0,0,0,4,UNIMPLEMENTED,no,
 s984,B3,Numeric Penalty Cap,1,0,0,0,1,UNIMPLEMENTED,no,
 s985,B3,DEBUFF CATEGORIES,7,0,0,0,7,UNIMPLEMENTED,no,
@@ -995,10 +995,10 @@ s992,B3,Saving Throw Distortion,20,0,0,0,20,UNIMPLEMENTED,no,
 s993,B3,Poisoned State,25,0,0,0,25,UNIMPLEMENTED,no,
 s994,B3,Weaken,23,16,1,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s995,B3,DEFENSE DEGRADATION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
-s996,B3,Armor Shear,23,0,0,0,23,UNIMPLEMENTED,no,
+s996,B3,Armor Shear,23,20,0,3,3,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s997,B3,Evasion Suppression,22,0,0,0,22,UNIMPLEMENTED,no,
 s998,B3,Corrode,22,0,0,0,22,UNIMPLEMENTED,no,
-s999,B3,Expose,25,0,0,0,25,UNIMPLEMENTED,no,
+s999,B3,Expose,25,19,1,6,6,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1000,B3,Vulnerable,24,0,0,0,24,UNIMPLEMENTED,no,
 s1001,B3,RANGE & POSITION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
 s1002,B3,Range Compression,23,0,0,0,23,UNIMPLEMENTED,no,
@@ -1034,21 +1034,21 @@ s1031,B3,Buffs Only Grant What Is Written,14,0,0,0,14,PROVISIONAL,no,
 s1032,B3,Buffs Do Not Stack Unless Allowed,4,0,0,0,4,UNIMPLEMENTED,no,
 s1033,B3,Buffs Must Define Duration,9,0,0,0,9,UNIMPLEMENTED,no,
 s1034,B3,Buffs Do Not Grant Immunity,3,0,0,0,3,UNIMPLEMENTED,no,
-s1035,B3,Buff Rank Value,6,0,0,0,6,UNIMPLEMENTED,no,
+s1035,B3,Buff Rank Value,6,6,0,0,0,COMPLETE,yes,"checkpoint 19: the Rank Value table (W2-G25: the caster's current rank on the chosen Authority, s1035 'Use the Rank that qualified the spell')"
 s1036,B3,Buff Targeting and Resolution,7,0,0,0,7,UNIMPLEMENTED,no,
 s1037,B3,BUFF CATEGORIES,7,0,0,0,7,UNIMPLEMENTED,no,
 s1038,B3,STAT BUFFS,8,0,0,0,8,UNIMPLEMENTED,no,
 s1039,B3,Temporary Stat Increase Rule,6,0,0,0,6,UNIMPLEMENTED,no,
-s1040,B3,Stat Enhancement,30,0,0,0,30,UNIMPLEMENTED,no,
+s1040,B3,Stat Enhancement,30,29,0,1,1,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1041,B3,ROLL BUFFS,3,0,0,0,3,UNIMPLEMENTED,no,
-s1042,B3,Tactical Advantage,36,0,0,0,36,UNIMPLEMENTED,no,
-s1043,B3,Perfect Execution,30,0,0,0,30,UNIMPLEMENTED,no,
+s1042,B3,Tactical Advantage,36,29,0,2,7,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
+s1043,B3,Perfect Execution,30,26,0,3,4,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1044,B3,DEFENSIVE BUFFS,5,0,0,0,5,UNIMPLEMENTED,no,
-s1045,B3,Armor Reinforcement,27,0,0,0,27,UNIMPLEMENTED,no,
-s1046,B3,Elemental Resistance,26,0,0,0,26,UNIMPLEMENTED,no,
+s1045,B3,Armor Reinforcement,27,23,0,3,4,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
+s1046,B3,Elemental Resistance,26,22,0,2,4,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1047,B3,Evasive Surge,28,0,0,0,28,UNIMPLEMENTED,no,
 s1048,B3,ACTION BUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
-s1049,B3,Haste Protocol,23,0,0,0,23,UNIMPLEMENTED,no,
+s1049,B3,Haste Protocol,23,18,0,4,5,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1050,B3,AURA BUFFS,3,0,0,0,3,UNIMPLEMENTED,no,
 s1051,B3,Tactical Uplink,27,0,0,0,27,UNIMPLEMENTED,no,
 s1052,B3,BUFF EFFECT SUMMARY TABLE,9,0,0,0,9,PROVISIONAL,no,

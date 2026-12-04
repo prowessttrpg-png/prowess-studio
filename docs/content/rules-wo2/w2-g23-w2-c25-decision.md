@@ -3,9 +3,9 @@
 **Status: decided by the owner and applied at checkpoint 18 — options 1a, 2a and 3a.** General Casting Conditions are
 also open to every Affinity, subject to their authored requirements and capacity. The pack proof built the examples:
 Vessa, Corin and Bram build Enhancement-Authority Direct Healing at 7 MP; Ilse is refused on both paths; Corin's
-Affinity-Authority build with Verbal is 6 MP. Two follow-on questions were found and are open: Casting Condition
-capacity under Affinity Authority (W2-C28 — Bram has none, because the shipped rule reads Arcane Rank) and whether 2a
-extends to other Effects with Native Affinity Access (W2-C29). W2-C27 stays separately open. The analysis below is kept
+Affinity-Authority build with Verbal is 6 MP. Two follow-on questions were found and decided by the owner at checkpoint
+19: Casting Condition capacity follows the chosen Authority's rank (W2-C28 — Bram now adds Verbal through Enhancement),
+and 2a extends to every Effect with explicit Native Affinity Access (W2-C29). W2-C27 stays separately open. The analysis below is kept
 as it was presented ("today" meant before checkpoint 18).
 
 ## Governing passages

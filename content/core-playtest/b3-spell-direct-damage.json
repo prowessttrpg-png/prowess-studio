@@ -27,7 +27,7 @@
    "schemaVersion": 2,
    "displayName": "Direct Damage",
    "shortDescription": "Damage — Direct (s842): X Character Dice of damage to one valid target; 4 MP per Character Die; Bludgeoning unless a Trait converts it.",
-   "rulesText": "Direct Damage (s842). Deal X Character Dice of damage to one valid target (creatures, objects and other things that can take damage). Targeting: Single Target, Touch or Projectile (Projectile delivers as a Single Target). Cost: 4 MP per Character Die; dice cannot exceed the caster's Prowess (s834). Resolution, chosen when the Spell is built (s838): an Attack Roll — hit: full damage, miss: no damage (s839) — or a Saving Throw with one chosen Save — failed Save: full damage, successful Save: half damage (s840). Damage Type: Bludgeoning by default; a Damage Type Trait converts it (s835–s836). Duration Instant; Sustain not allowed. Access: Arcana Trained. Native Affinity access: Emission (Evocation) Trained, Transmutation Trained, Manipulation Expert, Conjuration Expert (meaning beside the Strength / Weakness access rule: W2-C19).\nThe app calculates the outcome; play does not apply damage to HP (RULES-WO3).",
+   "rulesText": "Direct Damage (s842). Deal X Character Dice of damage to one valid target (creatures, objects and other things that can take damage). Targeting: Single Target, Touch or Projectile (Projectile delivers as a Single Target). Cost: 4 MP per Character Die; dice cannot exceed the caster's Prowess (s834). Resolution, chosen when the Spell is built (s838): an Attack Roll — hit: full damage, miss: no damage (s839) — or a Saving Throw with one chosen Save — failed Save: full damage, successful Save: half damage (s840). Damage Type: Bludgeoning by default; a Damage Type Trait converts it (s835–s836). Duration Instant; Sustain not allowed. Access (owner decision W2-C29, checkpoint 19): Arcana Trained under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it. Native Affinity access: Emission (Evocation) Trained, Transmutation Trained, Manipulation Expert, Conjuration Expert (meaning beside the Strength / Weakness access rule: W2-C19).\nThe app calculates the outcome; play does not apply damage to HP (RULES-WO3).",
    "payload": {
     "effectFamily": "DAMAGE",
     "resolution": null,
@@ -69,7 +69,10 @@
         "prerequisiteKey": "ARCANA_TRAINED",
         "kind": "SKILL_RANK_AT_LEAST",
         "skillKey": "skill.arcana",
-        "minimumRank": "TRAINED"
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
        }
       ],
       "stacking": {

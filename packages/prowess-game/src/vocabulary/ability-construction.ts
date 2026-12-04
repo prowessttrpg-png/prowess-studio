@@ -40,7 +40,9 @@ export const SIGNATURE_SLOT_USES = deepFreeze(["DEFAULT", "EXEMPT", "SKILL_SLOT"
 export type SignatureSlotUse = (typeof SIGNATURE_SLOT_USES)[number];
 
 /** The only Casting Condition capacity source (WO5 ruling §6.5, M5-I157): Arcane Rank — never the Spell's Authority. */
-export const CASTING_CONDITION_CAPACITY_SOURCES = deepFreeze(["ARCANE_RANK"] as const);
+/** RULES-WO2 (W2-C28, checkpoint 18 decision): AUTHORITY_RANK — the chosen Authority's rank (Arcane Rank, or the governing
+ * Affinity's rank under Affinity Authority) reads the same capacity table; ranks are never combined. */
+export const CASTING_CONDITION_CAPACITY_SOURCES = deepFreeze(["ARCANE_RANK", "AUTHORITY_RANK"] as const);
 /** Affinity Authority capacity is the WO4 AFFINITY_RANK_RULE table, reused — never a second table (§122). */
 export const AFFINITY_AUTHORITY_CAPACITY_SOURCES = deepFreeze(["AFFINITY_RANK_RULE"] as const);
 

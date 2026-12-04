@@ -133,7 +133,7 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
  */
 async function equivalentSharedKeywords() {
   const category = await createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
-  for (const [canonicalKey, name] of [["keyword.control", "Control"], ["keyword.damage", "Damage"], ["keyword.debuff", "Debuff"], ["keyword.healing", "Healing"], ["keyword.instant_effect", "Instant Effect"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
+  for (const [canonicalKey, name] of [["keyword.buff", "Buff"], ["keyword.control", "Control"], ["keyword.damage", "Damage"], ["keyword.debuff", "Debuff"], ["keyword.healing", "Healing"], ["keyword.instant_effect", "Instant Effect"], ["keyword.resistance", "Resistance"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
 }
 
 async function receiver() {
@@ -200,7 +200,7 @@ async function receiver() {
   // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
-  assert.equal(kinds.SPELL_EFFECT, 14); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects (held: see b3-spell-debuff-control.json)
+  assert.equal(kinds.SPELL_EFFECT, 22); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
   assert.equal(kinds.SPELL_DURATION, 5); // Instant; checkpoint 17: Rounds, Combat, Scene, Mission (Sustained, Mana Lock, Permanent held)
   assert.equal(kinds.SPELL_CASTING_CONDITION, 8); // checkpoint 17: Verbal, Somatic, Immobile, Anchored, Charge, Limited Use; checkpoint 18: Environmental — Darkness / Light (Material, Delayed, generic Environmental, Risk, Focus held)
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
@@ -539,14 +539,52 @@ async function receiver() {
   const vessaArcane = await tryAuthority(vessa, "vessa Arcane mending", "ARCANE_AUTHORITY");
   assert.deepEqual([vessaArcane.refused, vessaArcane.finalMp], [false, 7], "Vessa through Arcane Authority, naming Enhancement for its price: also 7 MP");
   // Affinity Authority with the Verbal Casting Condition (general Casting Conditions are open to every Affinity):
-  // Enhancement −10 and Verbal −10 → 80%; 8 × 0.8 = 6.4 → 6 MP. Corin (Arcana Trained) has a Casting Condition capacity
-  // of 1. The shipped construction rule takes that capacity from Arcane Rank on every path, so Bram (no Arcana) has
-  // none: his Verbal draft is refused for capacity, not access (recorded as question W2-C28; the rule is unchanged).
+  // Enhancement −10 and Verbal −10 → 80%; 8 × 0.8 = 6.4 → 6 MP. Owner decision W2-C28 (checkpoint 19): Casting Condition
+  // capacity follows the chosen Authority's rank — the governing Affinity's under Affinity Authority, Arcane Rank under
+  // Arcane Authority (Trained 1, Expert 2, Master 3), never combined. Each case uses a fresh Character (Signature capacity).
   const verbal = await tryAuthority(corin, "corin spoken mending", "AFFINITY_AUTHORITY", ["spell.casting_condition.verbal"]);
   assert.deepEqual([verbal.refused, verbal.status, verbal.finalMp], [false, "ACTIVE", 6], `Corin's Affinity-Authority Direct Healing with Verbal: 6 MP ${JSON.stringify(verbal)}`);
-  const bramVerbal = await tryAuthority(bram, "bram spoken mending", "AFFINITY_AUTHORITY", ["spell.casting_condition.verbal"]);
-  assert.equal(bramVerbal.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE");
-  assert.deepEqual([bramVerbal.access.find((x) => x[0] === "condition1"), (bramVerbal as { issues?: string[] }).issues?.some((x) => x.includes("capacity.conditions")), (bramVerbal as { issues?: string[] }).issues?.some((x) => x.includes(": access"))], [["condition1", true], true, false], JSON.stringify(bramVerbal));
+  // A Level 3 Character with no Arcana (Medicine and Awareness), its primary Affinity Trained.
+  const noArcana = async (affinityKey: string) => {
+    const who = await coreCharacter(coreId, "ancestry.human", "healer", true, affinityKey, ["skill.medicine", "skill.awareness"]);
+    await upgrade(who, [["PER", null], ["CON", athleticsSkill]]);
+    return who;
+  };
+  const bramVerbal = await tryAuthority(await noArcana("affinity.enhancement"), "bram spoken mending", "AFFINITY_AUTHORITY", ["spell.casting_condition.verbal"]);
+  assert.deepEqual([bramVerbal.refused, bramVerbal.status, bramVerbal.finalMp], [false, "ACTIVE", 6], `Bram adds Verbal through Enhancement Trained (capacity 1): 6 MP ${JSON.stringify(bramVerbal)}`);
+  const bramTwo = await tryAuthority(await noArcana("affinity.enhancement"), "bram two conditions", "AFFINITY_AUTHORITY", ["spell.casting_condition.verbal", "spell.casting_condition.immobile"]);
+  assert.equal(bramTwo.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "two Casting Conditions exceed Enhancement Trained's capacity of 1");
+  assert.ok((bramTwo as { issues?: string[] }).issues?.some((x) => x.includes("capacity.conditions")), JSON.stringify(bramTwo));
+  // Never the higher rank from the other Authority: Vessa (Arcana Expert, Enhancement Trained) has capacity 1 under
+  // Affinity Authority and 2 under Arcane Authority.
+  const vessaAffinityTwo = await tryAuthority(await pricedHealer("affinity.enhancement", false), "vessa two conditions (affinity)", "AFFINITY_AUTHORITY", ["spell.casting_condition.verbal", "spell.casting_condition.immobile"]);
+  assert.equal(vessaAffinityTwo.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Arcana Expert does not raise Affinity-Authority capacity");
+  const vessaArcaneTwo = await tryAuthority(await pricedHealer("affinity.enhancement", false), "vessa two conditions (arcane)", "ARCANE_AUTHORITY", ["spell.casting_condition.verbal", "spell.casting_condition.immobile"]);
+  assert.deepEqual([vessaArcaneTwo.refused, vessaArcaneTwo.finalMp], [false, 6], `Arcana Expert: capacity 2 under Arcane Authority; Enhancement −10, Verbal −10, Immobile −10 → 70%; 8 × 0.7 = 5.6 → 6 ${JSON.stringify(vessaArcaneTwo)}`);
+  // W2-C29 (checkpoint 19): every Effect with explicit Native Affinity Access — Native Access replaces Arcana under Affinity
+  // Authority; the stated Affinity rank still applies; Arcane Authority keeps Arcana.
+  const effectBuild = async (who: { id: string }, name: string, authority: string, affinityKey: string, effect: string, parameters: Record<string, unknown>, duration: string, durationParameters: Record<string, unknown> = {}) => {
+    const created = await createCharacterSignatureSpell(who.id, { name });
+    const draft = { ...spellDraft(name, parameters), authority, affinity: pin(affinityKey), targeting: { definition: pin("spell.targeting.single_target"), parameters: {} }, effects: [{ componentKey: "effect1", order: 1, definition: pin(effect), parameters }], duration: { definition: pin(duration), parameters: durationParameters } };
+    const saved = await updateCharacterSignatureSpellDraft(who.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft });
+    const refused = await refusal(() => finalizeCharacterSignatureSpell(who.id, created.spell.id, { expectedVersion: saved.spell.lockVersion }));
+    const view = JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, created.spell.id))).spell as { status: string; current: { evaluation: { cost: { finalMpCost: number } } } | null; draft: { evaluation: { issues?: Array<{ message?: string }>; construction?: { affinityAccess?: Array<{ componentKey: string; satisfied: boolean }>; prerequisites?: Array<{ ruleKey: string; satisfied: boolean }> } | null } | null } | null };
+    return { refused, finalMp: view.current?.evaluation.cost.finalMpCost ?? null, access: view.draft?.evaluation?.construction?.affinityAccess?.map((x) => [x.componentKey, x.satisfied]) ?? null, prerequisites: view.draft?.evaluation?.construction?.prerequisites?.map((x) => [x.ruleKey, x.satisfied]) ?? null };
+  };
+  // Root (s1090: Transmutation Trained, Manipulation Trained, Emission Expert) by a Transmutation-Trained Character with no
+  // Arcana: 12 + 3 = 15 MP, Transmutation has no Control Strength or Weakness → 15 MP.
+  const rootTrans = await effectBuild(await noArcana("affinity.transmutation"), "Stone Grip", "AFFINITY_AUTHORITY", "affinity.transmutation", "spell.effect.root", { save: "STR" }, "spell.duration.rounds", { rounds: 1 });
+  assert.deepEqual([rootTrans.refused, rootTrans.finalMp], [false, 15], `no Arcana, Transmutation Trained: Root under Affinity Authority ${JSON.stringify(rootTrans)}`);
+  // Insufficient Affinity rank: Emission needs Expert for Root; an Evocation-Trained Character is refused (access, not Arcana).
+  const rootEvo = await effectBuild(await noArcana("affinity.evocation"), "Ember Grip", "AFFINITY_AUTHORITY", "affinity.evocation", "spell.effect.root", { save: "STR" }, "spell.duration.rounds", { rounds: 1 });
+  assert.equal(rootEvo.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Emission Trained is below Root's Native Access rank (Expert)");
+  assert.deepEqual(rootEvo.access?.find((x) => x[0] === "effect1"), ["effect1", false], JSON.stringify(rootEvo));
+  // Arcane Authority keeps Arcana: the same no-Arcana Character cannot build Root through Arcane Authority.
+  const rootArcane = await effectBuild(await noArcana("affinity.transmutation"), "Stone Grip (arcane)", "ARCANE_AUTHORITY", "affinity.transmutation", "spell.effect.root", { save: "STR" }, "spell.duration.rounds", { rounds: 1 });
+  assert.equal(rootArcane.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Arcane Authority still needs Arcana");
+  // Direct Damage (s842: Emission Trained) by an Evocation-Trained Character with no Arcana: 4 + 3 = 7 MP.
+  const ddEvo = await effectBuild(await noArcana("affinity.evocation"), "Ember Bolt", "AFFINITY_AUTHORITY", "affinity.evocation", "spell.effect.direct_damage", { dice: 1, resolution: "ATTACK_ROLL" }, "spell.duration.instant");
+  assert.deepEqual([ddEvo.refused, ddEvo.finalMp], [false, 7], `no Arcana, Emission Trained: Direct Damage under Affinity Authority ${JSON.stringify(ddEvo)}`);
   // The builder catalog: Direct Healing is ELIGIBLE for Bram and Corin (Arcana is scoped to Arcane Authority, and shown
   // so); INELIGIBLE for Ilse (Medicine).
   const eligibilityOf = async (who: { id: string }, spellId: string) => {
@@ -558,7 +596,7 @@ async function receiver() {
   assert.deepEqual(await eligibilityOf(bram, await anySpell(bram)), ["ELIGIBLE", [["ARCANA_EXPERT", false, ["ARCANE_AUTHORITY"]], ["MEDICINE_TRAINED", true, null]]]);
   assert.deepEqual(await eligibilityOf(corin, await anySpell(corin)), ["ELIGIBLE", [["ARCANA_EXPERT", false, ["ARCANE_AUTHORITY"]], ["MEDICINE_TRAINED", true, null]]]);
   assert.deepEqual(await eligibilityOf(ilse, await anySpell(ilse)), ["INELIGIBLE", [["ARCANA_EXPERT", true, ["ARCANE_AUTHORITY"]], ["MEDICINE_TRAINED", false, null]]]);
-  healing.authorityDecision = { ...decision, ilseAffinity: ilseAffinity.refused, ilseArcane: ilseArcane.refused, corinArcane: corinArcane.refused, vessaArcane: vessaArcane.finalMp, corinVerbal: verbal.finalMp, bramVerbal: bramVerbal.refused };
+  healing.authorityDecision = { ...decision, ilseAffinity: ilseAffinity.refused, ilseArcane: ilseArcane.refused, corinArcane: corinArcane.refused, vessaArcane: vessaArcane.finalMp, corinVerbal: verbal.finalMp, bramVerbal: bramVerbal.finalMp, bramTwoConditions: bramTwo.refused, vessaAffinityTwo: vessaAffinityTwo.refused, vessaArcaneTwo: vessaArcaneTwo.finalMp, rootTransmutation: rootTrans.finalMp, rootEvocationTrained: rootEvo.refused, rootArcaneNoArcana: rootArcane.refused, directDamageEvocation: ddEvo.finalMp };
 
   // B3 Debuff and Control Effects (checkpoint 18; P-05 compatibility): Save chosen when the Spell is built (saveChoice),
   // the Rounds Duration with its per-round price, Arcana on both Authorities. Vessa (Arcana Expert, Enhancement Trained).
@@ -610,6 +648,82 @@ async function receiver() {
     Object.assign(debuffs, { encumberingPressure: [ep.cost?.finalMpCost, ep.effect?.validSaves], combatInterference: ci.cost?.finalMpCost, stun: [st.cost?.baseMp, st.cost?.netPercent, st.cost?.finalMpCost], noSave: noSave.refused, instant: instant.refused, manaDisruption: md.refused });
   }
   healing.debuffControl = debuffs;
+
+  // B3 Buff Effects (checkpoint 19, W2-G25): the Spell's Duration selects the listed price (durationTier); the Rounds
+  // Duration sets the round count; Rank Value is the caster's CURRENT rank on the chosen Authority ("Use the Rank that
+  // qualified the spell", s1035) — never the Effect's minimum access rank. Enhancement names Buff as a Strength (−10% at
+  // Trained). Every price includes Single Target's 3 MP base. Each Spell is built by a fresh Character (Signature capacity).
+  type BuffView = { status: string; current: { evaluation: { cost: { finalMpCost: number; baseMp: number; netPercent: number }; effects: Array<{ family: string; rankScaled?: Array<{ formulaKey: string; value: number }>; parameters?: Array<{ parameter: string; value: unknown }> }> } } | null; draft: { evaluation: { issues?: Array<{ code?: string; message?: string }> } | null } | null };
+  const buffBuild = async (who: { id: string }, name: string, authority: string, effect: string, parameters: Record<string, unknown>, duration: string, durationParameters: Record<string, unknown> = {}, affinityKey = "affinity.enhancement") => {
+    const created = await createCharacterSignatureSpell(who.id, { name });
+    const draft = { ...spellDraft(name, parameters), authority, affinity: pin(affinityKey), targeting: { definition: pin("spell.targeting.single_target"), parameters: {} }, effects: [{ componentKey: "effect1", order: 1, definition: pin(effect), parameters }], duration: { definition: pin(duration), parameters: durationParameters } };
+    const saved = await updateCharacterSignatureSpellDraft(who.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft });
+    const refused = await refusal(() => finalizeCharacterSignatureSpell(who.id, created.spell.id, { expectedVersion: saved.spell.lockVersion }));
+    const view = JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, created.spell.id))).spell as BuffView;
+    const e = view.current?.evaluation.effects[0];
+    return { refused, finalMp: view.current?.evaluation.cost.finalMpCost ?? null, baseMp: view.current?.evaluation.cost.baseMp ?? null, formula: Object.fromEntries((e?.rankScaled ?? []).map((f) => [f.formulaKey, f.value])), tier: e?.parameters?.find((x) => x.parameter === "durationTier")?.value ?? null, ...(refused === false ? {} : { issues: (view.draft?.evaluation?.issues ?? []).map((x) => `${x.code ?? ""}: ${x.message ?? ""}`) }) };
+  };
+  const buffs: Record<string, unknown> = {};
+  {
+    const vessa = () => pricedHealer("affinity.enhancement", false); // Arcana Expert, Enhancement Trained
+    const bramLike = () => noArcana("affinity.enhancement"); // no Arcana, Enhancement Trained
+    // Armor Reinforcement (s1045): 6 MP base, +3 per extra round; Combat +10, Scene +10, Mission +18.
+    const armorAff = await buffBuild(await bramLike(), "Stone Skin", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([armorAff.refused, armorAff.baseMp, armorAff.finalMp, armorAff.formula.armorBonus, armorAff.tier], [false, 9, 8, 1, "ROUNDS"], `no Arcana, Enhancement Trained: Rank Value 1; (6 + 3) × 0.9 = 8.1 → 8 ${JSON.stringify(armorAff)}`);
+    const armorArc = await buffBuild(await vessa(), "Stone Skin (arcane)", "ARCANE_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([armorArc.refused, armorArc.finalMp, armorArc.formula.armorBonus], [false, 8, 2], `Arcane Authority, Arcana Expert: Rank Value 2 (the current Arcana rank, not the Effect's Trained minimum) ${JSON.stringify(armorArc)}`);
+    const armorVessaAff = await buffBuild(await vessa(), "Stone Skin (vessa, affinity)", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([armorVessaAff.refused, armorVessaAff.formula.armorBonus], [false, 1], `Affinity Authority reads Enhancement Trained (1), never the higher Arcana rank ${JSON.stringify(armorVessaAff)}`);
+    const armor3 = await buffBuild(await bramLike(), "Stone Skin III", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.rounds", { rounds: 3 });
+    assert.deepEqual([armor3.baseMp, armor3.finalMp], [15, 14], `3 rounds: 6 + 3 + 3 + 3 = 15 × 0.9 = 13.5 → 14 ${JSON.stringify(armor3)}`);
+    const armorCombat = await buffBuild(await bramLike(), "Stone Skin (combat)", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.combat");
+    assert.deepEqual([armorCombat.refused, armorCombat.baseMp, armorCombat.finalMp, armorCombat.tier], [false, 19, 17, "COMBAT"], `Combat: 6 + 3 + 10 = 19 × 0.9 = 17.1 → 17 (no round price) ${JSON.stringify(armorCombat)}`);
+    const armorMission = await buffBuild(await bramLike(), "Stone Skin (mission)", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.mission");
+    assert.deepEqual([armorMission.baseMp, armorMission.finalMp], [27, 24], `Mission: 6 + 3 + 18 = 27 × 0.9 = 24.3 → 24 ${JSON.stringify(armorMission)}`);
+    // The Duration tier belongs to the Spell's Duration, never chosen on the Effect.
+    const tierOnEffect = await buffBuild(await bramLike(), "Chosen Tier", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", { durationTier: "COMBAT" }, "spell.duration.rounds", { rounds: 1 });
+    assert.notEqual(tierOnEffect.refused, false, "the Duration tier is the Spell's Duration, never chosen on the Effect");
+    // Stat Enhancement (s1040): 8 MP per +1 to one chosen Stat, up to the Rank Value; Combat +15, Scene +20.
+    const statAff = await buffBuild(await bramLike(), "Bull's Vigor", "AFFINITY_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 1 }, "spell.duration.combat");
+    assert.deepEqual([statAff.refused, statAff.baseMp, statAff.finalMp], [false, 26, 23], `Combat: 8 + 3 + 15 = 26 × 0.9 = 23.4 → 23 ${JSON.stringify(statAff)}`);
+    const statOver = await buffBuild(await bramLike(), "Bull's Vigor +2", "AFFINITY_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 2 }, "spell.duration.combat");
+    assert.equal(statOver.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "+2 exceeds Enhancement Trained's Rank Value (1)");
+    const statArc = await buffBuild(await vessa(), "Bull's Vigor +2 (arcane)", "ARCANE_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 2 }, "spell.duration.scene");
+    assert.deepEqual([statArc.refused, statArc.baseMp, statArc.finalMp], [false, 39, 35], `Arcana Expert (Rank Value 2): 8 + 8 + 3 + 20 = 39 × 0.9 = 35.1 → 35 ${JSON.stringify(statArc)}`);
+    const statNoStat = await buffBuild(await bramLike(), "Unnamed Vigor", "AFFINITY_AUTHORITY", "spell.effect.stat_enhancement", { bonus: 1 }, "spell.duration.combat");
+    assert.equal(statNoStat.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "the Stat is chosen when the Spell is created");
+    const statArcNoArcana = await buffBuild(await bramLike(), "Bull's Vigor (no Arcana)", "ARCANE_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 1 }, "spell.duration.combat");
+    assert.equal(statArcNoArcana.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Arcane Authority keeps Arcana Expert");
+    // Tactical Advantage (s1042), Saving Throw 6 MP, Mission +25: (6 + 3 + 25) = 34 × 0.9 = 30.6 → 31.
+    const ta = await buffBuild(await bramLike(), "Steady Nerve", "AFFINITY_AUTHORITY", "spell.effect.tactical_advantage", { category: "SAVING_THROW" }, "spell.duration.mission");
+    assert.deepEqual([ta.refused, ta.baseMp, ta.finalMp], [false, 34, 31], JSON.stringify(ta));
+    // Elemental Resistance (s1046): Combat by default and included; Scene +10; the Rounds Duration is not offered.
+    const erCombat = await buffBuild(await bramLike(), "Fire Ward", "AFFINITY_AUTHORITY", "spell.effect.elemental_resistance", { damageType: "FIRE", steps: 1 }, "spell.duration.combat");
+    assert.deepEqual([erCombat.refused, erCombat.baseMp, erCombat.finalMp], [false, 13, 12], `Combat included: (10 + 3) × 0.9 = 11.7 → 12 ${JSON.stringify(erCombat)}`);
+    const erScene = await buffBuild(await bramLike(), "Fire Ward (scene)", "AFFINITY_AUTHORITY", "spell.effect.elemental_resistance", { damageType: "FIRE", steps: 2 }, "spell.duration.scene");
+    assert.deepEqual([erScene.refused, erScene.baseMp, erScene.finalMp], [false, 33, 30], `2 steps, Scene: 10 + 10 + 3 + 10 = 33 × 0.9 = 29.7 → 30 ${JSON.stringify(erScene)}`);
+    const erRounds = await buffBuild(await bramLike(), "Fire Ward (rounds)", "AFFINITY_AUTHORITY", "spell.effect.elemental_resistance", { damageType: "FIRE", steps: 1 }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(erRounds.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Elemental Resistance lasts Combat, Scene or Mission");
+    // Haste Protocol (s1049) lists Enhancement Expert: refused for Enhancement Trained even though Buff is an Enhancement
+    // Strength (W2-C29: the stated Affinity rank is kept).
+    const haste = await buffBuild(await bramLike(), "Quickening", "AFFINITY_AUTHORITY", "spell.effect.haste_protocol", {}, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(haste.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Haste Protocol needs Enhancement Expert");
+    // Stat Enhancement lists Transmutation Expert: a Transmutation-Trained caster is refused (Buff is a Transmutation
+    // Strength, but the stated rank is kept).
+    const statTrans = await buffBuild(await noArcana("affinity.transmutation"), "Iron Sinew", "AFFINITY_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 1 }, "spell.duration.combat", {}, "affinity.transmutation");
+    assert.equal(statTrans.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Transmutation Trained is below Stat Enhancement's stated Transmutation Expert");
+    // Open (W2-C31): an Affinity the Effect does NOT list still gains access through a Strength match (the shipped M5 rule,
+    // s696 "fit the Affinity's Strengths or permitted access"). Haste Protocol lists Enhancement and Manipulation only, yet a
+    // Transmutation-Trained caster builds it through Transmutation's Buff Strength: (15 + 3) × 0.9 = 16.2 → 16 MP.
+    const hasteTrans = await buffBuild(await noArcana("affinity.transmutation"), "Quickstep", "AFFINITY_AUTHORITY", "spell.effect.haste_protocol", {}, "spell.duration.rounds", { rounds: 1 }, "affinity.transmutation");
+    assert.deepEqual([hasteTrans.refused, hasteTrans.finalMp], [false, 16], `today's reading, W2-C31 open ${JSON.stringify(hasteTrans)}`);
+    // Armor Shear (s996, a Rank-Value Debuff): Arcane Authority, Arcana Expert → −2 Armor; 8 + 3 (Single Target) = 11 MP
+    // (Enhancement has no Debuff Strength or Weakness).
+    const shear = await buffBuild(await vessa(), "Rending Word", "ARCANE_AUTHORITY", "spell.effect.armor_shear", { save: "CON" }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([shear.refused, shear.finalMp, shear.formula.armorReduction], [false, 11, 2], JSON.stringify(shear));
+    Object.assign(buffs, { armorShearArcane: [shear.finalMp, shear.formula.armorReduction], armorAffinity: [armorAff.finalMp, armorAff.formula.armorBonus], armorArcane: [armorArc.finalMp, armorArc.formula.armorBonus], armorVessaAffinity: armorVessaAff.formula.armorBonus, armor3Rounds: armor3.finalMp, armorCombat: armorCombat.finalMp, armorMission: armorMission.finalMp, tierOnEffect: tierOnEffect.refused, statCombat: statAff.finalMp, statOverRank: statOver.refused, statArcaneScene: statArc.finalMp, statUnchosen: statNoStat.refused, statArcaneNoArcana: statArcNoArcana.refused, tacticalSaveMission: ta.finalMp, resistanceCombat: erCombat.finalMp, resistanceScene2: erScene.finalMp, resistanceRounds: erRounds.refused, haste: haste.refused, statTransmutationTrained: statTrans.refused, hasteTransmutationUnlisted_W2C31: hasteTrans.finalMp });
+  }
+  healing.buffs = buffs;
 
   // B3 Durations and Casting Conditions (s656–s676; copied from the shipped M5-WO9 module) on the INSTALLED pack.
   // Casting Conditions join the Affinity stages in ONE net percentage (M5-SC-028), capped at a flat 30% (M5-SC-021).
@@ -705,7 +819,7 @@ async function receiver() {
 }
 
 /**
- * A workspace whose shared Keywords (control, damage, debuff, healing, instant_effect) are UNCATEGORIZED test-world records (the WO12 world built
+ * A workspace whose shared Keywords (buff, control, damage, debuff, healing, instant_effect, resistance) are UNCATEGORIZED test-world records (the WO12 world built
  * here, with new ids — not the released Demo records): the candidate pack is a Conflict on preview, install is refused,
  * and nothing is written. P-03 (provisional) accepts only the released Demo records with their provenance.
  */
@@ -719,7 +833,7 @@ async function conflict() {
   assert.equal(preview.state, "Conflict");
   // The message carries the record id; compare without it, in a stable order (the ids are random per run).
   const conflicts = preview.conflicts.map((c) => c.replace(/\[[^\]]*\]/, "[…]")).sort();
-  assert.deepEqual(conflicts, ["control", "damage", "debuff", "healing", "instant_effect"].map((k) => `Conflicting keyword-definitions identity […]: keyword.${k} already exists here with a different Keyword Category`));
+  assert.deepEqual(conflicts, ["buff", "control", "damage", "debuff", "healing", "instant_effect", "resistance"].map((k) => `Conflicting keyword-definitions identity […]: keyword.${k} already exists here with a different Keyword Category`));
   let refused = false;
   try { await installContentPack(bytes, preview.previewFingerprint); } catch { refused = true; }
   assert(refused, "install is refused");
@@ -769,7 +883,13 @@ async function e2eInstall() {
     const row = await prisma.character.findUniqueOrThrow({ where: { id: debuffer.id } });
     await advanceCharacter(debuffer.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: arcanaE.entityId, entityVersionId: arcanaE.entityVersionId } }] : [], affinityChoice: null } });
   }
-  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, draftId: draft.id, advancerId: advancer.id, healerId: healer.id, expertHealerId: expertHealer.id, debufferId: debuffer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
+  // checkpoint 19: a second Arcana-Expert, Enhancement-Trained caster for the Buff (its own Signature capacity).
+  const buffer = await coreCharacter(coreId, "ancestry.human", "healer", true, "affinity.enhancement");
+  for (const [stat, up] of [["PER", false], ["PRO", true]] as const) {
+    const row = await prisma.character.findUniqueOrThrow({ where: { id: buffer.id } });
+    await advanceCharacter(buffer.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: arcanaE.entityId, entityVersionId: arcanaE.entityVersionId } }] : [], affinityChoice: null } });
+  }
+  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, draftId: draft.id, advancerId: advancer.id, healerId: healer.id, expertHealerId: expertHealer.id, debufferId: debuffer.id, bufferId: buffer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
 }
 
 async function resume() {

@@ -81,5 +81,6 @@ export function EffectChoiceFields({ option, values, names, onChange }: { option
 export function withoutChoiceParameters(option: SpellComponentOptionDto): SpellComponentOptionDto["parameters"] {
   const c = option.resolutionChoice;
   const bound = option.durationRoundsParameter; // set by the Rounds Duration (RULES-WO2, checkpoint 18)
-  return option.parameters.filter((p) => (c ? p.parameter !== c.parameter && p.parameter !== c.savingThrowParameter : true) && p.parameter !== bound);
+  const tier = option.durationTierParameter; // set by the Spell's Duration (RULES-WO2, checkpoint 19)
+  return option.parameters.filter((p) => (c ? p.parameter !== c.parameter && p.parameter !== c.savingThrowParameter : true) && p.parameter !== bound && p.parameter !== tier);
 }

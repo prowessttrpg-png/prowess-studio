@@ -770,3 +770,53 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   Traits.
 - **Still open:** W2-C27 (separate), W2-C28, W2-C29, W2-C16–C20, W2-C22, P-01, P-02. **B2 stays incomplete**, as listed
   in `b2-capability-gaps.md`.
+
+## 23. Checkpoint 19 — W2-C28 and W2-C29 decided; W2-G25 applied; Buffs
+
+- **W2-C28 (owner).** Casting Condition capacity follows the chosen Authority's rank — Arcane Rank under Arcane
+  Authority, the governing Affinity's rank under Affinity Authority (Trained 1, Expert 2, Master 3). Ranks are never
+  combined, and the higher rank of the other Authority is never used. The candidate's construction rule carries
+  `castingConditions.capacitySource: AUTHORITY_RANK` (a new value of the registered vocabulary); older Releases keep
+  `ARCANE_RANK` and read exactly as before. The Spell builder names the rank that set the capacity.
+- **W2-C29 (owner).** For every Effect with explicit Native Affinity Access, that access replaces the Arcana requirement
+  under Affinity Authority. The stated Affinity ranks and every independent Skill requirement (Medicine on the Healing
+  Effects) still apply; Arcane Authority keeps Arcana. Applied to Direct Damage, the ten Debuff and Control Effects, and
+  every new Effect of this checkpoint. A listed Affinity's stated rank now holds even when the Effect matches that
+  Affinity's Strength or Weakness (ranked, version-2 access only); before, Enhancement Trained could build Haste Protocol
+  (Enhancement Expert) through its Buff Strength.
+- **Proven on the installed pack (both Authority paths):**
+  - Bram (no Arcana, Enhancement Trained) adds Verbal under Affinity Authority: 8 × 80% = 6.4 → **6 MP**. Verbal with
+    Immobile exceeds his capacity of 1 and is refused.
+  - Vessa (Arcana Expert, Enhancement Trained): two Conditions are refused under Affinity Authority (capacity 1) and
+    build under Arcane Authority (capacity 2): 8 × 70% = 5.6 → **6 MP**.
+  - Root through Transmutation without Arcana: **15 MP**. An Evocation-Trained caster is refused (Root needs Emission
+    Expert). Root through Arcane Authority without Arcana is refused.
+  - Direct Damage through Evocation without Arcana: **7 MP**. Ilse (no Medicine) stays refused for Healing on both paths.
+- **W2-G25 — the source settles the rank.** Rank Value is the caster's **current** rank on the chosen Authority, not the
+  Effect's minimum access rank: "Use the Rank that qualified the spell" (s982, s1035); "reduce that creature's Armor by
+  the caster's Arcana or Affinity Rank" (s896); "Tier 1 + Rank Value 3" for a Master summoner (s1253); every table reads
+  "Rank Used". No question for the owner was needed.
+- **W2-G25 — two bounded SPELL_EFFECT version-2 additions** (registered; earlier Effects read unchanged):
+  - `durationTier`: a no-default list parameter offering exactly the Durations the Effect allows; the Spell's Duration
+    sets it, and setting it on the Effect is refused. Prices use the existing per-selection cost.
+  - `AUTHORITY_RANK` value tables (Trained / Expert / Master) for a parameter's maximum and for formula variables. A
+    rank the table does not price, or a Maneuver path, fails closed.
+  - A duration-tiered Effect priced per round under Rounds holds one unpriced round under its other Durations.
+- **Buffs (s1029–s1053), with `keyword.buff` (and `keyword.resistance`, P-05):**
+  - Stat Enhancement, Tactical Advantage, Perfect Execution, Armor Reinforcement, Elemental Resistance and Haste
+    Protocol. Proven prices include: Armor Reinforcement 5 MP (Rank Value 1 under Enhancement Trained; **2** for an Arcana
+    Expert under Arcane Authority, and still 1 for that caster under Affinity Authority), 3 rounds 11 MP, Combat 14 MP,
+    Mission 22 MP; Stat Enhancement +1 Combat 21 MP, +2 refused at Trained, +2 Scene 32 MP at Arcana Expert; Tactical
+    Advantage (Saving Throw, Mission) 28 MP; Elemental Resistance Combat 9 MP and two steps Scene 27 MP (Rounds refused);
+    Haste Protocol refused for Enhancement Trained; Stat Enhancement refused for Transmutation Trained.
+- **Rank-Value Debuffs:** Armor Shear (s996) and Expose (s999) are populated; Armor Shear by an Arcana Expert under Arcane
+  Authority is −2 Armor at 11 MP.
+- **New open question W2-C31:** an Affinity the Effect does not list still gains access through a Strength match (the
+  shipped rule). Haste Protocol builds through Transmutation Trained for 16 MP while Enhancement Trained is refused.
+- **Held, with reasons:** Evasive Surge and Evasion Suppression (their Keyword line says Evasion; canonical content names
+  it Dodge — new open question **W2-C30**); Tactical Uplink (the Aura Keyword's mapping is open, and it is priced only by
+  rounds or Sustain); the Sustained Duration for every Buff (the active-magic policy); a second roll category or Damage
+  Type within one Effect; the Buff Traits.
+- Play applies none of the Buffs (**W2-G26**, RULES-WO3).
+- **Still open:** W2-C27 (separate), W2-C30, W2-C31, the ambiguous Keyword mappings, W2-C16–C20, W2-C22, P-01, P-02. **B2 stays
+  incomplete**, as listed in `b2-capability-gaps.md`.

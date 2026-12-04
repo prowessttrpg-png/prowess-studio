@@ -98,7 +98,7 @@ export interface AbilityConstructionRulePayload {
   readonly spell: {
     readonly arcaneAuthority: { readonly skillKey: string; readonly minimumRank: string; readonly ranks: readonly ArcaneCapacityRow[] };
     readonly affinityAuthority: { readonly capacitySource: "AFFINITY_RANK_RULE" };
-    readonly castingConditions: { readonly capacitySource: "ARCANE_RANK"; readonly ranks: readonly ConditionCapacityRow[] };
+    readonly castingConditions: { readonly capacitySource: "ARCANE_RANK" | "AUTHORITY_RANK"; readonly ranks: readonly ConditionCapacityRow[] };
     readonly minimumEffects: number;
     readonly traitExchange: TraitExchangeRule | null;
   };

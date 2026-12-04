@@ -188,4 +188,13 @@ describe("RULES-WO2 SPELL_EFFECT version 2 — Affinity access by rank", { timeo
   it("Evocation (native access from Trained) is granted at Trained", () => {
     expect(access(evaluate(ranked, affinityDraft("affinity.evocation"), spellCostCharacter(4, [ref("affinity.evocation"), "TRAINED"])))).toBe(true);
   });
+  // Owner decision W2-C29 (checkpoint 19): "keep the stated Affinity rank requirements" — a listed Affinity's stated rank
+  // applies even when the Effect's Keyword matches that Affinity's Strength (here keyword.direct_damage, Evocation's).
+  it("a listed Affinity's stated rank is kept even when its Strength matches the Effect (W2-C29)", () => {
+    const expert = (c: Record<string, unknown>) => ({ ...c, affinityAccess: [{ affinity: ref("affinity.evocation"), minimumRank: "EXPERT" }] });
+    const p = v2Payload() as { rules: { construction: Record<string, unknown> } };
+    const strengthRanked = world(v2Payload({ rules: { ...p.rules, construction: expert(p.rules.construction) } }), ["affinity.evocation"]);
+    expect(access(evaluate(strengthRanked, affinityDraft("affinity.evocation"), spellCostCharacter(4, [ref("affinity.evocation"), "TRAINED"])))).toBe(false);
+    expect(access(evaluate(strengthRanked, affinityDraft("affinity.evocation"), spellCostCharacter(4, [ref("affinity.evocation"), "EXPERT"])))).toBe(true);
+  });
 });

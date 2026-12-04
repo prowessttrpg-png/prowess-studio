@@ -144,7 +144,9 @@ async function install(api, bytes) {
   if (p.state !== "Ready") return p;
   return (await api("/api/content-packs/install", pack(bytes, { "x-prowess-pack-preview": p.previewFingerprint }))).json();
 }
-const keywordRows = (name) => query(name, "SELECT k.id, k.canonical_key, k.category_id, c.canonical_key AS category_key, k.name, k.created_at FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key IN ('keyword.control', 'keyword.damage', 'keyword.debuff', 'keyword.healing', 'keyword.instant_effect') ORDER BY k.canonical_key");
+const keywordRows = (name) => query(name, "SELECT k.id, k.canonical_key, k.category_id, c.canonical_key AS category_key, k.name, k.created_at FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key IN ('keyword.buff', 'keyword.control', 'keyword.damage', 'keyword.debuff', 'keyword.healing', 'keyword.instant_effect') ORDER BY k.canonical_key");
+// keyword.resistance is a released record of 0.1.0 only (P-05): the 0.1.0 workspace keeps its own; elsewhere the candidate adds it.
+const resistanceRows = (name) => query(name, "SELECT k.id, k.category_id, c.canonical_key AS category_key FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key = 'keyword.resistance'");
 const receipts = (name) => query(name, "SELECT content_digest, archive_sha256, release_id, installed_at FROM content_pack_receipts ORDER BY installed_at, content_digest");
 const MAGIC = Buffer.from("PROWESSPACK\x01", "ascii"); // archive header: magic, then the manifest's byte length (UInt32BE)
 const manifestOf = async (bytes) => {
@@ -248,7 +250,8 @@ try {
   assert.equal(reviewed.manifest.release.releaseId, packageManifest.demo.release, "the launcher's Release check");
   assert.equal((await (await server.api("/api/content-packs/install", pack(demoBytes, { "x-prowess-pack-preview": reviewed.previewFingerprint }))).json()).state, "Installed");
   const demoKeywords = await keywordRows(demo);
-  assert.deepEqual(demoKeywords.map((k) => [k.canonical_key, k.category_id]), [["keyword.control", null], ["keyword.damage", null], ["keyword.debuff", null], ["keyword.healing", null], ["keyword.instant_effect", null]], "the Demo's five shared Keywords the candidate names are uncategorized (W2-C21, W2-C26, P-05)");
+  assert.deepEqual(demoKeywords.map((k) => [k.canonical_key, k.category_id]), [["keyword.buff", null], ["keyword.control", null], ["keyword.damage", null], ["keyword.debuff", null], ["keyword.healing", null], ["keyword.instant_effect", null]], "the Demo's six shared Keywords the candidate names are uncategorized (W2-C21, W2-C26, P-05)");
+  assert.deepEqual(await resistanceRows(demo), [], "the 0.1.3 Demo has no keyword.resistance");
   const snapshot = async () => { const s = await snapshotOf(demo); return Object.fromEntries(PRESERVED_TABLES.map((t) => [t, s[t]])); };
   const record = await prepareUpgradeState(server.api, { sampleReleaseId: packageManifest.demo.release, snapshot, label: "Demo upgrade" });
   record.refusedByPrevious = await previousRefusesPack(server.api, coreBytes, { snapshot });
@@ -279,8 +282,9 @@ try {
   assert.deepEqual(await keywordRows(demo).then((rows) => rows.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() }))), demoKeywords.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() })), "the Demo Keywords are kept exactly (still uncategorized; no second keyword.damage)");
   // The Core Definitions name their Keywords by canonical key (the pack has no explicit assignment rows for these two), so
   // the installed Release resolves keyword.damage / keyword.instant_effect to the Demo's own records: there is one of each.
-  const counts = await query(demo, "SELECT canonical_key, count(*)::int AS n FROM keyword_definitions WHERE canonical_key IN ('keyword.control', 'keyword.damage', 'keyword.debuff', 'keyword.healing', 'keyword.instant_effect') GROUP BY canonical_key ORDER BY 1");
-  assert.deepEqual(counts.map((r) => [r.canonical_key, r.n]), [["keyword.control", 1], ["keyword.damage", 1], ["keyword.debuff", 1], ["keyword.healing", 1], ["keyword.instant_effect", 1]]);
+  const counts = await query(demo, "SELECT canonical_key, count(*)::int AS n FROM keyword_definitions WHERE canonical_key IN ('keyword.buff', 'keyword.control', 'keyword.damage', 'keyword.debuff', 'keyword.healing', 'keyword.instant_effect', 'keyword.resistance') GROUP BY canonical_key ORDER BY 1");
+  assert.deepEqual(counts.map((r) => [r.canonical_key, r.n]), [["keyword.buff", 1], ["keyword.control", 1], ["keyword.damage", 1], ["keyword.debuff", 1], ["keyword.healing", 1], ["keyword.instant_effect", 1], ["keyword.resistance", 1]]);
+  assert.deepEqual((await resistanceRows(demo)).map((r) => r.category_key), ["keyword_category.affinity_alignment"], "the candidate adds keyword.resistance with its own Category (checkpoint 19: Elemental Resistance)");
   const assigned = await query(demo, "SELECT DISTINCT keyword_id FROM entity_version_keywords WHERE keyword_id = ANY($1::uuid[])", [demoKeywords.map((k) => k.id)]);
   const receiptRows = await receipts(demo);
   assert.deepEqual(receiptRows.map((r) => [r.release_id, r.content_digest]), [[packageManifest.demo.release, packageManifest.demo.contentDigest], [coreRelease, coreManifest.contentDigest]], "the Demo receipt is kept; the Core receipt records the original pack");
@@ -439,6 +443,8 @@ try {
     const { loadBackup: loadBackup010 } = await import(path.join(dir010, "scripts/distribution/desktop/backup.mjs"));
     await withDb(old, (c) => loadBackup010(c, payload.tables, spec010.tables));
     const before010 = await snapshotOf(old);
+    const resistance010 = await resistanceRows(old);
+    assert.deepEqual(resistance010.map((r) => r.category_id), [null], "the 0.1.0 Demo's keyword.resistance (uncategorized, a P-05 record)");
     migrate(old, root);
     target = await open(root, old);
     const p010 = await preview(target.api, coreBytes);
@@ -447,6 +453,7 @@ try {
     const after010 = await snapshotOf(old);
     await close(target);
     for (const t of [...PRESERVED_TABLES, "keyword_definitions", "keyword_categories"]) for (const row of before010[t]) assert(after010[t].includes(row), `0.1.0 workspace: ${t} row changed`);
+    assert.deepEqual(await resistanceRows(old), resistance010, "the 0.1.0 keyword.resistance is reused exactly by Elemental Resistance (no second record)");
     assert.deepEqual([p010.state, installed010, replay010], ["Ready", "Installed", "Already installed"], JSON.stringify(p010.conflicts));
     note("demo-0.1.0", { backupSha256: sha256(backup010), migrations: spec010.migrations.length, keywords: (await keywordRows(old)).map((k) => [k.canonical_key, k.id, k.category_key]), preview: p010.state, installed: installed010, replay: replay010, earlierRowsKept: true });
   }

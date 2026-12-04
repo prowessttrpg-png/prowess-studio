@@ -421,7 +421,15 @@ describe("RULES-WO2 B3 — Spell and Maneuver Targeting (s628–s632, s750–s77
   it("W2-G19: the construction rule revision adds the shipped M5-WO9 / WO11 / WO12 policies and changes no WO5 field; no active-magic policy (OV-01–OV-03) and no M6-WO8-A extension", () => {
     const p = REVISED.payload as Record<string, unknown>;
     expect([REVISED.canonicalKey, REVISED.definitionKind]).toEqual([WO5.canonicalKey, WO5.definitionKind]);
-    for (const [k, v] of Object.entries(WO5.payload)) expect(p[k], k).toEqual(v);
+    // W2-C28 (owner, checkpoint 19): the one WO5 field changed — Casting Condition capacity follows the chosen Authority's rank.
+    const spell = (v: unknown) => v as { castingConditions: { capacitySource: string } };
+    for (const [k, v] of Object.entries(WO5.payload)) {
+      if (k !== "spell") expect(p[k], k).toEqual(v);
+      else {
+        expect([spell(v).castingConditions.capacitySource, spell(p[k]).castingConditions.capacitySource]).toEqual(["ARCANE_RANK", "AUTHORITY_RANK"]);
+        expect({ ...spell(p[k]), castingConditions: { ...spell(p[k]).castingConditions, capacitySource: "ARCANE_RANK" } }).toEqual(v);
+      }
+    }
     expect(Object.keys(p).filter((k) => !(k in WO5.payload)).sort()).toEqual(["conditionPolicy", "effectExecutionPolicy", "maneuverCostPolicy"]);
     expect(p.activeMagicPolicy).toBeUndefined();
     expect((p.maneuverCostPolicy as { extension?: unknown }).extension).toBeUndefined();
@@ -458,7 +466,7 @@ describe("RULES-WO2 B3 — Direct Damage (s842) and the Instant Duration: the fi
   it("Direct Damage (s842): 4 MP per Character Die, dice up to the caster's Prowess (s834), Arcana Trained, Single Target / Touch / Projectile, Instant only, no Sustain", () => {
     expect(DIRECT.payload.costContributions).toEqual([{ contributionKey: "effect.direct_damage.dice", currency: "MP", data: { kind: "PER_UNIT", parameter: "dice", amount: 4, includedUnits: 0 } }]);
     expect(effect.parameters.find((q) => q.parameter === "dice")).toMatchObject({ kind: "COUNT", minimum: 1, maximum: { kind: "STAT", stat: "PRO" } });
-    expect((DIRECT.payload.rules as { construction: { prerequisites: unknown[] } }).construction.prerequisites).toEqual([{ prerequisiteKey: "ARCANA_TRAINED", kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: "TRAINED" }]);
+    expect((DIRECT.payload.rules as { construction: { prerequisites: unknown[] } }).construction.prerequisites).toEqual([{ prerequisiteKey: "ARCANA_TRAINED", kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: "TRAINED", authorities: ["ARCANE_AUTHORITY"] }]); // W2-C29
     expect(DIRECT.payload.compatibility).toEqual([{ relation: "TARGETING", allow: ["PROJECTILE", "SINGLE_TARGET", "TOUCH"] }]);
     expect([effect.duration.allowed, effect.duration.sustainEligible]).toEqual([["INSTANT"], false]);
   });
@@ -569,7 +577,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     // closed rather than decide).
     // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
     // must answer", "the GM approves", "unless the GM rules", "GM-defined").
-    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s994", "s1092"]); // s994 b16 / s1092 b18 (checkpoint 18): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
+    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s994", "s999", "s1092"]); // s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
@@ -819,6 +827,9 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     ["root", "CONTROL", 12, 4, ["STR", "CON", "PRO"], "TRAINED", ["transmutation TRAINED", "manipulation TRAINED", "evocation EXPERT"], ["SINGLE_TARGET", "TOUCH", "ZONE"], ["anchored", "condition", "control", "duration"]],
     ["grasping_bind", "CONTROL", 14, 4, ["STR", "AGI", "PRO"], "EXPERT", ["conjuration TRAINED", "manipulation TRAINED", "transmutation EXPERT"], ["SINGLE_TARGET", "TOUCH", "ZONE"], ["condition", "control", "duration", "restrained"]],
     ["freeze", "CONTROL", 10, 3, ["STR", "CON", "AGI"], "EXPERT", ["transmutation TRAINED", "evocation EXPERT", "conjuration EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH", "ZONE"], ["condition", "control", "duration", "frozen"]],
+    // checkpoint 19 (W2-G25): the Rank-Value Debuffs
+    ["armor_shear", "DEBUFF", 8, 3, ["CON", "STR", "PRO"], "TRAINED", ["transmutation TRAINED", "manipulation EXPERT", "enhancement EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["armor", "debuff", "defense", "duration", "scaling"]],
+    ["expose", "DEBUFF", 8, 3, ["PER", "AGI", "PRO"], "EXPERT", ["transmutation EXPERT", "evocation EXPERT", "manipulation EXPERT", "divination EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["cover", "debuff", "defense", "duration"]],
   ];
   it.each(SOURCE)("%s: family, price, per-round price, Saves, access, Targeting and Keywords as the source lists them", (key, family, base, perRound, saves, arcana, access, targeting, keywords) => {
     const x = p(key);
@@ -827,10 +838,17 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     expect(typeof base === "number" ? b : b!.amounts).toEqual(typeof base === "number" ? { kind: "FIXED", amount: base } : base);
     expect(r).toEqual({ kind: "PER_UNIT", parameter: "rounds", amount: perRound, includedUnits: 1 });
     expect([x.resolution.mode, x.rules.effect.saveChoice.validSaves, x.rules.effect.durationRounds, x.rules.effect.duration.allowed]).toEqual(["SAVING_THROW", saves, { parameter: "rounds" }, ["ROUNDS"]]);
-    expect(x.rules.construction.prerequisites).toEqual([{ prerequisiteKey: `ARCANA_${arcana}`, kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: arcana }]);
+    expect(x.rules.construction.prerequisites).toEqual([{ prerequisiteKey: `ARCANA_${arcana}`, kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: arcana, authorities: ["ARCANE_AUTHORITY"] }]); // W2-C29
     expect(x.rules.construction.affinityAccess.map((a) => `${a.affinity.$ref.slice(9)} ${a.minimumRank}`)).toEqual(access);
     expect(x.compatibility[0]!.allow).toEqual(targeting);
     expect(x.keywords).toEqual(keywords.map((k) => `keyword.${k}`));
+  });
+  it("Armor Shear and Expose reduce Armor by the caster's Rank Value on the chosen Authority (s982, W2-G25), never below 0", () => {
+    for (const k of ["armor_shear", "expose"]) {
+      const e = (p(k) as unknown as { rules: { effect: { formulas: unknown[] } }; outcomes: Array<{ data: { operations: Array<{ data: Record<string, unknown> }> } }> });
+      expect(e.rules.effect.formulas, k).toEqual([{ formulaKey: "armorReduction", expression: "rankValue", rounding: "NONE", minimum: null, unit: null, variables: [{ variable: "rankValue", source: { kind: "AUTHORITY_RANK", values: { TRAINED: 1, EXPERT: 2, MASTER: 3 } } }] }]);
+      expect(e.outcomes[0]!.data.operations[0]!.data, k).toMatchObject({ direction: "DECREASE", target: "ARMOR", amountFormula: "armorReduction", floor: 0 });
+    }
   });
   it("carries the governed Affinity Alignment Keywords keyword.debuff / keyword.control (P-05), and defines only new Keywords", () => {
     expect(dc.definitions.every((d) => (d.payload as unknown as P).keywords.includes(d.payload.effectFamily === "DEBUFF" ? "keyword.debuff" : "keyword.control"))).toBe(true);
@@ -845,5 +863,74 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
       expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
       expect((d as unknown as { rulesText: string }).rulesText, d.canonicalKey).toContain("play does not apply it yet");
     }
+  });
+});
+
+describe("RULES-WO2 B3 — Buff Effects (s1029–s1053) with Duration-tier prices and Rank Value (W2-G25, checkpoint 19)", () => {
+  const bf = read("content/core-playtest/b3-spell-buff.json") as { definitions: Def[]; keywords: Array<{ canonicalKey: string }>; $comment: string };
+  type Cost = { contributionKey: string; data: Record<string, unknown> };
+  type P = { effectFamily: string; keywords: string[]; compatibility: Array<{ allow: string[] }>; costContributions: Cost[]; resolution: { mode: string }; rules: { construction: { prerequisites: Array<Record<string, unknown>>; affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> }; effect: { durationTier: { parameter: string }; durationRounds?: { parameter: string }; duration: { allowed: string[]; default: string; sustainEligible: boolean }; parameters: Array<{ parameter: string; maximum?: unknown; allowed?: string[] }> } } };
+  const p = (k: string) => bf.definitions.find((d) => d.canonicalKey === `spell.effect.${k}`)!.payload as unknown as P;
+  const RV = { TRAINED: 1, EXPERT: 2, MASTER: 3 };
+  const resolveRefs = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(resolveRefs);
+    if (v !== null && typeof v === "object") {
+      const r = v as Record<string, unknown>;
+      if (Object.keys(r).length === 1 && typeof r.$ref === "string") return { entityId: fakeId(r.$ref, 1), entityVersionId: fakeId(r.$ref, 2), canonicalKey: r.$ref, definitionKind: "AFFINITY", systemFamily: PROWESS_DEFINITION_KINDS.AFFINITY.family };
+      return Object.fromEntries(Object.entries(r).map(([k, x]) => [k, resolveRefs(x)]));
+    }
+    return v;
+  };
+  // [key, per extra round (null: no Rounds), Duration prices, Arcana, Native access, source Keywords]
+  const SOURCE: Array<[string, number | null, Record<string, number>, string, string[], string[]]> = [
+    ["stat_enhancement", 4, { ROUNDS: 0, COMBAT: 15, SCENE: 20, MISSION: 35 }, "EXPERT", ["enhancement TRAINED", "transmutation EXPERT", "manipulation EXPERT"], ["buff", "duration", "scaling", "stat"]],
+    ["tactical_advantage", 3, { ROUNDS: 0, COMBAT: 12, SCENE: 18, MISSION: 25 }, "TRAINED", ["divination TRAINED", "enhancement TRAINED", "manipulation EXPERT"], ["buff", "conditional", "duration", "roll"]],
+    ["perfect_execution", 4, { ROUNDS: 0, COMBAT: 12, SCENE: 18, MISSION: 25 }, "MASTER", ["divination EXPERT", "enhancement EXPERT"], ["buff", "duration", "roll"]],
+    ["armor_reinforcement", 3, { ROUNDS: 0, COMBAT: 10, SCENE: 10, MISSION: 18 }, "TRAINED", ["enhancement TRAINED", "transmutation TRAINED", "conjuration EXPERT"], ["armor", "buff", "defense", "duration", "scaling"]],
+    ["elemental_resistance", null, { COMBAT: 0, SCENE: 10, MISSION: 20 }, "EXPERT", ["enhancement TRAINED", "transmutation TRAINED", "conjuration EXPERT"], ["buff", "defense", "duration", "resistance", "scaling"]],
+    ["haste_protocol", 5, { ROUNDS: 0, COMBAT: 20, SCENE: 30 }, "MASTER", ["enhancement EXPERT", "manipulation EXPERT"], ["action", "ap", "buff", "duration"]],
+  ];
+  it.each(SOURCE)("%s: Duration prices, per-round price, access, Targeting and Keywords as the source lists them", (key, perRound, tiers, arcana, access, keywords) => {
+    const x = p(key);
+    expect([x.effectFamily, x.resolution.mode]).toEqual(["BUFF", "AUTOMATIC"]);
+    const cost = (suffix: string) => x.costContributions.find((c) => c.contributionKey === `effect.${key}.${suffix}`)?.data;
+    expect(cost("duration")).toEqual({ kind: "PER_SELECTION", parameter: "durationTier", amounts: tiers });
+    expect(x.rules.effect.duration).toEqual({ allowed: Object.keys(tiers), default: Object.keys(tiers)[0], sustainEligible: false, manaLockEligible: false });
+    expect(x.rules.effect.durationTier).toEqual({ parameter: "durationTier" });
+    expect(x.rules.effect.parameters.find((q) => q.parameter === "durationTier")).toEqual({ parameter: "durationTier", kind: "TOKEN", allowed: Object.keys(tiers), default: null });
+    if (perRound === null) expect([cost("rounds"), x.rules.effect.durationRounds]).toEqual([undefined, undefined]);
+    else expect([cost("rounds"), x.rules.effect.durationRounds]).toEqual([{ kind: "PER_UNIT", parameter: "rounds", amount: perRound, includedUnits: 1 }, { parameter: "rounds" }]);
+    expect(x.rules.construction.prerequisites).toEqual([{ prerequisiteKey: `ARCANA_${arcana}`, kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.arcana", minimumRank: arcana, authorities: ["ARCANE_AUTHORITY"] }]);
+    expect(x.rules.construction.affinityAccess.map((a) => `${a.affinity.$ref.slice(9)} ${a.minimumRank}`)).toEqual(access);
+    expect(x.compatibility[0]!.allow).toEqual(["SELF", "SINGLE_TARGET", "TOUCH"]);
+    expect(x.keywords).toEqual(keywords.map((k) => `keyword.${k}`));
+  });
+  it("base prices: Stat 8 per +1 up to the Rank Value; roll categories 8 / 6 / 4 and 14 / 10 / 8; Armor 6; Resistance 10 per step; Haste 15", () => {
+    const amounts = (k: string, s: string) => p(k).costContributions.find((c) => c.contributionKey === `effect.${k}.${s}`)!.data;
+    expect(amounts("stat_enhancement", "stat")).toEqual({ kind: "PER_SELECTION", parameter: "stat", amounts: { STR: 8, AGI: 8, CON: 8, PRO: 8, PER: 8, RES: 8 } });
+    expect(amounts("stat_enhancement", "bonus")).toEqual({ kind: "PER_UNIT", parameter: "bonus", amount: 8, includedUnits: 1 });
+    expect(p("stat_enhancement").rules.effect.parameters.find((q) => q.parameter === "bonus")!.maximum).toEqual({ kind: "AUTHORITY_RANK", values: RV });
+    expect((amounts("tactical_advantage", "category") as { amounts: unknown }).amounts).toEqual({ ATTACK_ROLL: 8, SAVING_THROW: 6, SKILL_CHECK: 4 });
+    expect((amounts("perfect_execution", "category") as { amounts: unknown }).amounts).toEqual({ ATTACK_ROLL: 14, SAVING_THROW: 10, SKILL_CHECK: 8 });
+    expect(amounts("armor_reinforcement", "base")).toEqual({ kind: "FIXED", amount: 6 });
+    expect(amounts("elemental_resistance", "steps")).toEqual({ kind: "PER_UNIT", parameter: "steps", amount: 10, includedUnits: 1 });
+    expect(amounts("haste_protocol", "base")).toEqual({ kind: "FIXED", amount: 15 });
+  });
+  it("held: Evasive Surge (Evasion / Dodge Keyword, W2-C30), Tactical Uplink (Aura Keyword mapping) and the Sustained Duration", () => {
+    expect(bf.definitions.map((d) => d.canonicalKey)).not.toContain("spell.effect.evasive_surge");
+    expect(bf.definitions.map((d) => d.canonicalKey)).not.toContain("spell.effect.tactical_uplink");
+    expect(bf.$comment).toMatch(/W2-C30/);
+    expect(bf.definitions.every((d) => !(d.payload as unknown as P).rules.effect.duration.allowed.includes("SUSTAINED"))).toBe(true);
+  });
+  it("every Buff carries keyword.buff, defines only new Keywords, is accepted by the real M5 reader and is in the candidate", () => {
+    const affinity = (read("packages/prowess-game/src/content/core-playtest-v0.1/affinity.json") as { keywords: Array<{ canonicalKey: string }> }).keywords.map((k) => k.canonicalKey);
+    for (const k of bf.keywords) expect(affinity, k.canonicalKey).not.toContain(k.canonicalKey);
+    for (const d of bf.definitions) {
+      expect((d.payload as unknown as P).keywords).toContain("keyword.buff");
+      const kind = PROWESS_DEFINITION_KINDS[d.definitionKind as keyof typeof PROWESS_DEFINITION_KINDS];
+      const outcome = validateStoredProwessDefinition({ entityType: kind.entityTypes[0] as never, structuredData: { prowessDefinition: { schemaVersion: d.schemaVersion, systemFamily: kind.family, definitionKind: d.definitionKind, payload: resolveRefs(d.payload) } } });
+      expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
+    }
+    expect(CANDIDATE.sources.some((x) => x.curated === "b3-spell-buff.json")).toBe(true);
   });
 });

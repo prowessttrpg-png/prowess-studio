@@ -105,7 +105,8 @@ export interface ConstructionCompiledOutputs {
     readonly baseEffects: number;
     readonly baseTraits: number;
     readonly conditions: number;
-    readonly conditionSource: { readonly track: ConstructionSkillTrack; readonly rank: string };
+    /** RULES-WO2 (W2-C28): "AFFINITY" when the rule reads the chosen Authority's rank and the Spell uses Affinity Authority. */
+    readonly conditionSource: { readonly track: ConstructionSkillTrack | "AFFINITY"; readonly rank: string };
     readonly exchange: TraitExchangeRule | null;
     readonly tradesRequested: number;
     readonly remainingEffectsStep: string;
@@ -507,8 +508,12 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
   const spell = abilityKind === "SPELL";
   const exchange: TraitExchangeRule | null = spell ? R.spell.traitExchange : R.maneuver.traitExchange;
   const minimumEffects = spell ? R.spell.minimumEffects : R.maneuver.minimumEffects;
-  const conditionCapacity = spell ? (R.spell.castingConditions.ranks.find((x) => x.rankKey === arcaneRank) as { capacity: number }).capacity : martialRow.conditionCapacity;
-  const conditionSource = { track: (spell ? "ARCANE" : "MARTIAL") as ConstructionSkillTrack, rank: spell ? arcaneRank : martialRank };
+  // RULES-WO2 (W2-C28): an AUTHORITY_RANK rule reads the chosen Authority's own rank — under Affinity Authority the governing
+  // Affinity's rank, never combined with or replaced by Arcane Rank. ARCANE_RANK (every earlier rule) reads Arcane Rank.
+  const byAffinity = spell && R.spell.castingConditions.capacitySource === "AUTHORITY_RANK" && path === "AFFINITY_AUTHORITY";
+  const conditionRank = byAffinity ? access.rank : arcaneRank;
+  const conditionCapacity = spell ? (byAffinity ? (R.spell.castingConditions.ranks.find((x) => x.rankKey === conditionRank)?.capacity ?? 0) : (R.spell.castingConditions.ranks.find((x) => x.rankKey === arcaneRank) as { capacity: number }).capacity) : martialRow.conditionCapacity;
+  const conditionSource: { track: ConstructionSkillTrack | "AFFINITY"; rank: string } = byAffinity ? { track: "AFFINITY", rank: conditionRank } : { track: (spell ? "ARCANE" : "MARTIAL") as ConstructionSkillTrack, rank: spell ? arcaneRank : martialRank };
   const capacityKeys = path === "AFFINITY_AUTHORITY" ? [RULE, AFFINITY_RULE] : [RULE];
   const capacityDefs = path === "AFFINITY_AUTHORITY" ? [rule.entry.ref, index.rankRule.ref] : [rule.entry.ref];
   // No exchange rule (every Maneuver in WO5 — §14): an exchange of 0 slots, and no trade is available at all.
@@ -637,6 +642,10 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
       const componentAccess = listed && requiredRank === null ? [target] : [];
       const rankedAccess = requiredRank === null ? [] : [target];
       const governingRank = owned(g.ref);
+      // RULES-WO2 (owner decision W2-C29, checkpoint 19): an Affinity the Effect lists with a stated rank must reach that
+      // rank — its Strength or Weakness match no longer stands in for it. Only ranked access (SPELL_EFFECT version 2) has
+      // a stated rank, so every earlier Effect reads as before; an unlisted Affinity keeps the Strength / Weakness reading.
+      if (requiredRank !== null) children.splice(0, children.length, { kind: "SET_CONTAINS", factKey: GRANTS_FACT, member: target, provenance: null });
       if (requiredRank !== null && governingRank !== null) {
         const required = rankEntry(index, requiredRank);
         children.push({ kind: "ALL", children: [{ kind: "SET_CONTAINS", factKey: RANKED_ACCESS_FACT, member: target, provenance: null }, { kind: "RANK_AT_LEAST", factKey: affinityFactKey(g.ref), requiredRankKey: required.rank, requiredOrder: required.order, provenance: affinityProv }], provenance: null });
@@ -779,7 +788,7 @@ export interface AbilityConstructionResult {
   readonly capacity: {
     readonly effects: { readonly base: number; readonly remaining: number };
     readonly traits: { readonly base: number; readonly effective: number };
-    readonly conditions: { readonly capacity: number; readonly source: { readonly track: ConstructionSkillTrack; readonly rank: string } };
+    readonly conditions: { readonly capacity: number; readonly source: { readonly track: ConstructionSkillTrack | "AFFINITY"; readonly rank: string } };
     readonly trades: { readonly requested: number; readonly maximum: number; readonly exchangeAvailable: boolean };
   };
   readonly usage: ConstructionCompiledOutputs["usage"];

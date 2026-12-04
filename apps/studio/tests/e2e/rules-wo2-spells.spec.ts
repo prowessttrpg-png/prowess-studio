@@ -18,7 +18,7 @@ test.describe.configure({ mode: "serial" });
 const ROOT = path.resolve(process.cwd(), "../.."); // Playwright runs from apps/studio
 const PORT = 3101;
 const BASE = `http://127.0.0.1:${PORT}`;
-type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; healerId: string; expertHealerId: string; debufferId: string; pro: number; workspaceUrl: string };
+type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; healerId: string; expertHealerId: string; debufferId: string; bufferId: string; pro: number; workspaceUrl: string };
 let world: World;
 let server: ChildProcess | null = null;
 const world_ = (command: "up" | "down") => spawnSync(process.execPath, ["scripts/distribution/rules-wo2-e2e-world.mjs", command], { cwd: ROOT, encoding: "utf8", env: process.env, timeout: 900_000, maxBuffer: 8_000_000 });
@@ -265,6 +265,38 @@ test("RULES-WO2 Encumbering Pressure: Save chosen now, 2 rounds from the Rounds 
   await step(page, "REVIEW");
   await expect(page.getByTestId("spell-final-mp").first()).toHaveText("17 MP");
   await expect(page.getByTestId("spell-review-resolution").first()).toContainText("Constitution");
+  await step(page, "FINALIZE");
+  await page.getByTestId("spell-finalize").click();
+  await expect(page.getByTestId("spell-detail")).toBeVisible({ timeout: 30_000 });
+  await page.reload();
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("17 MP");
+});
+
+// Armor Reinforcement under Affinity Authority (Enhancement Trained), Single Target, Combat Duration (checkpoint 19, W2-G25):
+// (6 + 3 + 10) × 90% = 17.1 → 17 MP; the price tier and the round count are set by the Duration, never chosen on the Effect.
+test("RULES-WO2 Armor Reinforcement through Enhancement for a Combat: the Duration sets its price, 17 MP, kept after a reload", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(`${BASE}/characters/${world.bufferId}?view=abilities`);
+  await expect(page.getByTestId("abilities-panel")).toBeVisible();
+  await page.getByTestId("abilities-new-spell").click();
+  await page.getByTestId("spell-new-name").fill("Stone Skin");
+  await page.getByTestId("spell-new-start").click();
+  await expect(page.getByTestId("spell-builder")).toBeVisible();
+  await step(page, "AUTHORITY");
+  await page.getByTestId("spell-authority-AFFINITY_AUTHORITY").check();
+  await page.getByTestId("spell-affinity-option").filter({ hasText: "Enhancement" }).getByRole("radio").check();
+  await step(page, "TARGETING");
+  await option(page, "spell-targeting-picker", "Single Target (Spell)").getByRole("radio").check();
+  await step(page, "EFFECTS");
+  await option(page, "spell-effect-picker", "Armor Reinforcement").getByTestId("spell-option-add").click();
+  const effect = page.getByTestId("spell-effect");
+  await expect(effect.getByTestId("spell-parameter-durationTier")).toHaveCount(0); // set by the Spell's Duration
+  await expect(effect.getByTestId("spell-parameter-rounds")).toHaveCount(0);
+  await step(page, "DURATION");
+  await option(page, "spell-duration-picker", "Combat").getByRole("radio").check();
+  await saved(page);
+  await step(page, "REVIEW");
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("17 MP");
   await step(page, "FINALIZE");
   await page.getByTestId("spell-finalize").click();
   await expect(page.getByTestId("spell-detail")).toBeVisible({ timeout: 30_000 });

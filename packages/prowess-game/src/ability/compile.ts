@@ -205,7 +205,7 @@ export function compileAuthoredAbilityCore<S>(p: Problems, r: Record<string, unk
         if (q.minimum !== null) compare(`trait.${trait.componentKey}.${q.parameter}.min`, v as number, ">=", q.minimum, [trait.definition], [trait.componentKey]);
         if (q.maximum) {
           const character = own(r, "character") as AbilityDefinitionRequest["character"];
-          const max = q.maximum.kind === "FIXED" ? q.maximum.value : character.stats[q.maximum.stat];
+          const max = q.maximum.kind === "FIXED" ? q.maximum.value : q.maximum.kind === "STAT" ? character.stats[q.maximum.stat] : Number.NaN; // AUTHORITY_RANK is a version-2 Spell Effect limit only
           if (!Number.isSafeInteger(max)) p.add(T.PARAMETER, ["character"], "parameter maximum needs its declared Stat");
           else compare(`trait.${trait.componentKey}.${q.parameter}.max`, v as number, "<=", max!, [trait.definition], [trait.componentKey]);
         }

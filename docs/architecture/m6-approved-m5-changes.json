@@ -239,6 +239,8 @@
   },
   "RULES-WO2": {
     "changedFiles": {
+      "packages/prowess-game/src/ability/compile.ts": "4ccfdbe6ea544f5a1881de0a4107fe52c59d9a1a48be7dfe03df2a9c4bbfe5cd",
+      "packages/prowess-game/src/ability/duration-conditions.ts": "437dbfc75c8d85cad4566a6fc761594154db40e32ff1443a6f3a74cb48b80663",
       "packages/prowess-game/src/ability/maneuver-cost.ts": "500b6f514e845350ba5c4e0ae794784cf7e6a77cc180afe68eac06a99c911f1c",
       "packages/prowess-game/src/ability/spell-cost.ts": "e15a8a79e3e6049db7d99b91cd2a4b24304c3742da5b4f54e0400913efd140db",
       "packages/prowess-game/src/character-creation.test.ts": "2c19e0509f9a6391d9aad651ef711a90c7b0a94bba3dfa69b6166135411eea8a",
@@ -246,16 +248,16 @@
       "packages/prowess-game/src/character/eligibility.ts": "bf8a77c60d8abafc27edacb49cc938b95ea6e91c59433102a94fd8c077c42006",
       "packages/prowess-game/src/character/sheet.ts": "0963a5228ba8dff646bf4e284c1f94e252e2174701ef6339d78369c4eeef4afd",
       "packages/prowess-game/src/character/signature-maneuver.ts": "37bb1f898f4150a6bde909b8eab62ec8ec54803eeff5e4189980b5c25e402bee",
-      "packages/prowess-game/src/character/signature-spell-catalog.ts": "6a758be61cbef52b7c7de93cd023ba140806f2d1c0f00cd3e4babf85ac269f44",
-      "packages/prowess-game/src/character/signature-spell.ts": "e374ac9083993be6f98dd7680b9b529c05e02bdd25e37aef3ab18c73e982e72c",
-      "packages/prowess-game/src/construction/legality.ts": "c14d844eebac66e757eb167a59063435ca56449a7648195dbf011f899ffcf3e1",
+      "packages/prowess-game/src/character/signature-spell-catalog.ts": "87a08f016b47de1bdfbd7ed2df0b429a9fe2dd207b17dca7d6969be5e050236f",
+      "packages/prowess-game/src/character/signature-spell.ts": "3d88d14b89438a982966cc54649c1c48539db002ee57661e42783779829ab056",
+      "packages/prowess-game/src/construction/legality.ts": "9306c02c4baba744c9622d9f7b59644e20e0a7196925de892cde86004c1845da",
       "packages/prowess-game/src/core-contracts.test.ts": "f2d2d5b6ddc4eb34f6c6fa546f08229f18d0fea5a7a6e85abd6967f6cc00ba54",
-      "packages/prowess-game/src/definition/ability-construction-payload.ts": "6a02d494ba80a1b325884d39e57d51fab1dbf686c7df6a51752cdd319e5790c1",
+      "packages/prowess-game/src/definition/ability-construction-payload.ts": "b196f25e9de3f555aee4d996960a207c60c24a62cef10f723c4316c3892461ad",
       "packages/prowess-game/src/definition/character-payload.ts": "33089a66068ce7fb384a9d2db7ac1cc46ca8ac7c39ae2d7d8853691214ddf470",
-      "packages/prowess-game/src/definition/effect-payload.ts": "2c73eb7521e2f2f2ea03b24d0fa63ce2a848df3f7421cc718e421f5896aba076",
-      "packages/prowess-game/src/definition/payload.ts": "38810747bb704b5d2ba301b10af4a60b27bcc37c3562f2ab42b51cef33ed2475",
+      "packages/prowess-game/src/definition/effect-payload.ts": "b1344226238d854b95b1d42b97a70b55ba5c6ffb6a7c2e93b43263874b329ed1",
+      "packages/prowess-game/src/definition/payload.ts": "26842d7d36c53dc481c9f50adbccf19cee082ad552969140ac2be9550faf3251",
       "packages/prowess-game/src/definition/rules-authoring-payload.ts": "7e9103281fc619d8e13eb84476e66c786fbd6f101d72f39debc0f64874eae64b",
-      "packages/prowess-game/src/effect/compile.ts": "29482cf0deddcd646a9a96c192fa29daf808b69d7eb2e0ad7daf3986193420e9",
+      "packages/prowess-game/src/effect/compile.ts": "339a6de2a53ac271b206310af03f80bc06ea382fa5078f1df626786932b5dca1",
       "packages/prowess-game/src/equipment/damage.ts": "2800d95c5f567f86f77b37f276b39ac13714e3b0ac7e8efb846cbb86f4d6b134",
       "packages/prowess-game/src/equipment/library.ts": "1ed6c75a963b3f47bc9152f9b0677aecbb1d7ea3d9f5027dce7f33ea81d7abae",
       "packages/prowess-game/src/equipment/loadout.ts": "20295e8314e54b30c94ca25c57ebd71bd854bf0b88818f1dd43bfd7534f8f4f5",
@@ -266,7 +268,7 @@
       "packages/prowess-game/src/m6-wo9-registry.test.ts": "eaaf7b54b68ccd42f2d38f303883a5f2600bcd91814405578978d3a4752233fe",
       "packages/prowess-game/src/play/engine.ts": "2f868541f61ced35841f99721198ed71abbb02ee32fc89cf50a62de16231dbdb",
       "packages/prowess-game/src/rules-wo1-authoring.test.ts": "d8830d7776f0ad1152f9aabcb9ca0618a40c5532a33ab5c099d9e0d3b2e753f7",
-      "packages/prowess-game/src/vocabulary/ability-construction.ts": "6e169e2f29315c2476b4647d4f40f2e896022190eb239cd7dc55199950f84a59",
+      "packages/prowess-game/src/vocabulary/ability-construction.ts": "e5e5629d1d57da9f55b469648a33117dc32c051c74f2a5462df2d04b61d57dd1",
       "packages/prowess-game/src/vocabulary/core.ts": "44095afb1ec1e12d32a09dbfcfa6f6d422fd159dadb5cd57003b0a54e65fc67f",
       "packages/prowess-game/src/vocabulary/families.ts": "6cef70e5e0710a4797d75ce59b2add7f3f323fa7c408b588b711506b0d8c7bf7"
     },
@@ -280,6 +282,7 @@
       "packages/prowess-game/src/internal/stable-id.ts": "d83c9857494b76b7bd2e1f7fe9ea720ff46cf3b9a8b1a17188c87c6dc117adba",
       "packages/prowess-game/src/rules-wo2-ancestry.test.ts": "251aa02bf97c584ffa7459762643316ac43f28d599fdc4121c2c1d3f8cec368f",
       "packages/prowess-game/src/rules-wo2-authority-prerequisites.test.ts": "b25ed488ef0881e1f5ce3537b286c8166fed23db4ede5d20fbd9549374c7f92f",
+      "packages/prowess-game/src/rules-wo2-duration-tier.test.ts": "ffbdd4a7f08c864f78e0533e12cefee0de45d8d7d2e4072ad7e791f5ffb22d9d",
       "packages/prowess-game/src/rules-wo2-healing.test.ts": "0096ed9ea1ee132c975458e95a70b228f6df9d035689788a30492a59aca248f1",
       "packages/prowess-game/src/rules-wo2-resistances.test.ts": "a2cf4d765b46d0fb7a6f078abb01ae5b51d432027fc4f5e4891f6284e5e0d4c3",
       "packages/prowess-game/src/rules-wo2-save-choice.test.ts": "e0521b6bf8cd1b043b4aee693b6bd3ac32ca8107e2743dd93f4bb98789e05a1b",
@@ -287,7 +290,7 @@
       "packages/prowess-game/src/rules-wo2-signature-slots.test.ts": "a202aca875aa928524f0cf18ebcb870d451ed42c240407918b1c9b37a75d1bf2",
       "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "97d8e9556d32c66f883e2c40bb5c914023522cead4bd222ce6124298bbd8dcd6",
       "packages/prowess-game/src/rules-wo2-spell-cost-reductions.test.ts": "0177b470685d0d0123b777bbaaab43bf8166a9a97041861cf80562860bc02d00",
-      "packages/prowess-game/src/rules-wo2-spell-effect-v2.test.ts": "6e965f0a5634b57552b7e0cc01ac150fb77a101b41f153439cc844d287a7fbab",
+      "packages/prowess-game/src/rules-wo2-spell-effect-v2.test.ts": "3c045164933cf81d80e5b8fe177178ce078dd8e9f9486b31075dc4529a9c2d1b",
       "packages/prowess-game/src/rules-wo2-worn-armor.test.ts": "61379c851f99583852a2a96e50171f46a29fbe9f3ab7aeb6a9a4e958c517a5d9"
     }
   }
