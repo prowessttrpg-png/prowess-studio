@@ -144,7 +144,9 @@ async function install(api, bytes) {
   if (p.state !== "Ready") return p;
   return (await api("/api/content-packs/install", pack(bytes, { "x-prowess-pack-preview": p.previewFingerprint }))).json();
 }
-const keywordRows = (name) => query(name, "SELECT k.id, k.canonical_key, k.category_id, c.canonical_key AS category_key, k.name, k.created_at FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key IN ('keyword.buff', 'keyword.control', 'keyword.damage', 'keyword.debuff', 'keyword.healing', 'keyword.instant_effect') ORDER BY k.canonical_key");
+// checkpoint 19: the pack carries every Affinity's Strength and Weakness Keywords, so every Affinity Alignment Keyword is shared.
+const ALIGNMENT = JSON.parse(await readFile(path.join(path.resolve(import.meta.dirname, "../.."), "packages/prowess-game/src/content/core-playtest-v0.1/affinity.json"), "utf8")).keywords.map((k) => k.canonicalKey);
+const keywordRows = (name) => query(name, "SELECT k.id, k.canonical_key, k.category_id, c.canonical_key AS category_key, k.name, k.created_at FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key = ANY($1::text[]) ORDER BY k.canonical_key", [ALIGNMENT]);
 // keyword.resistance is a released record of 0.1.0 only (P-05): the 0.1.0 workspace keeps its own; elsewhere the candidate adds it.
 const resistanceRows = (name) => query(name, "SELECT k.id, k.category_id, c.canonical_key AS category_key FROM keyword_definitions k LEFT JOIN keyword_categories c ON c.id = k.category_id WHERE k.canonical_key = 'keyword.resistance'");
 const receipts = (name) => query(name, "SELECT content_digest, archive_sha256, release_id, installed_at FROM content_pack_receipts ORDER BY installed_at, content_digest");
@@ -250,7 +252,9 @@ try {
   assert.equal(reviewed.manifest.release.releaseId, packageManifest.demo.release, "the launcher's Release check");
   assert.equal((await (await server.api("/api/content-packs/install", pack(demoBytes, { "x-prowess-pack-preview": reviewed.previewFingerprint }))).json()).state, "Installed");
   const demoKeywords = await keywordRows(demo);
-  assert.deepEqual(demoKeywords.map((k) => [k.canonical_key, k.category_id]), [["keyword.buff", null], ["keyword.control", null], ["keyword.damage", null], ["keyword.debuff", null], ["keyword.healing", null], ["keyword.instant_effect", null]], "the Demo's six shared Keywords the candidate names are uncategorized (W2-C21, W2-C26, P-05)");
+  assert.deepEqual(demoKeywords.filter((k) => k.category_id !== null), [], "the Demo's shared Keywords are uncategorized (W2-C21, W2-C26, P-05)");
+  for (const k of ["keyword.buff", "keyword.control", "keyword.damage", "keyword.debuff", "keyword.healing", "keyword.instant_effect"]) assert(demoKeywords.some((r) => r.canonical_key === k), `the Demo holds ${k}`);
+  const demoIds = new Set(demoKeywords.map((k) => k.id));
   assert.deepEqual(await resistanceRows(demo), [], "the 0.1.3 Demo has no keyword.resistance");
   const snapshot = async () => { const s = await snapshotOf(demo); return Object.fromEntries(PRESERVED_TABLES.map((t) => [t, s[t]])); };
   const record = await prepareUpgradeState(server.api, { sampleReleaseId: packageManifest.demo.release, snapshot, label: "Demo upgrade" });
@@ -279,7 +283,7 @@ try {
   assert.deepEqual(await snapshotOf(demo), beforeCore, "the preview wrote nothing");
   const done = await candidateInstallsPack(server.api, coreBytes, { snapshot }); // install + unchanged replay + a Dwarf with Stone Build
   const afterCore = await snapshotOf(demo);
-  assert.deepEqual(await keywordRows(demo).then((rows) => rows.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() }))), demoKeywords.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() })), "the Demo Keywords are kept exactly (still uncategorized; no second keyword.damage)");
+  assert.deepEqual(await keywordRows(demo).then((rows) => rows.filter((k) => demoIds.has(k.id)).map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() }))), demoKeywords.map((k) => ({ ...k, created_at: new Date(k.created_at).toISOString() })), "the Demo Keywords are kept exactly (still uncategorized; no second keyword.damage)");
   // The Core Definitions name their Keywords by canonical key (the pack has no explicit assignment rows for these two), so
   // the installed Release resolves keyword.damage / keyword.instant_effect to the Demo's own records: there is one of each.
   const counts = await query(demo, "SELECT canonical_key, count(*)::int AS n FROM keyword_definitions WHERE canonical_key IN ('keyword.buff', 'keyword.control', 'keyword.damage', 'keyword.debuff', 'keyword.healing', 'keyword.instant_effect', 'keyword.resistance') GROUP BY canonical_key ORDER BY 1");
@@ -402,7 +406,7 @@ try {
   // The upgraded Demo workspace itself takes the next Release too (its Demo receipt is the provenance).
   onward.demoLater = [(await install(server.api, laterBytes)).state, (await preview(server.api, laterBytes)).state];
   assert.deepEqual(onward.demoLater, ["Installed", "Already installed"], JSON.stringify(onward.demoLater));
-  assert.deepEqual(await keywordRows(demo).then((rows) => rows.map((k) => [k.id, k.category_id])), demoKeywords.map((k) => [k.id, null]), "the Demo Keywords are still the Demo's own records after R2");
+  assert.deepEqual(await keywordRows(demo).then((rows) => rows.filter((k) => demoIds.has(k.id)).map((k) => [k.id, k.category_id])), demoKeywords.map((k) => [k.id, null]), "the Demo Keywords are still the Demo's own records after R2");
 
   // ---- 5. Restart, then restore ---------------------------------------------------------------------------------------
   outcome.rowsAfterContinuing = await snapshot();

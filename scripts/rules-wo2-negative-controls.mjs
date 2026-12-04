@@ -36,8 +36,8 @@
  * released records (79); the Casting Conditions keep the source's benefits (80) and are in the candidate (81); Authority-scoped prerequisites are admitted (82) and used by Healing (85); a Save choice has no
  * default (83); the Debuff prices follow the source (84); checkpoint 19 — Casting Condition capacity follows the chosen
  * Authority (86), Native Access replaces Arcana under Affinity Authority (87), the Duration tier is admitted (88), Rank
- * Value caps follow the source (89) the Buff Duration prices follow the source (90), and a listed Affinity's stated rank is
- * kept (91). */
+ * Value caps follow the source (89) the Buff Duration prices follow the source (90), a listed Affinity's stated rank is
+ * kept (91), and a pack carrying an Affinity carries its Strength and Weakness Keywords (92). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -179,6 +179,7 @@ const rows = [
   ["89 Stat Enhancement's bonus cap no longer follows the Rank Value (W2-G25)", "content/core-playtest/b3-spell-buff.json", [["\"parameter\": \"bonus\",\n        \"kind\": \"COUNT\",\n        \"minimum\": 1,\n        \"maximum\": {\n         \"kind\": \"AUTHORITY_RANK\",\n         \"values\": {\n          \"TRAINED\": 1,\n          \"EXPERT\": 2,", "\"parameter\": \"bonus\",\n        \"kind\": \"COUNT\",\n        \"minimum\": 1,\n        \"maximum\": {\n         \"kind\": \"AUTHORITY_RANK\",\n         \"values\": {\n          \"TRAINED\": 1,\n          \"EXPERT\": 3,"]], content, /base prices: Stat 8 per/],
   ["90 Stat Enhancement's Combat Duration costs 16 MP instead of the source's 15", "content/core-playtest/b3-spell-buff.json", [["\"contributionKey\": \"effect.stat_enhancement.duration\",\n      \"currency\": \"MP\",\n      \"data\": {\n       \"kind\": \"PER_SELECTION\",\n       \"parameter\": \"durationTier\",\n       \"amounts\": {\n        \"ROUNDS\": 0,\n        \"COMBAT\": 15,", "\"contributionKey\": \"effect.stat_enhancement.duration\",\n      \"currency\": \"MP\",\n      \"data\": {\n       \"kind\": \"PER_SELECTION\",\n       \"parameter\": \"durationTier\",\n       \"amounts\": {\n        \"ROUNDS\": 0,\n        \"COMBAT\": 16,"]], content, /stat_enhancement: Duration prices/],
   ["91 a listed Affinity's Strength again stands in for its stated rank (W2-C29)", "packages/prowess-game/src/construction/legality.ts", [["if (requiredRank !== null) children.splice(0, children.length, { kind: \"SET_CONTAINS\", factKey: GRANTS_FACT, member: target, provenance: null });", ""]], spell, /a listed Affinity's stated rank is kept/],
+  ["92 a pack carrying an Affinity omits its Strength and Weakness Keywords", "packages/prowess-db/src/content-pack/graph.ts", [["if (data?.definitionKind === \"AFFINITY\") {", "if (data?.definitionKind === \"AFFINITY_NONE\") {"]], sharing, /carries its Strength and Weakness Keywords/],
 ];
 
 runControls({

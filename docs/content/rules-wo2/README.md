@@ -811,6 +811,14 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
     Haste Protocol refused for Enhancement Trained; Stat Enhancement refused for Transmutation Trained.
 - **Rank-Value Debuffs:** Armor Shear (s996) and Expose (s999) are populated; Armor Shear by an Arcana Expert under Arcane
   Authority is −2 Armor at 11 MP.
+- **Defect found and fixed: a fresh workspace could not price any Spell that names an Affinity.** The content pack carried
+  only the Keywords on each Definition's own `keywords` list. An Affinity reads its Strength and Weakness Keywords by
+  exact key (Enhancement: Reinforcement, Recovery, Summon …), so after a fresh install, every Spell naming an Affinity was
+  "Cost unresolved". The earlier proofs ran in workspaces that already held those Keywords. A pack that carries an
+  Affinity now carries those Keywords (`content-pack/graph.ts`; control 92). Consequences, all proven: a constructed
+  workspace with the WO12 world's uncategorized copies of them is now a Conflict on every one (the safeguard, unchanged);
+  the released Demo workspaces stay Ready because P-05 already covers all of their records; the browser proof builds
+  Armor Reinforcement through Enhancement in a fresh workspace.
 - **New open question W2-C31:** an Affinity the Effect does not list still gains access through a Strength match (the
   shipped rule). Haste Protocol builds through Transmutation Trained for 16 MP while Enhancement Trained is refused.
 - **Held, with reasons:** Evasive Surge and Evasion Suppression (their Keyword line says Evasion; canonical content names

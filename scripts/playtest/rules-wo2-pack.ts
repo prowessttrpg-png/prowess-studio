@@ -133,7 +133,9 @@ async function coreCharacter(releaseId: string, ancestryKey: "ancestry.human" | 
  */
 async function equivalentSharedKeywords() {
   const category = await createKeywordCategory({ canonicalKey: "keyword_category.affinity_alignment", name: "Affinity Alignment" });
-  for (const [canonicalKey, name] of [["keyword.buff", "Buff"], ["keyword.control", "Control"], ["keyword.damage", "Damage"], ["keyword.debuff", "Debuff"], ["keyword.healing", "Healing"], ["keyword.instant_effect", "Instant Effect"], ["keyword.resistance", "Resistance"]] as const) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
+  // checkpoint 19: every Affinity Alignment Keyword the module defines — the pack now carries each Affinity's Strength and
+  // Weakness Keywords (a fresh workspace must be able to evaluate a Spell naming the Affinity).
+  for (const [canonicalKey, name] of (JSON.parse(await readFile(path.join(import.meta.dirname, "../../packages/prowess-game/src/content/core-playtest-v0.1/affinity.json"), "utf8")) as { keywords: Array<{ canonicalKey: string; name: string }> }).keywords.map((k) => [k.canonicalKey, k.name] as const)) await createKeywordDefinition({ canonicalKey, name, categoryId: category.id });
 }
 
 async function receiver() {
@@ -819,7 +821,8 @@ async function receiver() {
 }
 
 /**
- * A workspace whose shared Keywords (buff, control, damage, debuff, healing, instant_effect, resistance) are UNCATEGORIZED test-world records (the WO12 world built
+ * A workspace whose shared Affinity Alignment Keywords (buff, control, damage, debuff, healing, instant_effect, resistance and
+ * the other Strength / Weakness Keywords) are UNCATEGORIZED test-world records (the WO12 world built
  * here, with new ids — not the released Demo records): the candidate pack is a Conflict on preview, install is refused,
  * and nothing is written. P-03 (provisional) accepts only the released Demo records with their provenance.
  */
@@ -833,7 +836,12 @@ async function conflict() {
   assert.equal(preview.state, "Conflict");
   // The message carries the record id; compare without it, in a stable order (the ids are random per run).
   const conflicts = preview.conflicts.map((c) => c.replace(/\[[^\]]*\]/, "[…]")).sort();
-  assert.deepEqual(conflicts, ["buff", "control", "damage", "debuff", "healing", "instant_effect", "resistance"].map((k) => `Conflicting keyword-definitions identity […]: keyword.${k} already exists here with a different Keyword Category`));
+  // Every Affinity Alignment Keyword the pack carries (checkpoint 19: each Affinity's Strength and Weakness Keywords) that
+  // this world holds uncategorized is a conflict — the seven the Effects carry among them.
+  const alignment = new Set((JSON.parse(await readFile(path.join(import.meta.dirname, "../../packages/prowess-game/src/content/core-playtest-v0.1/affinity.json"), "utf8")) as { keywords: Array<{ canonicalKey: string }> }).keywords.map((k) => k.canonicalKey));
+  const expected = keywordsBefore.filter((k) => alignment.has(k.canonicalKey)).map((k) => k.canonicalKey).sort();
+  for (const k of ["buff", "control", "damage", "debuff", "healing", "instant_effect", "resistance"]) assert(expected.includes(`keyword.${k}`), k);
+  assert.deepEqual(conflicts, expected.map((k) => `Conflicting keyword-definitions identity […]: ${k} already exists here with a different Keyword Category`));
   let refused = false;
   try { await installContentPack(bytes, preview.previewFingerprint); } catch { refused = true; }
   assert(refused, "install is refused");
