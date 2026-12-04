@@ -815,7 +815,8 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   only the Keywords on each Definition's own `keywords` list. An Affinity reads its Strength and Weakness Keywords by
   exact key (Enhancement: Reinforcement, Recovery, Summon …), so after a fresh install, every Spell naming an Affinity was
   "Cost unresolved". The earlier proofs ran in workspaces that already held those Keywords. A pack that carries an
-  Affinity now carries those Keywords (`content-pack/graph.ts`; control 92). Consequences, all proven: a constructed
+  Affinity now carries those Keywords (`content-pack/graph.ts`; control 92). The link is not required, so a pack
+  exported before this change (the released Demo packs) reads and installs exactly as before. Consequences, all proven: a constructed
   workspace with the WO12 world's uncategorized copies of them is now a Conflict on every one (the safeguard, unchanged);
   the released Demo workspaces stay Ready because P-05 already covers all of their records; the browser proof builds
   Armor Reinforcement through Enhancement in a fresh workspace.

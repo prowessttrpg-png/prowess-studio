@@ -93,14 +93,15 @@ export function links(kind: ContentPackRecordKind, row: Row): Link[] {
       }
     }
     // RULES-WO2 (checkpoint 19): an Affinity reads its Strength and Weakness Keywords by exact key, so a pack that carries
-    // the Affinity carries those Keywords too (a fresh workspace could not otherwise evaluate any Spell naming it).
+    // the Affinity carries those Keywords too (a fresh workspace could not otherwise evaluate any Spell naming it). Not
+    // required: a pack exported before this change (the released Demo packs) still reads exactly as it did.
     if (data?.definitionKind === "AFFINITY") {
       const payload = data.payload as Row | undefined;
       for (const list of [payload?.strengths, payload?.weaknesses]) {
         if (!Array.isArray(list)) continue;
         for (const entry of list) {
           const matchAny = (entry as Row | null)?.matchAny;
-          if (Array.isArray(matchAny)) for (const key of matchAny) if (typeof key === "string") result.push({ kind: "keyword-definitions", where: { canonicalKey: key }, required: true });
+          if (Array.isArray(matchAny)) for (const key of matchAny) if (typeof key === "string") result.push({ kind: "keyword-definitions", where: { canonicalKey: key }, required: false });
         }
       }
     }

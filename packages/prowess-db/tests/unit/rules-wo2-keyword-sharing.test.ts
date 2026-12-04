@@ -190,7 +190,7 @@ describe("RULES-WO2 (checkpoint 19) — a pack that carries an Affinity carries 
     const { links } = await import("../../src/content-pack/graph");
     const affinity = { id: ID(10), entityId: ID(11), structuredData: { prowessDefinition: { definitionKind: "AFFINITY", payload: { strengths: [{ strengthKey: "BUFF", matchAny: ["keyword.buff"] }, { strengthKey: "RESISTANCE", matchAny: ["keyword.resistance"] }], weaknesses: [{ weaknessKey: "CONTROL", matchAny: ["keyword.control"] }] } } } };
     const keys = links("entity-versions", affinity as never).filter((l) => l.kind === "keyword-definitions").map((l) => [l.where.canonicalKey, l.required]);
-    expect(keys).toEqual([["keyword.buff", true], ["keyword.resistance", true], ["keyword.control", true]]);
+    expect(keys).toEqual([["keyword.buff", false], ["keyword.resistance", false], ["keyword.control", false]]); // exported when present; never required of an older pack
     const effect = { id: ID(12), entityId: ID(13), structuredData: { prowessDefinition: { definitionKind: "SPELL_EFFECT", payload: { keywords: ["keyword.buff"], strengths: [{ matchAny: ["keyword.other"] }] } } } };
     expect(links("entity-versions", effect as never).filter((l) => l.kind === "keyword-definitions").map((l) => l.where.canonicalKey)).toEqual(["keyword.buff"]);
   });
