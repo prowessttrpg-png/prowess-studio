@@ -252,7 +252,7 @@ describe("M6-WO6 gate — exact Release identity (§13, §94–§96, M6-I064 M6-
   it("the sheet and the Attack Library read the ONE profile rebuilt from the Character's own Release", () => {
     expect(SERVICE).toMatch(/const \{ c, bundle, ruleset, history, progression \} = await loadCompleted\(id\);\n\s+const base = requireProfile\(profileOf\(bundle, ruleset, progression\)\);/);
     expect(SERVICE).toMatch(/const profile = equipment === null \? base : requireProfile\(profileOf\(bundle, ruleset, progression, equipment\)\);/);
-    expect(SHEET_SERVICE).toMatch(/const state = await loadEquippedCharacter\(id\);/);
+    expect(SHEET_SERVICE).toMatch(/const state = request\?\.equipped \?\? \(await loadEquippedCharacter\(id\)\);/); // RULES-WO2 (W2-G27): prepared once per sheet read
     expect(REFERENCE).toMatch(/requireRelease/);
   });
 });

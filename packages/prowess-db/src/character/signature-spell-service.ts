@@ -46,6 +46,7 @@ import { skillSpellCostReductionsFor } from "@prowess/game";
 import { noSlotMessage, signatureCapacityViewNamed, signatureUseOf, type SignatureCapacityView } from "./signature-capacity.js";
 import { loadSignatureContext as loadSpellContext, type SignatureContext as SpellContext } from "./signature-context.js";
 export type { SignatureContext as SpellContext } from "./signature-context.js";
+import type { SheetRequest } from "./sheet-request.js";
 
 const subjectOf = (ctx: SpellContext, ability: StoredSignatureAbility | null, revisionNumber: number | null): CharacterSpellSubject => ({ kind: "CHARACTER_SIGNATURE_SPELL", characterId: ctx.c.id, signatureAbilityId: ability?.id ?? null, revisionNumber });
 /** RULES-WO2 (W2-G14): how the Spell `id` uses capacity beside the other active Abilities (shared allocation). */
@@ -146,11 +147,11 @@ export interface SheetSignatureSpell {
  * The finalized, active Signature Spells for the Character Sheet (M6-WO7 §94). A Character with no Signature Ability
  * row never loads the Spell context, so the M6-WO5 / WO6 sheet is unchanged for it.
  */
-export async function signatureSpellsForSheet(characterId: string): Promise<{ readonly spells: readonly SheetSignatureSpell[]; readonly refs: readonly ProwessDefinitionRef[] }> {
+export async function signatureSpellsForSheet(characterId: string, request?: SheetRequest): Promise<{ readonly spells: readonly SheetSignatureSpell[]; readonly refs: readonly ProwessDefinitionRef[] }> {
   const all = await selectSignatureAbilities(characterId);
   const active = all.filter((a) => a.abilityKind === "SPELL" && a.status === "ACTIVE" && a.currentRevisionId !== null);
   if (active.length === 0) return { spells: [], refs: [] };
-  const ctx = await loadSpellContext(characterId);
+  const ctx = await loadSpellContext(characterId, request);
   const spells: SheetSignatureSpell[] = [];
   const refs: ProwessDefinitionRef[] = [];
   for (const a of active) {

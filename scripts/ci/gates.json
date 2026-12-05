@@ -1342,12 +1342,13 @@
         "packages/prowess-game/src/rules-wo2-spell-cost-reductions.test.ts",
         "packages/prowess-game/src/rules-wo2-authority-prerequisites.test.ts",
         "packages/prowess-game/src/rules-wo2-save-choice.test.ts",
-        "packages/prowess-game/src/rules-wo2-duration-tier.test.ts"
+        "packages/prowess-game/src/rules-wo2-duration-tier.test.ts",
+        "packages/prowess-db/tests/unit/rules-wo2-sheet-request.test.ts"
       ],
       "allOf": [],
       "controls": {
         "script": "scripts/rules-wo2-negative-controls.mjs",
-        "count": 94
+        "count": 95
       },
       "smoke": [],
       "previous": [],

@@ -8,9 +8,12 @@ import { insertSignatureManeuverDraft, writeSignatureManeuverDraft, startSignatu
 import { fail, namesOf, releaseSummary } from "./service.js";
 import { noSlotMessage, signatureCapacityViewNamed, signatureUseOf } from "./signature-capacity.js";
 
-async function contextOf(characterId: string) {
-  const ctx = await loadEquippedCharacter(characterId);
-  return { ...ctx, keywords: await keywordCatalogFor(ctx.bundle), attackLibrary: buildCharacterAttackLibrary({ bundle: ctx.bundle, characterProfile: ctx.profile, loadout: ctx.choice }) };
+import { preparedFor, type SheetRequest } from "./sheet-request.js";
+async function contextOf(characterId: string, request?: SheetRequest) {
+  // RULES-WO2 (W2-G27): within one sheet read, the prepared Character, bundle, equipped profile and Keywords are shared.
+  const prepared = preparedFor(request, characterId);
+  const ctx = prepared?.equipped ?? (await loadEquippedCharacter(characterId));
+  return { ...ctx, keywords: prepared !== undefined ? await prepared.keywords() : await keywordCatalogFor(ctx.bundle), attackLibrary: buildCharacterAttackLibrary({ bundle: ctx.bundle, characterProfile: ctx.profile, loadout: ctx.choice }) };
 }
 type Context = Awaited<ReturnType<typeof contextOf>>;
 /** RULES-WO2 (W2-G14): how the Maneuver `id` uses capacity beside the other active Abilities (the shared allocation). */
@@ -35,10 +38,10 @@ function entryOf(ctx: Context, a: StoredSignatureAbility, all: readonly StoredSi
   const working = a.draftPayload === null ? null : { draft, evaluation: draft ? evaluate(ctx, draft, usedSlots(ctx, all, a.id), a.id, null) : null };
   return { id: a.id, abilityKind: "MANEUVER", status: a.status, lockVersion: a.lockVersion, createdAt: a.createdAt, retiredAt: a.retiredAt, current, draft: working, state: (current ?? working)?.evaluation?.state ?? "UNREADABLE" };
 }
-export async function signatureManeuverRoster(characterId: string, all: readonly StoredSignatureAbility[]): Promise<readonly SignatureManeuverEntry[]> {
+export async function signatureManeuverRoster(characterId: string, all: readonly StoredSignatureAbility[], request?: SheetRequest): Promise<readonly SignatureManeuverEntry[]> {
   const rows = all.filter(a => a.abilityKind === "MANEUVER");
   if (!rows.length) return [];
-  const ctx = await contextOf(characterId);
+  const ctx = await contextOf(characterId, request);
   return rows.map(a => entryOf(ctx, a, all));
 }
 async function requireAbility(ctx: Context, id: string) {
@@ -62,8 +65,8 @@ export async function getSignatureManeuverBuilder(characterId: string, id: strin
 }
 
 /** Read-only sheet projection of CURRENT active revisions through the verified Phase B service. */
-export async function signatureManeuversForSheet(characterId: string) {
-  const entries = await signatureManeuverRoster(characterId, await selectSignatureAbilities(characterId));
+export async function signatureManeuversForSheet(characterId: string, request?: SheetRequest) {
+  const entries = await signatureManeuverRoster(characterId, await selectSignatureAbilities(characterId), request);
   return projectManeuverSheet(entries);
 }
 

@@ -8,6 +8,7 @@ import { clearPortrait, selectPortraitImage, selectSheetState, writePlayState, w
 import { choicesOf, fail, namesOf, releaseSummary, requireCharacter, type CharacterReleaseSummary } from "./service.js";
 import { signatureSpellsForSheet, type SheetSignatureSpell } from "./signature-spell-service.js";
 import { signatureManeuversForSheet } from "./signature-maneuver-service.js";
+import { prepareSheetRequest, type SheetRequest } from "./sheet-request.js";
 
 /**
  * Digital Character Sheet service (PAS-10 M6-WO5). Orchestration and persistence only:
@@ -101,9 +102,10 @@ const possessionsOf = (raw: unknown): CharacterSheetView["notes"]["possessions"]
     ? raw.flatMap((p) => (typeof p === "object" && p !== null ? [{ category: String((p as Record<string, unknown>).category ?? ""), item: String((p as Record<string, unknown>).item ?? ""), weight: String((p as Record<string, unknown>).weight ?? "") }] : []))
     : [];
 
-async function loadSheet(id: string) {
+async function loadSheet(id: string, request?: SheetRequest) {
   // M6-WO6: the ONE profile, with the equipped Weapons' additive equipment context (unequipped ⇒ the M6-WO5 profile).
-  const state = await loadEquippedCharacter(id);
+  // RULES-WO2 (W2-G27): a sheet read passes its prepared request, so the Character and Release are read once.
+  const state = request?.equipped ?? (await loadEquippedCharacter(id));
   const { c, bundle, ruleset, history, profile } = state;
   // RULES-WO2 (W2-G05): the Character's recorded Saving Throw choices (read only; a Release without such bonuses ignores them).
   const mechanics = buildCharacterSheetMechanics({ bundle, ruleset, profile, savingThrowChoices: await selectSavingThrowChoices(c.id) });
@@ -121,7 +123,8 @@ function resourcesOf(mechanics: CharacterSheetMechanics, state: StoredSheetState
 
 /** The whole Character Sheet in ONE read (§79). Read-only: it never creates play state. */
 export async function getCharacterSheet(id: string): Promise<CharacterSheetView> {
-  const { c, bundle, profile, mechanics, history, state: equipped, resistances } = await loadSheet(id);
+  const request = await prepareSheetRequest(id);
+  const { c, bundle, profile, mechanics, history, state: equipped, resistances } = await loadSheet(id, request);
   const state = await selectSheetState(c.id);
   const library = buildCharacterAttackLibrary({ bundle, characterProfile: equipped.base, loadout: equipped.choice });
   const weaponAttacks = [...(library.unarmed?.attacks ?? []), ...(library.mainHand?.attacks ?? []), ...(library.offHand?.attacks ?? [])];
@@ -129,8 +132,8 @@ export async function getCharacterSheet(id: string): Promise<CharacterSheetView>
   const choices = choicesOf(c);
   const ancestry = refFrom(bundle, choices.ancestry);
   const primaryAffinity = refFrom(bundle, choices.primaryAffinity);
-  const spells = await signatureSpellsForSheet(c.id);
-  const maneuvers = await signatureManeuversForSheet(c.id);
+  const spells = await signatureSpellsForSheet(c.id, request);
+  const maneuvers = await signatureManeuversForSheet(c.id, request);
   const portrait = state.portrait;
   const hasImage = portrait !== null && portrait.mimeType !== null && portrait.contentHash !== null;
   const names = await namesOf([ancestry, primaryAffinity, ...mechanics.skills.map((s) => s.skill), ...mechanics.affinities.map((a) => a.affinity), ...mechanics.resources.map((r) => r.definition), ...libraryRefs(library), ...spells.refs, ...maneuvers.refs, ...(mechanics.combat.wornArmor === undefined ? [] : [mechanics.combat.wornArmor.definition]), ...(mechanics.savingThrowBonuses?.bonuses.map((b) => b.benefit) ?? []), ...(resistances?.resistances.map((r) => r.benefit) ?? [])]);

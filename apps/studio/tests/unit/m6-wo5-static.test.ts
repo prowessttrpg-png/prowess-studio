@@ -128,7 +128,10 @@ describe("M6-WO5 gate — the read model consumes the profile (§79–§80, M6-I
     // Since PAS-10 M6-WO6 the ONE profile is loaded with the equipped Weapons' additive context (loadEquippedCharacter
     // builds it from the Character's own Release through profileOf — pinned by m6-wo6-static).
     // RULES-WO2 (W2-G05): the service also passes the recorded Saving Throw choices (a read).
-    expect(SERVICE).toMatch(/const state = await loadEquippedCharacter\(id\);\n\s+const \{ c, bundle, ruleset, history, profile \} = state;\n\s+const mechanics = buildCharacterSheetMechanics\(\{ bundle, ruleset, profile, savingThrowChoices: await selectSavingThrowChoices\(c\.id\) \}\);/);
+    // RULES-WO2 (W2-G27): a sheet read prepares that state once (prepareSheetRequest → loadEquippedCharacter) and shares it.
+    expect(get).toMatch(/const request = await prepareSheetRequest\(id\);/);
+    expect(read("packages/prowess-db/src/character/sheet-request.ts")).toMatch(/const equipped = await loadEquippedCharacter\(characterId\);/);
+    expect(SERVICE).toMatch(/const state = request\?\.equipped \?\? \(await loadEquippedCharacter\(id\)\);\n\s+const \{ c, bundle, ruleset, history, profile \} = state;\n\s+const mechanics = buildCharacterSheetMechanics\(\{ bundle, ruleset, profile, savingThrowChoices: await selectSavingThrowChoices\(c\.id\) \}\);/);
     expect(SERVICE).not.toMatch(/latest|newest|findFirst|current\w*Release|rulesetId:|prisma\.|\$queryRaw|\$executeRaw/i);
     expect(get).not.toMatch(/write\w*\(|clearPortrait|update\w*\(/);
     expect(get).toMatch(/identity: \{ id: c\.id, name: c\.name, concept: c\.concept, level: profile\.level, maximumLevel: profile\.maximumLevel,/);

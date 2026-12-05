@@ -3,6 +3,7 @@ import type { RulesetContext } from "@prowess/rules";
 import { prisma } from "../client.js";
 import { loadCompleted, requireProfile } from "./advancement-service.js";
 import { profileOf } from "./progression.js";
+import { preparedFor, type SheetRequest } from "./sheet-request.js";
 
 export interface SignatureContext {
   readonly c: Awaited<ReturnType<typeof loadCompleted>>["c"];
@@ -33,7 +34,13 @@ export async function keywordCatalogFor(bundle: ProwessDefinitionBundle): Promis
   return rows.map((r) => ({ keywordId: r.id, canonicalKey: r.canonicalKey, categoryId: r.categoryId }));
 }
 
-export async function loadSignatureContext(characterId: string): Promise<SignatureContext> {
+export async function loadSignatureContext(characterId: string, request?: SheetRequest): Promise<SignatureContext> {
+  // RULES-WO2 (W2-G27): within one sheet read, the prepared Character, bundle, unequipped profile and Keywords are shared.
+  const prepared = preparedFor(request, characterId);
+  if (prepared !== undefined) {
+    const { c, bundle, ruleset, base } = prepared.equipped;
+    return { c, bundle, ruleset, profile: base, keywords: await prepared.keywords() };
+  }
   const { c, bundle, ruleset, progression } = await loadCompleted(characterId);
   const profile = requireProfile(profileOf(bundle, ruleset, progression));
   return { c, bundle, ruleset, profile, keywords: await keywordCatalogFor(bundle) };

@@ -38,7 +38,8 @@
  * Authority (86), Native Access replaces Arcana under Affinity Authority (87), the Duration tier is admitted (88), Rank
  * Value caps follow the source (89) the Buff Duration prices follow the source (90), a listed Affinity's stated rank is
  * kept (91), a pack carrying an Affinity carries its Strength and Weakness Keywords (92); checkpoint 20 — an unlisted
- * Affinity gains no access through Strength or Weakness (93), and the Evasion Effects modify Dodge (94). */
+ * Affinity gains no access through Strength or Weakness (93), and the Evasion Effects modify Dodge (94); W2-G27 — a prepared sheet request serves only its own
+ * Character (95). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -64,6 +65,7 @@ const reductions = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-sp
 const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-content.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const authority = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-authority-prerequisites.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const saveChoice = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-save-choice.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const sheetRequest = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-sheet-request.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const durationTier = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-duration-tier.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -183,6 +185,7 @@ const rows = [
   ["92 a pack carrying an Affinity omits its Strength and Weakness Keywords", "packages/prowess-db/src/content-pack/graph.ts", [["if (data?.definitionKind === \"AFFINITY\") {", "if (data?.definitionKind === \"AFFINITY_NONE\") {"]], sharing, /carries its Strength and Weakness Keywords/],
   ["93 an unlisted Affinity again gains access through a Strength or Weakness match (W2-C31)", "packages/prowess-game/src/construction/legality.ts", [["      if (nativeTable && !listed) children.splice(0, children.length, { kind: \"SET_CONTAINS\", factKey: GRANTS_FACT, member: target, provenance: null });", ""]], spell, /an unlisted Affinity gains no access through a Strength match/],
   ["94 Evasive Surge modifies a value other than the existing Dodge (W2-C30)", "content/core-playtest/b3-spell-buff.json", [["\"direction\": \"INCREASE\",\n          \"target\": \"DODGE\",", "\"direction\": \"INCREASE\",\n          \"target\": \"ARMOR\","]], content, /W2-C30: Evasive Surge raises the existing Dodge value/],
+  ["95 a prepared sheet request is used for another Character (W2-G27)", "packages/prowess-db/src/character/sheet-request.ts", [["  if (request !== undefined && request.equipped.c.id !== characterId.trim().toLowerCase()) throw new Error(\"a prepared sheet request was used for another Character\");\n", ""]], sheetRequest, /is used only for its own Character/],
 ];
 
 runControls({
