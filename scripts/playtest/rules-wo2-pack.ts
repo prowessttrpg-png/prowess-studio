@@ -27,7 +27,7 @@ import { preparePlaytestRelease } from "../../packages/prowess-db/tests/fixtures
  *            sheet, play state and encounter reads identically and nothing is written.
  */
 const [role, runId, directory, releaseArg] = process.argv.slice(2);
-assert(role && runId && directory, "Usage: rules-wo2-pack.ts export|receiver|resume|conflict|e2e-install <run-id> <directory> [releaseId]");
+assert(role && runId && directory, "Usage: rules-wo2-pack.ts export|receiver|resume|conflict|fresh|e2e-install <run-id> <directory> [releaseId]");
 assertRunningAgainstTestDatabase(process.env.DATABASE_URL!);
 const PACK = path.join(directory, "prowess-core-candidate.prowesspack");
 const STATE = path.join(directory, "rules-wo2-state.json");
@@ -855,6 +855,55 @@ async function conflict() {
  * database exactly as a receiver does (preview, then install with its fingerprint) and creates one Arcana-Trained Human
  * there. Prints the installed Release and the Character; the spells are then built through the real UI.
  */
+/**
+ * Checkpoint 19: a GENUINELY FRESH workspace — no Release, no Keyword, no Keyword Category, no Demo — installs the pack and
+ * prices Spells that name an Affinity, through its Strength and its Weakness. Before the pack carried each Affinity's
+ * Strength and Weakness Keywords, every such Spell was "Cost unresolved" here.
+ */
+async function fresh() {
+  assert.deepEqual([await prisma.rulesetRelease.count(), await prisma.keywordDefinition.count(), await prisma.keywordCategory.count(), await prisma.contentPackReceipt.count()], [0, 0, 0, 0], "Use a genuinely empty workspace database");
+  const bytes = await readFile(PACK);
+  const preview = await previewContentPack(bytes);
+  assert.equal(preview.state, "Ready", JSON.stringify(preview.conflicts));
+  assert.equal((await installContentPack(bytes, preview.previewFingerprint)).state, "Installed");
+  const coreId = readContentPack(bytes).manifest.release.releaseId;
+  const bundle = (await materializeProwessDefinitionsFromRelease(coreId)).bundle;
+  // Every Strength and Weakness Keyword of every Affinity in the Release is installed.
+  const affinityKeys = new Set(bundle.definitions.filter((d) => d.definitionKind === "AFFINITY").flatMap((d) => { const p = d.payload as unknown as { strengths: Array<{ matchAny: string[] }>; weaknesses: Array<{ matchAny: string[] }> }; return [...p.strengths, ...p.weaknesses].flatMap((x) => x.matchAny); }));
+  const installed = new Set((await prisma.keywordDefinition.findMany({ select: { canonicalKey: true } })).map((k) => k.canonicalKey));
+  const missing = [...affinityKeys].filter((k) => !installed.has(k));
+  assert.deepEqual(missing, [], "every Affinity Strength and Weakness Keyword is installed");
+  const pin = (k: string) => { const d = bundle.definitions.find((x) => x.canonicalKey === k)!; return { entityId: d.entityId, entityVersionId: d.entityVersionId, canonicalKey: d.canonicalKey, definitionKind: d.definitionKind, systemFamily: d.systemFamily }; };
+  const arcanaE = bundle.definitions.find((d) => d.canonicalKey === "skill.arcana")!;
+  // An Arcana-Expert caster (Level 3), Enhancement Trained, fresh per Spell (Signature capacity).
+  const caster = async () => {
+    const who = await coreCharacter(coreId, "ancestry.human", "healer", true, "affinity.enhancement");
+    for (const [stat, up] of [["PER", false], ["PRO", true]] as const) {
+      const row = await prisma.character.findUniqueOrThrow({ where: { id: who.id } });
+      await advanceCharacter(who.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: arcanaE.entityId, entityVersionId: arcanaE.entityVersionId } }] : [], affinityChoice: null } });
+    }
+    return who;
+  };
+  const price = async (name: string, authority: string, effect: string, parameters: Record<string, unknown>, duration: string, durationParameters: Record<string, unknown> = {}) => {
+    const who = await caster();
+    const created = await createCharacterSignatureSpell(who.id, { name });
+    const draft = { schemaVersion: 1, concept: { name, description: "", visualDescription: "", notes: "", narrativeTags: [] }, authority, affinity: pin("affinity.enhancement"), targeting: { definition: pin("spell.targeting.single_target"), parameters: {} }, effects: [{ componentKey: "effect1", order: 1, definition: pin(effect), parameters }], effectChain: null, traits: [], duration: { definition: pin(duration), parameters: durationParameters }, castingConditions: [], constructionOptions: { effectSlotsTradedForTraits: 0 }, additionalAffinityTraits: [] };
+    const saved = await updateCharacterSignatureSpellDraft(who.id, created.spell.id, { expectedVersion: created.spell.lockVersion, draft });
+    const done = await finalizeCharacterSignatureSpell(who.id, created.spell.id, { expectedVersion: saved.spell.lockVersion });
+    const view = JSON.parse(JSON.stringify(await getCharacterSignatureSpell(who.id, done.spell.id))).spell as { status: string; current: { evaluation: { cost: { finalMpCost: number; baseMp: number; netPercent: number; percentages: Array<{ source: string; percent: number; applied: boolean }> } } } };
+    assert.equal(view.status, "ACTIVE", name);
+    const c = view.current.evaluation.cost;
+    return { baseMp: c.baseMp, netPercent: c.netPercent, finalMp: c.finalMpCost, sources: c.percentages.filter((x) => x.applied && x.percent !== 0).map((x) => x.source).sort() };
+  };
+  // Strength: Armor Reinforcement (Buff) through Enhancement, Combat: (6 + 3 + 10) × 90% = 17.1 → 17.
+  const strength = await price("Stone Skin", "AFFINITY_AUTHORITY", "spell.effect.armor_reinforcement", {}, "spell.duration.combat");
+  assert.deepEqual([strength.baseMp, strength.netPercent, strength.finalMp, strength.sources], [19, 90, 17, ["AFFINITY_STRENGTH"]], JSON.stringify(strength));
+  // Weakness: Stun (Control) naming Enhancement under Arcane Authority: (18 + 3) × 110% = 23.1 → 23.
+  const weakness = await price("Thunderclap Mind", "ARCANE_AUTHORITY", "spell.effect.stun", { save: "RES" }, "spell.duration.rounds", { rounds: 1 });
+  assert.deepEqual([weakness.baseMp, weakness.netPercent, weakness.finalMp, weakness.sources], [21, 110, 23, ["AFFINITY_WEAKNESS"]], JSON.stringify(weakness));
+  console.log(JSON.stringify({ stage: "fresh", emptyBefore: true, installed: true, affinityKeywords: affinityKeys.size, strength, weakness }));
+}
+
 async function e2eInstall() {
   assert.equal(await prisma.rulesetRelease.count(), 0, "Use a fresh disposable workspace database");
   const bytes = await readFile(PACK);
@@ -917,6 +966,7 @@ try {
   else if (role === "resume") await resume();
   else if (role === "e2e-install") await e2eInstall();
   else if (role === "conflict") await conflict();
+  else if (role === "fresh") await fresh();
   else throw new Error(`unknown role ${role}`);
 } finally {
   await prisma.$disconnect();

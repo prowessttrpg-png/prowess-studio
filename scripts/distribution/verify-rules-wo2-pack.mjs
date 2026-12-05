@@ -74,7 +74,7 @@ const start = Date.now();
 await mkdir(output, { recursive: true });
 await client.connect();
 try {
-  for (const role of ["source", "receiver", "restored", "conflict"]) {
+  for (const role of ["source", "receiver", "restored", "conflict", "fresh"]) {
     const name = `prowess_${run}_${role}_test`;
     await client.query(`CREATE DATABASE "${name}"`);
     databases.push(name);
@@ -113,6 +113,7 @@ try {
   stage("export", urls.source, [first.release.releaseId]);
   stage("receiver", urls.receiver);
   stage("conflict", urls.conflict); // a genuine Keyword Category conflict on the same pack: refused, nothing written
+  stage("fresh", urls.fresh); // checkpoint 19: a genuinely empty workspace prices Affinity Strength and Weakness
   stage("resume", urls.receiver); // restart: a new process, same database
 
   const spec = await withDb(urls.receiver, async (c) => ({
@@ -131,6 +132,7 @@ try {
   assert(records.some((r) => r.stage === "receiver" && r.savingThrows && r.savingThrows.dwarf.recorded.CON === r.savingThrows.dwarf.pending.CON + 1 && r.savingThrows.human.recorded.AGI === r.savingThrows.human.pending.AGI + 1), "Missing Saving Throw choice proof");
   assert.equal(records.filter((r) => r.stage === "resume" && r.unchanged).length, 2, "Missing restart and restore proofs");
   assert(records.some((r) => r.stage === "conflict" && r.state === "Conflict" && r.refused && r.unchanged), "Missing Keyword conflict proof");
+  assert(records.some((r) => r.stage === "fresh" && r.emptyBefore && r.strength.finalMp === 17 && r.weakness.finalMp === 23), "Missing fresh-workspace Affinity pricing proof");
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   await writeFile(path.join(output, "rules-wo2-pack-evidence.json"), JSON.stringify({ gate: "RULES-WO2", commit, elapsedMilliseconds: Date.now() - start, databases, records }, null, 2) + "\n");
   console.log(JSON.stringify({ stage: "done", output, elapsedMilliseconds: Date.now() - start }));

@@ -320,6 +320,11 @@ test("RULES-WO2 the Abilities panel shows the Signature capacity: shared slots p
   await expect(page.getByTestId("abilities-signature-capacity-free")).toContainText("placed in slots automatically");
 });
 
+// The Character Sheet is computed on the server for each load and after each recorded choice (it re-reads the Release and
+// evaluates every Signature Spell): measured at 2.3–3.5 s per sheet request on the checkpoint-18 / 19 candidates, with
+// the page visible 3.5–4.5 s after navigation. Those waits get SHEET_LOAD instead of the 5 s default, so the test fails
+// on a wrong sheet, never on the server's sheet time (recorded as W2-G27). Every assertion is unchanged.
+const SHEET_LOAD = { timeout: 20_000 };
 test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only that Save gains +1, as the server computes, after a reload", async ({ page }) => {
   test.setTimeout(180_000);
   const before = await sheetOf();
@@ -330,7 +335,7 @@ test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only 
   const id = `sheet-save-choice-${athletics.benefit.entityVersionId}-${athletics.bonusKey}`;
 
   await page.goto(`${BASE}/characters/${world.casterId}`);
-  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible();
+  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible(SHEET_LOAD);
   const awareness = bonus(before, "benefit.awareness.trained");
   await expect(page.getByTestId(`sheet-save-bonus-${awareness.benefit.entityVersionId}-${awareness.bonusKey}`)).toHaveAttribute("data-applied", "true");
   await expect(page.getByTestId(`sheet-save-bonus-${awareness.benefit.entityVersionId}-${awareness.bonusKey}`)).toContainText("+1 PER Save");
@@ -343,14 +348,14 @@ test("RULES-WO2 a player records a chosen Saving Throw bonus on the sheet; only 
   await expect(page.getByTestId(`${id}-save`)).toBeDisabled();
   await page.getByTestId(`${id}-select`).selectOption("AGI");
   await page.getByTestId(`${id}-save`).click();
-  await expect(row).toHaveAttribute("data-applied", "true");
+  await expect(row).toHaveAttribute("data-applied", "true", SHEET_LOAD);
   await expect(row).toContainText("+1 AGI Save (chosen)");
 
   const after = await sheetOf();
   expect(Object.fromEntries(after.mechanics.stats.map((s) => [s.stat, s.savingThrow.value]))).toEqual({ ...Object.fromEntries(before.mechanics.stats.map((s) => [s.stat, s.savingThrow.value])), AGI: save(before, "AGI") + 1 });
   await expect(page.getByTestId("sheet-save-AGI")).toHaveText(signed(save(after, "AGI")));
   await page.reload();
-  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible();
+  await expect(page.getByTestId("sheet-save-bonuses")).toBeVisible(SHEET_LOAD);
   await expect(row).toContainText("+1 AGI Save (chosen)");
   await expect(page.getByTestId(`${id}-form`)).toHaveCount(0); // recorded once
   for (const stat of ["STR", "AGI", "CON", "PER", "RES", "PRO"]) await expect(page.getByTestId(`sheet-save-${stat}`)).toHaveText(signed(save(after, stat)));
