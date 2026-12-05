@@ -845,3 +845,31 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   × 90% → 17 MP) and Stun with Enhancement's Weakness ((18 + 3) × 110% → 23 MP). This is the pack proof's `fresh` role.
 - **Control 26** was updated (it could no longer bite after W2-C29). W2-C30 and W2-C31 are written up for the owner in
   `w2-c30-w2-c31-decision.md`.
+
+## 24. Checkpoint 20 — W2-C30 and W2-C31 decided; W2-G27 reduced; more Debuffs
+
+- **W2-C30 (owner).** The source's "Evasion" is the existing Dodge value (M5-SC-005): displayed as Dodge, keyed
+  `keyword.dodge`, with Evasion kept as source provenance in each record's rules text. Evasive Surge (s1047) and Evasion
+  Suppression (s997) both modify Dodge. Proven on the pack: Evasive Surge, Arcane Authority, +2, Combat → **23 MP**
+  (not available at Trained); Evasion Suppression → **−2 Dodge, 9 MP**.
+- **W2-C31 (owner, option (a), Weakness route included).** For an Effect with a Native Affinity Access table, the
+  governing Affinity under Affinity Authority must be listed and meet its stated rank. Strength and Weakness then adjust
+  the price; they never grant access. Arcane Authority, independent prerequisites, explicit grants and older Releases are
+  unchanged (version-gated, SPELL_EFFECT v2). Haste Protocol through Transmutation (16 MP at checkpoint 19) and Stat
+  Enhancement through Conjuration (Weakness) are now refused. Source exceptions are recorded for their records before the
+  rule is applied to them: s1259 and s1295 (GM-permitted and Affinity-modified Summons), s1330 (Totems), s1427
+  (Constructs), s1689 (Mana Echo). The Skill-based "off-lane access at GM approval" lines stay table judgment.
+- **W2-G27 — sheet server time reduced, not closed.** One sheet read prepares the Character, its Release bundle and
+  its equipped profile once and shares them (and the Keyword references) between the sheet, its Spells and its
+  Maneuvers; nothing outlives the request. Interleaved A/B on the same journey (medians): 0 Spells unchanged
+  (1,217 → 1,294 ms, noise); 1 Spell −24%; 3 Spells −23%; 6 Spells −14%. Every sheet, Ability, Spell and builder
+  snapshot is identical; Saving Throw choices still show on the next read. A game-level "already validated" marker was
+  tried and reverted because the game package forbids mutable module state. The remaining cost is M4's per-evaluation
+  RulesetContext read and per-Spell compile re-validation. The browser test's 20 s allowance is a functional timeout,
+  not performance evidence.
+- **B3 Debuffs added:** Vulnerable (s1000: 6 MP for +1 Character Die, +6 MP per additional die, total dice up to the
+  caster's Rank Value; exactly 1 round), Range Compression (s1002), Targeting Distortion (s1003) and Action Drain
+  (s1005). The Keywords Range, Position, Targeting and Damage Window are defined under the names the source uses. They
+  are not mapped onto any existing Keyword. Play applies none of them (W2-G26).
+- **Still open:** W2-C27, the ambiguous Keyword mappings, W2-C16–C20, W2-C22, P-01, P-02, W2-G24 / G26 and the rest of
+  W2-G27. **B2 stays incomplete**, as listed in `b2-capability-gaps.md`.

@@ -4778,6 +4778,542 @@
           ]
         }
       }
+    },
+    "s1000": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.vulnerable"
+      ],
+      "note": "checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b15": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        }
+      }
+    },
+    "s1002": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.range_compression"
+      ],
+      "note": "checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "b19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        }
+      }
+    },
+    "s1003": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.targeting_distortion"
+      ],
+      "note": "checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "b16": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1005": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.action_drain"
+      ],
+      "note": "checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        }
+      }
     }
   }
 }

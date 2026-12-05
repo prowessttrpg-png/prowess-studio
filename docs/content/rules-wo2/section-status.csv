@@ -999,12 +999,12 @@ s996,B3,Armor Shear,23,20,0,3,3,PARTIAL,yes,checkpoint 19: authored and priced (
 s997,B3,Evasion Suppression,22,19,0,3,3,PARTIAL,yes,"checkpoint 20 (owner decision W2-C30): the source's Evasion is the existing Dodge value (M5-SC-005), keyword.dodge; authored and priced; play does not apply it (W2-G26)"
 s998,B3,Corrode,22,0,0,0,22,UNIMPLEMENTED,no,
 s999,B3,Expose,25,19,1,6,6,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
-s1000,B3,Vulnerable,24,0,0,0,24,UNIMPLEMENTED,no,
+s1000,B3,Vulnerable,24,19,1,5,5,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
 s1001,B3,RANGE & POSITION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
-s1002,B3,Range Compression,23,0,0,0,23,UNIMPLEMENTED,no,
-s1003,B3,Targeting Distortion,19,0,0,0,19,UNIMPLEMENTED,no,
+s1002,B3,Range Compression,23,16,0,7,7,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
+s1003,B3,Targeting Distortion,19,16,0,3,3,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
 s1004,B3,LIMITED ACTION DEBUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
-s1005,B3,Action Drain,18,0,0,0,18,UNIMPLEMENTED,no,
+s1005,B3,Action Drain,18,14,0,4,4,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
 s1006,B3,DEBUFF EFFECT SUMMARY TABLE,26,0,0,0,26,PROVISIONAL,no,
 s1007,B3,DEBUFF TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s1008,B3,X. CORE DEBUFF TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,

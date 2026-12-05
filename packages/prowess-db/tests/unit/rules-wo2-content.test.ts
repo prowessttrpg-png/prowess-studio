@@ -577,7 +577,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     // closed rather than decide).
     // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
     // must answer", "the GM approves", "unless the GM rules", "GM-defined").
-    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s994", "s999", "s1092"]); // s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
+    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s994", "s999", "s1000", "s1092"]); // s1000 b16 (Skill off-lane access at GM approval); s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
@@ -832,6 +832,10 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     ["expose", "DEBUFF", 8, 3, ["PER", "AGI", "PRO"], "EXPERT", ["transmutation EXPERT", "evocation EXPERT", "manipulation EXPERT", "divination EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["cover", "debuff", "defense", "duration"]],
     // checkpoint 20 (W2-C30): the source's Evasion is Dodge (M5-SC-005), keyed keyword.dodge
     ["evasion_suppression", "DEBUFF", 6, 3, ["AGI", "PER", "PRO"], "EXPERT", ["manipulation TRAINED", "divination TRAINED", "transmutation EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["debuff", "defense", "dodge", "duration", "scaling"]],
+    // checkpoint 20: the Range, Targeting and Action Debuffs (Keywords Range, Position, Targeting defined as the source names them)
+    ["range_compression", "DEBUFF", 10, 4, ["RES", "PER", "PRO"], "EXPERT", ["manipulation TRAINED", "divination TRAINED", "transmutation EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["conditional", "debuff", "duration", "position", "range"]],
+    ["targeting_distortion", "DEBUFF", 8, 4, ["PER", "RES", "PRO"], "EXPERT", ["divination TRAINED", "manipulation EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["conditional", "debuff", "duration", "range", "targeting"]],
+    ["action_drain", "DEBUFF", 14, 5, ["RES", "PRO", "CON"], "EXPERT", ["manipulation EXPERT", "divination MASTER"], ["PROJECTILE", "SINGLE_TARGET"], ["action", "debuff", "duration"]],
   ];
   it.each(SOURCE)("%s: family, price, per-round price, Saves, access, Targeting and Keywords as the source lists them", (key, family, base, perRound, saves, arcana, access, targeting, keywords) => {
     const x = p(key);
@@ -851,6 +855,23 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     expect(d.payload.rules.effect.formulas[0]!.variables[0]!.source).toEqual({ kind: "AUTHORITY_RANK", values: { TRAINED: 1, EXPERT: 2, MASTER: 3 } });
     expect(d.rulesText).toContain("'Debuff, Defense, Evasion, Scaling, Duration'");
     expect(d.rulesText).toContain("W2-C30");
+  });
+  it("Vulnerable (s1000): 6 MP for +1 Character Die, +6 MP per additional die, total dice capped by the caster's Rank Value; exactly 1 round; Arcana Trained", () => {
+    const x = p("vulnerable") as unknown as P & { rules: { effect: { parameters: Array<{ parameter: string; maximum: unknown }> } }; outcomes: Array<{ data: { operations: Array<{ data: Record<string, unknown> }> } }> };
+    expect(x.costContributions.map((c) => c.data)).toEqual([{ kind: "FIXED", amount: 6 }, { kind: "PER_UNIT", parameter: "bonusDice", amount: 6, includedUnits: 1 }]);
+    expect(x.rules.effect.parameters.find((q) => q.parameter === "bonusDice")!.maximum).toEqual({ kind: "AUTHORITY_RANK", values: { TRAINED: 1, EXPERT: 2, MASTER: 3 } });
+    expect(x.rules.effect.parameters.find((q) => q.parameter === "rounds")!.maximum).toEqual({ kind: "FIXED", value: 1 });
+    expect([x.rules.effect.saveChoice.validSaves, x.rules.construction.prerequisites[0]!.minimumRank]).toEqual([["RES", "CON", "PER"], "TRAINED"]);
+    expect(x.rules.construction.affinityAccess.map((a) => `${a.affinity.$ref.slice(9)} ${a.minimumRank}`)).toEqual(["enhancement TRAINED", "manipulation TRAINED", "divination EXPERT"]);
+    expect(x.compatibility[0]!.allow).toEqual(["PROJECTILE", "SINGLE_TARGET", "TOUCH"]);
+    expect(x.keywords).toEqual(["keyword.conditional", "keyword.damage_window", "keyword.debuff", "keyword.duration"]);
+    expect(x.outcomes[0]!.data.operations[0]!.data).toMatchObject({ direction: "INCREASE", target: "NEXT_DAMAGE_DICE", amountParameter: "bonusDice", applied: false });
+  });
+  it("Range Compression halves range (rounded down), Targeting Distortion imposes Disadvantage beyond half range, Action Drain removes 1 AP (never below 1); none is applied in play", () => {
+    const op = (k: string) => (p(k) as unknown as { outcomes: Array<{ data: { operations: Array<{ data: Record<string, unknown> }> } }> }).outcomes[0]!.data.operations[0]!.data;
+    expect(op("range_compression")).toMatchObject({ direction: "DECREASE", target: "RANGE", divisor: 2, rounding: "FLOOR", applied: false });
+    expect(op("targeting_distortion")).toMatchObject({ direction: "IMPOSE", target: "DISADVANTAGE", when: "BEYOND_HALF_CURRENT_RANGE", applied: false });
+    expect(op("action_drain")).toMatchObject({ direction: "DECREASE", target: "AP_AT_TURN_START", amount: 1, limitPerRound: 1, floor: 1, applied: false });
   });
   it("Armor Shear and Expose reduce Armor by the caster's Rank Value on the chosen Authority (s982, W2-G25), never below 0", () => {
     for (const k of ["armor_shear", "expose"]) {

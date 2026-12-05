@@ -202,7 +202,7 @@ async function receiver() {
   // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
-  assert.equal(kinds.SPELL_EFFECT, 24); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30) (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
+  assert.equal(kinds.SPELL_EFFECT, 28); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30), Vulnerable, Range Compression, Targeting Distortion, Action Drain (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
   assert.equal(kinds.SPELL_DURATION, 5); // Instant; checkpoint 17: Rounds, Combat, Scene, Mission (Sustained, Mana Lock, Permanent held)
   assert.equal(kinds.SPELL_CASTING_CONDITION, 8); // checkpoint 17: Verbal, Somatic, Immobile, Anchored, Charge, Limited Use; checkpoint 18: Environmental — Darkness / Light (Material, Delayed, generic Environmental, Risk, Focus held)
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
@@ -736,6 +736,26 @@ async function receiver() {
     // Evasion Suppression, Arcana Expert, Arcane Authority: −2 Dodge; 6 + 3 = 9 MP (no Debuff Strength or Weakness).
     const suppress = await buffBuild(await vessa(), "Leaden Feet", "ARCANE_AUTHORITY", "spell.effect.evasion_suppression", { save: "AGI" }, "spell.duration.rounds", { rounds: 1 });
     assert.deepEqual([suppress.refused, suppress.finalMp, suppress.formula.dodgeReduction], [false, 9, 2], JSON.stringify(suppress));
+    // Checkpoint 20 Debuffs (s1000, s1002, s1003, s1005). Vulnerable: 6 MP for +1 Character Die, +6 MP per additional die,
+    // total dice up to the caster's Rank Value (Arcana Expert → 2): 6 + 6 + 3 = 15 MP; a third die is refused.
+    const vuln = await buffBuild(await vessa(), "Marked Flesh", "ARCANE_AUTHORITY", "spell.effect.vulnerable", { save: "RES", bonusDice: 2 }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([vuln.refused, vuln.finalMp], [false, 15], JSON.stringify(vuln));
+    const vulnOver = await buffBuild(await vessa(), "Marked Flesh (3 dice)", "ARCANE_AUTHORITY", "spell.effect.vulnerable", { save: "RES", bonusDice: 3 }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(vulnOver.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "a third bonus die exceeds Arcana Expert's Rank Value 2");
+    const vulnLong = await buffBuild(await vessa(), "Marked Flesh (2 rounds)", "ARCANE_AUTHORITY", "spell.effect.vulnerable", { save: "RES", bonusDice: 1 }, "spell.duration.rounds", { rounds: 2 });
+    assert.equal(vulnLong.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Vulnerable lasts 1 round (s1000)");
+    // Enhancement Trained (listed) under Affinity Authority, one die: 6 + 3 = 9 MP.
+    const vulnAff = await buffBuild(await bramLike(), "Marked Flesh (affinity)", "AFFINITY_AUTHORITY", "spell.effect.vulnerable", { save: "CON", bonusDice: 1 }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([vulnAff.refused, vulnAff.finalMp], [false, 9], JSON.stringify(vulnAff));
+    // Range Compression, Arcana Expert: 10 + 3 = 13 MP; Action Drain: 14 + 3 = 17 MP, 2 rounds 22 MP.
+    const rangeC = await buffBuild(await vessa(), "Shortened Reach", "ARCANE_AUTHORITY", "spell.effect.range_compression", { save: "PER" }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([rangeC.refused, rangeC.finalMp], [false, 13], JSON.stringify(rangeC));
+    const drain = await buffBuild(await vessa(), "Sapping Word", "ARCANE_AUTHORITY", "spell.effect.action_drain", { save: "RES" }, "spell.duration.rounds", { rounds: 2 });
+    assert.deepEqual([drain.refused, drain.finalMp], [false, 22], JSON.stringify(drain));
+    // Targeting Distortion lists Divination and Manipulation only: Enhancement under Affinity Authority is refused (W2-C31).
+    const distortEnh = await buffBuild(await bramLike(), "Blurred Sight", "AFFINITY_AUTHORITY", "spell.effect.targeting_distortion", { save: "PER" }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(distortEnh.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", `Enhancement is not listed for Targeting Distortion (W2-C31) ${JSON.stringify(distortEnh)}`);
+    Object.assign(buffs, { vulnerableArcane2Dice: vuln.finalMp, vulnerable3DiceExpert: vulnOver.refused, vulnerable2Rounds: vulnLong.refused, vulnerableAffinity: vulnAff.finalMp, rangeCompressionArcane: rangeC.finalMp, actionDrain2Rounds: drain.finalMp, targetingDistortionUnlisted: distortEnh.refused });
     Object.assign(buffs, { evasiveSurgeArcane: surge.finalMp, evasiveSurgeTrained: surgeTrained.refused, evasionSuppressionArcane: [suppress.finalMp, suppress.formula.dodgeReduction], armorShearArcane: [shear.finalMp, shear.formula.armorReduction], armorAffinity: [armorAff.finalMp, armorAff.formula.armorBonus], armorArcane: [armorArc.finalMp, armorArc.formula.armorBonus], armorVessaAffinity: armorVessaAff.formula.armorBonus, armor3Rounds: armor3.finalMp, armorCombat: armorCombat.finalMp, armorMission: armorMission.finalMp, tierOnEffect: tierOnEffect.refused, statCombat: statAff.finalMp, statOverRank: statOver.refused, statArcaneScene: statArc.finalMp, statUnchosen: statNoStat.refused, statArcaneNoArcana: statArcNoArcana.refused, tacticalSaveMission: ta.finalMp, resistanceCombat: erCombat.finalMp, resistanceScene2: erScene.finalMp, resistanceRounds: erRounds.refused, haste: haste.refused, statTransmutationTrained: statTrans.refused, hasteTransmutationUnlisted: hasteTrans.refused, statConjurationUnlistedWeakness: statConj.refused });
   }
   healing.buffs = buffs;

@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — Debuff (s974–s994) and Control (s1074–s1092) Spell Effects whose Keywords are source-exact (P-05 compatibility approved at checkpoint 18; keyword.debuff and keyword.control are the governed Affinity Alignment Keywords). SPELL_EFFECT version 2 with saveChoice (the Save chosen when the Spell is built, s979 / s1080), the Rounds Duration with its per-round price, ranked Native Affinity access. Arcana applies under Arcane Authority only; under Affinity Authority the ranked Native Affinity Access stands in for it (owner decision W2-C29, checkpoint 19). Held: Saving Throw Distortion (s992: the chosen Save may not be the one resisting it — no construction rule yet), Poisoned State (s993: the Poisoned Condition), Evasion Suppression (s997) was added at checkpoint 20 under owner decision W2-C30 (Dodge, keyword.dodge; Evasion kept as the source word), Corrode (s998: Object targeting and start-of-turn ticks), Vulnerable (s1000), the Range, Position and Limited Action Debuffs, Sleep (s1088: until disturbed or end of Scene), Forced Movement, Counter Action, Casting Interference and Zone Control. Armor Shear and Expose (s996, s999) were added at checkpoint 19 with the AUTHORITY_RANK Rank Value (W2-G25); the Buffs are in b3-spell-buff.json.",
+ "$comment": "RULES-WO2 B3 — Debuff (s974–s994) and Control (s1074–s1092) Spell Effects whose Keywords are source-exact (P-05 compatibility approved at checkpoint 18; keyword.debuff and keyword.control are the governed Affinity Alignment Keywords). SPELL_EFFECT version 2 with saveChoice (the Save chosen when the Spell is built, s979 / s1080), the Rounds Duration with its per-round price, ranked Native Affinity access. Arcana applies under Arcane Authority only; under Affinity Authority the ranked Native Affinity Access stands in for it (owner decision W2-C29, checkpoint 19). Held: Saving Throw Distortion (s992: the chosen Save may not be the one resisting it — no construction rule yet), Poisoned State (s993: the Poisoned Condition), Evasion Suppression (s997) was added at checkpoint 20 under owner decision W2-C30 (Dodge, keyword.dodge; Evasion kept as the source word), Corrode (s998: Object targeting and start-of-turn ticks), Sleep (s1088: until disturbed or end of Scene), Forced Movement, Counter Action, Casting Interference and Zone Control. Armor Shear and Expose (s996, s999) were added at checkpoint 19 with the AUTHORITY_RANK Rank Value (W2-G25); the Buffs are in b3-spell-buff.json. Checkpoint 20: Vulnerable (s1000; exactly 1 round, bonus dice up to the Rank Value), Range Compression (s1002), Targeting Distortion (s1003) and Action Drain (s1005) populated.",
  "keywords": [
   {
    "canonicalKey": "keyword.action",
@@ -22,6 +22,10 @@
    "name": "Cover"
   },
   {
+   "canonicalKey": "keyword.damage_window",
+   "name": "Damage Window"
+  },
+  {
    "canonicalKey": "keyword.duration",
    "name": "Duration"
   },
@@ -42,6 +46,14 @@
    "name": "Paralyzed"
   },
   {
+   "canonicalKey": "keyword.position",
+   "name": "Position"
+  },
+  {
+   "canonicalKey": "keyword.range",
+   "name": "Range"
+  },
+  {
    "canonicalKey": "keyword.restrained",
    "name": "Restrained"
   },
@@ -60,6 +72,10 @@
   {
    "canonicalKey": "keyword.stunned",
    "name": "Stunned"
+  },
+  {
+   "canonicalKey": "keyword.targeting",
+   "name": "Targeting"
   },
   {
    "canonicalKey": "keyword.weapon",
@@ -2377,6 +2393,712 @@
         "AGI",
         "PER",
         "PRO"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.range_compression",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Range Compression",
+   "shortDescription": "Debuff — Range (s1002): 10 MP; Save chosen from Resolve/Perception/Prowess.",
+   "rulesText": "Range Compression (s1002; Debuff — Range). Halve the target's base range for spells and ranged attacks, rounded down: Spell Range, ranged weapon range, Projectile delivery and thrown spell or object range. Melee reach is unaffected unless the spell says so. Targeting: Single Target, Projectile, Aura. Cost: 10 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Perception, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29): Arcana Expert under Arcane Authority; under Affinity Authority only the listed Affinities, at their stated ranks (owner decision W2-C31) — Manipulation Trained, Divination Trained, Transmutation Expert. Sustain is not allowed unless a Trait modifies it. Keywords: Debuff, Range, Position, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "DECREASE",
+          "target": "RANGE",
+          "divisor": 2,
+          "rounding": "FLOOR",
+          "appliesTo": [
+           "SPELL_RANGE",
+           "RANGED_WEAPON_RANGE",
+           "PROJECTILE_DELIVERY",
+           "THROWN_RANGE"
+          ],
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.conditional",
+     "keyword.debuff",
+     "keyword.duration",
+     "keyword.position",
+     "keyword.range"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "AURA",
+       "PROJECTILE",
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.range_compression.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     },
+     {
+      "contributionKey": "effect.range_compression.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 4,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "RES",
+         "PER",
+         "PRO"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "RES",
+        "PER",
+        "PRO"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.targeting_distortion",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Targeting Distortion",
+   "shortDescription": "Debuff — Targeting (s1003): 8 MP; Save chosen from Perception/Resolve/Prowess.",
+   "rulesText": "Targeting Distortion (s1003; Debuff — Targeting). The target has Disadvantage on Attack Rolls and Spell Attack Rolls made beyond half of its current range. It does not reduce range directly. Targeting: Single Target, Projectile, Aura. Cost: 8 MP; Duration 1 round, +4 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Perception, Resolve, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29): Arcana Expert under Arcane Authority; under Affinity Authority only the listed Affinities, at their stated ranks (owner decision W2-C31) — Divination Trained, Manipulation Expert. Sustain is not allowed unless a Trait modifies it. Keywords: Debuff, Range, Targeting, Conditional, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "IMPOSE",
+          "target": "DISADVANTAGE",
+          "amount": null,
+          "rolls": [
+           "ATTACK_ROLLS",
+           "SPELL_ATTACK_ROLLS"
+          ],
+          "when": "BEYOND_HALF_CURRENT_RANGE",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.conditional",
+     "keyword.debuff",
+     "keyword.duration",
+     "keyword.range",
+     "keyword.targeting"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "AURA",
+       "PROJECTILE",
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.targeting_distortion.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 8
+      }
+     },
+     {
+      "contributionKey": "effect.targeting_distortion.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 4,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "PER",
+         "RES",
+         "PRO"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "PER",
+        "RES",
+        "PRO"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.action_drain",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Action Drain",
+   "shortDescription": "Debuff — Action (s1005): 14 MP; Save chosen from Resolve/Prowess/Constitution.",
+   "rulesText": "Action Drain (s1005; Debuff — Action). The target loses 1 AP at the start of its next turn; never more than 1 AP from Action Drain effects in the same round, and never below 1 AP unless a specific Master-level feature says otherwise. Targeting: Single Target, Projectile. Cost: 14 MP; Duration 1 round, +5 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Prowess, Constitution. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29): Arcana Expert under Arcane Authority; under Affinity Authority only the listed Affinities, at their stated ranks (owner decision W2-C31) — Manipulation Expert, Divination Master. Sustain is not allowed unless a Trait modifies it. Keywords: Debuff, Action, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "DECREASE",
+          "target": "AP_AT_TURN_START",
+          "amount": 1,
+          "limitPerRound": 1,
+          "floor": 1,
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.action",
+     "keyword.debuff",
+     "keyword.duration"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "PROJECTILE",
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.action_drain.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 14
+      }
+     },
+     {
+      "contributionKey": "effect.action_drain.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 5,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "MASTER"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "RES",
+         "PRO",
+         "CON"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "RES",
+        "PRO",
+        "CON"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.vulnerable",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Vulnerable",
+   "shortDescription": "Debuff — Damage Window (s1000): 6 MP for +1 Character Die; +6 MP per additional bonus Character Die (total bonus dice up to the caster's Rank Value); Save chosen from Resolve/Constitution/Perception.",
+   "rulesText": "Vulnerable (s1000; Debuff — Damage Window). The target becomes Vulnerable: the next successful damage source against it deals +1 Character Die of bonus damage per bonus die (up to the caster's Rank Value: Trained 1, Expert 2, Master 3). Vulnerable is consumed by that damage source; only one Vulnerable effect applies at a time (use the strongest). Targeting: Single Target, Touch, Projectile. Cost: 6 MP for +1 Character Die; +6 MP per additional bonus Character Die (total bonus dice up to the caster's Rank Value); Duration 1 round or until triggered (the Rounds Duration, exactly 1 round; consumption on the next successful damage source is a play rule). Resolution: Saving Throw — the Save is chosen when the Spell is built from Resolve, Constitution, Perception. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29): Arcana Trained under Arcane Authority; under Affinity Authority only the listed Affinities, at their stated ranks (owner decision W2-C31) — Enhancement Trained, Manipulation Trained, Divination Expert. Skill Access: Martial Trained or Insight Trained may qualify off-lane access at GM approval (written; the GM decides). Sustain is not allowed. Keywords: Debuff, Conditional, Damage Window, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "INCREASE",
+          "target": "NEXT_DAMAGE_DICE",
+          "amountParameter": "bonusDice",
+          "consumedBy": "NEXT_SUCCESSFUL_DAMAGE_SOURCE",
+          "state": "VULNERABLE",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.conditional",
+     "keyword.damage_window",
+     "keyword.debuff",
+     "keyword.duration"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "PROJECTILE",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.vulnerable.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     },
+     {
+      "contributionKey": "effect.vulnerable.bonus_dice",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "bonusDice",
+       "amount": 6,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "FIXED",
+         "value": 1
+        },
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "RES",
+         "CON",
+         "PER"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "bonusDice",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "AUTHORITY_RANK",
+         "values": {
+          "TRAINED": 1,
+          "EXPERT": 2,
+          "MASTER": 3
+         }
+        },
+        "increment": 1,
+        "default": 1
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "RES",
+        "CON",
+        "PER"
        ]
       },
       "durationRounds": {
