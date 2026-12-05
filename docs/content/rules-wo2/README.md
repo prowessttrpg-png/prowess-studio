@@ -829,3 +829,19 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
 - Play applies none of the Buffs (**W2-G26**, RULES-WO3).
 - **Still open:** W2-C27 (separate), W2-C30, W2-C31, the ambiguous Keyword mappings, W2-C16–C20, W2-C22, P-01, P-02. **B2 stays
   incomplete**, as listed in `b2-capability-gaps.md`.
+
+### Checkpoint 19 — verification follow-up
+
+- **The Saving Throw browser test was diagnosed, not dismissed.** It failed twice in full runs and passed when run on its
+  own. Each failure came from a sheet wait timing out at the 5 s default. It was not a wrong value: the sheet showed
+  correct data whenever it loaded in time. Measured on the same journey: the sheet API takes 2.3 s per request on
+  checkpoint 18 and 2.5–3.5 s on checkpoint 19, and the page appears 3.5–4.5 s after navigation (checkpoint 18: about
+  3.4 s). A CPU profile puts about half of the server time in re-reading and re-validating the whole Release bundle for
+  every Signature Spell evaluation. Classification: an **application performance limitation** (registered as
+  **W2-G27**, not changed in RULES-WO2), which more content in checkpoint 19 pushed past a tight test timeout. It is not a
+  wrong result or an environment fault. The test's three sheet waits now allow 20 s, and every assertion is unchanged.
+- **A genuinely fresh workspace** (no Release, Keyword, Category or Demo) installs the candidate. It then holds all 29
+  Affinity Strength and Weakness Keywords and prices Armor Reinforcement through Enhancement's Strength ((6 + 3 + 10)
+  × 90% → 17 MP) and Stun with Enhancement's Weakness ((18 + 3) × 110% → 23 MP). This is the pack proof's `fresh` role.
+- **Control 26** was updated (it could no longer bite after W2-C29). W2-C30 and W2-C31 are written up for the owner in
+  `w2-c30-w2-c31-decision.md`.
