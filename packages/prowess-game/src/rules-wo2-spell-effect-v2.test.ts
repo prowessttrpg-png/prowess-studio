@@ -190,6 +190,17 @@ describe("RULES-WO2 SPELL_EFFECT version 2 — Affinity access by rank", { timeo
   });
   // Owner decision W2-C29 (checkpoint 19): "keep the stated Affinity rank requirements" — a listed Affinity's stated rank
   // applies even when the Effect's Keyword matches that Affinity's Strength (here keyword.direct_damage, Evocation's).
+  // Owner decision W2-C31 option (a) (checkpoint 20): with a Native Affinity Access table, an UNLISTED governing Affinity
+  // gains no access through its Strength (here keyword.direct_damage, Evocation's) or a Weakness; they set only the price.
+  it("an unlisted Affinity gains no access through a Strength match when the Effect has a Native Affinity Access table (W2-C31)", () => {
+    const manipulationOnly = (c: Record<string, unknown>) => ({ ...c, affinityAccess: [{ affinity: ref("affinity.manipulation"), minimumRank: "EXPERT" }] });
+    const p = v2Payload() as { rules: { construction: Record<string, unknown> } };
+    const table = world(v2Payload({ rules: { ...p.rules, construction: manipulationOnly(p.rules.construction) } }), ["affinity.evocation", "affinity.manipulation"]);
+    for (const rank of ["TRAINED", "EXPERT", "MASTER"]) expect(access(evaluate(table, affinityDraft("affinity.evocation"), spellCostCharacter(4, [ref("affinity.evocation"), rank]))), rank).toBe(false);
+    expect(access(evaluate(table, affinityDraft("affinity.manipulation"), spellCostCharacter(4, [ref("affinity.manipulation"), "EXPERT"])))).toBe(true);
+    // Arcane Authority is unaffected (no Affinity access step): the Arcana-Trained caster still builds it.
+    expect(evaluate(table, draft({ dice: 1, resolution: "ATTACK_ROLL" })).state).toBe("VALID");
+  });
   it("a listed Affinity's stated rank is kept even when its Strength matches the Effect (W2-C29)", () => {
     const expert = (c: Record<string, unknown>) => ({ ...c, affinityAccess: [{ affinity: ref("affinity.evocation"), minimumRank: "EXPERT" }] });
     const p = v2Payload() as { rules: { construction: Record<string, unknown> } };

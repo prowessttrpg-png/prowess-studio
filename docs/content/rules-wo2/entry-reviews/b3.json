@@ -4466,6 +4466,318 @@
           ]
         }
       }
+    },
+    "s997": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.evasion_suppression"
+      ],
+      "note": "checkpoint 20 (owner decision W2-C30): the source's Evasion is the existing Dodge value (M5-SC-005), keyword.dodge; authored and priced; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        }
+      }
+    },
+    "s1047": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.evasive_surge"
+      ],
+      "note": "checkpoint 20 (owner decision W2-C30): the source's Evasion is the existing Dodge value (M5-SC-005), keyword.dodge; authored and priced; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t2r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b11": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t3r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t3r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t3r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t3r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        }
+      }
     }
   }
 }

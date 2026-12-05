@@ -250,7 +250,7 @@
       "packages/prowess-game/src/character/signature-maneuver.ts": "37bb1f898f4150a6bde909b8eab62ec8ec54803eeff5e4189980b5c25e402bee",
       "packages/prowess-game/src/character/signature-spell-catalog.ts": "87a08f016b47de1bdfbd7ed2df0b429a9fe2dd207b17dca7d6969be5e050236f",
       "packages/prowess-game/src/character/signature-spell.ts": "3d88d14b89438a982966cc54649c1c48539db002ee57661e42783779829ab056",
-      "packages/prowess-game/src/construction/legality.ts": "9306c02c4baba744c9622d9f7b59644e20e0a7196925de892cde86004c1845da",
+      "packages/prowess-game/src/construction/legality.ts": "08780d6933ad60cf9ca4c0399c2a1d695d34350f8fbef008979a134034b9aefd",
       "packages/prowess-game/src/core-contracts.test.ts": "f2d2d5b6ddc4eb34f6c6fa546f08229f18d0fea5a7a6e85abd6967f6cc00ba54",
       "packages/prowess-game/src/definition/ability-construction-payload.ts": "b196f25e9de3f555aee4d996960a207c60c24a62cef10f723c4316c3892461ad",
       "packages/prowess-game/src/definition/character-payload.ts": "33089a66068ce7fb384a9d2db7ac1cc46ca8ac7c39ae2d7d8853691214ddf470",
@@ -290,7 +290,7 @@
       "packages/prowess-game/src/rules-wo2-signature-slots.test.ts": "a202aca875aa928524f0cf18ebcb870d451ed42c240407918b1c9b37a75d1bf2",
       "packages/prowess-game/src/rules-wo2-skill-bonuses.test.ts": "97d8e9556d32c66f883e2c40bb5c914023522cead4bd222ce6124298bbd8dcd6",
       "packages/prowess-game/src/rules-wo2-spell-cost-reductions.test.ts": "0177b470685d0d0123b777bbaaab43bf8166a9a97041861cf80562860bc02d00",
-      "packages/prowess-game/src/rules-wo2-spell-effect-v2.test.ts": "3c045164933cf81d80e5b8fe177178ce078dd8e9f9486b31075dc4529a9c2d1b",
+      "packages/prowess-game/src/rules-wo2-spell-effect-v2.test.ts": "5123f17ee1f417f10d3a4b4ad4ec0ca5a4b1c3ae5ff9489170427a0a88b225e8",
       "packages/prowess-game/src/rules-wo2-worn-armor.test.ts": "61379c851f99583852a2a96e50171f46a29fbe9f3ab7aeb6a9a4e958c517a5d9"
     }
   }

@@ -830,6 +830,8 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     // checkpoint 19 (W2-G25): the Rank-Value Debuffs
     ["armor_shear", "DEBUFF", 8, 3, ["CON", "STR", "PRO"], "TRAINED", ["transmutation TRAINED", "manipulation EXPERT", "enhancement EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["armor", "debuff", "defense", "duration", "scaling"]],
     ["expose", "DEBUFF", 8, 3, ["PER", "AGI", "PRO"], "EXPERT", ["transmutation EXPERT", "evocation EXPERT", "manipulation EXPERT", "divination EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["cover", "debuff", "defense", "duration"]],
+    // checkpoint 20 (W2-C30): the source's Evasion is Dodge (M5-SC-005), keyed keyword.dodge
+    ["evasion_suppression", "DEBUFF", 6, 3, ["AGI", "PER", "PRO"], "EXPERT", ["manipulation TRAINED", "divination TRAINED", "transmutation EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["debuff", "defense", "dodge", "duration", "scaling"]],
   ];
   it.each(SOURCE)("%s: family, price, per-round price, Saves, access, Targeting and Keywords as the source lists them", (key, family, base, perRound, saves, arcana, access, targeting, keywords) => {
     const x = p(key);
@@ -842,6 +844,13 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     expect(x.rules.construction.affinityAccess.map((a) => `${a.affinity.$ref.slice(9)} ${a.minimumRank}`)).toEqual(access);
     expect(x.compatibility[0]!.allow).toEqual(targeting);
     expect(x.keywords).toEqual(keywords.map((k) => `keyword.${k}`));
+  });
+  it("Evasion Suppression lowers the existing Dodge value by the caster's Rank Value, never below 0; the source word Evasion is kept (W2-C30)", () => {
+    const d = dc.definitions.find((x) => x.canonicalKey === "spell.effect.evasion_suppression")! as unknown as { payload: { rules: { effect: { formulas: Array<{ variables: Array<{ source: unknown }> }> } }; outcomes: Array<{ data: { operations: Array<{ data: Record<string, unknown> }> } }> }; rulesText: string };
+    expect(d.payload.outcomes[0]!.data.operations[0]!.data).toMatchObject({ direction: "DECREASE", target: "DODGE", amountFormula: "dodgeReduction", floor: 0 });
+    expect(d.payload.rules.effect.formulas[0]!.variables[0]!.source).toEqual({ kind: "AUTHORITY_RANK", values: { TRAINED: 1, EXPERT: 2, MASTER: 3 } });
+    expect(d.rulesText).toContain("'Debuff, Defense, Evasion, Scaling, Duration'");
+    expect(d.rulesText).toContain("W2-C30");
   });
   it("Armor Shear and Expose reduce Armor by the caster's Rank Value on the chosen Authority (s982, W2-G25), never below 0", () => {
     for (const k of ["armor_shear", "expose"]) {
@@ -888,6 +897,7 @@ describe("RULES-WO2 B3 — Buff Effects (s1029–s1053) with Duration-tier price
     ["perfect_execution", 4, { ROUNDS: 0, COMBAT: 12, SCENE: 18, MISSION: 25 }, "MASTER", ["divination EXPERT", "enhancement EXPERT"], ["buff", "duration", "roll"]],
     ["armor_reinforcement", 3, { ROUNDS: 0, COMBAT: 10, SCENE: 10, MISSION: 18 }, "TRAINED", ["enhancement TRAINED", "transmutation TRAINED", "conjuration EXPERT"], ["armor", "buff", "defense", "duration", "scaling"]],
     ["elemental_resistance", null, { COMBAT: 0, SCENE: 10, MISSION: 20 }, "EXPERT", ["enhancement TRAINED", "transmutation TRAINED", "conjuration EXPERT"], ["buff", "defense", "duration", "resistance", "scaling"]],
+    ["evasive_surge", 3, { ROUNDS: 0, COMBAT: 10, SCENE: 10, MISSION: 18 }, "EXPERT", ["enhancement TRAINED", "manipulation EXPERT", "divination EXPERT"], ["buff", "defense", "dodge", "duration", "scaling"]],
     ["haste_protocol", 5, { ROUNDS: 0, COMBAT: 20, SCENE: 30 }, "MASTER", ["enhancement EXPERT", "manipulation EXPERT"], ["action", "ap", "buff", "duration"]],
   ];
   it.each(SOURCE)("%s: Duration prices, per-round price, access, Targeting and Keywords as the source lists them", (key, perRound, tiers, arcana, access, keywords) => {
@@ -916,10 +926,15 @@ describe("RULES-WO2 B3 — Buff Effects (s1029–s1053) with Duration-tier price
     expect(amounts("elemental_resistance", "steps")).toEqual({ kind: "PER_UNIT", parameter: "steps", amount: 10, includedUnits: 1 });
     expect(amounts("haste_protocol", "base")).toEqual({ kind: "FIXED", amount: 15 });
   });
-  it("held: Evasive Surge (Evasion / Dodge Keyword, W2-C30), Tactical Uplink (Aura Keyword mapping) and the Sustained Duration", () => {
-    expect(bf.definitions.map((d) => d.canonicalKey)).not.toContain("spell.effect.evasive_surge");
+  it("W2-C30: Evasive Surge raises the existing Dodge value (Rank cap Trained 0 / Expert 2 / Master 3), keyed keyword.dodge, shown as Dodge, the source word Evasion kept", () => {
+    const d = bf.definitions.find((x) => x.canonicalKey === "spell.effect.evasive_surge")! as unknown as { payload: { outcomes: Array<{ data: { operations: Array<{ data: Record<string, unknown> }> } }> }; rulesText: string };
+    expect(d.payload.outcomes[0]!.data.operations[0]!.data).toMatchObject({ direction: "INCREASE", target: "DODGE", amountParameter: "bonus" });
+    expect(p("evasive_surge").rules.effect.parameters.find((q) => q.parameter === "bonus")!.maximum).toEqual({ kind: "AUTHORITY_RANK", values: { TRAINED: 0, EXPERT: 2, MASTER: 3 } });
+    expect(bf.keywords).toContainEqual({ canonicalKey: "keyword.dodge", name: "Dodge" });
+    expect(d.rulesText).toContain("'Buff, Defense, Evasion, Scaling, Duration'");
+  });
+  it("held: Tactical Uplink (Aura Keyword mapping) and the Sustained Duration", () => {
     expect(bf.definitions.map((d) => d.canonicalKey)).not.toContain("spell.effect.tactical_uplink");
-    expect(bf.$comment).toMatch(/W2-C30/);
     expect(bf.definitions.every((d) => !(d.payload as unknown as P).rules.effect.duration.allowed.includes("SUSTAINED"))).toBe(true);
   });
   it("every Buff carries keyword.buff, defines only new Keywords, is accepted by the real M5 reader and is in the candidate", () => {

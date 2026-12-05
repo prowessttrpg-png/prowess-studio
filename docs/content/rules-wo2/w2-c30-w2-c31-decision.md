@@ -1,9 +1,7 @@
 # W2-C30 and W2-C31 — the Evasion Keyword, and Affinities an Effect does not list
 
-**Status: open. Both need the owner's ruling.** Nothing below is applied. Evasive Surge (s1047) and Evasion
-Suppression (s997) stay held for W2-C30. W2-C31 describes how the shipped construction rule behaves today, and it stays
-in force until the owner decides. W2-C27 and the ambiguous Keyword mappings (P-05 section B "to confirm") are separate
-and also stay open.
+**Status: decided by the owner at checkpoint 20 and applied.** W2-C30: display Dodge, key `keyword.dodge`, keep Evasion as source provenance; both Effects modify the existing Dodge value. W2-C31: option (a), including the Weakness route, for Effects with Native Affinity Access tables; explicit source exceptions (s1259, s1295, s1330, s1427, s1689) are listed in the decision register and are handled before the rule reaches those records. The analysis below is kept as presented ("today" meant before checkpoint 20). W2-C27 and the ambiguous Keyword mappings (P-05 section
+B "to confirm") are separate and stay open.
 
 ## W2-C30 — "Evasion" on the Keyword lines
 

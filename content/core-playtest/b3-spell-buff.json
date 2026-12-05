@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 (checkpoint 19) — Buff Spell Effects (s1029–s1053). keyword.buff and keyword.resistance are the governed Affinity Alignment Keywords (exact source words; P-05 compatibility approved at checkpoint 18). SPELL_EFFECT version 2: durationTier (the Spell's Duration selects the listed price — W2-G25), durationRounds (the Rounds Duration sets the round count; one unpriced round under other Durations), and AUTHORITY_RANK Rank Value tables read from the caster's current rank on the chosen Authority (s1035 'Use the Rank that qualified the spell'; s896; s1253). Arcana applies under Arcane Authority only (owner decision W2-C29). Held: Evasive Surge (s1047: its Keyword line says Evasion, which canonical content names Dodge — the Keyword mapping needs the owner's confirmation, W2-C30); Tactical Uplink (s1051: its Aura Keyword's mapping is open, and it is priced only by rounds or Sustain); the Sustained Duration for every Buff (s660–s662, waits on the active-magic policy); adding a second roll category to Tactical Advantage and a second Damage Type to Elemental Resistance in one Effect; the Buff Traits (s1054 onward).",
+ "$comment": "RULES-WO2 B3 (checkpoint 19) — Buff Spell Effects (s1029–s1053). keyword.buff and keyword.resistance are the governed Affinity Alignment Keywords (exact source words; P-05 compatibility approved at checkpoint 18). SPELL_EFFECT version 2: durationTier (the Spell's Duration selects the listed price — W2-G25), durationRounds (the Rounds Duration sets the round count; one unpriced round under other Durations), and AUTHORITY_RANK Rank Value tables read from the caster's current rank on the chosen Authority (s1035 'Use the Rank that qualified the spell'; s896; s1253). Arcana applies under Arcane Authority only (owner decision W2-C29). Evasive Surge (s1047) was added at checkpoint 20 under owner decision W2-C30: the source word Evasion is the legacy name of Dodge (M5-SC-005); the Effect modifies Dodge and carries keyword.dodge (displayed Dodge), and the source word is kept in its rules text. Held: Tactical Uplink (s1051: its Aura Keyword's mapping is open, and it is priced only by rounds or Sustain); the Sustained Duration for every Buff (s660–s662, waits on the active-magic policy); adding a second roll category to Tactical Advantage and a second Damage Type to Elemental Resistance in one Effect; the Buff Traits (s1054 onward).",
  "keywords": [
   {
    "canonicalKey": "keyword.ap",
@@ -12,6 +12,10 @@
   {
    "canonicalKey": "keyword.defense",
    "name": "Defense"
+  },
+  {
+   "canonicalKey": "keyword.dodge",
+   "name": "Dodge"
   },
   {
    "canonicalKey": "keyword.stat",
@@ -1045,6 +1049,208 @@
       },
       "targetingConversion": null,
       "restrictions": [],
+      "durationTier": {
+       "parameter": "durationTier"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.evasive_surge",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Evasive Surge",
+   "shortDescription": "Buff — Defense: Dodge (s1047): 6 MP per +1 Dodge (up to the caster's Rank Value), +3 MP per extra round; Rounds included; Combat +10 MP; Scene +10 MP; Mission +18 MP.",
+   "rulesText": "Evasive Surge (s1047; Buff — Defense: Dodge). Increase the target's Dodge by +1 per bonus; the bonus cannot exceed the caster's Rank Value (Trained: not available; Expert +2; Master +3). It does not stack with itself. Targeting: Self, Single Target, Touch. Cost: 6 MP per +1 Dodge (up to the caster's Rank Value). Duration 1 round by default, +3 MP per additional round (the Spell's Rounds Duration sets the count); by the Spell's Duration: Rounds included; Combat +10 MP; Scene +10 MP; Mission +18 MP. Resolution: no roll for willing targets (an unwilling target is unaffected, s1036). Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Enhancement Trained, Manipulation Expert, Divination Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s1035; W2-G25). Source wording (owner decision W2-C30, checkpoint 20): the packet's Keyword line reads 'Buff, Defense, Evasion, Scaling, Duration' and its text says Evasion; Evasion is the legacy name of Dodge (M5-SC-005), so the Effect modifies the existing Dodge value and carries keyword.dodge, shown as Dodge. Held: the Sustained Duration (s660–s662). Keywords: Buff, Defense, Dodge, Scaling, Duration.\nThe app calculates the cost; play does not apply the Buff yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "BUFF",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "INCREASE",
+          "target": "DODGE",
+          "amountParameter": "bonus",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.buff",
+     "keyword.defense",
+     "keyword.dodge",
+     "keyword.duration",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.evasive_surge.bonus",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "bonus",
+       "amount": 6,
+       "includedUnits": 0
+      }
+     },
+     {
+      "contributionKey": "effect.evasive_surge.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.evasive_surge.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 10,
+        "SCENE": 10,
+        "MISSION": 18
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       },
+       {
+        "parameter": "bonus",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "AUTHORITY_RANK",
+         "values": {
+          "TRAINED": 0,
+          "EXPERT": 2,
+          "MASTER": 3
+         }
+        },
+        "increment": 1,
+        "default": 1
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
       "durationTier": {
        "parameter": "durationTier"
       }

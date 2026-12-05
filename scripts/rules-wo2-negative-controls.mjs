@@ -37,7 +37,8 @@
  * default (83); the Debuff prices follow the source (84); checkpoint 19 — Casting Condition capacity follows the chosen
  * Authority (86), Native Access replaces Arcana under Affinity Authority (87), the Duration tier is admitted (88), Rank
  * Value caps follow the source (89) the Buff Duration prices follow the source (90), a listed Affinity's stated rank is
- * kept (91), and a pack carrying an Affinity carries its Strength and Weakness Keywords (92). */
+ * kept (91), a pack carrying an Affinity carries its Strength and Weakness Keywords (92); checkpoint 20 — an unlisted
+ * Affinity gains no access through Strength or Weakness (93), and the Evasion Effects modify Dodge (94). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -180,6 +181,8 @@ const rows = [
   ["90 Stat Enhancement's Combat Duration costs 16 MP instead of the source's 15", "content/core-playtest/b3-spell-buff.json", [["\"contributionKey\": \"effect.stat_enhancement.duration\",\n      \"currency\": \"MP\",\n      \"data\": {\n       \"kind\": \"PER_SELECTION\",\n       \"parameter\": \"durationTier\",\n       \"amounts\": {\n        \"ROUNDS\": 0,\n        \"COMBAT\": 15,", "\"contributionKey\": \"effect.stat_enhancement.duration\",\n      \"currency\": \"MP\",\n      \"data\": {\n       \"kind\": \"PER_SELECTION\",\n       \"parameter\": \"durationTier\",\n       \"amounts\": {\n        \"ROUNDS\": 0,\n        \"COMBAT\": 16,"]], content, /stat_enhancement: Duration prices/],
   ["91 a listed Affinity's Strength again stands in for its stated rank (W2-C29)", "packages/prowess-game/src/construction/legality.ts", [["if (requiredRank !== null) children.splice(0, children.length, { kind: \"SET_CONTAINS\", factKey: GRANTS_FACT, member: target, provenance: null });", ""]], spell, /a listed Affinity's stated rank is kept/],
   ["92 a pack carrying an Affinity omits its Strength and Weakness Keywords", "packages/prowess-db/src/content-pack/graph.ts", [["if (data?.definitionKind === \"AFFINITY\") {", "if (data?.definitionKind === \"AFFINITY_NONE\") {"]], sharing, /carries its Strength and Weakness Keywords/],
+  ["93 an unlisted Affinity again gains access through a Strength or Weakness match (W2-C31)", "packages/prowess-game/src/construction/legality.ts", [["      if (nativeTable && !listed) children.splice(0, children.length, { kind: \"SET_CONTAINS\", factKey: GRANTS_FACT, member: target, provenance: null });", ""]], spell, /an unlisted Affinity gains no access through a Strength match/],
+  ["94 Evasive Surge modifies a value other than the existing Dodge (W2-C30)", "content/core-playtest/b3-spell-buff.json", [["\"direction\": \"INCREASE\",\n          \"target\": \"DODGE\",", "\"direction\": \"INCREASE\",\n          \"target\": \"ARMOR\","]], content, /W2-C30: Evasive Surge raises the existing Dodge value/],
 ];
 
 runControls({

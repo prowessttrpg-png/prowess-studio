@@ -1347,7 +1347,7 @@
       "allOf": [],
       "controls": {
         "script": "scripts/rules-wo2-negative-controls.mjs",
-        "count": 92
+        "count": 94
       },
       "smoke": [],
       "previous": [],

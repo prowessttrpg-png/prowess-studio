@@ -646,6 +646,11 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
       // rank — its Strength or Weakness match no longer stands in for it. Only ranked access (SPELL_EFFECT version 2) has
       // a stated rank, so every earlier Effect reads as before; an unlisted Affinity keeps the Strength / Weakness reading.
       if (requiredRank !== null) children.splice(0, children.length, { kind: "SET_CONTAINS", factKey: GRANTS_FACT, member: target, provenance: null });
+      // RULES-WO2 (owner decision W2-C31 option (a), checkpoint 20): an Effect with a Native Affinity Access table (ranked
+      // entries, SPELL_EFFECT version 2 only) is open under Affinity Authority to the Affinities it lists, at their stated
+      // ranks. An unlisted governing Affinity gains no access through a Strength or a Weakness; those set only the price.
+      const nativeTable = Object.keys(componentRules.get(target)?.affinityAccessRanks ?? {}).length > 0;
+      if (nativeTable && !listed) children.splice(0, children.length, { kind: "SET_CONTAINS", factKey: GRANTS_FACT, member: target, provenance: null });
       if (requiredRank !== null && governingRank !== null) {
         const required = rankEntry(index, requiredRank);
         children.push({ kind: "ALL", children: [{ kind: "SET_CONTAINS", factKey: RANKED_ACCESS_FACT, member: target, provenance: null }, { kind: "RANK_AT_LEAST", factKey: affinityFactKey(g.ref), requiredRankKey: required.rank, requiredOrder: required.order, provenance: affinityProv }], provenance: null });

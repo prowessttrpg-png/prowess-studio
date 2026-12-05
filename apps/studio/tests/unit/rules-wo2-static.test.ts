@@ -32,7 +32,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "character/signature-maneuver.ts", // W2-G14: the candidate's slot use comes from the shared allocation
         "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank; the Duration-set parameters
         "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes; W2-G14 slot use
-        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply; W2-C28 Casting Condition capacity by the chosen Authority's rank; W2-C29 a listed stated rank is kept
+        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply; W2-C28 Casting Condition capacity by the chosen Authority's rank; W2-C29 a listed stated rank is kept; W2-C31 an unlisted Affinity gains no access through Strength / Weakness when a Native Access table exists
         "core-contracts.test.ts",
         "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries and (W2-C25) Authority-scoped prerequisites (SPELL_EFFECT version 2 only)
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)

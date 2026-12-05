@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — Debuff (s974–s994) and Control (s1074–s1092) Spell Effects whose Keywords are source-exact (P-05 compatibility approved at checkpoint 18; keyword.debuff and keyword.control are the governed Affinity Alignment Keywords). SPELL_EFFECT version 2 with saveChoice (the Save chosen when the Spell is built, s979 / s1080), the Rounds Duration with its per-round price, ranked Native Affinity access. Arcana applies under Arcane Authority only; under Affinity Authority the ranked Native Affinity Access stands in for it (owner decision W2-C29, checkpoint 19). Held: Saving Throw Distortion (s992: the chosen Save may not be the one resisting it — no construction rule yet), Poisoned State (s993: the Poisoned Condition), Evasion Suppression (s997: its Keyword line says Evasion, canonical Dodge — W2-C30), Corrode (s998: Object targeting and start-of-turn ticks), Vulnerable (s1000), the Range, Position and Limited Action Debuffs, Sleep (s1088: until disturbed or end of Scene), Forced Movement, Counter Action, Casting Interference and Zone Control. Armor Shear and Expose (s996, s999) were added at checkpoint 19 with the AUTHORITY_RANK Rank Value (W2-G25); the Buffs are in b3-spell-buff.json.",
+ "$comment": "RULES-WO2 B3 — Debuff (s974–s994) and Control (s1074–s1092) Spell Effects whose Keywords are source-exact (P-05 compatibility approved at checkpoint 18; keyword.debuff and keyword.control are the governed Affinity Alignment Keywords). SPELL_EFFECT version 2 with saveChoice (the Save chosen when the Spell is built, s979 / s1080), the Rounds Duration with its per-round price, ranked Native Affinity access. Arcana applies under Arcane Authority only; under Affinity Authority the ranked Native Affinity Access stands in for it (owner decision W2-C29, checkpoint 19). Held: Saving Throw Distortion (s992: the chosen Save may not be the one resisting it — no construction rule yet), Poisoned State (s993: the Poisoned Condition), Evasion Suppression (s997) was added at checkpoint 20 under owner decision W2-C30 (Dodge, keyword.dodge; Evasion kept as the source word), Corrode (s998: Object targeting and start-of-turn ticks), Vulnerable (s1000), the Range, Position and Limited Action Debuffs, Sleep (s1088: until disturbed or end of Scene), Forced Movement, Counter Action, Casting Interference and Zone Control. Armor Shear and Expose (s996, s999) were added at checkpoint 19 with the AUTHORITY_RANK Rank Value (W2-G25); the Buffs are in b3-spell-buff.json.",
  "keywords": [
   {
    "canonicalKey": "keyword.action",
@@ -2182,6 +2182,200 @@
        "validSaves": [
         "PER",
         "AGI",
+        "PRO"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.evasion_suppression",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Evasion Suppression",
+   "shortDescription": "Debuff — Defense: Dodge (s997): 6 MP, +3 MP per extra round; Save chosen from Agility/Perception/Prowess; Dodge reduced by the caster's Rank Value.",
+   "rulesText": "Evasion Suppression (s997; Debuff — Defense: Dodge). Reduce the target's Dodge by the caster's Rank Value (Trained −1, Expert −2, Master −3); Dodge cannot be reduced below 0. Targeting: Single Target, Projectile, Aura. Cost: 6 MP; Duration 1 round, +3 MP per additional round (the Spell's Rounds Duration sets the count). Resolution: Saving Throw — the Save is chosen when the Spell is built from Agility, Perception, Prowess. A successful Save: no effect; a failed Save: the effect applies for the duration. Access (owner decision W2-C29, checkpoint 19): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access rank stands in for it — Manipulation Trained, Divination Trained, Transmutation Expert. Rank Value is the caster's current rank on the chosen Authority (\"Use the Rank that qualified the spell\", s982; W2-G25). Source wording (owner decision W2-C30, checkpoint 20): the packet's name and Keyword line say Evasion ('Debuff, Defense, Evasion, Scaling, Duration'); Evasion is the legacy name of Dodge (M5-SC-005), so the Effect modifies the existing Dodge value and carries keyword.dodge, shown as Dodge. The Effect keeps its source name. Sustain is not allowed unless a Trait modifies it. Keywords: Debuff, Defense, Dodge, Scaling, Duration.\nThe app calculates the cost and the outcome; play does not apply it yet (W2-G26, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DEBUFF",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "direction": "DECREASE",
+          "target": "DODGE",
+          "amountFormula": "dodgeReduction",
+          "floor": 0,
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.debuff",
+     "keyword.defense",
+     "keyword.dodge",
+     "keyword.duration",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "AURA",
+       "PROJECTILE",
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.evasion_suppression.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     },
+     {
+      "contributionKey": "effect.evasion_suppression.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "MODIFICATION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "AGI",
+         "PER",
+         "PRO"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [
+       {
+        "formulaKey": "dodgeReduction",
+        "expression": "rankValue",
+        "rounding": "NONE",
+        "minimum": null,
+        "unit": null,
+        "variables": [
+         {
+          "variable": "rankValue",
+          "source": {
+           "kind": "AUTHORITY_RANK",
+           "values": {
+            "TRAINED": 1,
+            "EXPERT": 2,
+            "MASTER": 3
+           }
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "AGI",
+        "PER",
         "PRO"
        ]
       },

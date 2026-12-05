@@ -202,7 +202,7 @@ async function receiver() {
   // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
-  assert.equal(kinds.SPELL_EFFECT, 22); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
+  assert.equal(kinds.SPELL_EFFECT, 24); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30) (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
   assert.equal(kinds.SPELL_DURATION, 5); // Instant; checkpoint 17: Rounds, Combat, Scene, Mission (Sustained, Mana Lock, Permanent held)
   assert.equal(kinds.SPELL_CASTING_CONDITION, 8); // checkpoint 17: Verbal, Somatic, Immobile, Anchored, Charge, Limited Use; checkpoint 18: Environmental — Darkness / Light (Material, Delayed, generic Environmental, Risk, Focus held)
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
@@ -714,16 +714,29 @@ async function receiver() {
     // Strength, but the stated rank is kept).
     const statTrans = await buffBuild(await noArcana("affinity.transmutation"), "Iron Sinew", "AFFINITY_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 1 }, "spell.duration.combat", {}, "affinity.transmutation");
     assert.equal(statTrans.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Transmutation Trained is below Stat Enhancement's stated Transmutation Expert");
-    // Open (W2-C31): an Affinity the Effect does NOT list still gains access through a Strength match (the shipped M5 rule,
-    // s696 "fit the Affinity's Strengths or permitted access"). Haste Protocol lists Enhancement and Manipulation only, yet a
-    // Transmutation-Trained caster builds it through Transmutation's Buff Strength: (15 + 3) × 0.9 = 16.2 → 16 MP.
+    // Owner decision W2-C31 option (a) (checkpoint 20): an Effect with a Native Affinity Access table is open under Affinity
+    // Authority only to the Affinities it lists. Haste Protocol lists Enhancement and Manipulation: a Transmutation-Trained
+    // caster is refused even though Buff is a Transmutation Strength (at checkpoint 19 it built at 16 MP). The Weakness
+    // route is closed the same way: Conjuration (Buff Weakness +30%, unlisted for Stat Enhancement) is refused.
     const hasteTrans = await buffBuild(await noArcana("affinity.transmutation"), "Quickstep", "AFFINITY_AUTHORITY", "spell.effect.haste_protocol", {}, "spell.duration.rounds", { rounds: 1 }, "affinity.transmutation");
-    assert.deepEqual([hasteTrans.refused, hasteTrans.finalMp], [false, 16], `today's reading, W2-C31 open ${JSON.stringify(hasteTrans)}`);
+    assert.equal(hasteTrans.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", `an unlisted Affinity gains no access through its Strength (W2-C31) ${JSON.stringify(hasteTrans)}`);
+    const statConj = await buffBuild(await noArcana("affinity.conjuration"), "Borrowed Might", "AFFINITY_AUTHORITY", "spell.effect.stat_enhancement", { stat: "STR", bonus: 1 }, "spell.duration.combat", {}, "affinity.conjuration");
+    assert.equal(statConj.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", `an unlisted Affinity gains no access through its Weakness (W2-C31) ${JSON.stringify(statConj)}`);
     // Armor Shear (s996, a Rank-Value Debuff): Arcane Authority, Arcana Expert → −2 Armor; 8 + 3 (Single Target) = 11 MP
     // (Enhancement has no Debuff Strength or Weakness).
     const shear = await buffBuild(await vessa(), "Rending Word", "ARCANE_AUTHORITY", "spell.effect.armor_shear", { save: "CON" }, "spell.duration.rounds", { rounds: 1 });
     assert.deepEqual([shear.refused, shear.finalMp, shear.formula.armorReduction], [false, 11, 2], JSON.stringify(shear));
-    Object.assign(buffs, { armorShearArcane: [shear.finalMp, shear.formula.armorReduction], armorAffinity: [armorAff.finalMp, armorAff.formula.armorBonus], armorArcane: [armorArc.finalMp, armorArc.formula.armorBonus], armorVessaAffinity: armorVessaAff.formula.armorBonus, armor3Rounds: armor3.finalMp, armorCombat: armorCombat.finalMp, armorMission: armorMission.finalMp, tierOnEffect: tierOnEffect.refused, statCombat: statAff.finalMp, statOverRank: statOver.refused, statArcaneScene: statArc.finalMp, statUnchosen: statNoStat.refused, statArcaneNoArcana: statArcNoArcana.refused, tacticalSaveMission: ta.finalMp, resistanceCombat: erCombat.finalMp, resistanceScene2: erScene.finalMp, resistanceRounds: erRounds.refused, haste: haste.refused, statTransmutationTrained: statTrans.refused, hasteTransmutationUnlisted_W2C31: hasteTrans.finalMp });
+    // W2-C30 (owner, checkpoint 20): Evasive Surge and Evasion Suppression modify the existing Dodge value and carry
+    // keyword.dodge. Evasive Surge, Arcana Expert, Arcane Authority naming Enhancement (Buff Strength), +2, Combat:
+    // (6 × 2 + 3 + 10) × 90% = 22.5 → 23 MP; Enhancement Trained under Affinity Authority: "not available" (cap 0).
+    const surge = await buffBuild(await vessa(), "Quicksilver Step", "ARCANE_AUTHORITY", "spell.effect.evasive_surge", { bonus: 2 }, "spell.duration.combat");
+    assert.deepEqual([surge.refused, surge.baseMp, surge.finalMp], [false, 25, 23], JSON.stringify(surge));
+    const surgeTrained = await buffBuild(await bramLike(), "Quicksilver Step (trained)", "AFFINITY_AUTHORITY", "spell.effect.evasive_surge", { bonus: 1 }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(surgeTrained.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Evasive Surge is not available at Trained (s1047)");
+    // Evasion Suppression, Arcana Expert, Arcane Authority: −2 Dodge; 6 + 3 = 9 MP (no Debuff Strength or Weakness).
+    const suppress = await buffBuild(await vessa(), "Leaden Feet", "ARCANE_AUTHORITY", "spell.effect.evasion_suppression", { save: "AGI" }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([suppress.refused, suppress.finalMp, suppress.formula.dodgeReduction], [false, 9, 2], JSON.stringify(suppress));
+    Object.assign(buffs, { evasiveSurgeArcane: surge.finalMp, evasiveSurgeTrained: surgeTrained.refused, evasionSuppressionArcane: [suppress.finalMp, suppress.formula.dodgeReduction], armorShearArcane: [shear.finalMp, shear.formula.armorReduction], armorAffinity: [armorAff.finalMp, armorAff.formula.armorBonus], armorArcane: [armorArc.finalMp, armorArc.formula.armorBonus], armorVessaAffinity: armorVessaAff.formula.armorBonus, armor3Rounds: armor3.finalMp, armorCombat: armorCombat.finalMp, armorMission: armorMission.finalMp, tierOnEffect: tierOnEffect.refused, statCombat: statAff.finalMp, statOverRank: statOver.refused, statArcaneScene: statArc.finalMp, statUnchosen: statNoStat.refused, statArcaneNoArcana: statArcNoArcana.refused, tacticalSaveMission: ta.finalMp, resistanceCombat: erCombat.finalMp, resistanceScene2: erScene.finalMp, resistanceRounds: erRounds.refused, haste: haste.refused, statTransmutationTrained: statTrans.refused, hasteTransmutationUnlisted: hasteTrans.refused, statConjurationUnlistedWeakness: statConj.refused });
   }
   healing.buffs = buffs;
 

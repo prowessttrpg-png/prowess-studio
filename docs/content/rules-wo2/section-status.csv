@@ -996,7 +996,7 @@ s993,B3,Poisoned State,25,0,0,0,25,UNIMPLEMENTED,no,
 s994,B3,Weaken,23,16,1,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s995,B3,DEFENSE DEGRADATION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
 s996,B3,Armor Shear,23,20,0,3,3,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
-s997,B3,Evasion Suppression,22,0,0,0,22,UNIMPLEMENTED,no,
+s997,B3,Evasion Suppression,22,19,0,3,3,PARTIAL,yes,"checkpoint 20 (owner decision W2-C30): the source's Evasion is the existing Dodge value (M5-SC-005), keyword.dodge; authored and priced; play does not apply it (W2-G26)"
 s998,B3,Corrode,22,0,0,0,22,UNIMPLEMENTED,no,
 s999,B3,Expose,25,19,1,6,6,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1000,B3,Vulnerable,24,0,0,0,24,UNIMPLEMENTED,no,
@@ -1046,7 +1046,7 @@ s1043,B3,Perfect Execution,30,26,0,3,4,PARTIAL,yes,checkpoint 19: authored and p
 s1044,B3,DEFENSIVE BUFFS,5,0,0,0,5,UNIMPLEMENTED,no,
 s1045,B3,Armor Reinforcement,27,23,0,3,4,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1046,B3,Elemental Resistance,26,22,0,2,4,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
-s1047,B3,Evasive Surge,28,0,0,0,28,UNIMPLEMENTED,no,
+s1047,B3,Evasive Surge,28,25,0,2,3,PARTIAL,yes,"checkpoint 20 (owner decision W2-C30): the source's Evasion is the existing Dodge value (M5-SC-005), keyword.dodge; authored and priced; play does not apply it (W2-G26)"
 s1048,B3,ACTION BUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
 s1049,B3,Haste Protocol,23,18,0,4,5,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1050,B3,AURA BUFFS,3,0,0,0,3,UNIMPLEMENTED,no,
