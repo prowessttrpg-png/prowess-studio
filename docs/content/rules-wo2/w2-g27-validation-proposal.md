@@ -1,6 +1,6 @@
 # W2-G27 — bounded proposal: reduce repeated game / M4 validation within one request
 
-**Status: proposal for the owner's review (checkpoint 21). Nothing here is implemented.** W2-G27 stays open. The
+**Status: proposal reviewed (checkpoint 21). At checkpoint 22 the owner authorized a bounded prototype of option A only; see §7. Option B stays contingent on §7's findings, and option C is not approved.** W2-G27 stays open. The
 request-scoped sharing applied at checkpoint 20 (`character/sheet-request.ts`) stays as it is.
 
 ## 1. What still costs time
@@ -95,3 +95,67 @@ mutable module state in the game package. That rule is respected below.
 
 A, then B, each with its own evidence, then C only if you approve an M4 change. Until you review this, content work
 continues and the 20 s browser allowance stays a functional timeout only.
+
+## 7. Checkpoint 22 — option A prototype: design, evidence and measurement
+
+### 7.1 What was built
+
+- `packages/prowess-game/src/bundle/release-view.ts`:
+  - A **module-private class** with an ES private field (`#token`). The class is not exported. Its constructor demands
+    a module-private Symbol and throws otherwise, so nothing outside the module can construct a view.
+  - `prepareReleaseView(input)` is the **only** way to get one. It runs the full `createProwessDefinitionBundle`
+    validation and `createRulesetContext`, exactly as before, then builds a deep-frozen view.
+  - `isReleaseView(value)` is the private-field brand check (`#token in value`). A structurally identical copy, a JSON
+    round trip, an object with a forged `__releaseView` key or a getter does not pass it.
+  - There is no module-level mutable state: no `let`, `Map`, `Set`, `WeakMap` or `WeakSet` at module scope. The M5-WO1
+    static audit passes without an exemption.
+- At each of the nine public boundaries that take a bundle (legality, targeting, affinity, effect compile, core compile,
+  compilation compile, active magic, Maneuver cost, effect execution):
+  - a view skips only the re-walk of `definitions` it has already passed;
+  - `bundleOfReleaseView` checks **Release identity** against the request's RulesetContext — ruleset, manifest, manifest
+    hash, Release and the exact pinned rules in order — and refuses a view prepared for any other Release;
+  - the rest of the request (Character data, choices, parameters) is still checked as plain data;
+  - anything that is not a view takes the unchanged full validation path.
+- db: `SheetRequest.release()` prepares one view lazily, the first time a request needs it, and holds it only for that
+  request. `SignatureContext.release` passes it to the Spell evaluation. Nothing is persisted or shared across requests.
+- Governance: registered in `docs/architecture/m6-approved-m5-changes.json` as a new public type and function, with no
+  change to any existing result.
+
+### 7.2 Correctness evidence
+
+| Requirement | Evidence | Result |
+| --- | --- | --- |
+| No externally accessible way to create an accepted view from unvalidated data | `rules-wo2-release-view.test.ts` ("no accepted view can be created from unvalidated data": the reachable constructor called with a look-alike or missing token, a prototype-spoofed object, a spread copy, a JSON round trip, the plain bundle and its JSON copy); control 100 (the brand check widened to accept any bundle-shaped object) is caught | passes; control caught |
+| Immutable | the same test file: every level of a view is frozen; mutation attempts throw and change nothing | passes |
+| A forged object is fully validated, not trusted | the same test: the prototype-spoofed object is read as an ordinary bundle and refused | passes |
+| Request-scoped | the view lives only in `SheetRequest`; the static audit forbids module-level mutable bindings | audit passes |
+| Release identity validated | test "refused for another exact Release"; control 101 (identity check disabled) is caught | passes; control caught |
+| Ordinary inputs keep full validation | tests "invalid input is refused exactly as createProwessDefinitionBundle refuses it", "an unpinned injected Definition is still refused" and "the rest of a request carrying a view is still checked as plain data" | passes |
+| Output equivalence (game) | the same test file runs `validateEffectUse` for every Spell and Maneuver Effect of the fixture Release through the plain bundle and through a view, and compares the results value for value | identical |
+| Output equivalence (db) | the bench's 21 snapshots (4 sheets, 4 Ability views, 10 Spell views, 3 builder catalogs) for Characters with 0, 1, 3 and 6 finalized Spells; base `3c8df81` against the candidate, 3 interleaved rounds each | all 21 files byte-identical in every round |
+| Immediate update | candidate path: recording a Saving Throw choice (STR) and reading the sheet again shows STR 4 → 5, the choice applied, and every other Save unchanged | passes |
+
+### 7.3 Measurement
+
+Interleaved A/B, in-process `getCharacterSheet` medians, 5 timed runs per phase after 2 warm-ups, 3 rounds each. Base is
+`3c8df81` (checkpoint 21, with the checkpoint-20 request sharing). Candidate is option A. Same database and Release.
+
+| Finalized Spells | Base medians (3 rounds), ms | Candidate medians (3 rounds), ms | Median of medians, base → candidate | Reduction |
+| --- | --- | --- | --- | --- |
+| 0 | 1,459 / 1,508 / 1,406 | 1,207 / 1,314 / 1,290 | 1,459 → 1,290 | 12% |
+| 1 | 2,580 / 2,058 / 1,916 | 1,524 / 1,800 / 1,746 | 2,058 → 1,746 | 15% |
+| 3 | 3,103 / 3,356 / 3,426 | 2,400 / 2,343 / 2,808 | 3,356 → 2,400 | 28% |
+| 6 | 4,644 / 5,282 / 5,331 | 3,388 / 3,309 / 3,301 | 5,282 → 3,309 | 37% |
+
+The saving grows with the number of Spells, because each Spell evaluation no longer re-walks the Release. It is short
+of the 42–46% the reverted registry showed, because the per-step M4 RulesetContext re-read (option C) remains: it was
+about 25% of the six-Spell profile before option A.
+
+### 7.4 Findings and what follows
+
+- Option A meets every constraint and removes most of the repeated Release validation. The remaining cost is still
+  roughly linear in the number of Spells.
+- **Option B (batch evaluation)** would remove the per-Spell call overhead that remains. It is still **contingent**: it
+  is not started. Its expected extra saving is modest, because option A already shares the Release.
+- **Option C (M4)** is the largest remaining item, and it is **not approved**. Nothing in the M4 package was changed.
+- The 20 s browser allowance stays a functional timeout only.

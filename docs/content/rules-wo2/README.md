@@ -898,3 +898,39 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
 - **Correction to the checkpoint-20 record:** checkpoint 20 ran **22 selected browser tests**
   (`rules-wo2-spells.spec.ts` 11, plus `rules-wo2-armor`, `m6-signature-spell` and `m6-character-sheet` 11). That is
   not the complete browser suite.
+
+## 26. Checkpoint 22 — W2-C15 applied; the Maneuver catalogue; W2-G28 (a, b, c, e); W2-G27 option A prototype
+
+- **Owner decisions applied (candidate only; no published Release and no live workspace changed):**
+  - **W2-C15:** the candidate's Maneuver cost policy carries the already-approved M6-WO8-A extension
+    (`extension: {version: "M6-WO8-A", floor: "COMMITTED_ACTION_AP"}`). No Performance Skill and no Performance
+    Condition is added; a content test checks that no curated source names one.
+  - **Cone Attack Conversion:** `5 * martial_rank` is replaced by `5 * martialRankValue`. The formula, the Martial
+    Expert prerequisite and every other mechanic are unchanged. The Cone is no longer excluded from the candidate.
+- **Populated:**
+  - **Maneuver chapter (`b3-maneuver.json`, 84 Definitions):** the four foundations (Move, Run, Sprint, Block), the
+    shipped Maneuver Durations, executable Maneuver Conditions and Attack Conversions (Sweep, Cleave, Chain, Zone Carve,
+    and the corrected Cone), and 65 catalogue Effects (s2024–s2061). Each is priced in AP / MP, has its Martial rank
+    prerequisite, and names its resolution (Attack Roll, automatic, or a Martial Control Saving Throw).
+  - **W2-G28 Spell Effects:** Saving Throw Distortion (s992, the affected Save must differ from the resisting Save),
+    Corrode (s998, at least 3 rounds), Control Zone (s1106, the Save depends on the chosen mode; Rounds only) and
+    Ongoing Healing (s923, Duration tiers that require Prowess 4 / 5 / 7).
+- **Proved through the real UI from an installed candidate pack:** a Martial Expert builds a Signature Maneuver (a
+  Weapon Attack with Impact Driver), saves it, reviews its cost and finalizes it
+  (`rules-wo2-spells.spec.ts`, W2-C15 test). The pack proof also finalizes Rending Drive (2 + 1 + 1 AP, Signature −1,
+  final 3 AP, cost policy M6-WO8-A) and the Cone (final 3 AP), and refuses Chain Attack at Martial Expert.
+- **Branch rules reviewed:** the Buff branch rules (categories, limits, summary tables) and the Maneuver chapter rules
+  (s1980–s2062). Each entry is marked populated, application gap, table judgment, unresolved canon or reference.
+- **Held, each with a named dependency:**
+  - Line and Radius Attack Conversion, the Range / Reach Effects (s2032–s2037) and the Martial Condition Effects
+    (s2043–s2055): **W2-G31** (requirements that name weapon properties or alternatives).
+  - Elemental conversion (M5-SC-048), Hybrid Split (W2-C33), Armor-Piercing Load and Suppressive Pattern (A-01), and
+    the Affinity Maneuver Effects (s2062, **W2-C34**).
+  - Silence (W2-G28 (d), after **W2-C32**); the Cleanse Effects (W2-C27); the Spell Traits (W2-G29); Spell
+    Interference (W2-G30).
+  - Maneuver outcomes are calculated, not applied, in play (**W2-G32**, RULES-WO3). That is not a reason to defer their
+    authoring.
+- **Contract plan:** `w2-g28-g31-contract-plan.md` separates settled implementation from unresolved decisions for
+  W2-G28 – W2-G31.
+- **W2-G27 option A** (bounded prototype): see `w2-g27-validation-proposal.md` §7 for the design, the equivalence
+  evidence and the measurement. Option B stays contingent on those findings; option C is not approved.
