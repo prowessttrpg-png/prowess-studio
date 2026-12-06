@@ -792,7 +792,7 @@ async function receiver() {
     const corrode3 = await buffBuild(await vessa(), "Rust", "ARCANE_AUTHORITY", "spell.effect.corrode", { save: "CON" }, "spell.duration.rounds", { rounds: 3 });
     assert.deepEqual([corrode3.refused, corrode3.finalMp], [false, 11], JSON.stringify(corrode3));
     const zoneExpert = await buffBuild(await vessa(), "Hold Ground", "ARCANE_AUTHORITY", "spell.effect.control_zone", { save: "STR", mode: "ANCHOR_FIELD" }, "spell.duration.rounds", { rounds: 1 });
-    assert.equal(zoneExpert.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Control Zone needs Arcana Master (s1106)");
+    assert.equal(zoneExpert.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Control Zone is refused here: it needs Arcana Master and the Zone Targeting (s1106)");
     Object.assign(buffs, { savingThrowDistortionSameSave: stdSame.refused, savingThrowDistortion: std.finalMp, corrode2Rounds: corrode2.refused, corrode3Rounds: corrode3.finalMp, controlZoneArcanaExpert: zoneExpert.refused });
     Object.assign(buffs, { poisonedArcane: poisoned.finalMp, forcePushArcane: push.finalMp, suppress2Rounds: suppress2.finalMp, shock2Rounds: shock2.refused, shockUnlisted: shockEnh.refused, sleepArcanaExpert: sleepExpert.refused });
     Object.assign(buffs, { vulnerableArcane2Dice: vuln.finalMp, vulnerable3DiceExpert: vulnOver.refused, vulnerable2Rounds: vulnLong.refused, vulnerableAffinity: vulnAff.finalMp, rangeCompressionArcane: rangeC.finalMp, actionDrain2Rounds: drain.finalMp, targetingDistortionUnlisted: distortEnh.refused });
