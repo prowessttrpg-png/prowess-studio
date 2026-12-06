@@ -483,7 +483,13 @@ test("RULES-WO2 a Martial Expert builds and finalizes a Signature Maneuver from 
   await tab("Action Selection");
   const attacks = page.getByRole("region", { name: "Weapon Attack" });
   await attacks.getByRole("button", { name: /^Add / }).and(page.locator(":enabled")).first().click();
-  await expect(page.getByRole("region", { name: "Release limitations" })).toHaveCount(0); // Movement and Defence Actions are authored (s1983)
+  // W2-C15: the approved cost extension is present and the Movement and Defense foundations are authored (s1983), so
+  // neither limitation is shown. No Performance Condition is added (the owner's W2-C15 decision), so that limitation stays.
+  const limitations = page.getByRole("region", { name: "Release limitations" });
+  await expect(limitations).toContainText("does not pin the approved structured Performance Condition");
+  await expect(limitations).not.toContainText("lacks the approved M6-WO8-A policy");
+  await expect(limitations).not.toContainText("No exact movement Action Foundation");
+  await expect(limitations).not.toContainText("No exact defense Action Foundation");
   await tab("Effects");
   await page.getByRole("button", { name: "Select Impact Driver", exact: true }).click();
   await page.getByLabel("Attach effect1 to").selectOption({ index: 1 });
