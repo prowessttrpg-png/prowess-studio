@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — Healing Spell Branch (s914–s928): Direct Healing (s920), Stabilization (s925) and Self Healing (s927) as SPELL_EFFECT version-2 records (ranked Native Affinity access, F4). Core rules: Healing scaling in Character Dice (s916), at most the caster's Prowess per Effect (s638), the healing limit (s917), restrictions (s918) and willing targets (s919). Held, not populated: Area Healing (s921 — its '+5 ft radius +3 MP' is the area-pricing question W2-C16), Ongoing Healing (s922–s923 — waits on the Rounds / Combat / Scene / Mission Durations and per-round healing ticks, like Ongoing Damage F7) and Revival (s926 — needs a revival operation, the revival window and the Fatigued Condition). Keyword mapping: Instant is keyword.instant_effect; Self, Touch and Emergency are new Keywords. Healing is the governed Affinity Alignment Keyword keyword.healing (W2-C26, approved at checkpoint 15): Affinity Strengths and Weaknesses that name Healing apply. Released Demo workspaces carry keyword.healing without a Category; P-03 now covers exactly those three released records (same checks). Access (W2-C25 decided, checkpoint 18): Medicine Trained always; Arcana Expert under Arcane Authority only — under Affinity Authority the Native Affinity Access rank stands in for it (an Authority-scoped prerequisite, SPELL_EFFECT version 2).",
+ "$comment": "RULES-WO2 B3 — Healing Spell Branch (s914–s928): Direct Healing (s920), Stabilization (s925) and Self Healing (s927) as SPELL_EFFECT version-2 records (ranked Native Affinity access, F4). Core rules: Healing scaling in Character Dice (s916), at most the caster's Prowess per Effect (s638), the healing limit (s917), restrictions (s918) and willing targets (s919). Held, not populated: Area Healing (s921 — its '+5 ft radius +3 MP' is the area-pricing question W2-C16), Ongoing Healing (s922–s923 — waits on the Rounds / Combat / Scene / Mission Durations and per-round healing ticks, like Ongoing Damage F7) and Revival (s926 — needs a revival operation, the revival window and the Fatigued Condition). Keyword mapping: Instant is keyword.instant_effect; Self, Touch and Emergency are new Keywords. Healing is the governed Affinity Alignment Keyword keyword.healing (W2-C26, approved at checkpoint 15): Affinity Strengths and Weaknesses that name Healing apply. Released Demo workspaces carry keyword.healing without a Category; P-03 now covers exactly those three released records (same checks). Access (W2-C25 decided, checkpoint 18): Medicine Trained always; Arcana Expert under Arcane Authority only — under Affinity Authority the Native Affinity Access rank stands in for it (an Authority-scoped prerequisite, SPELL_EFFECT version 2). Checkpoint 22: Ongoing Healing (s922–s923) populated with its Duration tiers and their Prowess requirements (W2-G28(e)).",
  "keywords": [
   {
    "canonicalKey": "keyword.self",
@@ -456,6 +456,238 @@
       },
       "targetingConversion": null,
       "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.ongoing_healing",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Ongoing Healing",
+   "shortDescription": "Healing — Regeneration (s922–s923): 10 MP for 1 die and 1 round; +10 MP per die, +5 MP per round; Combat +25 / Scene +30 / Mission +50.",
+   "rulesText": "Ongoing Healing (s922–s923; Healing — Regeneration). Restore X Character Dice HP to the target at the start of each of its turns for the Spell's duration; each tick is a separate healing instance; dice up to the caster's Prowess (s916). Targeting: Self, Single Target, Touch. Cost: 10 MP for 1 Character Die and 1 round; +10 MP per additional die per tick; +5 MP per additional round; Combat Duration +25 MP (Prowess 4+), Scene +30 MP (Prowess 5+), Mission +50 MP (Prowess 7+) — the Spell's Duration sets the tier and W2-G28(e) checks the Prowess requirement when the Spell is built. Resolution: no roll; willing targets only. Does not stack with itself; reapplying uses the stronger version or refreshes the duration. Sustain not allowed unless a Trait modifies it. Access (W2-C25 / W2-C29, W2-C31): Arcana Master under Arcane Authority, Medicine Expert on both Authorities; under Affinity Authority Enhancement Expert, Divination Expert, Transmutation Expert, Manipulation Master. Medicine's Healing cost reduction applies (W2-G17). Keywords: Healing, Ongoing, Duration, Scaling.\nThe app calculates the cost and the per-tick dice; play does not apply healing (W2-G22, RULES-WO3).",
+   "payload": {
+    "effectFamily": "HEALING",
+    "resolution": {
+     "mode": "AUTOMATIC",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "HEAL",
+         "data": {
+          "diceParameter": "dice",
+          "timing": "START_OF_EACH_TARGET_TURN",
+          "eachTickSeparateInstance": true,
+          "willingTargetsOnly": true
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [
+     "keyword.duration",
+     "keyword.healing",
+     "keyword.ongoing",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SELF",
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.ongoing_healing.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     },
+     {
+      "contributionKey": "effect.ongoing_healing.dice",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "dice",
+       "amount": 10,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.ongoing_healing.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 5,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.ongoing_healing.duration",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_SELECTION",
+       "parameter": "durationTier",
+       "amounts": {
+        "ROUNDS": 0,
+        "COMBAT": 25,
+        "SCENE": 30,
+        "MISSION": 50
+       }
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       },
+       {
+        "prerequisiteKey": "MEDICINE_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.medicine",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.enhancement"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.divination"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "MASTER"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "RESTORATION",
+      "targetCategories": [
+       "SELF",
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "dice",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "STAT",
+         "stat": "PRO"
+        },
+        "increment": 1,
+        "default": 1
+       },
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "durationTier",
+        "kind": "TOKEN",
+        "allowed": [
+         "ROUNDS",
+         "COMBAT",
+         "SCENE",
+         "MISSION"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS",
+        "COMBAT",
+        "SCENE",
+        "MISSION"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "durationRounds": {
+       "parameter": "rounds"
+      },
+      "durationTier": {
+       "parameter": "durationTier",
+       "requirements": {
+        "COMBAT": {
+         "stat": "PRO",
+         "minimum": 4
+        },
+        "SCENE": {
+         "stat": "PRO",
+         "minimum": 5
+        },
+        "MISSION": {
+         "stat": "PRO",
+         "minimum": 7
+        }
+       }
+      }
      }
     }
    }

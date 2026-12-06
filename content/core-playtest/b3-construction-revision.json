@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 (W2-G19) — governed revision of the shipped M5-WO5 ABILITY_CONSTRUCTION_RULE (ability-construction.json, the immutable historical module). It adds exactly the later M5 policies the Spell and Maneuver builders and play require, copied from the shipped modules: conditionPolicy (M5-WO9, duration-conditions.ts), maneuverCostPolicy (M5-WO11, maneuver-cost.ts; M5-SC-025) and effectExecutionPolicy (M5-WO12, effect-execution.ts; M5-SC-014). Every WO5 field is unchanged except the Casting Condition capacity source (W2-C28, checkpoint 19: AUTHORITY_RANK). NOT added: activeMagicPolicy (M5-WO13) — its Concentration capacity and Sustained upkeep are replaced by the owner's Concentration override (OV-01–OV-03), which this policy cannot yet express (B4, Q-01–Q-04); and the M6-WO8 Amendment A extension, which needs an approved Performance Skill the packet does not define.",
+ "$comment": "RULES-WO2 B3 (W2-G19) — governed revision of the shipped M5-WO5 ABILITY_CONSTRUCTION_RULE (ability-construction.json, the immutable historical module). It adds exactly the later M5 policies the Spell and Maneuver builders and play require, copied from the shipped modules: conditionPolicy (M5-WO9, duration-conditions.ts), maneuverCostPolicy (M5-WO11, maneuver-cost.ts; M5-SC-025) and effectExecutionPolicy (M5-WO12, effect-execution.ts; M5-SC-014). Every WO5 field is unchanged except the Casting Condition capacity source (W2-C28, checkpoint 19: AUTHORITY_RANK). NOT added: activeMagicPolicy (M5-WO13) — its Concentration capacity and Sustained upkeep are replaced by the owner's Concentration override (OV-01–OV-03), which this policy cannot yet express (B4, Q-01–Q-04). Owner decision W2-C15 (checkpoint 22): the already-approved M6-WO8 Amendment A cost extension { version M6-WO8-A, floor COMMITTED_ACTION_AP } is included; no Performance Skill and no Performance Condition is added (the packet defines no Performance Skill), so a Release built from this revision offers no Performance Condition.",
  "definitions": [
   {
    "canonicalKey": "construction.ability_rules",
@@ -232,6 +232,10 @@
      }
     },
     "maneuverCostPolicy": {
+     "extension": {
+      "version": "M6-WO8-A",
+      "floor": "COMMITTED_ACTION_AP"
+     },
      "signatureApReduction": 1,
      "minimumAp": 1,
      "minimumMp": 0,

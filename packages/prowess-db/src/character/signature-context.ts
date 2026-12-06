@@ -1,4 +1,4 @@
-import type { CharacterMechanicalProfile, ProwessDefinitionBundle } from "@prowess/game";
+import type { CharacterMechanicalProfile, ProwessDefinitionBundle, ReleaseView } from "@prowess/game";
 import type { RulesetContext } from "@prowess/rules";
 import { prisma } from "../client.js";
 import { loadCompleted, requireProfile } from "./advancement-service.js";
@@ -11,6 +11,8 @@ export interface SignatureContext {
   readonly ruleset: RulesetContext;
   readonly profile: CharacterMechanicalProfile;
   readonly keywords: readonly { readonly keywordId: string; readonly canonicalKey: string; readonly categoryId: string | null }[];
+  /** W2-G27 option A: the request's validated Release view, when a sheet request prepared one (game evaluations only). */
+  readonly release?: () => ReleaseView;
 }
 
 /**
@@ -39,7 +41,7 @@ export async function loadSignatureContext(characterId: string, request?: SheetR
   const prepared = preparedFor(request, characterId);
   if (prepared !== undefined) {
     const { c, bundle, ruleset, base } = prepared.equipped;
-    return { c, bundle, ruleset, profile: base, keywords: await prepared.keywords() };
+    return { c, bundle, ruleset, profile: base, keywords: await prepared.keywords(), release: prepared.release };
   }
   const { c, bundle, ruleset, progression } = await loadCompleted(characterId);
   const profile = requireProfile(profileOf(bundle, ruleset, progression));

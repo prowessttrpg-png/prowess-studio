@@ -1,4 +1,5 @@
 import type { JsonObject } from "@prowess/model";
+import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import { createRulesetContext, orchestrateRulesEvaluation, type EvaluationPlan } from "@prowess/rules";
 import { type ProwessDefinitionBundle, type ProwessRulesetProvenance, createBundleWithinCheckedRequest } from "../bundle/bundle.js";
 import { buildCoreResolutionContexts, compileCoreResolution } from "../core/compile.js";
@@ -333,14 +334,14 @@ export function transitionActiveMagic(request: unknown): ProwessOutcome<ActiveMa
  */
 export function transitionActiveMagicWith(request: unknown, adapter: ActiveMagicAbilityAdapter | null): ProwessOutcome<ActiveMagicTransition> {
   const p = new Problems();
-  if (!checkPlainData(request, [], p, K.INVALID_REQUEST)) return finish(p, () => null as never);
+  if (!checkRequestPlainData(request, p, K.INVALID_REQUEST)) return finish(p, () => null as never);
   const r = readRecord(request, [], p, K.INVALID_REQUEST, REQUEST_FIELDS, REQUEST_FIELDS); if (!r) return finish(p, () => null as never);
   if (own(r, "contractVersion") !== 1) p.add(K.INVALID_REQUEST, ["contractVersion"], "contract version 1");
   const casterKey = own(r, "casterKey");
   if (!isExactLabel(casterKey)) p.add(K.INVALID_REQUEST, ["casterKey"], "exact caster identity");
   const context = createRulesetContext(own(r, "ruleset"));
   const defs = own(r, "definitions");
-  const bundleOut = context.ok && isPlainObject(defs) ? createBundleWithinCheckedRequest(context.value, own(defs, "definitions"), false) : null;
+  const bundleOut = context.ok && isReleaseView(defs) ? bundleOfReleaseView(context.value, defs) : context.ok && isPlainObject(defs) ? createBundleWithinCheckedRequest(context.value, own(defs, "definitions"), false) : null;
   if (!bundleOut?.ok) { p.add(K.INVALID_REQUEST, ["definitions"], "the exact Ruleset bundle is required"); return finish(p, () => null as never); }
   if (p.count > 0) return finish(p, () => null as never);
   const bundle = bundleOut.value, ruleset = context.ok ? context.value : null!;

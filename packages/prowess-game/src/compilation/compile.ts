@@ -1,4 +1,5 @@
 import { createActorContext, createBuildContext, createRuntimeContext, createRulesetContext } from "@prowess/rules";
+import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import { deepFreeze, isPlainObject } from "../internal/plain-data.js";
 import { Problems, checkPlainData, finish, own, readRecord, type ProwessOutcome } from "../internal/problems.js";
 import { COMPILATION_ERROR_CODES as X, DEFINITION_ERROR_CODES as C } from "../definition/codes.js";
@@ -90,7 +91,7 @@ const REQUEST_FIELDS = ["contractVersion", "subject", "definitions", "ruleset", 
  */
 export function compileProwessAbility(request: unknown): ProwessOutcome<ProwessCompiledPlan> {
   const p = new Problems();
-  if (!checkPlainData(request, [], p, C.NOT_PLAIN_DATA)) return finish(p, () => null as never);
+  if (!checkRequestPlainData(request, p, C.NOT_PLAIN_DATA)) return finish(p, () => null as never);
   const r = readRecord(request, [], p, X.INVALID_REQUEST, REQUEST_FIELDS, ["contractVersion", "subject", "definitions", "ruleset"]);
   if (r === null) return finish(p, () => null as never);
 
@@ -108,8 +109,8 @@ export function compileProwessAbility(request: unknown): ProwessOutcome<ProwessC
 
   // The bundle is re-validated against the request's exact context: a bundle is never trusted by shape.
   const rawBundle = own(r, "definitions");
-  if (!isPlainObject(rawBundle)) p.add(X.INVALID_REQUEST, ["definitions"], "definitions is the exact ProwessDefinitionBundle of the request's RulesetContext");
-  const bundle = ruleset.ok && isPlainObject(rawBundle) ? createBundleWithinCheckedRequest(own(r, "ruleset"), own(rawBundle as Record<string, unknown>, "definitions") ?? null, true) : null;
+  if (!isPlainObject(rawBundle) && !isReleaseView(rawBundle)) p.add(X.INVALID_REQUEST, ["definitions"], "definitions is the exact ProwessDefinitionBundle of the request's RulesetContext");
+  const bundle = ruleset.ok && isReleaseView(rawBundle) ? bundleOfReleaseView(ruleset.value, rawBundle) : ruleset.ok && isPlainObject(rawBundle) ? createBundleWithinCheckedRequest(own(r, "ruleset"), own(rawBundle as Record<string, unknown>, "definitions") ?? null, true) : null;
   if (bundle !== null && !bundle.ok) {
     for (const problem of bundle.problems) p.list.push({ ...problem, path: `/definitions${problem.path}` });
   } else if (bundle !== null && ruleset.ok) {

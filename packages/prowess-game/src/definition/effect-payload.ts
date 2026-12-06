@@ -61,7 +61,14 @@ export interface EffectRules { readonly branch: "SPELL" | "MANEUVER"; readonly e
  * carries the choice; the compiled Effect then has a FIXED Save. The Effect's resolution is SAVING_THROW and it authors
  * no Save Profile of its own. Absent on every earlier Effect (its reading is unchanged).
  */
-export interface EffectSaveChoice { readonly parameter: string; readonly validSaves: readonly ProwessStat[] }
+export interface EffectSaveChoice {
+  readonly parameter: string;
+  readonly validSaves: readonly ProwessStat[];
+  /** RULES-WO2 W2-G28(a) (checkpoint 22): another chosen TOKEN parameter whose value the Save may not equal (s992 b17). */
+  readonly distinctFrom?: string;
+  /** RULES-WO2 W2-G28(b) (checkpoint 22): the valid Saves for each value of a chosen TOKEN parameter (s1106's modes). */
+  readonly byParameter?: { readonly parameter: string; readonly saves: Readonly<Record<string, readonly ProwessStat[]>> };
+}
 /**
  * RULES-WO2 (SPELL_EFFECT version 2, checkpoint 18): the Effect's round count IS the Rounds Duration's own `rounds`
  * ("Duration: 1 round; +4 MP per additional round", s987). The named COUNT parameter is never chosen on the Effect: the
@@ -74,7 +81,11 @@ export interface EffectDurationRounds { readonly parameter: string }
  * +15 MP / Scene +20 MP / Mission +35 MP", s1040). The named TOKEN parameter offers exactly the Durations the Effect allows
  * and is never chosen on the Effect: the compiler binds it to the Spell's Duration, so a PER_SELECTION price reads it.
  */
-export interface EffectDurationTier { readonly parameter: string }
+export interface EffectDurationTier {
+  readonly parameter: string;
+  /** RULES-WO2 W2-G28(e) (checkpoint 22): a Stat the caster must have for a Duration tier ("Combat Duration … Prowess 4+", s923). */
+  readonly requirements?: Readonly<Record<string, { readonly stat: ProwessStat; readonly minimum: number }>>;
+}
 export interface EffectResolutionChoice { readonly parameter: string; readonly attack: { readonly attackType: EffectAttackType }; readonly save: { readonly validSaves: readonly ProwessStat[]; readonly parameter: string } }
 /**
  * RULES-WO2 (SPELL_EFFECT version 2, Damage family): the damage an outcome deals, per resolution, in the shared Damage
@@ -197,14 +208,38 @@ function readResolutionChoice(v: unknown, ps: readonly EffectParameterRule[], at
 }
 function readSaveChoice(v: unknown, ps: readonly EffectParameterRule[], mode: ResolutionMode | null, saveProfile: EffectSaveProfile | null, at: readonly PathSegment[], p: Problems): EffectSaveChoice | null {
   const before = p.count;
-  const r = readRecord(v, at, p, E.INVALID_EFFECT_RULES, ["parameter", "validSaves"], ["parameter", "validSaves"]); if (!r) return null;
+  const r = readRecord(v, at, p, E.INVALID_EFFECT_RULES, ["parameter", "validSaves", "distinctFrom", "byParameter"], ["parameter", "validSaves"]); if (!r) return null;
   if (mode !== "SAVING_THROW" || saveProfile !== null) p.add(E.INVALID_EFFECT_RULES, at, "a Save chosen when the Spell is built belongs to a Saving Throw Effect that authors no Save Profile of its own");
   const list = own(r, "validSaves");
   const validSaves = Array.isArray(list) ? list.map((e, i) => readEnum(e, PROWESS_STATS, [...at, "validSaves", i], p, E.INVALID_EFFECT_RULES, "Save")).filter((e): e is ProwessStat => e !== null) : [];
   if (!Array.isArray(list) || validSaves.length === 0 || validSaves.length !== list.length || new Set(validSaves).size !== validSaves.length) p.add(E.INVALID_EFFECT_RULES, [...at, "validSaves"], "non-empty unique Saves");
   const name = own(r, "parameter"); const q = typeof name === "string" ? ps.find((x) => x.parameter === name) : undefined;
   if (!q || q.kind !== "TOKEN" || !sameSet(q.allowed, validSaves) || q.default !== null) p.add(E.INVALID_EFFECT_RULES, [...at, "parameter"], `the Save choice is a declared list parameter offering exactly ${validSaves.join(", ")}, with no default (it is chosen when the Spell is built)`);
-  return p.count > before || !q ? null : { parameter: q.parameter, validSaves };
+  // W2-G28(a): the Save may not equal another chosen TOKEN parameter of the same Effect that offers Saves.
+  const rawDistinct = own(r, "distinctFrom"); let distinctFrom: string | undefined;
+  if (rawDistinct !== undefined) {
+    const o = typeof rawDistinct === "string" ? ps.find((x) => x.parameter === rawDistinct) : undefined;
+    if (!o || o.kind !== "TOKEN" || o.parameter === name || o.default !== null || !o.allowed.every((s) => (PROWESS_STATS as readonly string[]).includes(s))) p.add(E.INVALID_EFFECT_RULES, [...at, "distinctFrom"], "distinctFrom names another declared list parameter of Saves, with no default");
+    else distinctFrom = o.parameter;
+  }
+  // W2-G28(b): the valid Saves depend on another chosen TOKEN parameter; every value has a non-empty subset of validSaves and together they cover them.
+  const rawBy = own(r, "byParameter"); let byParameter: EffectSaveChoice["byParameter"];
+  if (rawBy !== undefined) {
+    const b = readRecord(rawBy, [...at, "byParameter"], p, E.INVALID_EFFECT_RULES, ["parameter", "saves"], ["parameter", "saves"]);
+    const bn = b ? own(b, "parameter") : undefined; const o = typeof bn === "string" ? ps.find((x) => x.parameter === bn) : undefined;
+    const raw = b ? own(b, "saves") : undefined; const saves: Record<string, ProwessStat[]> = {};
+    if (!o || o.kind !== "TOKEN" || o.parameter === name || o.default !== null || !isPlainObject(raw) || !sameSet(Object.keys(raw), o.allowed)) p.add(E.INVALID_EFFECT_RULES, [...at, "byParameter"], "byParameter names another declared list parameter (no default) and gives the Saves for exactly its values");
+    else {
+      for (const k of o.allowed) {
+        const l = own(raw, k); const list = Array.isArray(l) ? l.map((e, i) => readEnum(e, PROWESS_STATS, [...at, "byParameter", "saves", k, i], p, E.INVALID_EFFECT_RULES, "Save")).filter((e): e is ProwessStat => e !== null) : [];
+        if (!Array.isArray(l) || list.length === 0 || list.length !== l.length || new Set(list).size !== list.length || !list.every((s) => validSaves.includes(s))) p.add(E.INVALID_EFFECT_RULES, [...at, "byParameter", "saves", k], "a non-empty unique subset of validSaves");
+        saves[k] = list;
+      }
+      if (!sameSet([...new Set(Object.values(saves).flat())], validSaves)) p.add(E.INVALID_EFFECT_RULES, [...at, "byParameter", "saves"], "the per-value Saves together are exactly validSaves");
+      byParameter = { parameter: o.parameter, saves };
+    }
+  }
+  return p.count > before || !q ? null : { parameter: q.parameter, validSaves, ...(distinctFrom === undefined ? {} : { distinctFrom }), ...(byParameter === undefined ? {} : { byParameter }) };
 }
 function readDamageRule(v: unknown, ps: readonly EffectParameterRule[], modes: readonly ResolutionMode[], at: readonly PathSegment[], p: Problems): EffectDamageRule | null {
   const before = p.count;
@@ -263,17 +298,32 @@ export function readEffectRules(v: unknown, effectFamily: string, branch: "SPELL
   if (rawRounds != null) {
     const dr = readRecord(rawRounds, [...at, "durationRounds"], p, E.INVALID_EFFECT_RULES, ["parameter"], ["parameter"]);
     const name = dr ? own(dr, "parameter") : undefined; const q = typeof name === "string" ? ps.find((x) => x.parameter === name) : undefined;
-    if (!q || q.kind !== "COUNT" || q.minimum !== 1 || q.default !== null) p.add(E.INVALID_EFFECT_RULES, [...at, "durationRounds", "parameter"], "the round count is a declared number parameter (minimum 1, no default) the Rounds Duration sets");
+    if (!q || q.kind !== "COUNT" || q.minimum === null || !Number.isSafeInteger(q.minimum) || q.minimum < 1 || q.default !== null) p.add(E.INVALID_EFFECT_RULES, [...at, "durationRounds", "parameter"], "the round count is a declared number parameter (minimum 1 or more — W2-G28(c): the Effect\'s base Duration — no default) the Rounds Duration sets");
     else if (!du || !du.allowed.includes("ROUNDS")) p.add(E.INVALID_EFFECT_RULES, [...at, "durationRounds"], "an Effect priced by the Rounds Duration allows the Rounds Duration");
     else durationRounds = { parameter: q.parameter };
   }
   const rawTier = v2 ? own(r, "durationTier") : undefined;
   let durationTier: EffectDurationTier | null = null;
   if (rawTier != null) {
-    const dt = readRecord(rawTier, [...at, "durationTier"], p, E.INVALID_EFFECT_RULES, ["parameter"], ["parameter"]);
+    const dt = readRecord(rawTier, [...at, "durationTier"], p, E.INVALID_EFFECT_RULES, ["parameter", "requirements"], ["parameter"]);
     const name = dt ? own(dt, "parameter") : undefined; const q = typeof name === "string" ? ps.find((x) => x.parameter === name) : undefined;
     if (!q || q.kind !== "TOKEN" || q.default !== null || !du || !sameSet(q.allowed, du.allowed)) p.add(E.INVALID_EFFECT_RULES, [...at, "durationTier", "parameter"], "the Duration tier is a declared list parameter offering exactly the Durations the Effect allows, with no default (the Spell's Duration sets it)");
-    else durationTier = { parameter: q.parameter };
+    else {
+      // W2-G28(e): a Stat the caster must have for a listed Duration tier.
+      const rawReq = dt ? own(dt, "requirements") : undefined; let requirements: Record<string, { stat: ProwessStat; minimum: number }> | undefined;
+      if (rawReq !== undefined) {
+        requirements = {};
+        if (!isPlainObject(rawReq) || Object.keys(rawReq).length === 0 || !Object.keys(rawReq).every((k) => q.allowed.includes(k))) p.add(E.INVALID_EFFECT_RULES, [...at, "durationTier", "requirements"], "requirements are keyed by Durations the Effect allows");
+        else for (const k of Object.keys(rawReq)) {
+          const x = readRecord(own(rawReq, k), [...at, "durationTier", "requirements", k], p, E.INVALID_EFFECT_RULES, ["stat", "minimum"], ["stat", "minimum"]);
+          const stat = x ? readEnum(own(x, "stat"), PROWESS_STATS, [...at, "durationTier", "requirements", k, "stat"], p, E.INVALID_EFFECT_RULES, "Stat") : null;
+          const minimum = x ? own(x, "minimum") : undefined;
+          if (typeof minimum !== "number" || !Number.isSafeInteger(minimum) || minimum < 1) p.add(E.INVALID_EFFECT_RULES, [...at, "durationTier", "requirements", k, "minimum"], "a positive whole minimum");
+          else if (stat) requirements[k] = { stat, minimum };
+        }
+      }
+      durationTier = { parameter: q.parameter, ...(requirements === undefined ? {} : { requirements }) };
+    }
   }
   const rawDamage = v2 ? own(r, "damage") : undefined;
   if (rawDamage != null && effectFamily !== "DAMAGE") p.add(E.INVALID_EFFECT_RULES, [...at, "damage"], "only a Damage Effect has a damage rule");

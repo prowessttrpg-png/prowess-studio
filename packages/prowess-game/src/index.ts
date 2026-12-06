@@ -122,6 +122,9 @@ export {
   type ProwessRulesetProvenance,
 } from "./bundle/bundle.js";
 
+// RULES-WO2 W2-G27 option A (bounded prototype): a validated, immutable, request-scoped Release view.
+export { isReleaseView, prepareReleaseView, type ReleaseView } from "./bundle/release-view.js";
+
 export {
   compositionComponents,
   validateAbilityComposition,

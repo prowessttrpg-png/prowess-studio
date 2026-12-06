@@ -101,7 +101,7 @@ describe("RULES-WO2 B1 — curated character content", () => {
   it("Orcani is held out until its racial Skill count is decided, and nothing test-only ships", () => {
     expect(B1.some((d) => d.canonicalKey.startsWith("ancestry.orcani"))).toBe(false);
     expect(CANDIDATE.exclude["ancestry.orcani"]).toMatch(/W2-C01/);
-    expect(CANDIDATE.exclude["maneuver.effect.cone_attack_conversion"]).toMatch(/approval/);
+    expect(CANDIDATE.exclude["maneuver.effect.cone_attack_conversion"]).toBeUndefined(); // owner approval (checkpoint 22): the corrected record is in b3-maneuver.json
     expect(B1.some((d) => /^test\.|carry/i.test(d.canonicalKey))).toBe(false);
     expect(CANDIDATE.sources.every((s) => !(s.module ?? s.curated ?? "").includes("test"))).toBe(true);
   });
@@ -418,7 +418,7 @@ describe("RULES-WO2 B3 — Spell and Maneuver Targeting (s628–s632, s750–s77
     for (const k of ["radius", "zone", "aura"]) expect(m(`spell.targeting.${k}`), k).toEqual([["RADIUS", "5 * pro"]]);
     expect(m("spell.targeting.line")).toEqual([["LENGTH", "10 * pro + length_extension * 10"], ["WIDTH", "5 * ceil(pro / 2) + width_extension * 5"]]);
   });
-  it("W2-G19: the construction rule revision adds the shipped M5-WO9 / WO11 / WO12 policies and changes no WO5 field; no active-magic policy (OV-01–OV-03) and no M6-WO8-A extension", () => {
+  it("W2-G19: the construction rule revision adds the shipped M5-WO9 / WO11 / WO12 policies and changes no WO5 field; no active-magic policy (OV-01–OV-03); the approved M6-WO8-A extension (W2-C15) without a Performance Condition", () => {
     const p = REVISED.payload as Record<string, unknown>;
     expect([REVISED.canonicalKey, REVISED.definitionKind]).toEqual([WO5.canonicalKey, WO5.definitionKind]);
     // W2-C28 (owner, checkpoint 19): the one WO5 field changed — Casting Condition capacity follows the chosen Authority's rank.
@@ -432,7 +432,8 @@ describe("RULES-WO2 B3 — Spell and Maneuver Targeting (s628–s632, s750–s77
     }
     expect(Object.keys(p).filter((k) => !(k in WO5.payload)).sort()).toEqual(["conditionPolicy", "effectExecutionPolicy", "maneuverCostPolicy"]);
     expect(p.activeMagicPolicy).toBeUndefined();
-    expect((p.maneuverCostPolicy as { extension?: unknown }).extension).toBeUndefined();
+    expect((p.maneuverCostPolicy as { extension?: unknown }).extension).toEqual({ version: "M6-WO8-A", floor: "COMMITTED_ACTION_AP" }); // W2-C15 (owner, checkpoint 22)
+    for (const s of CANDIDATE.sources) if (s.curated) for (const d of (read(`content/core-playtest/${s.curated}`).definitions as Def[])) expect(d.canonicalKey, "no Performance Skill or Condition (W2-C15)").not.toMatch(/performance/);
     expect((p.effectExecutionPolicy as { defaultChainBehavior: string }).defaultChainBehavior).toBe("SUCCESS_ONLY"); // M5-SC-014
   });
 });
@@ -588,7 +589,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     // closed rather than decide).
     // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
     // must answer", "the GM approves", "unless the GM rules", "GM-defined").
-    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s993", "s994", "s999", "s1000", "s1082", "s1088", "s1092", "s1096", "s1098", "s1099", "s1103", "s1104"]); // checkpoint 21: Skill off-lane access at GM approval (s993, s1088, s1098, s1099, s1103, s1104), the Projectile attack roll (s1082), a lethal-hazard build (s1096); s1000 b16 (Skill off-lane access at GM approval); s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
+    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s993", "s994", "s998", "s999", "s1000", "s1082", "s1088", "s1092", "s1096", "s1098", "s1099", "s1103", "s1104"]); // checkpoint 21: Skill off-lane access at GM approval (s993, s1088, s1098, s1099, s1103, s1104), the Projectile attack roll (s1082), a lethal-hazard build (s1096); s1000 b16 (Skill off-lane access at GM approval); s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
@@ -720,7 +721,7 @@ describe("RULES-WO2 B3 — Healing Spell Branch (s914–s928) and Medicine's red
   const p = (k: string) => healing.find((d) => d.canonicalKey === k)!.payload as { effectFamily: string; keywords: string[]; costContributions: Array<{ data: Record<string, unknown> }>; compatibility: Array<{ allow: string[] }>; rules: { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string }>; affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> }; effect: { parameters: Array<{ parameter: string; maximum: unknown }>; duration: { allowed: string[]; sustainEligible: boolean } } } };
   const HEAL = [{ reductionKey: "healing_base_mp", effectFamily: "HEALING", amount: 1 }];
   it("Direct Healing 6 / CD, Self Healing 4 / CD, Stabilization 10 flat; Targeting as listed; dice capped at Prowess (s638)", () => {
-    expect(healing.map((d) => d.canonicalKey).sort()).toEqual(["spell.effect.direct_healing", "spell.effect.self_healing", "spell.effect.stabilization"]);
+    expect(healing.map((d) => d.canonicalKey).sort()).toEqual(["spell.effect.direct_healing", "spell.effect.ongoing_healing", "spell.effect.self_healing", "spell.effect.stabilization"]); // Ongoing Healing: checkpoint 22
     expect(p("spell.effect.direct_healing").costContributions[0]!.data).toEqual({ kind: "PER_UNIT", parameter: "dice", amount: 6, includedUnits: 0 });
     expect(p("spell.effect.self_healing").costContributions[0]!.data).toEqual({ kind: "PER_UNIT", parameter: "dice", amount: 4, includedUnits: 0 });
     expect(p("spell.effect.stabilization").costContributions[0]!.data).toEqual({ kind: "FIXED", amount: 10 });
@@ -728,7 +729,7 @@ describe("RULES-WO2 B3 — Healing Spell Branch (s914–s928) and Medicine's red
     for (const k of ["spell.effect.direct_healing", "spell.effect.self_healing"]) expect(p(k).rules.effect.parameters.find((x) => x.parameter === "dice")!.maximum, k).toEqual({ kind: "STAT", stat: "PRO" });
   });
   it("each is a HEALING Effect, Instant, not Sustainable, needs Arcana Expert and Medicine Trained (P-04), and carries the Healing Keyword (W2-C26)", () => {
-    for (const d of healing) {
+    for (const d of healing.filter((h) => h.canonicalKey !== "spell.effect.ongoing_healing")) {
       const x = p(d.canonicalKey);
       expect(x.effectFamily, d.canonicalKey).toBe("HEALING");
       expect(x.keywords, d.canonicalKey).toContain("keyword.healing");
@@ -737,8 +738,12 @@ describe("RULES-WO2 B3 — Healing Spell Branch (s914–s928) and Medicine's red
       expect(x.rules.construction.affinityAccess.map((a) => [a.affinity.$ref, a.minimumRank])).toEqual([["affinity.enhancement", "TRAINED"], ["affinity.divination", "TRAINED"], ["affinity.manipulation", "EXPERT"], ["affinity.transmutation", "EXPERT"]]);
       expect((d as unknown as { rulesText: string }).rulesText).toContain("play does not change HP");
     }
-    // Area / Ongoing Healing and Revival are held (W2-C16; Durations and ticks; revival operation).
-    expect(healing.some((d) => /area_healing|ongoing_healing|revival/.test(d.canonicalKey))).toBe(false);
+    // Area Healing and Revival are held (W2-C16; revival operation). Ongoing Healing is populated at checkpoint 22 (W2-G28(e)).
+    expect(healing.some((d) => /area_healing|revival/.test(d.canonicalKey))).toBe(false);
+    const og = p("spell.effect.ongoing_healing") as unknown as { costContributions: Array<{ data: unknown }>; rules: { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string }> }; effect: { durationTier: unknown; duration: { allowed: string[] } } } };
+    expect(og.costContributions.map((c) => c.data)).toEqual([{ kind: "FIXED", amount: 10 }, { kind: "PER_UNIT", parameter: "dice", amount: 10, includedUnits: 1 }, { kind: "PER_UNIT", parameter: "rounds", amount: 5, includedUnits: 1 }, { kind: "PER_SELECTION", parameter: "durationTier", amounts: { ROUNDS: 0, COMBAT: 25, SCENE: 30, MISSION: 50 } }]);
+    expect(og.rules.effect.durationTier).toEqual({ parameter: "durationTier", requirements: { COMBAT: { stat: "PRO", minimum: 4 }, SCENE: { stat: "PRO", minimum: 5 }, MISSION: { stat: "PRO", minimum: 7 } } });
+    expect(og.rules.construction.prerequisites.map((q) => [q.skillKey, q.minimumRank])).toEqual([["skill.arcana", "MASTER"], ["skill.medicine", "EXPERT"]]);
   });
   it("Medicine Trained and Expert each reduce Healing Effects' base MP by 1 (−2 in total at Expert); Master adds none", () => {
     const m = read("content/core-playtest/b2-skill-medicine.json").definitions as Def[];
@@ -805,7 +810,7 @@ describe("RULES-WO2 B3 — exact authored Environmental instances (s675; RULES-W
     for (const d of all) expect(((d.payload.rules as { construction: { affinityAccess: Array<{ $ref: string }> } }).construction.affinityAccess.map((a) => a.$ref)), d.canonicalKey).toEqual(["affinity.evocation", "affinity.conjuration", "affinity.transmutation", "affinity.divination", "affinity.enhancement", "affinity.manipulation"]);
   });
   it("the Healing Effects keep their ranked Native Affinity access and scope Arcana to Arcane Authority (W2-C25 2a + 3a)", () => {
-    for (const d of read("content/core-playtest/b3-spell-healing.json").definitions as Def[]) {
+    for (const d of (read("content/core-playtest/b3-spell-healing.json").definitions as Def[]).filter((h) => h.canonicalKey !== "spell.effect.ongoing_healing")) {
       const c = (d.payload.rules as { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string; authorities?: string[] }>; affinityAccess: unknown[] } }).construction;
       expect(c.prerequisites.map((x) => [x.skillKey, x.minimumRank, x.authorities ?? null]), d.canonicalKey).toEqual([["skill.arcana", "EXPERT", ["ARCANE_AUTHORITY"]], ["skill.medicine", "TRAINED", null]]);
       expect(c.affinityAccess).toHaveLength(4);
@@ -908,10 +913,18 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     expect(x("force_push").outcomes[1]!.data.operations[0]!.data).toMatchObject({ movement: "PUSH", distanceMultiplier: "HALF", proneOnCollision: false });
     expect(x("reposition").outcomes[1]!.data.operations[0]!.kind).toBe("NO_EFFECT");
   });
-  it("held with a named dependency: Saving Throw Distortion, Corrode, Silence and Control Zone (W2-G28, W2-C32)", () => {
-    for (const k of ["saving_throw_distortion", "corrode", "silence", "control_zone"]) expect(dc.definitions.some((d) => d.canonicalKey === `spell.effect.${k}`), k).toBe(false);
-    expect((dc as unknown as { $comment: string }).$comment).toMatch(/W2-G28/);
+  it("held with a named dependency: Silence (W2-C32, and a price keyed by the Targeting, W2-G28(d))", () => {
+    expect(dc.definitions.some((d) => d.canonicalKey === "spell.effect.silence")).toBe(false);
     expect((dc as unknown as { $comment: string }).$comment).toMatch(/W2-C32/);
+  });
+  it("checkpoint 22 (W2-G28): Saving Throw Distortion's two Saves, Corrode's 3-round base Duration and Control Zone's Saves by mode are authored as the source states", () => {
+    type E = { rules: { effect: { saveChoice: Record<string, unknown>; parameters: Array<{ parameter: string; minimum: number | null; allowed?: string[] }>; duration: { allowed: string[]; sustainEligible: boolean } } }; costContributions: Array<{ data: Record<string, unknown> }> };
+    const x = (k: string) => p(k) as unknown as E;
+    expect(x("saving_throw_distortion").rules.effect.saveChoice).toEqual({ parameter: "save", validSaves: ["RES", "PRO", "PER"], distinctFrom: "affectedSave" });
+    expect(x("saving_throw_distortion").rules.effect.parameters.find((q) => q.parameter === "affectedSave")!.allowed).toEqual(["STR", "AGI", "CON", "PRO", "PER", "RES"]);
+    expect([x("corrode").rules.effect.parameters.find((q) => q.parameter === "rounds")!.minimum, x("corrode").costContributions.map((c) => c.data)]).toEqual([3, [{ kind: "FIXED", amount: 8 }, { kind: "PER_UNIT", parameter: "rounds", amount: 3, includedUnits: 3 }]]);
+    expect(x("control_zone").rules.effect.saveChoice.byParameter).toEqual({ parameter: "mode", saves: { DIFFICULT_MOVEMENT: ["STR", "AGI", "PRO"], FORCED_PUSH: ["STR", "AGI", "PRO"], COUNTER_LOCK: ["RES", "PER", "PRO"], CASTING_INTERFERENCE: ["RES", "CON", "PRO"], ANCHOR_FIELD: ["STR", "CON", "PRO"] } });
+    expect([x("control_zone").rules.effect.duration.allowed, x("control_zone").rules.effect.duration.sustainEligible]).toEqual([["ROUNDS"], false]); // the Sustained Zone waits on B4
   });
   it("Armor Shear and Expose reduce Armor by the caster's Rank Value on the chosen Authority (s982, W2-G25), never below 0", () => {
     for (const k of ["armor_shear", "expose"]) {
@@ -1008,5 +1021,32 @@ describe("RULES-WO2 B3 — Buff Effects (s1029–s1053) with Duration-tier price
       expect(outcome.ok, `${d.canonicalKey}: ${JSON.stringify(outcome.ok ? null : outcome.problems)}`).toBe(true);
     }
     expect(CANDIDATE.sources.some((x) => x.curated === "b3-spell-buff.json")).toBe(true);
+  });
+});
+
+describe("RULES-WO2 B3 — the Maneuver chapter (s1978–s2110; checkpoint 22)", () => {
+  const mv = read("content/core-playtest/b3-maneuver.json") as { definitions: Def[] };
+  const by = (k: string) => mv.definitions.find((d) => d.canonicalKey === k)!;
+  const kinds = (k: string) => mv.definitions.filter((d) => d.definitionKind === k).length;
+  it("is in the candidate: four Action Foundations, three Durations, seven executable Conditions and 70 Maneuver Effects", () => {
+    expect(CANDIDATE.sources.some((s) => s.curated === "b3-maneuver.json")).toBe(true);
+    expect([kinds("MANEUVER_FOUNDATION"), kinds("MANEUVER_DURATION"), kinds("MANEUVER_CONDITION"), kinds("MANEUVER_EFFECT")]).toEqual([4, 3, 7, 70]);
+    expect(mv.definitions.filter((d) => d.definitionKind === "MANEUVER_FOUNDATION").map((d) => [d.canonicalKey, (d.payload as unknown as { costContributions: Array<{ data: { amount: number } }> }).costContributions[0]!.data.amount])).toEqual([["maneuver.foundation.move", 1], ["maneuver.foundation.run", 2], ["maneuver.foundation.sprint", 3], ["maneuver.foundation.block", 2]]); // s1983
+  });
+  it("the Cone Attack Conversion carries the owner-approved correction: 5 × martialRankValue, Martial Expert, +2 AP (formula, prerequisites and price otherwise unchanged)", () => {
+    const p = by("maneuver.effect.cone_attack_conversion").payload as unknown as { costContributions: Array<{ data: unknown }>; rules: { construction: { prerequisites: Array<{ minimumRank: string }> }; effect: { formulas: unknown[] } } };
+    expect(p.rules.effect.formulas).toEqual([{ formulaKey: "length", expression: "5 * martialRankValue", rounding: "NONE", minimum: 5, unit: "ft", variables: [{ variable: "martialRankValue", source: { kind: "MARTIAL_RANK_VALUE" } }] }]);
+    expect([p.rules.construction.prerequisites[0]!.minimumRank, p.costContributions.map((c) => c.data)]).toEqual(["EXPERT", [{ kind: "FIXED", amount: 2 }]]);
+  });
+  it("catalogue Effects follow their source rows: AP / MP alternatives, Martial Rank and the defender-chooses Save policy", () => {
+    const e = (k: string) => by(`maneuver.effect.${k}`).payload as unknown as { costContributions: Array<{ currency: string; data: Record<string, unknown> }>; rules: { construction: { prerequisites: Array<{ skillKey: string; minimumRank: string }> }; effect: { saveProfile: unknown } } };
+    expect(e("impact_driver").costContributions.map((c) => [c.currency, c.data])).toEqual([["AP", { kind: "FIXED", amount: 1 }]]);
+    expect(e("reliable_damage").costContributions.map((c) => [c.currency, c.data.amounts])).toEqual([["AP", { OPTION_A: 1, OPTION_B: 0 }], ["MP", { OPTION_A: 0, OPTION_B: 4 }]]); // "+1 AP or 4 MP"
+    expect(e("sunder_frame").costContributions.map((c) => [c.currency, c.data.amount])).toEqual([["AP", 3], ["MP", 10]]);
+    expect(e("sunder_frame").rules.construction.prerequisites[0]).toMatchObject({ skillKey: "skill.martial", minimumRank: "MASTER" });
+    expect(e("trip").rules.effect.saveProfile).toEqual({ validSaves: ["STR", "AGI", "PRO"], selectionPolicy: "MARTIAL_CONTROL" }); // s1989–s1991
+  });
+  it("held, with named dependencies: weapon-property requirements (W2-G31), Elemental Damage Conversion (M5-SC-048), Hybrid Split (W2-C33), ammunition costs (A-01), the Affinity Maneuver Effects (W2-C34)", () => {
+    for (const k of ["line_attack_conversion", "radius_attack_conversion", "thrown_form", "force_thrust", "bleeding_cut", "stunning_blow", "elemental_damage_conversion", "hybrid_split", "armor_piercing_load", "suppressive_pattern", "reinforced_strike", "projected_edge"]) expect(mv.definitions.some((d) => d.canonicalKey === `maneuver.effect.${k}`), k).toBe(false);
   });
 });

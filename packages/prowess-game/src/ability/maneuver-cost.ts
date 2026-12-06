@@ -1,4 +1,5 @@
 import { componentPayload, type ManeuverCompilationContext } from "../construction/maneuver-context.js";
+import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import type { JsonObject } from "@prowess/model";
 import { createRulesetContext, orchestrateRulesEvaluation, type EvaluationBinding, type EvaluationPlan, type EvaluationRun, type EvaluationStep } from "@prowess/rules";
 import { validateAffinityProfile } from "../affinity/profile.js";
@@ -172,7 +173,7 @@ const SIGNATURE_FIELD = "signatureManeuver";
 /** Compiles the exact authored Maneuver and its final cost into ONE M4 plan. Pure; never mutates its input. */
 export function compileManeuverCost(request: unknown): ProwessOutcome<ProwessManeuverCostCompiledPlan> {
   const p = new Problems();
-  if (!checkPlainData(request, [], p, K.INVALID_REQUEST)) return finish(p, () => null as never);
+  if (!checkRequestPlainData(request, p, K.INVALID_REQUEST)) return finish(p, () => null as never);
   if (!isPlainObject(request)) { p.add(K.INVALID_REQUEST, [], "request object required"); return finish(p, () => null as never); }
   const assigned = own(request, SIGNATURE_FIELD);
   if (typeof assigned !== "boolean") { p.add(K.INVALID_SIGNATURE, [SIGNATURE_FIELD], "the exact Signature Maneuver assignment (true / false) is required; it is never inferred from a name"); return finish(p, () => null as never); }
@@ -195,7 +196,7 @@ export function compileManeuverCostCore<S>(request: Record<string, unknown>, pla
   // The exact Ruleset's own construction rule carries the Maneuver cost policy (Signature reduction, minimums).
   const context = createRulesetContext(own(request, "ruleset"));
   const rawBundle = own(request, "definitions") as Record<string, unknown>;
-  const bundleOut = !context.ok ? null : isPlainObject(rawBundle) && Object.hasOwn(rawBundle, "definitions") ? createBundleWithinCheckedRequest(context.value, own(rawBundle, "definitions"), false) : createProwessDefinitionBundle({ ruleset: context.value, definitions: rawBundle.definitions });
+  const bundleOut = !context.ok ? null : isReleaseView(rawBundle) ? bundleOfReleaseView(context.value, rawBundle) : isPlainObject(rawBundle) && Object.hasOwn(rawBundle, "definitions") ? createBundleWithinCheckedRequest(context.value, own(rawBundle, "definitions"), false) : createProwessDefinitionBundle({ ruleset: context.value, definitions: rawBundle.definitions });
   if (!bundleOut?.ok) { p.add(K.INVALID_REQUEST, ["definitions"], "exact Ruleset bundle required"); return finish(p, () => null as never); }
   const bundle = bundleOut.value;
   const rules = bundle.definitions.filter((d) => d.definitionKind === "ABILITY_CONSTRUCTION_RULE");

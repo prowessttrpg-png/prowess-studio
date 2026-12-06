@@ -5,7 +5,7 @@ import path from "node:path";
 import {
   assertRunningAgainstTestDatabase, getSignatureSpellBuilder, commandEncounter, commitCharacterPlayOperation, createCharacter, createEncounter, finalizeCharacterCoreCreation,
   getCharacterArmor, getCharacterCreationContext, getCharacterPlayWorkspace, getCharacterWeapons, updateCharacterWeaponLoadout, updateCharacterWornArmor, getCharacterSheet, getEncounter, getRulesetRelease, materializeProwessDefinitionsFromRelease, prisma,
-  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, getCharacterResistances, recordCharacterResistanceChoice, getCharacterAttacks, createCharacterSignatureSpell, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
+  advanceCharacter, saveCharacterCreation, createKeywordCategory, createKeywordDefinition, getCharacterSavingThrows, recordCharacterSavingThrowChoice, getCharacterResistances, recordCharacterResistanceChoice, getCharacterAttacks, createCharacterSignatureSpell, createCharacterSignatureManeuver, updateCharacterSignatureManeuverDraft, finalizeCharacterSignatureManeuver, getCharacterSignatureManeuver, updateCharacterSignatureSpellDraft, finalizeCharacterSignatureSpell, getCharacterAbilities, getCharacterSignatureSpell,
 } from "../../packages/prowess-db/src/index";
 import { exportContentPack, installContentPack, previewContentPack, readContentPack } from "../../packages/prowess-db/src/content-pack/index";
 import { workedChoices } from "../../packages/prowess-db/tests/fixtures/m6-wo3-character-release";
@@ -193,16 +193,19 @@ async function receiver() {
   const kinds = bundle.definitions.reduce<Record<string, number>>((m, d) => ((m[d.definitionKind] = (m[d.definitionKind] ?? 0) + 1), m), {});
   const keys = new Set(bundle.definitions.map((d) => d.canonicalKey));
   assert(!keys.has("ancestry.orcani"), "Orcani is held out");
-  assert(!keys.has("maneuver.effect.cone_attack_conversion"), "the Cone correction is held out");
+  assert(keys.has("maneuver.effect.cone_attack_conversion"), "the corrected Cone Attack Conversion is in the candidate (owner, checkpoint 22)");
   assert.equal(kinds.SKILL, 15);
   assert.equal(kinds.ANCESTRY, 3);
   assert.equal(kinds.SKILL_BENEFIT, 30); // every packet Skill's rank benefits (checkpoint 6: all thirteen Skills with sections)
   assert.equal(kinds.CALCULATED_VALUE, 3); // Throw Distance (no base), Awareness Range (15 ft × PER), Presence Bonus (no base)
   // B3 (checkpoint 8): the Spell and Maneuver Targeting catalog, with the M5-WO7 current-canon amendments, and the
-  // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
+  // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy; W2-C15: the M6-WO8-A extension, no Performance Condition).
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
-  assert.equal(kinds.SPELL_EFFECT, 39); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30), Vulnerable, Range Compression, Targeting Distortion, Action Drain; checkpoint 21: Ongoing Damage, Poisoned State, Sleep, Force Push, Force Pull, Reposition, Shock, Suppress, Spell Lock, Seal, Jam (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
+  // Checkpoint 22: the Maneuver chapter (b3-maneuver.json) — four Action Foundations, the shipped Maneuver Durations and
+  // executable Conditions, five Targeting Conversions (Cone corrected) and 65 catalogue Effects.
+  assert.deepEqual([kinds.MANEUVER_FOUNDATION, kinds.MANEUVER_DURATION, kinds.MANEUVER_CONDITION, kinds.MANEUVER_EFFECT], [4, 3, 7, 70]);
+  assert.equal(kinds.SPELL_EFFECT, 43); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30), Vulnerable, Range Compression, Targeting Distortion, Action Drain; checkpoint 22 (W2-G28): Saving Throw Distortion, Corrode, Control Zone, Ongoing Healing; checkpoint 21: Ongoing Damage, Poisoned State, Sleep, Force Push, Force Pull, Reposition, Shock, Suppress, Spell Lock, Seal, Jam (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
   assert.equal(kinds.SPELL_DURATION, 5); // Instant; checkpoint 17: Rounds, Combat, Scene, Mission (Sustained, Mana Lock, Permanent held)
   assert.equal(kinds.SPELL_CASTING_CONDITION, 8); // checkpoint 17: Verbal, Somatic, Immobile, Anchored, Charge, Limited Use; checkpoint 18: Environmental — Darkness / Light (Material, Delayed, generic Environmental, Risk, Focus held)
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
@@ -777,6 +780,20 @@ async function receiver() {
     const ongoing = await buffBuild(await vessa(), "Grinding Pressure", "ARCANE_AUTHORITY", "spell.effect.ongoing_damage", { dice: 2, save: "CON" }, "spell.duration.rounds", { rounds: 2 });
     assert.deepEqual([ongoing.refused, ongoing.finalMp], [false, 23], JSON.stringify(ongoing));
     Object.assign(buffs, { ongoingDamage2Dice2Rounds: ongoing.finalMp });
+    // Checkpoint 22 (W2-G28). Saving Throw Distortion: the resisting Save may not be the affected Save — RES / RES refused,
+    // RES resisting with AGI affected: 6 + 3 = 9 MP. Corrode: the Rounds Duration starts at 3 — 2 rounds refused, 3 rounds
+    // 8 + 3 = 11 MP. Control Zone and Ongoing Healing need Arcana Master: refused for Vessa (Arcana Expert).
+    const stdSame = await buffBuild(await vessa(), "Doubt (same Save)", "ARCANE_AUTHORITY", "spell.effect.saving_throw_distortion", { save: "RES", affectedSave: "RES" }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(stdSame.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", `the affected Save may not be the resisting Save (s992 b17) ${JSON.stringify(stdSame)}`);
+    const std = await buffBuild(await vessa(), "Doubt", "ARCANE_AUTHORITY", "spell.effect.saving_throw_distortion", { save: "RES", affectedSave: "AGI" }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([std.refused, std.finalMp], [false, 9], JSON.stringify(std));
+    const corrode2 = await buffBuild(await vessa(), "Rust (2 rounds)", "ARCANE_AUTHORITY", "spell.effect.corrode", { save: "CON" }, "spell.duration.rounds", { rounds: 2 });
+    assert.equal(corrode2.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Corrode lasts at least 3 rounds (s998)");
+    const corrode3 = await buffBuild(await vessa(), "Rust", "ARCANE_AUTHORITY", "spell.effect.corrode", { save: "CON" }, "spell.duration.rounds", { rounds: 3 });
+    assert.deepEqual([corrode3.refused, corrode3.finalMp], [false, 11], JSON.stringify(corrode3));
+    const zoneExpert = await buffBuild(await vessa(), "Hold Ground", "ARCANE_AUTHORITY", "spell.effect.control_zone", { save: "STR", mode: "ANCHOR_FIELD" }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(zoneExpert.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Control Zone needs Arcana Master (s1106)");
+    Object.assign(buffs, { savingThrowDistortionSameSave: stdSame.refused, savingThrowDistortion: std.finalMp, corrode2Rounds: corrode2.refused, corrode3Rounds: corrode3.finalMp, controlZoneArcanaExpert: zoneExpert.refused });
     Object.assign(buffs, { poisonedArcane: poisoned.finalMp, forcePushArcane: push.finalMp, suppress2Rounds: suppress2.finalMp, shock2Rounds: shock2.refused, shockUnlisted: shockEnh.refused, sleepArcanaExpert: sleepExpert.refused });
     Object.assign(buffs, { vulnerableArcane2Dice: vuln.finalMp, vulnerable3DiceExpert: vulnOver.refused, vulnerable2Rounds: vulnLong.refused, vulnerableAffinity: vulnAff.finalMp, rangeCompressionArcane: rangeC.finalMp, actionDrain2Rounds: drain.finalMp, targetingDistortionUnlisted: distortEnh.refused });
     Object.assign(buffs, { evasiveSurgeArcane: surge.finalMp, evasiveSurgeTrained: surgeTrained.refused, evasionSuppressionArcane: [suppress.finalMp, suppress.formula.dodgeReduction], armorShearArcane: [shear.finalMp, shear.formula.armorReduction], armorAffinity: [armorAff.finalMp, armorAff.formula.armorBonus], armorArcane: [armorArc.finalMp, armorArc.formula.armorBonus], armorVessaAffinity: armorVessaAff.formula.armorBonus, armor3Rounds: armor3.finalMp, armorCombat: armorCombat.finalMp, armorMission: armorMission.finalMp, tierOnEffect: tierOnEffect.refused, statCombat: statAff.finalMp, statOverRank: statOver.refused, statArcaneScene: statArc.finalMp, statUnchosen: statNoStat.refused, statArcaneNoArcana: statArcNoArcana.refused, tacticalSaveMission: ta.finalMp, resistanceCombat: erCombat.finalMp, resistanceScene2: erScene.finalMp, resistanceRounds: erRounds.refused, haste: haste.refused, statTransmutationTrained: statTrans.refused, hasteTransmutationUnlisted: hasteTrans.refused, statConjurationUnlistedWeakness: statConj.refused });
@@ -861,7 +878,26 @@ async function receiver() {
   assert.deepEqual([trainedPower.adjusted, trainedPower.skillAdjustments], [trainedPower.authored, undefined], "Martial Trained: the authored Power");
   assert.deepEqual([expertPower.authored, expertPower.adjusted, expertPower.skillAdjustments?.map((x) => [x.benefit.canonicalKey, x.amount, x.minimum])], [trainedPower.authored, trainedPower.authored - 1, [["benefit.martial.expert", -1, 2]]], "Martial Expert: Power − 1 (min 2), with its source");
   assert.match(JSON.stringify((await prisma.entityVersion.findUniqueOrThrow({ where: { id: blade.weapon.entityVersionId } })).structuredData), new RegExp(`"power":${trainedPower.authored}[,}]`), "the Long Blade record keeps its authored Power");
-  const signatureCapacity = { caster: { capacity: casterSlots.capacity, total: casterSlots.total, used: casterSlots.used, byScope: casterSlots.byScope }, power: { authored: trainedPower.authored, martialExpert: expertPower.adjusted } };
+  // Checkpoint 22 (owner decisions W2-C15 and the Cone correction): a complete Signature Maneuver from the installed candidate.
+  // The Martial Expert Human attacks with the Long Blade and adds Impact Driver (s2038, +1 AP) and Armor Rend (s2040, +1 AP).
+  const mAttack = (await getCharacterAttacks(martialist.id)).library.mainHand!.attacks.find((a) => a.damage.length > 0 && a.eligibility === "ELIGIBLE")!;
+  const maneuverBuild = async (name: string, effects: Array<[string, Record<string, unknown>]>) => {
+    const created = await createCharacterSignatureManeuver(martialist.id, { name });
+    const draft = { schemaVersion: 1, concept: { name, description: "", visualDescription: "", notes: "", narrativeTags: [] }, actions: [{ componentKey: "attack", order: 1, source: { kind: "WEAPON_ATTACK", weapon: mAttack.weapon, attack: mAttack.attack, attackKey: mAttack.attackKey, damageProfileKey: mAttack.damage[0]!.profileKey } }], affinity: null,
+      effects: effects.map(([k, parameters], i) => ({ componentKey: `effect${i + 1}`, order: i + 1, definition: pin(k), parameters })), effectAttachments: effects.map((_, i) => ({ effectKey: `effect${i + 1}`, actionKeys: ["attack"] })), traits: [], duration: { definition: pin("maneuver.duration.instant"), parameters: {} }, conditions: [], powerfulBlow: null };
+    const saved = await updateCharacterSignatureManeuverDraft(martialist.id, created.maneuver.id, { expectedVersion: created.maneuver.lockVersion, draft });
+    const refused = await refusal(() => finalizeCharacterSignatureManeuver(martialist.id, created.maneuver.id, { expectedVersion: saved.maneuver.lockVersion }));
+    const view = JSON.parse(JSON.stringify(await getCharacterSignatureManeuver(martialist.id, created.maneuver.id))) as Record<string, unknown>;
+    return { refused, view };
+  };
+  const rending = await maneuverBuild("Rending Drive", [["maneuver.effect.impact_driver", {}], ["maneuver.effect.armor_rend", {}]]);
+  assert.equal(rending.refused, false, `a Martial Expert finalizes a Signature Maneuver from the candidate ${JSON.stringify(rending.view).slice(0, 1500)}`);
+  const masterOnly = await maneuverBuild("Chain Reach", [["maneuver.effect.chain_attack", {}]]);
+  assert.equal(masterOnly.refused, "CHARACTER.SIGNATURE_MANEUVER_NOT_FINALIZABLE", `Chain Attack needs Martial Master ${String(masterOnly.refused)}`);
+  const cone = await maneuverBuild("Fan Cut", [["maneuver.effect.cone_attack_conversion", {}]]);
+  assert.equal(cone.refused, false, `the corrected Cone Attack Conversion finalizes at Martial Expert ${JSON.stringify(cone.view).slice(0, 1500)}`);
+  const maneuvers = { rending: rending.view, cone: cone.view, chainAtExpert: masterOnly.refused };
+  const signatureCapacity = { maneuvers, caster: { capacity: casterSlots.capacity, total: casterSlots.total, used: casterSlots.used, byScope: casterSlots.byScope }, power: { authored: trainedPower.authored, martialExpert: expertPower.adjusted } };
 
   // The older Release, its Character, play state and encounter are exactly as recorded before the install.
   assert.deepEqual(await releaseSnapshot(world.release.id), olderBefore.release, "the older Release is unchanged");
@@ -1002,7 +1038,17 @@ async function e2eInstall() {
     const row = await prisma.character.findUniqueOrThrow({ where: { id: buffer.id } });
     await advanceCharacter(buffer.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: arcanaE.entityId, entityVersionId: arcanaE.entityVersionId } }] : [], affinityChoice: null } });
   }
-  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, draftId: draft.id, advancerId: advancer.id, healerId: healer.id, expertHealerId: expertHealer.id, debufferId: debuffer.id, bufferId: buffer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
+  // Checkpoint 22 (W2-C15): a Martial Expert Human with the Long Blade for the Signature Maneuver journey.
+  const martialistE = await coreCharacter(coreId, "ancestry.human");
+  const martialE = bundleE.definitions.find((d) => d.canonicalKey === "skill.martial")!;
+  for (const [stat, up] of [["PER", false], ["CON", true]] as const) {
+    const row = await prisma.character.findUniqueOrThrow({ where: { id: martialistE.id } });
+    await advanceCharacter(martialistE.id, { expectedLockVersion: row.lockVersion, choices: { statAllocations: { [stat]: 1 }, skillAdvancements: up ? [{ action: "UPGRADE", skill: { entityId: martialE.entityId, entityVersionId: martialE.entityVersionId } }] : [], affinityChoice: null } });
+  }
+  const mwE = await getCharacterWeapons(martialistE.id);
+  const bladeE = mwE.options.find((w) => w.weapon.canonicalKey === "weapon.long_blade")!;
+  await updateCharacterWeaponLoadout(martialistE.id, { expectedVersion: mwE.loadout.version, mainHand: { entityId: bladeE.weapon.entityId, entityVersionId: bladeE.weapon.entityVersionId }, mainHandGrip: "ONE_HANDED", offHand: null });
+  console.log(JSON.stringify({ stage: "e2e-install", releaseId: coreId, casterId: caster.id, martialistId: martialistE.id, draftId: draft.id, advancerId: advancer.id, healerId: healer.id, expertHealerId: expertHealer.id, debufferId: debuffer.id, bufferId: buffer.id, pro, archiveSha256: readContentPack(bytes).archiveSha256 }));
 }
 
 async function resume() {

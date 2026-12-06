@@ -1,4 +1,5 @@
 import type { JsonObject } from "@prowess/model";
+import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import { createRulesetContext, orchestrateRulesEvaluation, type EvaluationPlan, type RequirementNode } from "@prowess/rules";
 import { createProwessDefinitionBundle, type ProwessDefinitionBundle, type ProwessRulesetProvenance, createBundleWithinCheckedRequest } from "../bundle/bundle.js";
 import { buildCoreResolutionContexts, compileCoreResolution } from "../core/compile.js";
@@ -199,7 +200,7 @@ export function compileAbilityExecution(request: unknown): ProwessOutcome<Prowes
 
 function compileInternal(request: unknown): ProwessOutcome<Compiled> {
   const p = new Problems();
-  if (!checkPlainData(request, [], p, K.INVALID_REQUEST)) return finish(p, () => null as never);
+  if (!checkRequestPlainData(request, p, K.INVALID_REQUEST)) return finish(p, () => null as never);
   if (!isPlainObject(request)) { p.add(K.INVALID_REQUEST, [], "request object required"); return finish(p, () => null as never); }
   const abilityRequest = Object.fromEntries(Object.entries(request).filter(([k]) => k !== EXECUTION_FIELD));
   const compiled = compileAbilityDefinition(abilityRequest);
@@ -225,7 +226,7 @@ function compileInternal(request: unknown): ProwessOutcome<Compiled> {
 export function compileExecutionCore<S>(p: Problems, request: Record<string, unknown>, plan: ProwessAbilityDefinitionCompiledPlan<S>, authored: AuthoredAbilityResult<S>, executionId: string): ProwessOutcome<Compiled<S>> {
   const context = createRulesetContext(own(request, "ruleset"));
   const rawDefinitions = own(request, "definitions") as Record<string, unknown>;
-  const bundleOut = !context.ok ? null : isPlainObject(rawDefinitions) && Object.hasOwn(rawDefinitions, "definitions") ? createBundleWithinCheckedRequest(context.value, own(rawDefinitions, "definitions"), false) : createProwessDefinitionBundle({ ruleset: context.value, definitions: rawDefinitions.definitions });
+  const bundleOut = !context.ok ? null : isReleaseView(rawDefinitions) ? bundleOfReleaseView(context.value, rawDefinitions) : isPlainObject(rawDefinitions) && Object.hasOwn(rawDefinitions, "definitions") ? createBundleWithinCheckedRequest(context.value, own(rawDefinitions, "definitions"), false) : createProwessDefinitionBundle({ ruleset: context.value, definitions: rawDefinitions.definitions });
   if (!bundleOut?.ok) { p.add(K.INVALID_REQUEST, ["definitions"], "exact Ruleset bundle required"); return finish(p, () => null as never); }
   const bundle = bundleOut.value;
   const rules = bundle.definitions.filter((d) => d.definitionKind === "ABILITY_CONSTRUCTION_RULE");

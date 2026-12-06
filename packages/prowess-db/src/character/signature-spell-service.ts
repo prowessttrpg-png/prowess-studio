@@ -61,7 +61,7 @@ function storedDraft(raw: unknown): SignatureSpellDraft | null {
 /** `use`: the shared slots the other Abilities use (a number, DEFAULT candidate) or the W2-G14 allocation's request input. */
 export function evaluateStored(ctx: SpellContext, draft: SignatureSpellDraft, use: number | ReturnType<typeof signatureUseOf>, subject: CharacterSpellSubject): SignatureSpellSummary {
   const { usedSlots, signatureCandidate } = typeof use === "number" ? { usedSlots: use, signatureCandidate: undefined } : use;
-  return summarizeSignatureSpell(evaluateCharacterSignatureSpell({ bundle: ctx.bundle, ruleset: ctx.ruleset, profile: ctx.profile, keywords: ctx.keywords, draft, usedSlots, ...(signatureCandidate === undefined ? {} : { signatureCandidate }), subject }));
+  return summarizeSignatureSpell(evaluateCharacterSignatureSpell({ bundle: ctx.release?.() ?? ctx.bundle, ruleset: ctx.ruleset, profile: ctx.profile, keywords: ctx.keywords, draft, usedSlots, ...(signatureCandidate === undefined ? {} : { signatureCandidate }), subject }));
 }
 
 export interface SignatureSpellEntry {

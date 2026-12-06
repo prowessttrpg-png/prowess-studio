@@ -1,3 +1,4 @@
+import { prepareReleaseView, type ReleaseView } from "@prowess/game";
 import { keywordCatalogFor, type SignatureContext } from "./signature-context.js";
 import { loadEquippedCharacter } from "./weapon-service.js";
 
@@ -13,12 +14,23 @@ export interface SheetRequest {
   readonly equipped: Awaited<ReturnType<typeof loadEquippedCharacter>>;
   /** The Keyword references of the Release's Definitions, read once per request on first use. */
   keywords(): Promise<SignatureContext["keywords"]>;
+  /**
+   * W2-G27 option A (bounded prototype): the Release validated once into an immutable view, on first use, for the game
+   * evaluations of this request. Created from this request's own materialized Release; never kept after the request.
+   */
+  release(): ReleaseView;
 }
 
 export async function prepareSheetRequest(characterId: string): Promise<SheetRequest> {
   const equipped = await loadEquippedCharacter(characterId);
   let keywords: Promise<SignatureContext["keywords"]> | null = null;
-  return { equipped, keywords: () => (keywords ??= keywordCatalogFor(equipped.bundle)) };
+  let release: ReleaseView | null = null;
+  const view = (): ReleaseView => {
+    const out = prepareReleaseView({ ruleset: equipped.ruleset, definitions: equipped.bundle.definitions });
+    if (!out.ok) throw new Error(`the Character's Release did not validate: ${out.problems.map((p) => p.code).join(", ")}`);
+    return out.value;
+  };
+  return { equipped, keywords: () => (keywords ??= keywordCatalogFor(equipped.bundle)), release: () => (release ??= view()) };
 }
 
 /** A prepared request belongs to exactly one Character; anything else is a programming error, never silently reused. */

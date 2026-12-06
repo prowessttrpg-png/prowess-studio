@@ -39,7 +39,9 @@
  * Value caps follow the source (89) the Buff Duration prices follow the source (90), a listed Affinity's stated rank is
  * kept (91), a pack carrying an Affinity carries its Strength and Weakness Keywords (92); checkpoint 20 — an unlisted
  * Affinity gains no access through Strength or Weakness (93), and the Evasion Effects modify Dodge (94); W2-G27 — a prepared sheet request serves only its own
- * Character (95). */
+ * Character (95); checkpoint 22 — W2-G28: two related Saves (96), Saves by mode (97), a Rounds Duration starting above 1
+ * (98), a Duration tier's Stat requirement (99); W2-G27 option A: no forged view (100), a view only for its own Release (101);
+ * W2-C15: the approved Maneuver cost extension is in the candidate (102). */
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { applyEdits, runControls, vitestGuard } from "./lib/control-harness.mjs";
@@ -66,6 +68,8 @@ const content = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.un
 const authority = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-authority-prerequisites.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const saveChoice = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-save-choice.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const sheetRequest = vitestGuard(root, "packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-sheet-request.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const g28 = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-g28.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
+const releaseView = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-release-view.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 const durationTier = vitestGuard(root, "packages/prowess-game", ["src/rules-wo2-duration-tier.test.ts", "--maxWorkers=1", "--reporter=dot"], options);
 
 const B1 = "content/core-playtest/b1-characters.json";
@@ -97,7 +101,7 @@ const rows = [
   ["04 an older Release gains an Armor total", PROFILE, [["  if (state.armorGrants.length > 0) {", "  if (state.armorGrants.length >= 0) {"]], game, /older Release/],
   ["05 the Armor total is summed outside M4", PROFILE, [['    profileArmor = { base: strengthArmor.value, total: total.get("armor") as number, contributions };', "    profileArmor = { base: strengthArmor.value, total: strengthArmor.value + contributions.reduce((s, x) => s + x.value, 0), contributions };"]], gate, /computed by the M4 Modifier total/],
   ["06 Orcani enters the candidate before W2-C01 is decided", CANDIDATE, [[',\n    "ancestry.orcani": "Held: racial Skill count unresolved (decision register W2-C01)"', ""]], content, /Orcani is held out/],
-  ["07 the Cone correction enters the candidate without approval", CANDIDATE, [['    "maneuver.effect.cone_attack_conversion": "Correction prepared (5 * martialRankValue); publication needs the owner\'s approval (decision register D)",\n', ""]], content, /Orcani is held out/],
+  ["07 the approved Cone correction reverts to the uncompilable martial_rank variable", "content/core-playtest/b3-maneuver.json", [['"expression": "5 * martialRankValue"', '"expression": "5 * martial_rank"']], content, /carries the owner-approved correction/],
   ["08 a once-per-Mission racial feature no longer says it is resolved manually", B1, [["a failed roll by spending your Counter Action. Manual resolution", "a failed roll by spending your Counter Action. Resolution"]], content, /resolved manually/],
   ["09 a registered M5 file changes after review", FAMILIES, [["RULES-WO2: ANCESTRY version 2 adds structured", "RULES-WO2: ANCESTRY version 2 adds"]], gate, /at exact hashes/],
   ["10 the version-2 Ancestry editor is not offered", DESCRIPTORS, [["  if (schemaVersion === 2 && CHARACTER_KIND_DESCRIPTORS[kind.definitionKind] === ANCESTRY_BASE) return ANCESTRY_V2;\n", ""]], editor, /plus Armor grants/],
@@ -186,6 +190,13 @@ const rows = [
   ["93 an unlisted Affinity again gains access through a Strength or Weakness match (W2-C31)", "packages/prowess-game/src/construction/legality.ts", [["      if (nativeTable && !listed) children.splice(0, children.length, { kind: \"SET_CONTAINS\", factKey: GRANTS_FACT, member: target, provenance: null });", ""]], spell, /an unlisted Affinity gains no access through a Strength match/],
   ["94 Evasive Surge modifies a value other than the existing Dodge (W2-C30)", "content/core-playtest/b3-spell-buff.json", [["\"direction\": \"INCREASE\",\n          \"target\": \"DODGE\",", "\"direction\": \"INCREASE\",\n          \"target\": \"ARMOR\","]], content, /W2-C30: Evasive Surge raises the existing Dodge value/],
   ["95 a prepared sheet request is used for another Character (W2-G27)", "packages/prowess-db/src/character/sheet-request.ts", [["  if (request !== undefined && request.equipped.c.id !== characterId.trim().toLowerCase()) throw new Error(\"a prepared sheet request was used for another Character\");\n", ""]], sheetRequest, /is used only for its own Character/],
+  ["96 the resisting Save may equal the affected Save (W2-G28(a))", "packages/prowess-game/src/effect/compile.ts", [["  if (saveOnly?.distinctFrom !== undefined && chosenSave !== null) {", "  if ((false as boolean) && saveOnly?.distinctFrom !== undefined && chosenSave !== null) {"]], g28, /\(a\) the resisting Save may not equal/],
+  ["97 a Save outside the chosen mode's list builds (W2-G28(b))", "packages/prowess-game/src/effect/compile.ts", [["  if (saveOnly?.byParameter !== undefined && chosenSave !== null) {", "  if ((false as boolean) && saveOnly?.byParameter !== undefined && chosenSave !== null) {"]], g28, /\(b\) the chosen Save must be in the chosen mode/],
+  ["98 a Rounds Duration may again only start at 1 (W2-G28(c))", "packages/prowess-game/src/definition/effect-payload.ts", [["q.minimum === null || !Number.isSafeInteger(q.minimum) || q.minimum < 1 || q.default !== null) p.add(E.INVALID_EFFECT_RULES, [...at, \"durationRounds\"", "q.minimum !== 1 || q.default !== null) p.add(E.INVALID_EFFECT_RULES, [...at, \"durationRounds\""]], g28, /version 2 accepts a Rounds minimum of 3/],
+  ["99 a Duration tier's Stat requirement is ignored (W2-G28(e))", "packages/prowess-game/src/effect/compile.ts", [["  if (tierBinding?.requirements !== undefined) {", "  if ((false as boolean) && tierBinding?.requirements !== undefined) {"]], g28, /\(e\) a Duration tier's Stat requirement/],
+  ["100 any object passes the Release-view brand check (W2-G27 option A)", "packages/prowess-game/src/bundle/release-view.ts", [["    return typeof value === \"object\" && value !== null && #token in value;", "    return typeof value === \"object\" && value !== null && (#token in value || \"definitions\" in value);"]], releaseView, /no accepted view can be created from unvalidated data/],
+  ["101 a Release view is used for another exact Release (W2-G27 option A)", "packages/prowess-game/src/bundle/release-view.ts", [["  if (a.rulesetId !== b.rulesetId || a.manifestId !== b.manifestId || a.manifestHash !== b.manifestHash) return false;", "  if ((false as boolean) && a.rulesetId !== b.rulesetId) return false;"], ["  if (a.rules.length !== b.rules.length) return false;\n  return a.rules.every(", "  if (a.rules.length !== b.rules.length) return false;\n  return true || a.rules.every("]], releaseView, /refused for another exact Release/],
+  ["102 the approved M6-WO8-A extension is dropped from the candidate (W2-C15)", "content/core-playtest/b3-construction-revision.json", [['     "extension": {\n      "version": "M6-WO8-A",\n      "floor": "COMMITTED_ACTION_AP"\n     },\n', ""]], content, /the approved M6-WO8-A extension \(W2-C15\)/],
 ];
 
 runControls({

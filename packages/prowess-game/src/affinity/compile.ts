@@ -1,4 +1,5 @@
 import type { EvaluationPlan, RuleProvenance } from "@prowess/rules";
+import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import type { JsonObject } from "@prowess/model";
 import { deepFreeze, isPlainObject } from "../internal/plain-data.js";
 import { Problems, checkPlainData, finish, isExactCanonicalKey, isExactLabel, isToken, own, readEnum, readRecord, type ProwessOutcome } from "../internal/problems.js";
@@ -349,7 +350,7 @@ function readComposition(value: unknown, bundle: ProwessDefinitionBundle, p: Pro
 /** Compiles one Affinity subject into an M4 EvaluationPlan. Pure, deterministic; never mutates or retains its inputs. */
 export function compileAffinity(request: unknown): ProwessOutcome<ProwessAffinityCompiledPlan> {
   const p = new Problems();
-  if (!checkPlainData(request, [], p, C.NOT_PLAIN_DATA)) return finish(p, () => null as never);
+  if (!checkRequestPlainData(request, p, C.NOT_PLAIN_DATA)) return finish(p, () => null as never);
   const r = readRecord(request, [], p, X.INVALID_REQUEST, REQUEST_FIELDS, REQUEST_FIELDS);
   if (r === null) return finish(p, () => null as never);
   const contractVersion = own(r, "contractVersion");
@@ -362,11 +363,11 @@ export function compileAffinity(request: unknown): ProwessOutcome<ProwessAffinit
   const rawBundle = own(r, "definitions");
   let bundle: ProwessDefinitionBundle | null = null;
   if (!ruleset.ok) p.add(X.INVALID_REQUEST, ["ruleset"], "an exact, valid M4 RulesetContext is required");
-  else if (!isPlainObject(rawBundle)) p.add(X.INVALID_REQUEST, ["definitions"], "definitions is the exact ProwessDefinitionBundle of the request's RulesetContext");
+  else if (!isPlainObject(rawBundle) && !isReleaseView(rawBundle)) p.add(X.INVALID_REQUEST, ["definitions"], "definitions is the exact ProwessDefinitionBundle of the request's RulesetContext");
   else {
-    const rebuilt = createBundleWithinCheckedRequest(own(r, "ruleset"), own(rawBundle, "definitions") ?? null, true);
+    const rebuilt = isReleaseView(rawBundle) ? bundleOfReleaseView(ruleset.value, rawBundle) : createBundleWithinCheckedRequest(own(r, "ruleset"), own(rawBundle, "definitions") ?? null, true);
     if (!rebuilt.ok) for (const problem of rebuilt.problems) p.list.push({ ...problem, path: `/definitions${problem.path}` });
-    else if (!bundleMatchesRuleset({ rulesetProvenance: own(rawBundle, "rulesetProvenance") as ProwessRulesetProvenance, definitions: [] }, ruleset.value)) {
+    else if (!bundleMatchesRuleset({ rulesetProvenance: own(rawBundle as Record<string, unknown>, "rulesetProvenance") as ProwessRulesetProvenance, definitions: [] }, ruleset.value)) {
       p.add(X.BUNDLE_RULESET_MISMATCH, ["definitions", "rulesetProvenance"], "the Definition bundle was materialized for a different exact Ruleset; Rulesets are never mixed");
     } else bundle = rebuilt.value;
   }

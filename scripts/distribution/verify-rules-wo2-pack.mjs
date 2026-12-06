@@ -45,7 +45,7 @@ const urls = {};
 
 function node(args, url, label) {
   const result = spawnSync(process.execPath, [...runtime, ...args], {
-    cwd: root, encoding: "utf8", env: { ...process.env, DATABASE_URL: url, NODE_ENV: "test" }, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 8_000_000, timeout: 1_800_000, // the receiver builds many Characters (checkpoint 19: the Buff and W2-C28 / W2-C29 cases)
+    cwd: root, encoding: "utf8", env: { ...process.env, DATABASE_URL: url, NODE_ENV: "test" }, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 8_000_000, timeout: 2_700_000, // checkpoint 22: 45 min (39 Spell Effects and the Maneuver builds); the receiver builds many Characters (checkpoint 19: the Buff and W2-C28 / W2-C29 cases)
   });
   process.stdout.write(result.stdout ?? "");
   if (result.status !== 0) throw result.error ?? new Error(`RULES-WO2 ${label} failed`);

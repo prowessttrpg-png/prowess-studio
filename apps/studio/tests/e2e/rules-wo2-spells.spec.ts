@@ -18,7 +18,7 @@ test.describe.configure({ mode: "serial" });
 const ROOT = path.resolve(process.cwd(), "../.."); // Playwright runs from apps/studio
 const PORT = 3101;
 const BASE = `http://127.0.0.1:${PORT}`;
-type World = { releaseId: string; casterId: string; draftId: string; advancerId: string; healerId: string; expertHealerId: string; debufferId: string; bufferId: string; pro: number; workspaceUrl: string };
+type World = { releaseId: string; casterId: string; martialistId: string; draftId: string; advancerId: string; healerId: string; expertHealerId: string; debufferId: string; bufferId: string; pro: number; workspaceUrl: string };
 let world: World;
 let server: ChildProcess | null = null;
 const world_ = (command: "up" | "down") => spawnSync(process.execPath, ["scripts/distribution/rules-wo2-e2e-world.mjs", command], { cwd: ROOT, encoding: "utf8", env: process.env, timeout: 900_000, maxBuffer: 8_000_000 });
@@ -468,4 +468,39 @@ test("RULES-WO2 an advancement that trains a new Skill asks for that Skill's Sav
   // The same choice cannot be recorded twice (a temporary restriction while W2-C22 is open).
   const twice = await fetch(`${BASE}/api/characters/${world.advancerId}/resistances`, { method: "POST", headers: { "content-type": "application/json", origin: BASE }, body: JSON.stringify({ benefit: { entityId: survival.benefit.entityId, entityVersionId: survival.benefit.entityVersionId }, choiceKey: survival.choiceKey, damageType: "FIRE" }) });
   expect(twice.status).toBe(422);
+});
+
+// Checkpoint 22 (owner decisions W2-C15 and the Cone Attack Conversion correction): a complete Signature Maneuver, built and
+// finalized through the REAL Maneuver builder on the installed candidate. A Martial Expert Human attacks with the Long Blade
+// and adds Impact Driver (s2038, +1 AP) with the Instant Duration; the server prices it and the history shows Revision 1.
+test("RULES-WO2 a Martial Expert builds and finalizes a Signature Maneuver from the installed candidate (W2-C15)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true }).click();
+  const savedNow = async () => { await page.getByRole("button", { name: "Save now", exact: true }).click(); await expect(page.getByTestId("maneuver-save-state")).toHaveText("Saved", { timeout: 20_000 }); };
+  await page.goto(`${BASE}/characters/${world.martialistId}/maneuvers/new`);
+  await page.getByLabel("Maneuver name").fill("Driving Cut");
+  await page.getByRole("button", { name: "Start building" }).click();
+  await tab("Action Selection");
+  const attacks = page.getByRole("region", { name: "Weapon Attack" });
+  await attacks.getByRole("button", { name: /^Add / }).and(page.locator(":enabled")).first().click();
+  await expect(page.getByRole("region", { name: "Release limitations" })).toHaveCount(0); // Movement and Defence Actions are authored (s1983)
+  await tab("Effects");
+  await page.getByRole("button", { name: "Select Impact Driver", exact: true }).click();
+  await page.getByLabel("Attach effect1 to").selectOption({ index: 1 });
+  await tab("Duration");
+  await page.getByRole("button", { name: "Select Instant", exact: true }).click();
+  await savedNow();
+  await tab("Review");
+  await expect(page.getByTestId("maneuver-cost-inspector")).toBeVisible({ timeout: 20_000 });
+  await tab("Finalize");
+  const finalize = page.getByRole("button", { name: "Finalize Maneuver", exact: true });
+  await expect(finalize).toBeEnabled({ timeout: 20_000 });
+  await finalize.click();
+  await expect(page.getByTestId("maneuver-detail")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("maneuver-history-revision")).toContainText("Revision 1 (current)");
+  await expect(page.getByTestId("maneuver-detail")).toContainText("Impact Driver");
+  // The API agrees: one finalized Maneuver, with the Effect and the server's cost.
+  const abilities = await (await fetch(`${BASE}/api/characters/${world.martialistId}/abilities`)).json() as { maneuvers?: unknown[] };
+  expect(abilities.maneuvers?.length).toBe(1);
+  expect(JSON.stringify(abilities.maneuvers)).toContain("Driving Cut");
 });

@@ -1159,12 +1159,207 @@
       "note": "Area Healing held: its '+5 ft radius +3 MP' prices the area beside the Targeting (the F5 question)"
     },
     "s922": {
-      "status": "UNIMPLEMENTED",
-      "note": "held (checkpoint 21): Ongoing Healing's Duration tiers need Prowess 4+ / 5+ / 7+ (s923) — a Duration tier with a Stat requirement (W2-G28)"
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.ongoing_healing"
+      ],
+      "note": "checkpoint 22: authored and priced; healing ticks are calculated, not applied (W2-G22)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        }
+      }
     },
     "s923": {
-      "status": "UNIMPLEMENTED",
-      "note": "held with Ongoing Healing (s922; W2-G28)"
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.ongoing_healing"
+      ],
+      "note": "checkpoint 22: Duration tiers with their Prowess requirements (W2-G28(e))",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b6": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b7": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b8": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "t2r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        },
+        "b12": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G22",
+          "records": [
+            "spell.effect.ongoing_healing"
+          ]
+        }
+      }
     },
     "s925": {
       "status": "POPULATED",
@@ -6872,12 +7067,272 @@
       }
     },
     "s992": {
-      "status": "UNIMPLEMENTED",
-      "note": "held (checkpoint 21): the affected Save must differ from the Save that resists it (b17); no construction rule relates two choices of one Effect (W2-G28)"
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.saving_throw_distortion"
+      ],
+      "note": "checkpoint 22: authored and priced; the two Save choices are related by W2-G28(a)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ],
+          "note": "the resisting Save may not be the affected Save (W2-G28(a)); the Master-level Trait exception has no populated Trait"
+        }
+      }
     },
     "s998": {
-      "status": "UNIMPLEMENTED",
-      "note": "held (checkpoint 21): Duration 3 rounds, +3 MP per additional round; the Rounds Duration parameter must start at 1, so a 3-round minimum cannot be expressed (W2-G28)"
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.corrode"
+      ],
+      "note": "checkpoint 22: authored and priced; the Rounds Duration starts at 3 (W2-G28(c))",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b14": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b17": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.corrode"
+          ]
+        }
+      }
     },
     "s1101": {
       "status": "UNIMPLEMENTED",
@@ -6890,8 +7345,185 @@
       }
     },
     "s1106": {
-      "status": "UNIMPLEMENTED",
-      "note": "held (checkpoint 21): each mode has its own valid Saves (t1r1–t1r5) — no construction rule ties the Save list to a chosen mode (W2-G28); each creature resolves on entry or at turn start (play); the Sustained Zone waits on B4"
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.control_zone"
+      ],
+      "note": "checkpoint 22: authored and priced (Rounds); the Save list follows the chosen mode (W2-G28(b)); the Sustained Zone waits on B4",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ],
+          "note": "the Zone Targeting's own radius"
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b12": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b13": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b14": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b15": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b16": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04)"
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t2r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "t2r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        },
+        "b20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.control_zone"
+          ]
+        }
+      }
     },
     "s974": {
       "status": "REFERENCE_ONLY",
@@ -7309,8 +7941,11 @@
           ]
         },
         "t1r5": {
-          "status": "UNIMPLEMENTED",
-          "note": "Saving Throw Distortion held (W2-G28)"
+          "status": "DUPLICATE",
+          "of": "s992",
+          "records": [
+            "spell.effect.saving_throw_distortion"
+          ]
         },
         "t1r6": {
           "status": "DUPLICATE",
@@ -7341,8 +7976,11 @@
           ]
         },
         "t1r10": {
-          "status": "UNIMPLEMENTED",
-          "note": "Corrode held (W2-G28)"
+          "status": "DUPLICATE",
+          "of": "s998",
+          "records": [
+            "spell.effect.corrode"
+          ]
         },
         "t1r11": {
           "status": "DUPLICATE",
@@ -7917,8 +8555,11 @@
           ]
         },
         "t1r16": {
-          "status": "UNIMPLEMENTED",
-          "note": "Control Zone held (W2-G28)"
+          "status": "DUPLICATE",
+          "of": "s1106",
+          "records": [
+            "spell.effect.control_zone"
+          ]
         }
       }
     },
@@ -8146,6 +8787,1876 @@
     "s1129": {
       "status": "UNIMPLEMENTED",
       "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1029": {
+      "status": "REFERENCE_ONLY",
+      "note": "Buff Branch introduction",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff removes Conditions, restores HP or MP, interferes with spells or grants immunity"
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "willing targets are a play rule"
+        }
+      }
+    },
+    "s1031": {
+      "status": "POPULATED",
+      "note": "each Buff names the value it improves in its operation; none implies an unwritten benefit",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b9": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b10": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b11": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b12": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b13": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1032": {
+      "status": "APPLICATION_GAP",
+      "note": "non-stacking and the strongest-or-longest rule are play rules",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "gap": "W2-G26"
+    },
+    "s1033": {
+      "status": "POPULATED",
+      "note": "every Buff declares its allowed Durations and prices (durationTier, W2-G25)",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b8": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        },
+        "b9": {
+          "status": "UNRESOLVED_CANON",
+          "note": "the Sustained Duration waits on the active-magic policy (B4, Q-01–Q-04; M5-SC-052)"
+        }
+      }
+    },
+    "s1034": {
+      "status": "POPULATED",
+      "note": "no Buff grants immunity (Elemental Resistance grants Resistance steps)",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ]
+    },
+    "s1036": {
+      "status": "POPULATED",
+      "note": "Buffs resolve with no roll; the Projectile Targeting record carries its own delivery check",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "entries": {
+        "b1": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ]
+        }
+      }
+    },
+    "s1037": {
+      "status": "REFERENCE_ONLY",
+      "note": "the five categories; each Buff names its category in its rules text"
+    },
+    "s1038": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction",
+      "records": [
+        "spell.effect.stat_enhancement"
+      ],
+      "entries": {
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        }
+      }
+    },
+    "s1039": {
+      "status": "APPLICATION_GAP",
+      "note": "how a temporary Stat increase reaches rolls and derived values is a play rule",
+      "records": [
+        "spell.effect.stat_enhancement"
+      ],
+      "gap": "W2-G26"
+    },
+    "s1041": {
+      "status": "APPLICATION_GAP",
+      "note": "Advantage not stacking is a play rule",
+      "records": [
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution"
+      ],
+      "gap": "W2-G26",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1044": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1048": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1050": {
+      "status": "APPLICATION_GAP",
+      "note": "one Aura Buff per creature is a play rule; Tactical Uplink is held (KM-02)",
+      "gap": "W2-G26",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1052": {
+      "status": "REFERENCE_ONLY",
+      "note": "summary table",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "DUPLICATE",
+          "of": "s1040",
+          "records": [
+            "spell.effect.stat_enhancement"
+          ]
+        },
+        "t1r2": {
+          "status": "DUPLICATE",
+          "of": "s1042",
+          "records": [
+            "spell.effect.tactical_advantage"
+          ]
+        },
+        "t1r3": {
+          "status": "DUPLICATE",
+          "of": "s1043",
+          "records": [
+            "spell.effect.perfect_execution"
+          ]
+        },
+        "t1r4": {
+          "status": "DUPLICATE",
+          "of": "s1045",
+          "records": [
+            "spell.effect.armor_reinforcement"
+          ]
+        },
+        "t1r5": {
+          "status": "DUPLICATE",
+          "of": "s1046",
+          "records": [
+            "spell.effect.elemental_resistance"
+          ]
+        },
+        "t1r6": {
+          "status": "DUPLICATE",
+          "of": "s1047",
+          "records": [
+            "spell.effect.evasive_surge"
+          ]
+        },
+        "t1r7": {
+          "status": "DUPLICATE",
+          "of": "s1049",
+          "records": [
+            "spell.effect.haste_protocol"
+          ]
+        },
+        "t1r8": {
+          "status": "UNIMPLEMENTED",
+          "note": "Tactical Uplink held (KM-02)"
+        }
+      }
+    },
+    "s1053": {
+      "status": "REFERENCE_ONLY",
+      "note": "Buff Limits",
+      "records": [
+        "spell.effect.stat_enhancement",
+        "spell.effect.tactical_advantage",
+        "spell.effect.perfect_execution",
+        "spell.effect.armor_reinforcement",
+        "spell.effect.elemental_resistance",
+        "spell.effect.evasive_surge",
+        "spell.effect.haste_protocol"
+      ],
+      "entries": {
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "no Buff carries such an operation"
+        },
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "Rank Value caps are enforced at construction (AUTHORITY_RANK, W2-G25)"
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stat_enhancement",
+            "spell.effect.tactical_advantage",
+            "spell.effect.perfect_execution",
+            "spell.effect.armor_reinforcement",
+            "spell.effect.elemental_resistance",
+            "spell.effect.evasive_surge",
+            "spell.effect.haste_protocol"
+          ],
+          "note": "non-stacking is a play rule (s1032)"
+        }
+      }
+    },
+    "s2024": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.edge_conversion",
+        "maneuver.effect.mana_wrapped_strike"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.edge_conversion"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-048"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.mana_wrapped_strike"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C33"
+        }
+      }
+    },
+    "s2025": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.crushing_save_attack",
+        "maneuver.effect.precision_save_attack",
+        "maneuver.effect.technique_clash",
+        "maneuver.effect.ambush_save_attack",
+        "maneuver.effect.mental_pressure_strike"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.crushing_save_attack"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.precision_save_attack"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.technique_clash"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.ambush_save_attack"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.mental_pressure_strike"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2027": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.sweep_attack",
+        "maneuver.effect.cleave",
+        "maneuver.effect.cone_attack_conversion",
+        "maneuver.effect.chain_attack",
+        "maneuver.effect.zone_carve"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.sweep_attack"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.cleave"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "UNIMPLEMENTED",
+          "note": "held: W2-G31: its requirement names weapon properties or alternatives"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.cone_attack_conversion"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "UNIMPLEMENTED",
+          "note": "held: W2-G31: its requirement names weapon properties or alternatives"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.chain_attack"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.zone_carve"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2038": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.impact_driver",
+        "maneuver.effect.reliable_damage",
+        "maneuver.effect.heavy_follow_through",
+        "maneuver.effect.momentum_break",
+        "maneuver.effect.brutal_die_step",
+        "maneuver.effect.split_dice",
+        "maneuver.effect.crushing_commitment",
+        "maneuver.effect.exploding_dice",
+        "maneuver.effect.overpowering_swing"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.impact_driver"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.reliable_damage"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.heavy_follow_through"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.momentum_break"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.brutal_die_step"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.split_dice"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.crushing_commitment"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r8": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.exploding_dice"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r9": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.overpowering_swing"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2039": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.power_grip",
+        "maneuver.effect.momentum_scaling",
+        "maneuver.effect.finesse_scaling",
+        "maneuver.effect.precision_scaling",
+        "maneuver.effect.prowess_scaling",
+        "maneuver.effect.overloaded_power"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.power_grip"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.momentum_scaling"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.finesse_scaling"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.precision_scaling"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.prowess_scaling"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.overloaded_power"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2040": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.armor_rend",
+        "maneuver.effect.deep_pierce",
+        "maneuver.effect.guard_splitter",
+        "maneuver.effect.shield_hook",
+        "maneuver.effect.sunder_frame",
+        "maneuver.effect.phase_cut"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.armor_rend"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.deep_pierce"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.guard_splitter"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.shield_hook"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.sunder_frame"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.phase_cut"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2041": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.knockback",
+        "maneuver.effect.pull_in",
+        "maneuver.effect.trip",
+        "maneuver.effect.disarm",
+        "maneuver.effect.pin",
+        "maneuver.effect.stagger",
+        "maneuver.effect.bind_weapon",
+        "maneuver.effect.gravity_pin"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.knockback"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.pull_in"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.trip"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.disarm"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.pin"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.stagger"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.bind_weapon"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r8": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.gravity_pin"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2056": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.step_through",
+        "maneuver.effect.flow_advance",
+        "maneuver.effect.vault_strike",
+        "maneuver.effect.backstep_shot",
+        "maneuver.effect.blink_step",
+        "maneuver.effect.pursuit_lock"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.step_through"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.flow_advance"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.vault_strike"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.backstep_shot"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.blink_step"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.pursuit_lock"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2057": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.brace_frame",
+        "maneuver.effect.guard_thread",
+        "maneuver.effect.intercept",
+        "maneuver.effect.counter_ready",
+        "maneuver.effect.counter_line",
+        "maneuver.effect.mirror_guard",
+        "maneuver.effect.redirection_form"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.brace_frame"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.guard_thread"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.intercept"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.counter_ready"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.counter_line"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.mirror_guard"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.redirection_form"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2058": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.ground_cut",
+        "maneuver.effect.dust_screen",
+        "maneuver.effect.wall_run",
+        "maneuver.effect.fracture_ground",
+        "maneuver.effect.raise_cover",
+        "maneuver.effect.battlefield_scar"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.ground_cut"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.dust_screen"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.wall_run"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.fracture_ground"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.raise_cover"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.battlefield_scar"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2059": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.recoil_break",
+        "maneuver.effect.ricochet_shot",
+        "maneuver.effect.called_shot",
+        "maneuver.effect.breach_shot"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.recoil_break"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "UNIMPLEMENTED",
+          "note": "held: an ammunition cost (A-01)"
+        },
+        "t1r3": {
+          "status": "UNIMPLEMENTED",
+          "note": "held: an ammunition cost (A-01)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.ricochet_shot"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.called_shot"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.breach_shot"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2061": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.clinch_entry",
+        "maneuver.effect.joint_lock",
+        "maneuver.effect.slam",
+        "maneuver.effect.body_shield",
+        "maneuver.effect.crushing_hold"
+      ],
+      "note": "checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.clinch_entry"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.joint_lock"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.slam"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.body_shield"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        },
+        "t1r5": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.effect.crushing_hold"
+          ],
+          "note": "authored and priced; play does not apply the outcome (W2-G32)"
+        }
+      }
+    },
+    "s2062": {
+      "status": "UNIMPLEMENTED",
+      "records": [],
+      "note": "held (checkpoint 22): whether the Rank column is the Martial or the Affinity rank, and the required Affinity rank, are not stated; Projected Edge is Trained here and Expert in s2033 (W2-C34)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r2": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r3": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r4": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r5": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r6": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r7": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r8": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r9": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r10": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r11": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r12": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r13": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r14": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r15": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r16": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        },
+        "t1r17": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C34"
+        }
+      }
+    },
+    "s2026": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.glancing_blow"
+      ],
+      "note": "checkpoint 22: authored; the incompatibility list is written, not yet refused by the builder (W2-G32)"
+    },
+    "s2029": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.cone_attack_conversion"
+      ],
+      "note": "owner approval (checkpoint 22): the shipped record with martialRankValue; the weapon / skill requirement alternatives are not expressed (W2-G31)"
+    },
+    "s2028": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2030": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2005": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2032": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)"
+    },
+    "s2033": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)"
+    },
+    "s2034": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)"
+    },
+    "s2035": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)"
+    },
+    "s2036": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)"
+    },
+    "s2037": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)"
+    },
+    "s2031": {
+      "status": "UNIMPLEMENTED",
+      "note": "held with the Range / Reach Effects (W2-G31)"
+    },
+    "s2042": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2043": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2044": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2045": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2046": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2047": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2048": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2049": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2050": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2051": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2052": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2053": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2054": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2055": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)"
+    },
+    "s2063": {
+      "status": "UNIMPLEMENTED",
+      "note": "held with the Affinity Maneuver Effects (W2-C34)"
+    },
+    "s2012": {
+      "status": "UNIMPLEMENTED",
+      "note": "held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)"
+    },
+    "s2013": {
+      "status": "UNIMPLEMENTED",
+      "note": "held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)"
+    },
+    "s2014": {
+      "status": "UNIMPLEMENTED",
+      "note": "held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)"
+    },
+    "s2015": {
+      "status": "UNIMPLEMENTED",
+      "note": "held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)"
+    },
+    "s2016": {
+      "status": "UNIMPLEMENTED",
+      "note": "held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)"
+    },
+    "s1978": {
+      "status": "REFERENCE_ONLY",
+      "note": "Maneuver chapter introduction"
+    },
+    "s1979": {
+      "status": "REFERENCE_ONLY",
+      "note": "summary of s1980–s2022"
+    },
+    "s1980": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "the construction rule's Martial rank table: Rank Value and the Effect limit (1 / 2 / 3)",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1981": {
+      "status": "REFERENCE_ONLY",
+      "note": "Maneuver anatomy (the builder's fields)"
+    },
+    "s1983": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.foundation.move",
+        "maneuver.foundation.run",
+        "maneuver.foundation.sprint",
+        "maneuver.foundation.block"
+      ],
+      "note": "Move 1, Run 2, Sprint 3, Block 2 AP as Action Foundations; weapon Attacks (Light 1, Balanced 2, Heavy 3 AP) come from the Character's weapon library; Powerful Blow is built in the Action Sequence",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b1": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.foundation.move",
+            "maneuver.foundation.run",
+            "maneuver.foundation.sprint",
+            "maneuver.foundation.block"
+          ]
+        }
+      }
+    },
+    "s1984": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "the Effect limit by Martial Rank is the construction rule's effect capacity",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1985": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "the Maneuver cost policy: base Actions + Effects − Conditions; MP only from Effects that require it"
+    },
+    "s1986": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "Maneuver cost policy (minimum 1 AP; the committed-Action floor, W2-C15 M6-WO8-A)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G32",
+          "records": [
+            "construction.ability_rules"
+          ]
+        },
+        "t1r6": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1988": {
+      "status": "REFERENCE_ONLY",
+      "note": "the weapon attack roll (resolved in play)"
+    },
+    "s1989": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.crushing_save_attack"
+      ],
+      "note": "save-based Maneuver Effects carry a Save Profile; the defender chooses (MARTIAL_CONTROL)"
+    },
+    "s1990": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.crushing_save_attack"
+      ],
+      "note": "failure: full damage and effect; success: none, unless the Effect says otherwise"
+    },
+    "s1991": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.effect.crushing_save_attack"
+      ],
+      "note": "the MARTIAL_CONTROL Save policy (Trained: full profile; Expert: remove one; Master: choose)",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1992": {
+      "status": "REFERENCE_ONLY",
+      "note": "common Save Profiles, used by the Effects that cite them"
+    },
+    "s1993": {
+      "status": "REFERENCE_ONLY",
+      "note": "damage from the weapon"
+    },
+    "s1994": {
+      "status": "REFERENCE_ONLY",
+      "note": "the shipped weapon damage instances (M6-WO6) apply to the Maneuver's weapon Attack"
+    },
+    "s1995": {
+      "status": "REFERENCE_ONLY",
+      "note": "what Maneuver Effects may change"
+    },
+    "s1996": {
+      "status": "REFERENCE_ONLY",
+      "note": "Powerful Blow introduction"
+    },
+    "s1997": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "Powerful Blow is built in the Action Sequence (all included attack AP); one roll and one damage source are play rules",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G32",
+          "records": [
+            "construction.ability_rules"
+          ]
+        },
+        "t1r3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G32",
+          "records": [
+            "construction.ability_rules"
+          ]
+        },
+        "t1r4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G32",
+          "records": [
+            "construction.ability_rules"
+          ]
+        },
+        "t1r5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G32",
+          "records": [
+            "construction.ability_rules"
+          ]
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s2019": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "the Maneuver Condition limit (the construction rule's condition capacity; M5-SC-025 3 AP total)"
+    },
+    "s2020": {
+      "status": "POPULATED",
+      "records": [
+        "maneuver.condition.stationary",
+        "maneuver.condition.must_move_first",
+        "maneuver.condition.no_counter_action",
+        "maneuver.condition.cannot_crit",
+        "maneuver.condition.target_flanked",
+        "maneuver.condition.target_unaware",
+        "maneuver.condition.target_bloodied"
+      ],
+      "note": "the executable Common Conditions (shipped M5-WO9); Cannot Move This Turn (M5-SC-043), Weapon Lock, Environmental Lock and Once per Mission (M5-SC-044) stay deferred",
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "UNIMPLEMENTED",
+          "note": "not in the shipped Condition set; the full catalogue (s2094–s2110) is the next group"
+        },
+        "t1r2": {
+          "status": "UNIMPLEMENTED",
+          "note": "as t1r1"
+        },
+        "t1r3": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044"
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.no_counter_action"
+          ]
+        },
+        "t1r5": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-043"
+        },
+        "t1r6": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.must_move_first"
+          ]
+        },
+        "t1r7": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.stationary"
+          ]
+        },
+        "t1r8": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.target_flanked"
+          ]
+        },
+        "t1r9": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.target_unaware"
+          ]
+        },
+        "t1r10": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.target_bloodied"
+          ]
+        },
+        "t1r11": {
+          "status": "UNIMPLEMENTED",
+          "note": "as t1r1"
+        },
+        "t1r12": {
+          "status": "POPULATED",
+          "records": [
+            "maneuver.condition.cannot_crit"
+          ]
+        },
+        "t1r13": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044"
+        },
+        "t1r14": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "M5-SC-044"
+        }
+      }
+    },
+    "s2021": {
+      "status": "REFERENCE_ONLY",
+      "note": "Signature Maneuvers introduction"
+    },
+    "s2022": {
+      "status": "POPULATED",
+      "records": [
+        "construction.ability_rules"
+      ],
+      "note": "Signature Maneuver: final AP −1, minimum 1 (the Maneuver cost policy's signatureApReduction)"
+    },
+    "s2023": {
+      "status": "REFERENCE_ONLY",
+      "note": "catalogue introduction"
+    },
+    "s2064": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2065": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2066": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2067": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2068": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2069": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2070": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2071": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2072": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2073": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2074": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2075": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2076": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2077": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2078": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2079": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2080": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2081": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2082": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2083": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2084": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2085": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2086": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2087": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2088": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2089": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2090": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2091": {
+      "status": "REFERENCE_ONLY",
+      "note": "card template / example Maneuver (reference)"
+    },
+    "s2092": {
+      "status": "REFERENCE_ONLY",
+      "note": "design guidance"
+    },
+    "s2093": {
+      "status": "REFERENCE_ONLY",
+      "note": "design guidance"
     }
   }
 }

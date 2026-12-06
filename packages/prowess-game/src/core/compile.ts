@@ -1,4 +1,5 @@
 import { createRulesetContext, type ActorContext, type EvaluationPlan, type EvaluationContextFamily, type RuleProvenance, type RuntimeContext } from "@prowess/rules";
+import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import type { JsonObject } from "@prowess/model";
 import { deepFreeze, isPlainObject } from "../internal/plain-data.js";
 import { Problems, checkPlainData, finish, isExactCanonicalKey, isExactLabel, own, readEnum, readRecord, type ProwessOutcome } from "../internal/problems.js";
@@ -513,16 +514,16 @@ export function readCoreBundle(r: Record<string, unknown>, p: Problems): { bundl
     return null;
   }
   const rawBundle = own(r, "definitions");
-  if (!isPlainObject(rawBundle)) {
+  if (!isPlainObject(rawBundle) && !isReleaseView(rawBundle)) {
     p.add(X.INVALID_REQUEST, ["definitions"], "definitions is the exact ProwessDefinitionBundle of the request's RulesetContext");
     return null;
   }
-  const bundle = createBundleWithinCheckedRequest(own(r, "ruleset"), own(rawBundle, "definitions") ?? null, true);
+  const bundle = isReleaseView(rawBundle) ? bundleOfReleaseView(ruleset.value, rawBundle) : createBundleWithinCheckedRequest(own(r, "ruleset"), own(rawBundle, "definitions") ?? null, true);
   if (!bundle.ok) {
     for (const problem of bundle.problems) p.list.push({ ...problem, path: `/definitions${problem.path}` });
     return null;
   }
-  if (!bundleMatchesRuleset({ rulesetProvenance: own(rawBundle, "rulesetProvenance") as ProwessRulesetProvenance, definitions: [] }, ruleset.value)) {
+  if (!bundleMatchesRuleset({ rulesetProvenance: own(rawBundle as Record<string, unknown>, "rulesetProvenance") as ProwessRulesetProvenance, definitions: [] }, ruleset.value)) {
     p.add(X.BUNDLE_RULESET_MISMATCH, ["definitions", "rulesetProvenance"], "the Definition bundle was materialized for a different exact Ruleset context");
     return null;
   }
@@ -542,7 +543,7 @@ export function readCoreBundle(r: Record<string, unknown>, p: Problems): { bundl
  */
 export function compileCoreResolution(request: unknown): ProwessOutcome<ProwessCoreCompiledPlan> {
   const p = new Problems();
-  if (!checkPlainData(request, [], p, C.NOT_PLAIN_DATA)) return finish(p, () => null as never);
+  if (!checkRequestPlainData(request, p, C.NOT_PLAIN_DATA)) return finish(p, () => null as never);
   const r = readRecord(request, [], p, X.INVALID_REQUEST, REQUEST_FIELDS, REQUEST_FIELDS);
   if (r === null) return finish(p, () => null as never);
   const contractVersion = own(r, "contractVersion");
