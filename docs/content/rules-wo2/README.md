@@ -873,3 +873,28 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   are not mapped onto any existing Keyword. Play applies none of them (W2-G26).
 - **Still open:** W2-C27, the ambiguous Keyword mappings, W2-C16–C20, W2-C22, P-01, P-02, W2-G24 / G26 and the rest of
   W2-G27. **B2 stays incomplete**, as listed in `b2-capability-gaps.md`.
+
+## 25. Checkpoint 21 — the remaining Debuff and Control Effects; Ongoing Damage; held groups named
+
+- **Populated (11 Effects):**
+  - Debuff and Control: Poisoned State (s993), Sleep (s1088, the Scene Duration, ends when disturbed in play), Force
+    Push, Force Pull and Reposition (s1094–s1096; Instant, 5 ft × Prowess, half distance on a successful Save for Push
+    and Pull), Shock (s1098; exactly 1 round; Chain delivery waits on W2-C17), Suppress (s1099), Spell Lock (s1102; the
+    locked Affinity is chosen when the Spell is built), Seal (s1103; at most 2 rounds) and Jam (s1104).
+  - Damage: Ongoing Damage (s847).
+  - Every one is priced and access-checked (W2-C29 / W2-C31). Play applies none of them (W2-G21, W2-G26).
+- **Branch rules reviewed:** the Debuff and Control branch rules, categories, summary tables and limits (s974–s1006,
+  s1073–s1115). Each entry is marked populated, application gap, table judgment, duplicate or reference.
+- **Held, each with a named dependency:**
+  - Saving Throw Distortion, Corrode, Silence, Control Zone and Ongoing Healing (W2-G28: construction constraints the
+    Effect contract cannot express; Silence also W2-C32).
+  - The Cleanse Effects (W2-C27).
+  - Spell Interference (W2-G30).
+  - Every Spell Trait family (W2-G29). The Damage Conversion Traits also wait on W2-C33.
+- **Keyword mappings** that would change a price are collected in `keyword-mapping-register.md` (KM-01–KM-06). New
+  source Keywords are defined under their own names and match no Affinity Strength or Weakness.
+- **W2-G27:** a bounded proposal for the remaining game / M4 re-validation is in `w2-g27-validation-proposal.md`. It is
+  awaiting review, and nothing is implemented.
+- **Correction to the checkpoint-20 record:** checkpoint 20 ran **22 selected browser tests**
+  (`rules-wo2-spells.spec.ts` 11, plus `rules-wo2-armor`, `m6-signature-spell` and `m6-character-sheet` 11). That is
+  not the complete browser suite.

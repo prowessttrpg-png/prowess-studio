@@ -487,10 +487,21 @@ describe("RULES-WO2 B3 — Direct Damage (s842) and the Instant Duration: the fi
     const access = (DIRECT.payload.rules as { construction: { affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> } }).construction.affinityAccess;
     expect(access.map((a) => [a.affinity.$ref, a.minimumRank])).toEqual([["affinity.evocation", "TRAINED"], ["affinity.transmutation", "TRAINED"], ["affinity.manipulation", "EXPERT"], ["affinity.conjuration", "EXPERT"]]);
   });
-  it("held, not populated: Area, Line, Cone and Chain Damage (F5 / F6 rulings) and Ongoing Damage; no Spell Chain Targeting is invented", () => {
+  it("held, not populated: Area, Line, Cone and Chain Damage (F5 / F6 rulings); no Spell Chain Targeting is invented", () => {
     const keys = new Set<string>();
     for (const s of CANDIDATE.sources) { const file = s.module ? `packages/prowess-game/src/content/core-playtest-v0.1/${s.module}` : `content/core-playtest/${s.curated}`; for (const d of read(file).definitions as Def[]) keys.add(d.canonicalKey); }
-    for (const k of ["spell.effect.area_damage", "spell.effect.line_damage", "spell.effect.cone_damage", "spell.effect.chain_damage", "spell.effect.ongoing_damage", "spell.targeting.chain"]) expect(keys.has(k), k).toBe(false);
+    for (const k of ["spell.effect.area_damage", "spell.effect.line_damage", "spell.effect.cone_damage", "spell.effect.chain_damage", "spell.targeting.chain"]) expect(keys.has(k), k).toBe(false);
+  });
+  it("checkpoint 21: Ongoing Damage (s847) — 6 MP for 1 die and 1 round, +6 per die, +3 per round, dice up to Prowess, one initial Save from all six, no damage on a successful Save", () => {
+    const dd = read("content/core-playtest/b3-spell-direct-damage.json") as { definitions: Def[] };
+    const o = dd.definitions.find((d) => d.canonicalKey === "spell.effect.ongoing_damage")!.payload as unknown as { keywords: string[]; compatibility: Array<{ allow: string[] }>; costContributions: Array<{ data: unknown }>; rules: { construction: { prerequisites: Array<{ minimumRank: string; authorities: string[] }>; affinityAccess: Array<{ affinity: { $ref: string }; minimumRank: string }> }; effect: { saveChoice: unknown; durationRounds: unknown; duration: { allowed: string[] }; damage: { outcomes: unknown; damageType: { default: string } }; parameters: Array<{ parameter: string; maximum: unknown }> } } };
+    expect(o.costContributions.map((c) => c.data)).toEqual([{ kind: "FIXED", amount: 6 }, { kind: "PER_UNIT", parameter: "dice", amount: 6, includedUnits: 1 }, { kind: "PER_UNIT", parameter: "rounds", amount: 3, includedUnits: 1 }]);
+    expect(o.rules.effect.parameters.find((q) => q.parameter === "dice")!.maximum).toEqual({ kind: "STAT", stat: "PRO" });
+    expect([o.rules.effect.saveChoice, o.rules.effect.durationRounds, o.rules.effect.duration.allowed]).toEqual([{ parameter: "save", validSaves: ["STR", "AGI", "CON", "PRO", "PER", "RES"] }, { parameter: "rounds" }, ["ROUNDS"]]);
+    expect([o.rules.effect.damage.outcomes, o.rules.effect.damage.damageType.default]).toEqual([{ SAVING_THROW: { SUCCESS: "FULL", FAILURE: "NO_DAMAGE" } }, "BLUDGEONING"]);
+    expect(o.rules.construction.prerequisites[0]).toMatchObject({ minimumRank: "EXPERT", authorities: ["ARCANE_AUTHORITY"] });
+    expect(o.rules.construction.affinityAccess.map((a) => `${a.affinity.$ref} ${a.minimumRank}`)).toEqual(["affinity.evocation TRAINED", "affinity.transmutation TRAINED", "affinity.manipulation EXPERT", "affinity.conjuration EXPERT"]); // "Same as Direct Damage"
+    expect([o.keywords, o.compatibility[0]!.allow]).toEqual([["keyword.bludgeoning", "keyword.damage", "keyword.duration", "keyword.ongoing", "keyword.scaling"], ["SINGLE_TARGET", "TOUCH"]]);
   });
   it("the Instant Duration is the shipped M5-WO9 Duration unchanged (s657–s658)", () => {
     expect(INSTANT.payload).toMatchObject({ durationConcept: "INSTANT", costContributions: [], rules: { duration: { branch: "SPELL", availability: "EXECUTABLE", costStatus: "UNLISTED", futureRuntime: { sustain: false, manaLock: false, concentration: "NONE", persists: false } } } });
@@ -577,7 +588,7 @@ describe("RULES-WO2 entry ledger — section coverage is kept apart from individ
     // closed rather than decide).
     // Checkpoint 6 adds the Skill lines whose text hands the outcome to the GM ("the GM provides one meaningful fact", "the GM
     // must answer", "the GM approves", "unless the GM rules", "GM-defined").
-    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s994", "s999", "s1000", "s1092"]); // s1000 b16 (Skill off-lane access at GM approval); s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
+    expect([...new Set(tj)].sort((a, b) => Number((a ?? "").slice(1)) - Number((b ?? "").slice(1)))).toEqual(["s15", "s276", "s293", "s311", "s327", "s343", "s344", "s350", "s385", "s517", "s541", "s573", "s840", "s993", "s994", "s999", "s1000", "s1082", "s1088", "s1092", "s1096", "s1098", "s1099", "s1103", "s1104"]); // checkpoint 21: Skill off-lane access at GM approval (s993, s1088, s1098, s1099, s1103, s1104), the Projectile attack roll (s1082), a lethal-hazard build (s1096); s1000 b16 (Skill off-lane access at GM approval); s994 b16 / s1092 b18 (checkpoint 18) and s999 b18 (checkpoint 19): off-lane Skill access "at GM approval"; s840 b3 (B3): which listed Save fits the spell
     // Every application gap names a gap the decision register describes, with the contract change it needs.
     const register = readFileSync(path.join(ROOT, "docs/content/rules-wo2/decision-register.md"), "utf8");
     for (const gap of new Set(entries.filter((e) => e.status === "APPLICATION_GAP").map((e) => e.ref))) expect(register, gap).toMatch(new RegExp(`\\| ${gap} \\|[^\\n]*\\|[^\\n]*\\|[^\\n]*\\|`));
@@ -836,6 +847,12 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     ["range_compression", "DEBUFF", 10, 4, ["RES", "PER", "PRO"], "EXPERT", ["manipulation TRAINED", "divination TRAINED", "transmutation EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["conditional", "debuff", "duration", "position", "range"]],
     ["targeting_distortion", "DEBUFF", 8, 4, ["PER", "RES", "PRO"], "EXPERT", ["divination TRAINED", "manipulation EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["conditional", "debuff", "duration", "range", "targeting"]],
     ["action_drain", "DEBUFF", 14, 5, ["RES", "PRO", "CON"], "EXPERT", ["manipulation EXPERT", "divination MASTER"], ["PROJECTILE", "SINGLE_TARGET"], ["action", "debuff", "duration"]],
+    // checkpoint 21: the remaining Rounds-priced Debuff and Control Effects
+    ["poisoned_state", "DEBUFF", 8, 3, ["CON", "RES"], "EXPERT", ["transmutation TRAINED", "conjuration EXPERT", "divination EXPERT", "manipulation EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["condition", "debuff", "duration", "poison"]],
+    ["suppress", "CONTROL", 12, 4, ["RES", "PRO", "CON"], "EXPERT", ["manipulation TRAINED", "enhancement EXPERT", "divination EXPERT"], ["AURA", "PROJECTILE", "SINGLE_TARGET"], ["control", "duration", "suppressive"]],
+    ["spell_lock", "CONTROL", 16, 5, ["RES", "PRO", "PER"], "MASTER", ["manipulation EXPERT", "divination EXPERT"], ["PROJECTILE", "SINGLE_TARGET"], ["control", "duration", "spell_lock", "suppressive"]],
+    ["seal", "CONTROL", 25, 8, ["RES", "PRO", "CON"], "MASTER", ["manipulation MASTER", "divination MASTER"], ["PROJECTILE", "SINGLE_TARGET", "TOUCH"], ["control", "duration", "seal", "suppressive"]],
+    ["jam", "CONTROL", 12, 4, ["RES", "PRO", "PER"], "EXPERT", ["manipulation EXPERT", "conjuration EXPERT", "divination EXPERT"], ["PROJECTILE", "SINGLE_TARGET", "ZONE"], ["control", "duration", "suppressive", "system"]],
   ];
   it.each(SOURCE)("%s: family, price, per-round price, Saves, access, Targeting and Keywords as the source lists them", (key, family, base, perRound, saves, arcana, access, targeting, keywords) => {
     const x = p(key);
@@ -872,6 +889,29 @@ describe("RULES-WO2 B3 — Debuff (s987–s994) and Control (s1086–s1092) Effe
     expect(op("range_compression")).toMatchObject({ direction: "DECREASE", target: "RANGE", divisor: 2, rounding: "FLOOR", applied: false });
     expect(op("targeting_distortion")).toMatchObject({ direction: "IMPOSE", target: "DISADVANTAGE", when: "BEYOND_HALF_CURRENT_RANGE", applied: false });
     expect(op("action_drain")).toMatchObject({ direction: "DECREASE", target: "AP_AT_TURN_START", amount: 1, limitPerRound: 1, floor: 1, applied: false });
+  });
+  it("checkpoint 21: Sleep (Scene), Shock (exactly 1 round), Seal (at most 2 rounds) and the Instant forced movements (5 ft × Prowess; half distance on a successful Save)", () => {
+    type X = P & { rules: { effect: { parameters: Array<{ parameter: string; maximum: unknown; allowed?: string[] }>; formulas: unknown[]; duration: { allowed: string[] }; durationRounds?: unknown } }; outcomes: Array<{ outcomeKey: string; data: { operations: Array<{ kind: string; data: Record<string, unknown> }> } }> };
+    const x = (k: string) => p(k) as unknown as X;
+    expect([x("sleep").rules.effect.duration.allowed, x("sleep").rules.effect.durationRounds, x("sleep").costContributions.map((c) => c.data)]).toEqual([["SCENE"], undefined, [{ kind: "FIXED", amount: 12 }]]);
+    expect(x("sleep").outcomes[0]!.data.operations[0]!.data).toMatchObject({ control: "ASLEEP", applied: false });
+    expect(x("shock").rules.effect.parameters.find((q) => q.parameter === "rounds")!.maximum).toEqual({ kind: "FIXED", value: 1 });
+    expect(x("shock").compatibility[0]!.allow).toEqual(["LINE", "PROJECTILE", "SINGLE_TARGET"]); // Chain waits on W2-C17
+    expect(x("seal").rules.effect.parameters.find((q) => q.parameter === "rounds")!.maximum).toEqual({ kind: "FIXED", value: 2 });
+    expect(x("spell_lock").rules.effect.parameters.find((q) => q.parameter === "lockedAffinity")!.allowed).toEqual(["CONJURATION", "DIVINATION", "ENHANCEMENT", "EVOCATION", "MANIPULATION", "TRANSMUTATION"]);
+    for (const [k, base, saves, arcana, targeting] of [["force_push", 10, ["STR", "AGI", "PRO"], "EXPERT", ["CONE", "LINE", "PROJECTILE", "SINGLE_TARGET"]], ["force_pull", 10, ["STR", "AGI", "PRO"], "EXPERT", ["LINE", "PROJECTILE", "SINGLE_TARGET"]], ["reposition", 14, ["AGI", "STR", "RES"], "MASTER", ["PROJECTILE", "SINGLE_TARGET", "TOUCH"]]] as const) {
+      const e = x(k);
+      expect([e.rules.effect.duration.allowed, e.costContributions.map((c) => c.data), e.rules.effect.saveChoice.validSaves, e.rules.construction.prerequisites[0]!.minimumRank, e.compatibility[0]!.allow], k).toEqual([["INSTANT"], [{ kind: "FIXED", amount: base }], saves, arcana, targeting]);
+      expect(e.rules.effect.formulas, k).toEqual([{ formulaKey: "distance", expression: "5 * pro", rounding: "NONE", minimum: null, unit: "ft", variables: [{ variable: "pro", source: { kind: "STAT", stat: "PRO" } }] }]);
+      expect(e.keywords, k).toEqual(["keyword.control", "keyword.forced_movement", "keyword.instant_effect"]);
+    }
+    expect(x("force_push").outcomes[1]!.data.operations[0]!.data).toMatchObject({ movement: "PUSH", distanceMultiplier: "HALF", proneOnCollision: false });
+    expect(x("reposition").outcomes[1]!.data.operations[0]!.kind).toBe("NO_EFFECT");
+  });
+  it("held with a named dependency: Saving Throw Distortion, Corrode, Silence and Control Zone (W2-G28, W2-C32)", () => {
+    for (const k of ["saving_throw_distortion", "corrode", "silence", "control_zone"]) expect(dc.definitions.some((d) => d.canonicalKey === `spell.effect.${k}`), k).toBe(false);
+    expect((dc as unknown as { $comment: string }).$comment).toMatch(/W2-G28/);
+    expect((dc as unknown as { $comment: string }).$comment).toMatch(/W2-C32/);
   });
   it("Armor Shear and Expose reduce Armor by the caster's Rank Value on the chosen Authority (s982, W2-G25), never below 0", () => {
     for (const k of ["armor_shear", "expose"]) {

@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — the first complete Spell construction journey: Direct Damage (s842, with the Damage rules s834–s840) as a SPELL_EFFECT version-2 record, and the Instant Duration (s657–s658, copied unchanged from the shipped M5-WO9 module duration-conditions.ts). Compatible Targeting (Single Target, Touch, Projectile) is the shipped catalog (targeting.json, b3-targeting-amendments.json). Held, not populated: Area, Line, Cone (F5 / W2-C16) and Chain Damage (F6 / W2-C17); Ongoing Damage waits on the Rounds Duration and per-round damage. Keyword mapping: 'Instant' is the existing Keyword keyword.instant_effect (the Affinity tables' 'Instant Effect'); Bludgeoning, Single Target and Scaling are new Keywords. The 'Direct Damage' Affinity Strength Keyword (keyword.direct_damage) is NOT added (W2-C18).",
+ "$comment": "RULES-WO2 B3 — the first complete Spell construction journey: Direct Damage (s842, with the Damage rules s834–s840) as a SPELL_EFFECT version-2 record, and the Instant Duration (s657–s658, copied unchanged from the shipped M5-WO9 module duration-conditions.ts). Compatible Targeting (Single Target, Touch, Projectile) is the shipped catalog (targeting.json, b3-targeting-amendments.json). Held, not populated: Area, Line, Cone (F5 / W2-C16) and Chain Damage (F6 / W2-C17); Keyword mapping: 'Instant' is the existing Keyword keyword.instant_effect (the Affinity tables' 'Instant Effect'); Bludgeoning, Single Target and Scaling are new Keywords. The 'Direct Damage' Affinity Strength Keyword (keyword.direct_damage) is NOT added (W2-C18). Checkpoint 21: Ongoing Damage (s847) populated — the Rounds Duration (checkpoint 17) prices its rounds, an initial Save chosen at build, per-round dice shown (play applies no damage, W2-G21); 'Ongoing' is its own Keyword (s738), its Affinity 'Persistent Effect' reading is an open mapping.",
  "keywordCategory": {
   "canonicalKey": "keyword_category.damage_type",
   "name": "Damage Type",
@@ -12,12 +12,16 @@
    "category": "keyword_category.damage_type"
   },
   {
-   "canonicalKey": "keyword.single_target",
-   "name": "Single Target"
+   "canonicalKey": "keyword.ongoing",
+   "name": "Ongoing"
   },
   {
    "canonicalKey": "keyword.scaling",
    "name": "Scaling"
+  },
+  {
+   "canonicalKey": "keyword.single_target",
+   "name": "Single Target"
   }
  ],
  "definitions": [
@@ -255,6 +259,197 @@
      }
     },
     "durationConcept": "INSTANT"
+   }
+  },
+  {
+   "canonicalKey": "spell.effect.ongoing_damage",
+   "definitionKind": "SPELL_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Ongoing Damage",
+   "shortDescription": "Damage — Ongoing (s847): 6 MP for 1 Character Die and 1 round; +6 MP per die, +3 MP per round; initial Save.",
+   "rulesText": "Ongoing Damage (s847). Deal X Character Dice of damage per round to one target for the Spell's duration; Bludgeoning by default unless a Trait changes it. Targeting: Single Target, Touch. Cost: 6 MP for 1 Character Die and 1 round; +6 MP per additional Character Die per round; +3 MP per additional round (the Spell's Rounds Duration sets the count). Dice cannot exceed the caster's Prowess (s834). Resolution: an initial Saving Throw only, with one Save chosen when the Spell is built from the physical (Strength, Agility, Constitution) or magical (Prowess, Perception, Resolve) list — success: the effect does not apply; failure: it applies for its full duration, the damage landing automatically at the start of the target's turn. Does not stack with itself; reapplying uses the stronger version or refreshes the duration. Sustain not allowed unless a Trait adds it. Access (owner decisions W2-C29, W2-C31): Arcana Expert under Arcane Authority; under Affinity Authority the Native Affinity Access of Direct Damage (s847: 'Same as Direct Damage') — Emission (Evocation) Trained, Transmutation Trained, Manipulation Expert, Conjuration Expert. Keywords: Damage, Ongoing, Duration, Scaling, Bludgeoning ('Ongoing' is defined as its own Keyword, s738; whether it is an Affinity 'Persistent Effect' is an open Keyword mapping).\nThe app calculates the cost and the per-round dice; play does not apply damage to HP (W2-G21, RULES-WO3).",
+   "payload": {
+    "effectFamily": "DAMAGE",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [],
+    "keywords": [
+     "keyword.bludgeoning",
+     "keyword.damage",
+     "keyword.duration",
+     "keyword.ongoing",
+     "keyword.scaling"
+    ],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SINGLE_TARGET",
+       "TOUCH"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "effect.ongoing_damage.base",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     },
+     {
+      "contributionKey": "effect.ongoing_damage.dice",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "dice",
+       "amount": 6,
+       "includedUnits": 1
+      }
+     },
+     {
+      "contributionKey": "effect.ongoing_damage.rounds",
+      "currency": "MP",
+      "data": {
+       "kind": "PER_UNIT",
+       "parameter": "rounds",
+       "amount": 3,
+       "includedUnits": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT",
+        "authorities": [
+         "ARCANE_AUTHORITY"
+        ]
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "affinity": {
+         "$ref": "affinity.evocation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.transmutation"
+        },
+        "minimumRank": "TRAINED"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.manipulation"
+        },
+        "minimumRank": "EXPERT"
+       },
+       {
+        "affinity": {
+         "$ref": "affinity.conjuration"
+        },
+        "minimumRank": "EXPERT"
+       }
+      ]
+     },
+     "effect": {
+      "branch": "SPELL",
+      "effectSubfamily": "DIRECT",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": null,
+      "parameters": [
+       {
+        "parameter": "dice",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": {
+         "kind": "STAT",
+         "stat": "PRO"
+        },
+        "increment": 1,
+        "default": 1
+       },
+       {
+        "parameter": "rounds",
+        "kind": "COUNT",
+        "minimum": 1,
+        "maximum": null,
+        "increment": 1,
+        "default": null
+       },
+       {
+        "parameter": "save",
+        "kind": "TOKEN",
+        "allowed": [
+         "STR",
+         "AGI",
+         "CON",
+         "PRO",
+         "PER",
+         "RES"
+        ],
+        "default": null
+       }
+      ],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "ROUNDS"
+       ],
+       "default": "ROUNDS",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": [],
+      "damage": {
+       "diceParameter": "dice",
+       "damageType": {
+        "default": "BLUDGEONING",
+        "keyword": "keyword.bludgeoning",
+        "conversion": "DAMAGE_TYPE_TRAIT"
+       },
+       "outcomes": {
+        "SAVING_THROW": {
+         "SUCCESS": "FULL",
+         "FAILURE": "NO_DAMAGE"
+        }
+       }
+      },
+      "resolutionChoice": null,
+      "saveChoice": {
+       "parameter": "save",
+       "validSaves": [
+        "STR",
+        "AGI",
+        "CON",
+        "PRO",
+        "PER",
+        "RES"
+       ]
+      },
+      "durationRounds": {
+       "parameter": "rounds"
+      }
+     }
+    }
    }
   }
  ]

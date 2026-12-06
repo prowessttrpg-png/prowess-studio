@@ -840,8 +840,158 @@
       "note": "Chain Damage held: no Spell Chain Targeting"
     },
     "s847": {
-      "status": "UNIMPLEMENTED",
-      "note": "Ongoing Damage: needs the Rounds Duration (s656–s662) and per-round damage timing (play runtime)"
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.ongoing_damage"
+      ],
+      "note": "checkpoint 21: authored and priced (Rounds Duration, initial Save chosen at build, dice up to Prowess); per-round damage is calculated, not applied (W2-G21); whether 'Ongoing' is an Affinity 'Persistent Effect' is an open Keyword mapping (keyword-mapping-register.md)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "t2r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t2r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "t2r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b18": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        },
+        "b19": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G21",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
+        }
+      }
     },
     "s848": {
       "status": "REFERENCE_ONLY",
@@ -863,8 +1013,11 @@
           "decision": "W2-C17"
         },
         "t1r6": {
-          "status": "UNIMPLEMENTED",
-          "note": "Ongoing Damage (s847)"
+          "status": "DUPLICATE",
+          "of": "s847",
+          "records": [
+            "spell.effect.ongoing_damage"
+          ]
         }
       }
     },
@@ -1007,11 +1160,11 @@
     },
     "s922": {
       "status": "UNIMPLEMENTED",
-      "note": "Ongoing Healing: needs the Rounds / Combat / Scene / Mission Durations and per-round healing ticks (like Ongoing Damage, F7)"
+      "note": "held (checkpoint 21): Ongoing Healing's Duration tiers need Prowess 4+ / 5+ / 7+ (s923) — a Duration tier with a Stat requirement (W2-G28)"
     },
     "s923": {
       "status": "UNIMPLEMENTED",
-      "note": "Ongoing Healing durations and their Prowess requirements: with the Duration records (s656–s662)"
+      "note": "held with Ongoing Healing (s922; W2-G28)"
     },
     "s925": {
       "status": "POPULATED",
@@ -5314,6 +5467,2685 @@
           ]
         }
       }
+    },
+    "s993": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.poisoned_state"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b17": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "t1r4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b20": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        }
+      }
+    },
+    "s1088": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.sleep"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b10": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b11": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b20": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b21": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b22": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b23": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "b24": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        }
+      }
+    },
+    "s1094": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.force_push"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        }
+      }
+    },
+    "s1095": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.force_pull"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "b15": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        }
+      }
+    },
+    "s1096": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.reposition"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b14": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "b15": {
+          "status": "TABLE_JUDGMENT",
+          "note": "a lethal-hazard build at GM approval"
+        }
+      }
+    },
+    "s1098": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.shock"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26); Chain delivery waits on W2-C17",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b5": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C17"
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b13": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.shock"
+          ]
+        }
+      }
+    },
+    "s1099": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.suppress"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b17": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b18": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "b19": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        }
+      }
+    },
+    "s1102": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.spell_lock"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b5": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b6": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "b16": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        }
+      }
+    },
+    "s1103": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.seal"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b18": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "b20": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b21": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.seal"
+          ]
+        }
+      }
+    },
+    "s1104": {
+      "status": "POPULATED",
+      "records": [
+        "spell.effect.jam"
+      ],
+      "note": "checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)",
+      "entries": {
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b3": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b4": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b7": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b8": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b9": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b11": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b12": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b13": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b14": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b15": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b16": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b17": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b18": {
+          "status": "TABLE_JUDGMENT",
+          "note": "off-lane access at GM approval"
+        },
+        "b19": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "t1r0": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "t1r1": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "t1r2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "t1r3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b20": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "b21": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.jam"
+          ]
+        }
+      }
+    },
+    "s992": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): the affected Save must differ from the Save that resists it (b17); no construction rule relates two choices of one Effect (W2-G28)"
+    },
+    "s998": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Duration 3 rounds, +3 MP per additional round; the Rounds Duration parameter must start at 1, so a 3-round minimum cannot be expressed (W2-G28)"
+    },
+    "s1101": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): the price depends on the delivery (8 MP Single Target, 18 MP Zone) — no Effect price keyed by the Spell's Targeting exists (W2-G28) — and no Projectile price is stated (W2-C32)",
+      "entries": {
+        "b9": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C32"
+        }
+      }
+    },
+    "s1106": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): each mode has its own valid Saves (t1r1–t1r5) — no construction rule ties the Save list to a chosen mode (W2-G28); each creature resolves on entry or at turn start (play); the Sustained Zone waits on B4"
+    },
+    "s974": {
+      "status": "REFERENCE_ONLY",
+      "note": "Debuff Branch introduction",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "no Debuff carries a damage operation"
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "no Debuff removes all AP, actions or movement"
+        }
+      }
+    },
+    "s975": {
+      "status": "REFERENCE_ONLY",
+      "note": "design principle; each Debuff names the value it affects in its operation",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b9": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b10": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b11": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b12": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b13": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b14": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s977": {
+      "status": "POPULATED",
+      "note": "no Debuff carries a damage operation",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s978": {
+      "status": "POPULATED",
+      "note": "no Debuff operation removes actions; hard locks are Control Effects",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b8": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b9": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b10": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b11": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b12": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b13": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b14": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b15": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b16": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b17": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b18": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s979": {
+      "status": "POPULATED",
+      "note": "the Save is chosen when the Spell is built from the Effect's own list (saveChoice); the Targeting does not set it",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b5": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s980": {
+      "status": "POPULATED",
+      "note": "Saving Throw outcomes: success no effect, failure the Debuff applies",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s981": {
+      "status": "POPULATED",
+      "note": "the Rounds Duration with one included round and the per-round price; no Debuff is Sustain-eligible (Sustained Disruption, s1013, is a Trait not yet populated)",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ]
+    },
+    "s983": {
+      "status": "APPLICATION_GAP",
+      "note": "the double-cost cap is recorded on the operations and is a play rule",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption"
+      ],
+      "gap": "W2-G26",
+      "entries": {
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s984": {
+      "status": "APPLICATION_GAP",
+      "note": "the floor of 0 is recorded on the operations and is a play rule",
+      "records": [
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.combat_interference"
+      ],
+      "gap": "W2-G26"
+    },
+    "s985": {
+      "status": "REFERENCE_ONLY",
+      "note": "the five categories; each Debuff names its category in its rules text"
+    },
+    "s986": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s990": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s995": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1001": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1004": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1006": {
+      "status": "REFERENCE_ONLY",
+      "note": "summary table and Debuff Limits",
+      "records": [
+        "spell.effect.encumbering_pressure",
+        "spell.effect.weapon_tax",
+        "spell.effect.mana_disruption",
+        "spell.effect.combat_interference",
+        "spell.effect.weaken",
+        "spell.effect.armor_shear",
+        "spell.effect.evasion_suppression",
+        "spell.effect.expose",
+        "spell.effect.vulnerable",
+        "spell.effect.range_compression",
+        "spell.effect.targeting_distortion",
+        "spell.effect.action_drain",
+        "spell.effect.poisoned_state"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "DUPLICATE",
+          "of": "s987",
+          "records": [
+            "spell.effect.encumbering_pressure"
+          ]
+        },
+        "t1r2": {
+          "status": "DUPLICATE",
+          "of": "s988",
+          "records": [
+            "spell.effect.weapon_tax"
+          ]
+        },
+        "t1r3": {
+          "status": "DUPLICATE",
+          "of": "s989",
+          "records": [
+            "spell.effect.mana_disruption"
+          ]
+        },
+        "t1r4": {
+          "status": "DUPLICATE",
+          "of": "s991",
+          "records": [
+            "spell.effect.combat_interference"
+          ]
+        },
+        "t1r5": {
+          "status": "UNIMPLEMENTED",
+          "note": "Saving Throw Distortion held (W2-G28)"
+        },
+        "t1r6": {
+          "status": "DUPLICATE",
+          "of": "s993",
+          "records": [
+            "spell.effect.poisoned_state"
+          ]
+        },
+        "t1r7": {
+          "status": "DUPLICATE",
+          "of": "s994",
+          "records": [
+            "spell.effect.weaken"
+          ]
+        },
+        "t1r8": {
+          "status": "DUPLICATE",
+          "of": "s996",
+          "records": [
+            "spell.effect.armor_shear"
+          ]
+        },
+        "t1r9": {
+          "status": "DUPLICATE",
+          "of": "s997",
+          "records": [
+            "spell.effect.evasion_suppression"
+          ]
+        },
+        "t1r10": {
+          "status": "UNIMPLEMENTED",
+          "note": "Corrode held (W2-G28)"
+        },
+        "t1r11": {
+          "status": "DUPLICATE",
+          "of": "s999",
+          "records": [
+            "spell.effect.expose"
+          ]
+        },
+        "t1r12": {
+          "status": "DUPLICATE",
+          "of": "s1000",
+          "records": [
+            "spell.effect.vulnerable"
+          ]
+        },
+        "t1r13": {
+          "status": "DUPLICATE",
+          "of": "s1002",
+          "records": [
+            "spell.effect.range_compression"
+          ]
+        },
+        "t1r14": {
+          "status": "DUPLICATE",
+          "of": "s1003",
+          "records": [
+            "spell.effect.targeting_distortion"
+          ]
+        },
+        "t1r15": {
+          "status": "DUPLICATE",
+          "of": "s1005",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b1": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b2": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "no Debuff carries a damage operation"
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "no Debuff removes all AP, actions or movement"
+        },
+        "b5": {
+          "status": "DUPLICATE",
+          "of": "s1005",
+          "records": [
+            "spell.effect.action_drain"
+          ]
+        },
+        "b6": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "the double-cost cap is a play rule (s983)"
+        },
+        "b7": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "no Debuff offers a permanent Duration"
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "every Debuff resolves by a Saving Throw"
+        },
+        "b9": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "non-stacking is recorded (stackable false) and is a play rule"
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.encumbering_pressure",
+            "spell.effect.weapon_tax",
+            "spell.effect.mana_disruption",
+            "spell.effect.combat_interference",
+            "spell.effect.weaken",
+            "spell.effect.armor_shear",
+            "spell.effect.evasion_suppression",
+            "spell.effect.expose",
+            "spell.effect.vulnerable",
+            "spell.effect.range_compression",
+            "spell.effect.targeting_distortion",
+            "spell.effect.action_drain",
+            "spell.effect.poisoned_state"
+          ],
+          "note": "no Debuff removes all options"
+        }
+      }
+    },
+    "s1073": {
+      "status": "REFERENCE_ONLY",
+      "note": "Control Branch introduction"
+    },
+    "s1075": {
+      "status": "REFERENCE_ONLY",
+      "note": "branch examples; the populated Effects follow them"
+    },
+    "s1076": {
+      "status": "POPULATED",
+      "note": "each Control operation is a binary state (or a single forced movement); none applies a stacking penalty",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "entries": {
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b4": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1077": {
+      "status": "POPULATED",
+      "note": "one included round and a per-round price; Sleep (Scene, ends when disturbed), Shock (exactly 1 round), Seal (at most 2 rounds) and the Instant forced movements as their sources state",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "entries": {
+        "b3": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1078": {
+      "status": "APPLICATION_GAP",
+      "note": "non-stacking is recorded (stackable false); the refresh rule is a play rule",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "gap": "W2-G26"
+    },
+    "s1079": {
+      "status": "APPLICATION_GAP",
+      "note": "removal by Cleanse, Dispel or breaking the source is a play rule; Cleanse and Dispel are not populated yet",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "gap": "W2-G26"
+    },
+    "s1080": {
+      "status": "POPULATED",
+      "note": "the Save is chosen when the Spell is built from the Effect's own list (saveChoice); the Targeting does not set it",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ]
+    },
+    "s1081": {
+      "status": "POPULATED",
+      "note": "Saving Throw outcomes; Force Push and Force Pull take half distance on a successful Save",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        }
+      }
+    },
+    "s1082": {
+      "status": "TABLE_JUDGMENT",
+      "note": "the GM may require a Spell Attack Roll for Projectile delivery",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "entries": {
+        "b1": {
+          "status": "TABLE_JUDGMENT",
+          "note": "the GM may require a Spell Attack Roll for Projectile delivery"
+        },
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ]
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "Projectile delivery keeps the Effect's Save"
+        }
+      }
+    },
+    "s1083": {
+      "status": "REFERENCE_ONLY",
+      "note": "the six categories; each Control Effect names its category in its rules text"
+    },
+    "s1084": {
+      "status": "REFERENCE_ONLY",
+      "note": "no populated Control Effect scales by Rank Value; the AUTHORITY_RANK table (W2-G25) applies when one does"
+    },
+    "s1085": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1089": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1097": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1100": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1105": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction"
+    },
+    "s1093": {
+      "status": "REFERENCE_ONLY",
+      "note": "category introduction",
+      "records": [
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition"
+      ],
+      "entries": {
+        "b2": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition"
+          ],
+          "note": "the forced-movement Effects are Instant and apply no ongoing Condition"
+        }
+      }
+    },
+    "s1107": {
+      "status": "REFERENCE_ONLY",
+      "note": "summary table",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "entries": {
+        "t1r0": {
+          "status": "REFERENCE_ONLY"
+        },
+        "t1r1": {
+          "status": "DUPLICATE",
+          "of": "s1086",
+          "records": [
+            "spell.effect.stun"
+          ]
+        },
+        "t1r2": {
+          "status": "DUPLICATE",
+          "of": "s1087",
+          "records": [
+            "spell.effect.paralyze"
+          ]
+        },
+        "t1r3": {
+          "status": "DUPLICATE",
+          "of": "s1088",
+          "records": [
+            "spell.effect.sleep"
+          ]
+        },
+        "t1r4": {
+          "status": "DUPLICATE",
+          "of": "s1090",
+          "records": [
+            "spell.effect.root"
+          ]
+        },
+        "t1r5": {
+          "status": "DUPLICATE",
+          "of": "s1091",
+          "records": [
+            "spell.effect.grasping_bind"
+          ]
+        },
+        "t1r6": {
+          "status": "DUPLICATE",
+          "of": "s1092",
+          "records": [
+            "spell.effect.freeze"
+          ]
+        },
+        "t1r7": {
+          "status": "DUPLICATE",
+          "of": "s1094",
+          "records": [
+            "spell.effect.force_push"
+          ]
+        },
+        "t1r8": {
+          "status": "DUPLICATE",
+          "of": "s1095",
+          "records": [
+            "spell.effect.force_pull"
+          ]
+        },
+        "t1r9": {
+          "status": "DUPLICATE",
+          "of": "s1096",
+          "records": [
+            "spell.effect.reposition"
+          ]
+        },
+        "t1r10": {
+          "status": "DUPLICATE",
+          "of": "s1098",
+          "records": [
+            "spell.effect.shock"
+          ]
+        },
+        "t1r11": {
+          "status": "DUPLICATE",
+          "of": "s1099",
+          "records": [
+            "spell.effect.suppress"
+          ]
+        },
+        "t1r12": {
+          "status": "UNRESOLVED_CANON",
+          "decision": "W2-C32"
+        },
+        "t1r13": {
+          "status": "DUPLICATE",
+          "of": "s1102",
+          "records": [
+            "spell.effect.spell_lock"
+          ]
+        },
+        "t1r14": {
+          "status": "DUPLICATE",
+          "of": "s1103",
+          "records": [
+            "spell.effect.seal"
+          ]
+        },
+        "t1r15": {
+          "status": "DUPLICATE",
+          "of": "s1104",
+          "records": [
+            "spell.effect.jam"
+          ]
+        },
+        "t1r16": {
+          "status": "UNIMPLEMENTED",
+          "note": "Control Zone held (W2-G28)"
+        }
+      }
+    },
+    "s1108": {
+      "status": "REFERENCE_ONLY",
+      "note": "Control Limits",
+      "records": [
+        "spell.effect.stun",
+        "spell.effect.paralyze",
+        "spell.effect.sleep",
+        "spell.effect.root",
+        "spell.effect.grasping_bind",
+        "spell.effect.freeze",
+        "spell.effect.force_push",
+        "spell.effect.force_pull",
+        "spell.effect.reposition",
+        "spell.effect.shock",
+        "spell.effect.suppress",
+        "spell.effect.spell_lock",
+        "spell.effect.seal",
+        "spell.effect.jam"
+      ],
+      "entries": {
+        "b2": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "non-stacking is a play rule (s1078)"
+        },
+        "b3": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "no Control Effect offers a permanent Duration"
+        },
+        "b4": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "every Control Effect resolves by a Saving Throw"
+        },
+        "b5": {
+          "status": "APPLICATION_GAP",
+          "gap": "W2-G26",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "Cleanse and Dispel counterplay is a play rule (s1079)"
+        },
+        "b6": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b7": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b8": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "no Control Effect carries a damage operation"
+        },
+        "b9": {
+          "status": "REFERENCE_ONLY"
+        },
+        "b10": {
+          "status": "POPULATED",
+          "records": [
+            "spell.effect.stun",
+            "spell.effect.paralyze",
+            "spell.effect.sleep",
+            "spell.effect.root",
+            "spell.effect.grasping_bind",
+            "spell.effect.freeze",
+            "spell.effect.force_push",
+            "spell.effect.force_pull",
+            "spell.effect.reposition",
+            "spell.effect.shock",
+            "spell.effect.suppress",
+            "spell.effect.spell_lock",
+            "spell.effect.seal",
+            "spell.effect.jam"
+          ],
+          "note": "no Control Effect offers the Mission Duration; Sleep ends at the end of the Scene"
+        }
+      }
+    },
+    "s1110": {
+      "status": "REFERENCE_ONLY",
+      "note": "design note"
+    },
+    "s1111": {
+      "status": "REFERENCE_ONLY",
+      "note": "design note"
+    },
+    "s1112": {
+      "status": "REFERENCE_ONLY",
+      "note": "design note"
+    },
+    "s1113": {
+      "status": "REFERENCE_ONLY",
+      "note": "design note"
+    },
+    "s1115": {
+      "status": "REFERENCE_ONLY",
+      "note": "sample Spell (Root, Single Target): its printed 12 MP is Root's base; the app adds Single Target's 3 MP base (s628), as for every Spell; reference only"
+    },
+    "s934": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+    },
+    "s935": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+    },
+    "s936": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+    },
+    "s937": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+    },
+    "s938": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+    },
+    "s939": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+    },
+    "s1121": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1123": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1124": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1125": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1127": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1128": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+    },
+    "s1129": {
+      "status": "UNIMPLEMENTED",
+      "note": "held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
     }
   }
 }

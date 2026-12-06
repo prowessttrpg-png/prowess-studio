@@ -202,7 +202,7 @@ async function receiver() {
   // construction rule revision W2-G19 (M5-WO9 / WO11 / WO12 policies; no active-magic policy, no M6-WO8-A extension).
   assert.equal(kinds.SPELL_TARGETING, 10);
   assert.equal(kinds.MANEUVER_TARGETING, 9);
-  assert.equal(kinds.SPELL_EFFECT, 28); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30), Vulnerable, Range Compression, Targeting Distortion, Action Drain (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
+  assert.equal(kinds.SPELL_EFFECT, 39); // checkpoint 9: Direct Damage; checkpoint 15: Direct Healing, Stabilization, Self Healing; checkpoint 18: five Debuffs and five Control Effects; checkpoint 19: Armor Shear, Expose and six Buffs; checkpoint 20: Evasive Surge and Evasion Suppression (W2-C30), Vulnerable, Range Compression, Targeting Distortion, Action Drain; checkpoint 21: Ongoing Damage, Poisoned State, Sleep, Force Push, Force Pull, Reposition, Shock, Suppress, Spell Lock, Seal, Jam (held: see b3-spell-debuff-control.json, b3-spell-buff.json)
   assert.equal(kinds.SPELL_DURATION, 5); // Instant; checkpoint 17: Rounds, Combat, Scene, Mission (Sustained, Mana Lock, Permanent held)
   assert.equal(kinds.SPELL_CASTING_CONDITION, 8); // checkpoint 17: Verbal, Somatic, Immobile, Anchored, Charge, Limited Use; checkpoint 18: Environmental — Darkness / Light (Material, Delayed, generic Environmental, Risk, Focus held)
   const def = (k: string) => bundle.definitions.find((d) => d.canonicalKey === k)!.payload as Record<string, unknown>;
@@ -755,6 +755,29 @@ async function receiver() {
     // Targeting Distortion lists Divination and Manipulation only: Enhancement under Affinity Authority is refused (W2-C31).
     const distortEnh = await buffBuild(await bramLike(), "Blurred Sight", "AFFINITY_AUTHORITY", "spell.effect.targeting_distortion", { save: "PER" }, "spell.duration.rounds", { rounds: 1 });
     assert.equal(distortEnh.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", `Enhancement is not listed for Targeting Distortion (W2-C31) ${JSON.stringify(distortEnh)}`);
+    // Checkpoint 21 Debuffs and Control Effects. Vessa (Arcana Expert) names Enhancement: Enhancement has a Control Weakness
+    // (+10%) and no Debuff Strength or Weakness. Poisoned State: 8 + 3 = 11 MP.
+    const poisoned = await buffBuild(await vessa(), "Venom Mark", "ARCANE_AUTHORITY", "spell.effect.poisoned_state", { save: "CON" }, "spell.duration.rounds", { rounds: 1 });
+    assert.deepEqual([poisoned.refused, poisoned.finalMp], [false, 11], JSON.stringify(poisoned));
+    // Force Push (Instant, 5 ft × Prowess): (10 + 3) × 110% = 14.3 → 14 MP.
+    const push = await buffBuild(await vessa(), "Repulse", "ARCANE_AUTHORITY", "spell.effect.force_push", { save: "STR" }, "spell.duration.instant");
+    assert.deepEqual([push.refused, push.finalMp], [false, 14], JSON.stringify(push));
+    // Suppress, 2 rounds: (12 + 4 + 3) × 110% = 20.9 → 21 MP.
+    const suppress2 = await buffBuild(await vessa(), "Quell", "ARCANE_AUTHORITY", "spell.effect.suppress", { save: "RES" }, "spell.duration.rounds", { rounds: 2 });
+    assert.deepEqual([suppress2.refused, suppress2.finalMp], [false, 21], JSON.stringify(suppress2));
+    // Shock lasts exactly 1 round; 2 rounds are refused. Shock is not open to Enhancement under Affinity Authority (W2-C31).
+    const shock2 = await buffBuild(await vessa(), "Static Snap (2 rounds)", "ARCANE_AUTHORITY", "spell.effect.shock", { save: "AGI" }, "spell.duration.rounds", { rounds: 2 });
+    assert.equal(shock2.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Shock lasts 1 round (s1098)");
+    const shockEnh = await buffBuild(await bramLike(), "Static Snap (affinity)", "AFFINITY_AUTHORITY", "spell.effect.shock", { save: "AGI" }, "spell.duration.rounds", { rounds: 1 });
+    assert.equal(shockEnh.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Enhancement is not listed for Shock (W2-C31)");
+    // Sleep and Seal need Arcana Master: Vessa (Expert) is refused.
+    const sleepExpert = await buffBuild(await vessa(), "Lull", "ARCANE_AUTHORITY", "spell.effect.sleep", { save: "RES" }, "spell.duration.scene");
+    assert.equal(sleepExpert.refused, "CHARACTER.SIGNATURE_SPELL_NOT_FINALIZABLE", "Sleep needs Arcana Master (s1088)");
+    // Ongoing Damage (s847), 2 dice, 2 rounds: 6 + 6 + 3 + 3 (Single Target) = 18; Enhancement's Damage Weakness +30%: 23.4 → 23 MP.
+    const ongoing = await buffBuild(await vessa(), "Grinding Pressure", "ARCANE_AUTHORITY", "spell.effect.ongoing_damage", { dice: 2, save: "CON" }, "spell.duration.rounds", { rounds: 2 });
+    assert.deepEqual([ongoing.refused, ongoing.finalMp], [false, 23], JSON.stringify(ongoing));
+    Object.assign(buffs, { ongoingDamage2Dice2Rounds: ongoing.finalMp });
+    Object.assign(buffs, { poisonedArcane: poisoned.finalMp, forcePushArcane: push.finalMp, suppress2Rounds: suppress2.finalMp, shock2Rounds: shock2.refused, shockUnlisted: shockEnh.refused, sleepArcanaExpert: sleepExpert.refused });
     Object.assign(buffs, { vulnerableArcane2Dice: vuln.finalMp, vulnerable3DiceExpert: vulnOver.refused, vulnerable2Rounds: vulnLong.refused, vulnerableAffinity: vulnAff.finalMp, rangeCompressionArcane: rangeC.finalMp, actionDrain2Rounds: drain.finalMp, targetingDistortionUnlisted: distortEnh.refused });
     Object.assign(buffs, { evasiveSurgeArcane: surge.finalMp, evasiveSurgeTrained: surgeTrained.refused, evasionSuppressionArcane: [suppress.finalMp, suppress.formula.dodgeReduction], armorShearArcane: [shear.finalMp, shear.formula.armorReduction], armorAffinity: [armorAff.finalMp, armorAff.formula.armorBonus], armorArcane: [armorArc.finalMp, armorArc.formula.armorBonus], armorVessaAffinity: armorVessaAff.formula.armorBonus, armor3Rounds: armor3.finalMp, armorCombat: armorCombat.finalMp, armorMission: armorMission.finalMp, tierOnEffect: tierOnEffect.refused, statCombat: statAff.finalMp, statOverRank: statOver.refused, statArcaneScene: statArc.finalMp, statUnchosen: statNoStat.refused, statArcaneNoArcana: statArcNoArcana.refused, tacticalSaveMission: ta.finalMp, resistanceCombat: erCombat.finalMp, resistanceScene2: erScene.finalMp, resistanceRounds: erRounds.refused, haste: haste.refused, statTransmutationTrained: statTrans.refused, hasteTransmutationUnlisted: hasteTrans.refused, statConjurationUnlistedWeakness: statConj.refused });
   }

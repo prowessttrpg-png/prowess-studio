@@ -846,8 +846,8 @@ s843,B3,II. AREA DAMAGE,25,0,0,0,25,UNRESOLVED_CANON,yes,Area Damage held: its r
 s844,B3,III. LINE DAMAGE,23,0,0,0,23,UNRESOLVED_CANON,yes,Line Damage held: its length scaling and the Targeting's
 s845,B3,IV. CONE DAMAGE,23,0,0,0,23,UNRESOLVED_CANON,yes,Cone Damage held: its length scaling and the Targeting's
 s846,B3,V. CHAIN DAMAGE,32,0,0,0,32,UNRESOLVED_CANON,yes,Chain Damage held: no Spell Chain Targeting
-s847,B3,VI. ONGOING DAMAGE,25,0,0,0,25,UNIMPLEMENTED,yes,Ongoing Damage: needs the Rounds Duration (s656–s662) and per-round damage timing (play runtime)
-s848,B3,DAMAGE EFFECT SUMMARY TABLE,7,2,0,0,5,PARTIAL,yes,summary table
+s847,B3,VI. ONGOING DAMAGE,25,21,0,4,4,PARTIAL,yes,"checkpoint 21: authored and priced (Rounds Duration, initial Save chosen at build, dice up to Prowess); per-round damage is calculated, not applied (W2-G21); whether 'Ongoing' is an Affinity 'Persistent Effect' is an open Keyword mapping (keyword-mapping-register.md)"
+s848,B3,DAMAGE EFFECT SUMMARY TABLE,7,3,0,0,4,PARTIAL,yes,summary table
 s849,B3,DAMAGE DESIGN NOTES,0,0,0,0,0,STRUCTURAL,no,
 s850,B3,Damage Is the Baseline,3,0,0,0,3,UNIMPLEMENTED,no,
 s851,B3,Damage Must Be Explicit,8,0,0,0,8,UNIMPLEMENTED,no,
@@ -921,8 +921,8 @@ s918,B3,Healing Restrictions,8,8,0,0,0,COMPLETE,yes,no populated Healing Effect 
 s919,B3,Willing Targets,3,1,0,2,2,PARTIAL,yes,willing / unwilling targets are adjudicated at the table (play takes the declared targets)
 s920,B3,II. DIRECT HEALING,24,21,0,3,3,PARTIAL,yes,SPELL_EFFECT version 2 (ranked Native Affinity access)
 s921,B3,III. AREA HEALING,23,0,0,0,23,UNRESOLVED_CANON,yes,Area Healing held: its '+5 ft radius +3 MP' prices the area beside the Targeting (the F5 question)
-s922,B3,IV. ONGOING HEALING,10,0,0,0,10,UNIMPLEMENTED,yes,"Ongoing Healing: needs the Rounds / Combat / Scene / Mission Durations and per-round healing ticks (like Ongoing Damage, F7)"
-s923,B3,Duration Options,23,0,0,0,23,UNIMPLEMENTED,yes,Ongoing Healing durations and their Prowess requirements: with the Duration records (s656–s662)
+s922,B3,IV. ONGOING HEALING,10,0,0,0,10,UNIMPLEMENTED,yes,held (checkpoint 21): Ongoing Healing's Duration tiers need Prowess 4+ / 5+ / 7+ (s923) — a Duration tier with a Stat requirement (W2-G28)
+s923,B3,Duration Options,23,0,0,0,23,UNIMPLEMENTED,yes,held with Ongoing Healing (s922; W2-G28)
 s924,B3,V. REVIVAL & STABILIZATION,0,0,0,0,0,STRUCTURAL,no,
 s925,B3,Stabilization,19,16,0,3,3,PARTIAL,yes,SPELL_EFFECT version 2
 s926,B3,Revival,26,0,0,0,26,UNIMPLEMENTED,yes,"Revival held: needs a revival operation, the revival window (1 minute × RES and its upgrades), the Fatigued Condition and the Ritual keyword"
@@ -933,12 +933,12 @@ s930,B3,VII. CORE CLEANSE RULES,0,0,0,0,0,STRUCTURAL,no,
 s931,B3,Cleanse Scope,5,0,0,0,5,UNIMPLEMENTED,no,
 s932,B3,Valid Cleanse Targets,7,0,0,0,7,UNIMPLEMENTED,no,
 s933,B3,Willing and Unwilling Targets,2,0,0,0,2,UNIMPLEMENTED,no,
-s934,B3,VIII. CONDITION CLEANSE,31,0,0,0,31,UNIMPLEMENTED,no,
-s935,B3,IX. TOXIN PURGE,21,0,0,0,21,UNIMPLEMENTED,no,
-s936,B3,X. CURSE BREAK,20,0,0,0,20,UNIMPLEMENTED,no,
-s937,B3,XI. EFFECT DISPEL,24,0,0,0,24,UNIMPLEMENTED,no,
-s938,B3,XII. PURIFYING WAVE,22,0,0,0,22,UNIMPLEMENTED,no,
-s939,B3,XIII. INTERNAL PURGE,18,0,0,0,18,UNIMPLEMENTED,no,
+s934,B3,VIII. CONDITION CLEANSE,31,0,0,0,31,UNIMPLEMENTED,yes,"held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+s935,B3,IX. TOXIN PURGE,21,0,0,0,21,UNIMPLEMENTED,yes,"held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+s936,B3,X. CURSE BREAK,20,0,0,0,20,UNIMPLEMENTED,yes,"held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+s937,B3,XI. EFFECT DISPEL,24,0,0,0,24,UNIMPLEMENTED,yes,"held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+s938,B3,XII. PURIFYING WAVE,22,0,0,0,22,UNIMPLEMENTED,yes,"held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
+s939,B3,XIII. INTERNAL PURGE,18,0,0,0,18,UNIMPLEMENTED,yes,"held (checkpoint 21): Cleanse Effects are Healing-branch Effects (s914 b3); whether Medicine's reduction covers them is open (W2-C27), so pricing them would decide it"
 s940,B3,CLEANSE EFFECT SUMMARY TABLE,7,0,0,0,7,PROVISIONAL,no,
 s941,B3,HEALING DESIGN NOTES,0,0,0,0,0,STRUCTURAL,no,
 s942,B3,"Healing Is Restoration, Not Prevention",2,0,0,0,2,UNIMPLEMENTED,no,
@@ -973,39 +973,39 @@ s970,B3,Healing Traits Modify Restoration,3,0,0,0,3,UNIMPLEMENTED,no,
 s971,B3,"Healing Can Be Reliable or Efficient, Not Both for Free",4,0,0,0,4,UNIMPLEMENTED,no,
 s972,B3,Delayed and Reactive Healing Do Not Prevent Damage,2,0,0,0,2,UNIMPLEMENTED,no,
 s973,B3,Emergency Healing Is Strong but Limited,2,0,0,0,2,UNIMPLEMENTED,no,
-s974,B3,DEBUFF SPELL BRANCH,4,0,0,0,4,UNIMPLEMENTED,no,
-s975,B3,CORE DEBUFF PHILOSOPHY,15,0,0,0,15,PROVISIONAL,no,
+s974,B3,DEBUFF SPELL BRANCH,4,4,0,0,0,COMPLETE,yes,Debuff Branch introduction
+s975,B3,CORE DEBUFF PHILOSOPHY,15,15,0,0,0,COMPLETE,yes,design principle; each Debuff names the value it affects in its operation
 s976,B3,CORE DEBUFF RULES,0,0,0,0,0,STRUCTURAL,no,
-s977,B3,Debuffs Do Not Deal Damage,3,0,0,0,3,UNIMPLEMENTED,no,
-s978,B3,Debuffs Do Not Hard-Lock,18,0,0,0,18,UNIMPLEMENTED,no,
-s979,B3,Debuff Save Rule,7,0,0,0,7,UNIMPLEMENTED,no,
-s980,B3,Debuff Success and Failure,4,0,0,0,4,UNIMPLEMENTED,no,
-s981,B3,Debuff Duration,3,0,0,0,3,UNIMPLEMENTED,no,
+s977,B3,Debuffs Do Not Deal Damage,3,3,0,0,0,COMPLETE,yes,no Debuff carries a damage operation
+s978,B3,Debuffs Do Not Hard-Lock,18,18,0,0,0,COMPLETE,yes,no Debuff operation removes actions; hard locks are Control Effects
+s979,B3,Debuff Save Rule,7,7,0,0,0,COMPLETE,yes,the Save is chosen when the Spell is built from the Effect's own list (saveChoice); the Targeting does not set it
+s980,B3,Debuff Success and Failure,4,4,0,0,0,COMPLETE,yes,"Saving Throw outcomes: success no effect, failure the Debuff applies"
+s981,B3,Debuff Duration,3,3,0,0,0,COMPLETE,yes,"the Rounds Duration with one included round and the per-round price; no Debuff is Sustain-eligible (Sustained Disruption, s1013, is a Trait not yet populated)"
 s982,B3,Debuff Rank Value,6,6,0,0,0,COMPLETE,yes,"checkpoint 19: the Rank Value table (W2-G25: the caster's current rank on the chosen Authority, s1035 'Use the Rank that qualified the spell')"
-s983,B3,Cost Increase Cap,4,0,0,0,4,UNIMPLEMENTED,no,
-s984,B3,Numeric Penalty Cap,1,0,0,0,1,UNIMPLEMENTED,no,
-s985,B3,DEBUFF CATEGORIES,7,0,0,0,7,UNIMPLEMENTED,no,
-s986,B3,COST INCREASE DEBUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
+s983,B3,Cost Increase Cap,4,3,0,1,1,PARTIAL,yes,the double-cost cap is recorded on the operations and is a play rule
+s984,B3,Numeric Penalty Cap,1,0,0,1,1,APPLICATION_GAP,yes,the floor of 0 is recorded on the operations and is a play rule
+s985,B3,DEBUFF CATEGORIES,7,7,0,0,0,COMPLETE,yes,the five categories; each Debuff names its category in its rules text
+s986,B3,COST INCREASE DEBUFFS,2,2,0,0,0,COMPLETE,yes,category introduction
 s987,B3,Encumbering Pressure,20,15,0,5,5,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s988,B3,Weapon Tax,20,15,0,5,5,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s989,B3,Mana Disruption,22,15,0,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
-s990,B3,ROLL IMPAIRMENT DEBUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
+s990,B3,ROLL IMPAIRMENT DEBUFFS,2,2,0,0,0,COMPLETE,yes,category introduction
 s991,B3,Combat Interference,25,18,0,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
-s992,B3,Saving Throw Distortion,20,0,0,0,20,UNIMPLEMENTED,no,
-s993,B3,Poisoned State,25,0,0,0,25,UNIMPLEMENTED,no,
+s992,B3,Saving Throw Distortion,20,0,0,0,20,UNIMPLEMENTED,yes,held (checkpoint 21): the affected Save must differ from the Save that resists it (b17); no construction rule relates two choices of one Effect (W2-G28)
+s993,B3,Poisoned State,25,21,1,4,4,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
 s994,B3,Weaken,23,16,1,7,7,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
-s995,B3,DEFENSE DEGRADATION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
+s995,B3,DEFENSE DEGRADATION DEBUFFS,1,1,0,0,0,COMPLETE,yes,category introduction
 s996,B3,Armor Shear,23,20,0,3,3,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s997,B3,Evasion Suppression,22,19,0,3,3,PARTIAL,yes,"checkpoint 20 (owner decision W2-C30): the source's Evasion is the existing Dodge value (M5-SC-005), keyword.dodge; authored and priced; play does not apply it (W2-G26)"
-s998,B3,Corrode,22,0,0,0,22,UNIMPLEMENTED,no,
+s998,B3,Corrode,22,0,0,0,22,UNIMPLEMENTED,yes,"held (checkpoint 21): Duration 3 rounds, +3 MP per additional round; the Rounds Duration parameter must start at 1, so a 3-round minimum cannot be expressed (W2-G28)"
 s999,B3,Expose,25,19,1,6,6,PARTIAL,yes,checkpoint 19: authored and priced (W2-G25 Duration tier / Rank Value; W2-C29 access); the app calculates the cost; play does not apply it (W2-G26)
 s1000,B3,Vulnerable,24,19,1,5,5,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
-s1001,B3,RANGE & POSITION DEBUFFS,1,0,0,0,1,UNIMPLEMENTED,no,
+s1001,B3,RANGE & POSITION DEBUFFS,1,1,0,0,0,COMPLETE,yes,category introduction
 s1002,B3,Range Compression,23,16,0,7,7,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
 s1003,B3,Targeting Distortion,19,16,0,3,3,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
-s1004,B3,LIMITED ACTION DEBUFFS,2,0,0,0,2,UNIMPLEMENTED,no,
+s1004,B3,LIMITED ACTION DEBUFFS,2,2,0,0,0,COMPLETE,yes,category introduction
 s1005,B3,Action Drain,18,14,0,4,4,PARTIAL,yes,"checkpoint 20: authored and priced (W2-C29 / W2-C31 access; Vulnerable's bonus dice up to the AUTHORITY_RANK Rank Value, W2-G25); the app calculates the cost; play does not apply it (W2-G26)"
-s1006,B3,DEBUFF EFFECT SUMMARY TABLE,26,0,0,0,26,PROVISIONAL,no,
+s1006,B3,DEBUFF EFFECT SUMMARY TABLE,26,22,0,2,4,PARTIAL,yes,summary table and Debuff Limits
 s1007,B3,DEBUFF TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s1008,B3,X. CORE DEBUFF TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
 s1009,B3,Debuff Traits Cannot Create Hard Lockdown,2,0,0,0,2,UNIMPLEMENTED,no,
@@ -1072,63 +1072,63 @@ s1069,B3,Focused Application,9,0,0,0,9,UNIMPLEMENTED,no,
 s1070,B3,STACKING & INTERACTION TRAITS,0,0,0,0,0,STRUCTURAL,no,
 s1071,B3,Layered Buff,12,0,0,0,12,UNIMPLEMENTED,no,
 s1072,B3,BUFF TRAIT SUMMARY TABLE,10,0,0,0,10,PROVISIONAL,no,
-s1073,B3,CONTROL SPELL BRANCH,9,0,0,0,9,UNIMPLEMENTED,no,
+s1073,B3,CONTROL SPELL BRANCH,9,9,0,0,0,COMPLETE,yes,Control Branch introduction
 s1074,B3,I. CORE CONTROL RULES,0,0,0,0,0,STRUCTURAL,no,
-s1075,B3,Control Denies Options,11,0,0,0,11,UNIMPLEMENTED,no,
-s1076,B3,Control Is Binary,4,0,0,0,4,UNIMPLEMENTED,no,
-s1077,B3,Control Duration Is Short,3,0,0,0,3,UNIMPLEMENTED,no,
-s1078,B3,Control Does Not Stack With Itself,2,0,0,0,2,UNIMPLEMENTED,no,
-s1079,B3,Control Is Removable,5,0,0,0,5,UNIMPLEMENTED,no,
-s1080,B3,Control Requires a Save,4,0,0,0,4,UNIMPLEMENTED,no,
-s1081,B3,Control Success and Failure,6,0,0,0,6,UNIMPLEMENTED,no,
-s1082,B3,Control and Projectile Delivery,3,0,0,0,3,UNIMPLEMENTED,no,
-s1083,B3,II. CONTROL CATEGORIES,8,0,0,0,8,UNIMPLEMENTED,no,
-s1084,B3,III. CONTROL RANK VALUE,6,0,0,0,6,UNIMPLEMENTED,no,
-s1085,B3,IV. HARD LOCK CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
+s1075,B3,Control Denies Options,11,11,0,0,0,COMPLETE,yes,branch examples; the populated Effects follow them
+s1076,B3,Control Is Binary,4,4,0,0,0,COMPLETE,yes,each Control operation is a binary state (or a single forced movement); none applies a stacking penalty
+s1077,B3,Control Duration Is Short,3,3,0,0,0,COMPLETE,yes,"one included round and a per-round price; Sleep (Scene, ends when disturbed), Shock (exactly 1 round), Seal (at most 2 rounds) and the Instant forced movements as their sources state"
+s1078,B3,Control Does Not Stack With Itself,2,0,0,2,2,APPLICATION_GAP,yes,non-stacking is recorded (stackable false); the refresh rule is a play rule
+s1079,B3,Control Is Removable,5,0,0,5,5,APPLICATION_GAP,yes,"removal by Cleanse, Dispel or breaking the source is a play rule; Cleanse and Dispel are not populated yet"
+s1080,B3,Control Requires a Save,4,4,0,0,0,COMPLETE,yes,the Save is chosen when the Spell is built from the Effect's own list (saveChoice); the Targeting does not set it
+s1081,B3,Control Success and Failure,6,6,0,0,0,COMPLETE,yes,Saving Throw outcomes; Force Push and Force Pull take half distance on a successful Save
+s1082,B3,Control and Projectile Delivery,3,2,1,1,1,PARTIAL,yes,the GM may require a Spell Attack Roll for Projectile delivery
+s1083,B3,II. CONTROL CATEGORIES,8,8,0,0,0,COMPLETE,yes,the six categories; each Control Effect names its category in its rules text
+s1084,B3,III. CONTROL RANK VALUE,6,6,0,0,0,COMPLETE,yes,no populated Control Effect scales by Rank Value; the AUTHORITY_RANK table (W2-G25) applies when one does
+s1085,B3,IV. HARD LOCK CONTROL,2,2,0,0,0,COMPLETE,yes,category introduction
 s1086,B3,Stun,26,15,0,11,11,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s1087,B3,Paralyze,26,15,0,11,11,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
-s1088,B3,Sleep,27,0,0,0,27,UNIMPLEMENTED,no,
-s1089,B3,V. MOVEMENT LOCK CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
+s1088,B3,Sleep,27,15,1,12,12,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1089,B3,V. MOVEMENT LOCK CONTROL,2,2,0,0,0,COMPLETE,yes,category introduction
 s1090,B3,Root,24,15,0,9,9,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s1091,B3,Grasping Bind,23,15,0,8,8,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
 s1092,B3,Freeze,25,16,1,9,9,PARTIAL,yes,checkpoint 18: authored and priced; the app calculates cost and outcome; play does not apply it (W2-G26)
-s1093,B3,VI. FORCED MOVEMENT CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
-s1094,B3,Force Push,19,0,0,0,19,UNIMPLEMENTED,no,
-s1095,B3,Force Pull,18,0,0,0,18,UNIMPLEMENTED,no,
-s1096,B3,Reposition,19,0,0,0,19,UNIMPLEMENTED,no,
-s1097,B3,VII. COUNTER ACTION CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
-s1098,B3,Shock,20,0,0,0,20,UNIMPLEMENTED,no,
-s1099,B3,Suppress,24,0,0,0,24,UNIMPLEMENTED,no,
-s1100,B3,VIII. CASTING INTERFERENCE CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
-s1101,B3,Silence,24,0,0,0,24,UNIMPLEMENTED,no,
-s1102,B3,Spell Lock,19,0,0,0,19,UNIMPLEMENTED,no,
-s1103,B3,Seal,24,0,0,0,24,UNIMPLEMENTED,no,
-s1104,B3,Jam,25,0,0,0,25,UNIMPLEMENTED,no,
-s1105,B3,IX. ZONE CONTROL,2,0,0,0,2,UNIMPLEMENTED,no,
-s1106,B3,Control Zone,30,0,0,0,30,UNIMPLEMENTED,no,
-s1107,B3,X. CONTROL EFFECT SUMMARY TABLE,17,0,0,0,17,PROVISIONAL,no,
-s1108,B3,CONTROL LIMITS,10,0,0,0,10,UNIMPLEMENTED,no,
+s1093,B3,VI. FORCED MOVEMENT CONTROL,2,2,0,0,0,COMPLETE,yes,category introduction
+s1094,B3,Force Push,19,17,0,2,2,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1095,B3,Force Pull,18,15,0,3,3,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1096,B3,Reposition,19,17,1,2,2,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1097,B3,VII. COUNTER ACTION CONTROL,2,2,0,0,0,COMPLETE,yes,category introduction
+s1098,B3,Shock,20,16,1,3,4,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26); Chain delivery waits on W2-C17
+s1099,B3,Suppress,24,18,1,6,6,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1100,B3,VIII. CASTING INTERFERENCE CONTROL,2,2,0,0,0,COMPLETE,yes,category introduction
+s1101,B3,Silence,24,0,0,0,24,PARTIAL,yes,"held (checkpoint 21): the price depends on the delivery (8 MP Single Target, 18 MP Zone) — no Effect price keyed by the Spell's Targeting exists (W2-G28) — and no Projectile price is stated (W2-C32)"
+s1102,B3,Spell Lock,19,17,0,2,2,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1103,B3,Seal,24,18,1,6,6,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1104,B3,Jam,25,17,1,8,8,PARTIAL,yes,checkpoint 21: authored and priced (W2-C29 / W2-C31 access); the app calculates the cost and the outcome; play does not apply it (W2-G26)
+s1105,B3,IX. ZONE CONTROL,2,2,0,0,0,COMPLETE,yes,category introduction
+s1106,B3,Control Zone,30,0,0,0,30,UNIMPLEMENTED,yes,held (checkpoint 21): each mode has its own valid Saves (t1r1–t1r5) — no construction rule ties the Save list to a chosen mode (W2-G28); each creature resolves on entry or at turn start (play); the Sustained Zone waits on B4
+s1107,B3,X. CONTROL EFFECT SUMMARY TABLE,17,15,0,0,2,PARTIAL,yes,summary table
+s1108,B3,CONTROL LIMITS,10,8,0,2,2,PARTIAL,yes,Control Limits
 s1109,B3,CONTROL DESIGN NOTES,0,0,0,0,0,STRUCTURAL,no,
-s1110,B3,Control Is Strong Because It Removes Choices,3,0,0,0,3,UNIMPLEMENTED,no,
-s1111,B3,Debuff Pressures. Control Denies.,11,0,0,0,11,UNIMPLEMENTED,no,
-s1112,B3,Control Should Not Become Permanent,2,0,0,0,2,UNIMPLEMENTED,no,
-s1113,B3,Control Pairs Well With Setup,8,0,0,0,8,UNIMPLEMENTED,no,
+s1110,B3,Control Is Strong Because It Removes Choices,3,3,0,0,0,COMPLETE,yes,design note
+s1111,B3,Debuff Pressures. Control Denies.,11,11,0,0,0,COMPLETE,yes,design note
+s1112,B3,Control Should Not Become Permanent,2,2,0,0,0,COMPLETE,yes,design note
+s1113,B3,Control Pairs Well With Setup,8,8,0,0,0,COMPLETE,yes,design note
 s1114,B3,SAMPLE CONTROL SPELL,0,0,0,0,0,STRUCTURAL,no,
-s1115,B3,Anchor Crush,4,0,0,0,4,UNIMPLEMENTED,no,
+s1115,B3,Anchor Crush,4,4,0,0,0,COMPLETE,yes,"sample Spell (Root, Single Target): its printed 12 MP is Root's base; the app adds Single Target's 3 MP base (s628), as for every Spell; reference only"
 s1116,B3,SPELL INTERFERENCE BRANCH,0,0,0,0,0,STRUCTURAL,no,
 s1117,B3,Dispel & Counterspell,4,0,0,0,4,UNIMPLEMENTED,no,
 s1118,B3,CORE DISPEL RULES,0,0,0,0,0,STRUCTURAL,no,
 s1119,B3,Dispel Uses Prowess,5,0,0,0,5,UNIMPLEMENTED,no,
 s1120,B3,Valid Dispel Targets,18,0,0,0,18,UNIMPLEMENTED,no,
-s1121,B3,XX. DISPEL,20,0,0,0,20,UNIMPLEMENTED,no,
+s1121,B3,XX. DISPEL,20,0,0,0,20,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
 s1122,B3,XXI. DISPEL ACTIVATION TYPES,2,0,0,0,2,UNIMPLEMENTED,no,
-s1123,B3,Standard Cast,4,0,0,0,4,UNIMPLEMENTED,no,
-s1124,B3,Counter Action Cast,11,0,0,0,11,UNIMPLEMENTED,no,
-s1125,B3,Prepared Cast,15,0,0,0,15,UNIMPLEMENTED,no,
+s1123,B3,Standard Cast,4,0,0,0,4,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+s1124,B3,Counter Action Cast,11,0,0,0,11,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+s1125,B3,Prepared Cast,15,0,0,0,15,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
 s1126,B3,XXII. PAID SUPPRESSION,2,0,0,0,2,UNIMPLEMENTED,no,
-s1127,B3,Paid Suppression Attempt,18,0,0,0,18,UNIMPLEMENTED,no,
-s1128,B3,XXIII. SUPPRESSION RULES,5,0,0,0,5,UNIMPLEMENTED,no,
-s1129,B3,XXIV. DISRUPT,22,0,0,0,22,UNIMPLEMENTED,no,
+s1127,B3,Paid Suppression Attempt,18,0,0,0,18,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+s1128,B3,XXIII. SUPPRESSION RULES,5,0,0,0,5,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
+s1129,B3,XXIV. DISRUPT,22,0,0,0,22,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
 s1130,B3,CONTROL TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s1131,B3,CORE CONTROL TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
 s1132,B3,Control Trait Category Limits,7,0,0,0,7,UNIMPLEMENTED,no,
