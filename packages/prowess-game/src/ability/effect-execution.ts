@@ -10,7 +10,7 @@ import type { EffectExecutionPolicy, MartialSaveControl } from "../definition/ef
 import type { EffectOutcomeReading } from "../definition/effect-payload.js";
 import { definitionRefOf, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { clonePlainData, deepFreeze, isPlainObject } from "../internal/plain-data.js";
-import { Problems, checkPlainData, finish, isExactLabel, own, readEnum, readRecord, readSafeInteger, type ProwessOutcome } from "../internal/problems.js";
+import { Problems, finish, isExactLabel, own, readEnum, readRecord, readSafeInteger, type ProwessOutcome } from "../internal/problems.js";
 import { compileAbilityDefinition, readAbilityDefinitionRun, type AuthoredAbilityResult, type ProwessAbilityDefinitionCompiledPlan } from "./compile.js";
 
 /**

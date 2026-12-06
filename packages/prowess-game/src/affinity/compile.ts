@@ -2,7 +2,7 @@ import type { EvaluationPlan, RuleProvenance } from "@prowess/rules";
 import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import type { JsonObject } from "@prowess/model";
 import { deepFreeze, isPlainObject } from "../internal/plain-data.js";
-import { Problems, checkPlainData, finish, isExactCanonicalKey, isExactLabel, isToken, own, readEnum, readRecord, type ProwessOutcome } from "../internal/problems.js";
+import { Problems, finish, isExactCanonicalKey, isExactLabel, isToken, own, readEnum, readRecord, type ProwessOutcome } from "../internal/problems.js";
 import { AFFINITY_ORDER } from "../internal/order.js";
 import { AFFINITY_ERROR_CODES as A, COMPILATION_ERROR_CODES as X, DEFINITION_ERROR_CODES as C } from "../definition/codes.js";
 import { readDefinitionRef, type ProwessDefinitionRef } from "../definition/envelope.js";

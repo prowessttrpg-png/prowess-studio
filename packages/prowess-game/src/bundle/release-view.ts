@@ -81,7 +81,10 @@ function sameRelease(a: RulesetContext, b: RulesetContext): boolean {
  */
 export function checkRequestPlainData(request: unknown, p: Problems, code: string): boolean {
   if (isPlainObject(request) && Object.hasOwn(request, "definitions") && isReleaseView(own(request, "definitions"))) {
-    const { definitions: _view, ...rest } = request;
+    // Copy the remaining own property descriptors (not their values), so an accessor elsewhere in the request is still
+    // seen, and refused, by the plain-data walk.
+    const descriptors = Object.getOwnPropertyDescriptors(request) as Record<string, PropertyDescriptor>;
+    const rest = Object.defineProperties({}, Object.fromEntries(Object.entries(descriptors).filter(([key]) => key !== "definitions")));
     return checkPlainData(rest, [], p, code);
   }
   return checkPlainData(request, [], p, code);

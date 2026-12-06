@@ -173,7 +173,10 @@ const SIGNATURE_FIELD = "signatureManeuver";
 /** Compiles the exact authored Maneuver and its final cost into ONE M4 plan. Pure; never mutates its input. */
 export function compileManeuverCost(request: unknown): ProwessOutcome<ProwessManeuverCostCompiledPlan> {
   const p = new Problems();
-  if (!checkRequestPlainData(request, p, K.INVALID_REQUEST)) return finish(p, () => null as never);
+  // Ordinary requests keep the exact M5-WO11 plain-data walk; only a request carrying a Release view (W2-G27 option A)
+  // skips re-walking its already-validated Definitions, and the rest of that request is still walked.
+  const plain = isPlainObject(request) && isReleaseView(own(request, "definitions")) ? checkRequestPlainData(request, p, K.INVALID_REQUEST) : checkPlainData(request, [], p, K.INVALID_REQUEST);
+  if (!plain) return finish(p, () => null as never);
   if (!isPlainObject(request)) { p.add(K.INVALID_REQUEST, [], "request object required"); return finish(p, () => null as never); }
   const assigned = own(request, SIGNATURE_FIELD);
   if (typeof assigned !== "boolean") { p.add(K.INVALID_SIGNATURE, [SIGNATURE_FIELD], "the exact Signature Maneuver assignment (true / false) is required; it is never inferred from a name"); return finish(p, () => null as never); }

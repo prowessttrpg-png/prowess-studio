@@ -2,7 +2,7 @@ import { createRulesetContext, type ActorContext, type EvaluationPlan, type Eval
 import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import type { JsonObject } from "@prowess/model";
 import { deepFreeze, isPlainObject } from "../internal/plain-data.js";
-import { Problems, checkPlainData, finish, isExactCanonicalKey, isExactLabel, own, readEnum, readRecord, type ProwessOutcome } from "../internal/problems.js";
+import { Problems, finish, isExactCanonicalKey, isExactLabel, own, readEnum, readRecord, type ProwessOutcome } from "../internal/problems.js";
 import { COMPILATION_ERROR_CODES as X, CORE_ERROR_CODES as K, DEFINITION_ERROR_CODES as C } from "../definition/codes.js";
 import type { ProwessDefinitionRef } from "../definition/envelope.js";
 import type { CoreFormula, CoreRollPayload, FormulaVariableSource, StatMasteryPayload } from "../definition/core-payload.js";

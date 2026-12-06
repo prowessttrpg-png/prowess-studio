@@ -21,10 +21,13 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
   it("registers exactly the ANCESTRY v2 and SKILL_BENEFIT v2 readers, the profile / sheet / play wiring and the characterizing tests — at exact hashes", () => {
     expect(Object.keys(entry.changedFiles).sort()).toEqual(
       [
+        "ability/active-magic.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "ability/compile.ts", // W2-G25: a Trait parameter maximum reads FIXED or STAT only (type narrowing; AUTHORITY_RANK is Spell Effect v2 only)
         "ability/duration-conditions.ts", // W2-G25: the same narrowing for Duration and Casting Condition parameters
-        "ability/maneuver-cost.ts", // W2-G14: a Signature Maneuver may occupy a Skill-benefit SKILL_SLOT (never an exemption)
+        "ability/effect-execution.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
+        "ability/maneuver-cost.ts", // W2-G14: a Signature Maneuver may occupy a Skill-benefit SKILL_SLOT (never an exemption); W2-G27 option A: accepts a validated Release view (identity-checked)
         "ability/spell-cost.ts", // W2-G17: a GRANTED Skill benefit's base-MP reduction of matching Effect uses (SKILL_BENEFIT rows)
+        "affinity/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "character-creation.test.ts", // ANCESTRY is version [1, 2]
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
         "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses; W2-G05 applied Save bonuses
@@ -32,24 +35,27 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "character/signature-maneuver.ts", // W2-G14: the candidate's slot use comes from the shared allocation
         "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank; the Duration-set parameters
         "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes; W2-G14 slot use
-        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply; W2-C28 Casting Condition capacity by the chosen Authority's rank; W2-C29 a listed stated rank is kept; W2-C31 an unlisted Affinity gains no access through Strength / Weakness when a Native Access table exists
+        "compilation/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
+        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply; W2-C28 Casting Condition capacity by the chosen Authority's rank; W2-C29 a listed stated rank is kept; W2-C31 an unlisted Affinity gains no access through Strength / Weakness when a Native Access table exists; W2-G27 option A: accepts a validated Release view (identity-checked)
         "core-contracts.test.ts",
+        "core/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries and (W2-C25) Authority-scoped prerequisites (SPELL_EFFECT version 2 only)
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
-        "definition/effect-payload.ts", // B3: the version-2 resolution choice, damage rule, Save choice, Rounds-Duration round count, (W2-G25) Duration tier and Authority-rank values (version 1 unchanged)
+        "definition/effect-payload.ts", // B3: the version-2 resolution choice, damage rule, Save choice, Rounds-Duration round count, (W2-G25) Duration tier and Authority-rank values; W2-G28 saveChoice.distinctFrom / byParameter, a Rounds minimum above 1 and durationTier.requirements (version 1 unchanged)
         "definition/payload.ts", // passes the schema version to the character and rules-authoring readers; SPELL_EFFECT v2 reading
-        "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type, derived damage outcomes, the Rounds-Duration round count and (W2-G25) the Duration tier and Authority Rank Value
+        "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type, derived damage outcomes, the Rounds-Duration round count and (W2-G25) the Duration tier and Authority Rank Value; W2-G28 Save exclusion, Save-by-mode and Duration-tier Stat requirements as M4 steps; W2-G27 option A: accepts a validated Release view (identity-checked)
         "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses and (W2-G05) savingThrowBonuses (version 1 unchanged)
         "equipment/damage.ts", // W2-G14: a GRANTED Skill benefit's Power adjustment (M4 Modifier engine), with its source
         "equipment/library.ts", // W2-G14: passes the Character's Skill-benefit Power adjustments to the preview
         "equipment/loadout.ts", // W2-G10: the equipment context gains an optional wornArmor
-        "index.ts", // W2-G10: exports the worn-armor API; W2-G05: the Saving Throw bonus API
+        "index.ts", // W2-G10: exports the worn-armor API; W2-G05: the Saving Throw bonus API; W2-G27 option A: prepareReleaseView / isReleaseView / ReleaseView
         "m6-wo3-registry.test.ts",
         "m6-wo4-registry.test.ts",
         "m6-wo6-registry.test.ts",
         "m6-wo9-registry.test.ts",
         "play/engine.ts", // play reads skillBenefitBonuses with the equipment bonuses
         "rules-wo1-authoring.test.ts", // SKILL_BENEFIT is version [1, 2]
+        "targeting/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "vocabulary/ability-construction.ts", // W2-G14: SIGNATURE_SLOT_USES gains SKILL_SLOT; W2-C28: Casting Condition capacity source AUTHORITY_RANK
         "vocabulary/core.ts", // bonus targets gain MAXIMUM_HP
         "vocabulary/families.ts", // ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
@@ -58,7 +64,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
     // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts; W2-G14 adds
     // character/signature-slots.ts and character/skill-power.ts; W2-G17 adds character/skill-spell-cost.ts.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-authority-prerequisites.test.ts", G + "rules-wo2-duration-tier.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-save-choice.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-cost-reductions.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "bundle/release-view.ts", G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-authority-prerequisites.test.ts", G + "rules-wo2-duration-tier.test.ts", G + "rules-wo2-g28.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-release-view.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-save-choice.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-cost-reductions.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 

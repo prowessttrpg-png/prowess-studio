@@ -7,7 +7,7 @@ import type { AbilityConstructionRulePayload } from "../definition/ability-const
 import { ACTIVE_MAGIC_DURATIONS, type ActiveMagicDismissal, type ActiveMagicDuration, type ActiveMagicPolicy } from "../definition/active-magic-policy.js";
 import { definitionRefOf, isSameExactDefinition, readDefinitionRef, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { canonicalJsonOf, clonePlainData, deepFreeze, isPlainObject } from "../internal/plain-data.js";
-import { Problems, checkPlainData, finish, isExactLabel, own, readEnum, readRecord, readSafeInteger, type ProwessOutcome } from "../internal/problems.js";
+import { Problems, finish, isExactLabel, own, readEnum, readRecord, readSafeInteger, type ProwessOutcome } from "../internal/problems.js";
 import { buildRuntimeContexts, compileRuntime } from "../runtime/compile.js";
 import type { ProwessRuntimeResources } from "../runtime/resources.js";
 import { readRuntimeRun } from "../runtime/results.js";

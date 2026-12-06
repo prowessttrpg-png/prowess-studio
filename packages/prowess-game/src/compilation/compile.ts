@@ -1,7 +1,7 @@
 import { createActorContext, createBuildContext, createRuntimeContext, createRulesetContext } from "@prowess/rules";
 import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import { deepFreeze, isPlainObject } from "../internal/plain-data.js";
-import { Problems, checkPlainData, finish, own, readRecord, type ProwessOutcome } from "../internal/problems.js";
+import { Problems, finish, own, readRecord, type ProwessOutcome } from "../internal/problems.js";
 import { COMPILATION_ERROR_CODES as X, DEFINITION_ERROR_CODES as C } from "../definition/codes.js";
 import { bundleMatchesRuleset, type ProwessDefinitionBundle, createBundleWithinCheckedRequest } from "../bundle/bundle.js";
 import { compositionComponents, validateAbilityComposition, type AbilityComposition, type ComponentUse } from "../construction/composition.js";
