@@ -22,7 +22,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     expect(Object.keys(entry.changedFiles).sort()).toEqual(
       [
         "ability/active-magic.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
-        "ability/compile.ts", // W2-G25: a Trait parameter maximum reads FIXED or STAT only (type narrowing; AUTHORITY_RANK is Spell Effect v2 only)
+        "ability/compile.ts", // W2-G29: SPELL_TRAIT version-2 category limit and constraints as M4 steps; W2-G31: the Maneuver context carries the attachments; W2-G25: a Trait parameter maximum reads FIXED or STAT only (type narrowing; AUTHORITY_RANK is Spell Effect v2 only)
         "ability/duration-conditions.ts", // W2-G25: the same narrowing for Duration and Casting Condition parameters
         "ability/effect-execution.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "ability/maneuver-cost.ts", // W2-G14: a Signature Maneuver may occupy a Skill-benefit SKILL_SLOT (never an exemption); W2-G27 option A: accepts a validated Release view (identity-checked)
@@ -32,17 +32,20 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "character/advancement.ts", // Ancestry Armor grants → armor total; GRANTED v2 Skill-benefit bonuses → skillBenefitBonuses
         "character/sheet.ts", // the sheet's Armor total; procedures read skillBenefitBonuses; W2-G05 applied Save bonuses
         "character/eligibility.ts", // B3: reads ranked Affinity access of a SPELL_EFFECT version 2; W2-C25 Authority-scoped requirements
-        "character/signature-maneuver.ts", // W2-G14: the candidate's slot use comes from the shared allocation
+        "character/signature-maneuver-catalog.ts", // W2-G31: a version-2 Maneuver Effect option shows its requirement alternatives (checked against the attached Action)
+        "character/signature-maneuver.ts", // W2-G31: passes each bound Attack's governed weapon properties; W2-G14: the candidate's slot use comes from the shared allocation
         "character/signature-spell-catalog.ts", // B3: projects the resolution choice, damage rule and access rank; the Duration-set parameters
         "character/signature-spell.ts", // B3: the evaluation carries the chosen resolution, Save and calculated damage outcomes; W2-G14 slot use
         "compilation/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
-        "construction/legality.ts", // B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply; W2-C28 Casting Condition capacity by the chosen Authority's rank; W2-C29 a listed stated rank is kept; W2-C31 an unlisted Affinity gains no access through Strength / Weakness when a Native Access table exists; W2-G27 option A: accepts a validated Release view (identity-checked)
+        "construction/legality.ts", // W2-G31: requirement alternatives emitted per attached Action as M4 ANY requirements; B3: ranked Affinity access is an M4 RANK_AT_LEAST of the governing Affinity; W2-G14 SKILL_SLOT; W2-C25 a prerequisite scoped to other Authorities does not apply; W2-C28 Casting Condition capacity by the chosen Authority's rank; W2-C29 a listed stated rank is kept; W2-C31 an unlisted Affinity gains no access through Strength / Weakness when a Native Access table exists; W2-G27 option A: accepts a validated Release view (identity-checked)
+        "construction/maneuver-context.ts", // W2-G31: the trusted Maneuver context carries the Effect attachments and each Action's weapon facts
         "core-contracts.test.ts",
         "core/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
-        "definition/ability-construction-payload.ts", // B3: ranked Affinity access entries and (W2-C25) Authority-scoped prerequisites (SPELL_EFFECT version 2 only)
+        "definition/ability-construction-payload.ts", // W2-G31: MANEUVER_EFFECT version-2 requirement alternatives; B3: ranked Affinity access entries and (W2-C25) Authority-scoped prerequisites (SPELL_EFFECT version 2 only)
         "definition/character-payload.ts", // the version-2 reader (version 1 unchanged)
-        "definition/effect-payload.ts", // B3: the version-2 resolution choice, damage rule, Save choice, Rounds-Duration round count, (W2-G25) Duration tier and Authority-rank values; W2-G28 saveChoice.distinctFrom / byParameter, a Rounds minimum above 1 and durationTier.requirements (version 1 unchanged)
+        "definition/effect-payload.ts", // W2-G29: version-2 effectCategory; B3: the version-2 resolution choice, damage rule, Save choice, Rounds-Duration round count, (W2-G25) Duration tier and Authority-rank values; W2-G28 saveChoice.distinctFrom / byParameter, a Rounds minimum above 1 and durationTier.requirements (version 1 unchanged)
         "definition/payload.ts", // passes the schema version to the character and rules-authoring readers; SPELL_EFFECT v2 reading
+        "definition/trait-payload.ts", // W2-G29: SPELL_TRAIT version 2 — Trait category, constraints and the version-2 Effect modifications (version 1 unchanged)
         "effect/compile.ts", // B3: compiles the chosen resolution / Save, the governed Damage Type, derived damage outcomes, the Rounds-Duration round count and (W2-G25) the Duration tier and Authority Rank Value; W2-G28 Save exclusion, Save-by-mode and Duration-tier Stat requirements as M4 steps; W2-G27 option A: accepts a validated Release view (identity-checked)
         "definition/rules-authoring-payload.ts", // SKILL_BENEFIT version 2: bonuses and (W2-G05) savingThrowBonuses (version 1 unchanged)
         "equipment/damage.ts", // W2-G14: a GRANTED Skill benefit's Power adjustment (M4 Modifier engine), with its source
@@ -58,13 +61,13 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "targeting/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "vocabulary/ability-construction.ts", // W2-G14: SIGNATURE_SLOT_USES gains SKILL_SLOT; W2-C28: Casting Condition capacity source AUTHORITY_RANK
         "vocabulary/core.ts", // bonus targets gain MAXIMUM_HP
-        "vocabulary/families.ts", // ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
+        "vocabulary/families.ts", // MANEUVER_EFFECT and SPELL_TRAIT [1, 2] (W2-G31, W2-G29); ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
       ].map((f) => G + f).sort(),
     );
     // W2-G10 adds equipment/worn-armor.ts; internal/stable-id.ts holds the bounded Skill-benefit bonus identifier digest;
     // W2-G05 adds character/saving-throw-bonuses.ts; W2-G06 adds character/resistance-choices.ts; W2-G14 adds
     // character/signature-slots.ts and character/skill-power.ts; W2-G17 adds character/skill-spell-cost.ts.
-    expect(Object.keys(entry.addedFiles)).toEqual([G + "bundle/release-view.ts", G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-authority-prerequisites.test.ts", G + "rules-wo2-duration-tier.test.ts", G + "rules-wo2-g28.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-release-view.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-save-choice.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-cost-reductions.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
+    expect(Object.keys(entry.addedFiles)).toEqual([G + "bundle/release-view.ts", G + "character/resistance-choices.ts", G + "character/saving-throw-bonuses.ts", G + "character/signature-slots.ts", G + "character/skill-power.ts", G + "character/skill-spell-cost.ts", G + "equipment/worn-armor.ts", G + "internal/stable-id.ts", G + "rules-wo2-ancestry.test.ts", G + "rules-wo2-authority-prerequisites.test.ts", G + "rules-wo2-duration-tier.test.ts", G + "rules-wo2-g28.test.ts", G + "rules-wo2-g29.test.ts", G + "rules-wo2-g31.test.ts", G + "rules-wo2-healing.test.ts", G + "rules-wo2-release-view.test.ts", G + "rules-wo2-resistances.test.ts", G + "rules-wo2-save-choice.test.ts", G + "rules-wo2-saving-throws.test.ts", G + "rules-wo2-signature-slots.test.ts", G + "rules-wo2-skill-bonuses.test.ts", G + "rules-wo2-spell-cost-reductions.test.ts", G + "rules-wo2-spell-effect-v2.test.ts", G + "rules-wo2-worn-armor.test.ts"]);
     for (const [f, h] of [...Object.entries(entry.changedFiles), ...Object.entries(entry.addedFiles)]) expect(sha(f), f).toBe(h);
   });
 
@@ -73,12 +76,16 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
     const effect = read(G + "definition/effect-payload.ts");
     expect(effect).toContain('import { DAMAGE_OUTCOMES, DAMAGE_TYPES, type DamageOutcome, type DamageType } from "../vocabulary/equipment.js";');
     expect(effect).toContain('const v2 = schemaVersion >= 2 && branch === "SPELL";');
-    expect(effect).toContain('...(v2 ? ["resolutionChoice", "damage", "saveChoice", "durationRounds", "durationTier"] : [])'); // checkpoint 18: Save chosen at construction; Rounds-Duration count; checkpoint 19 (W2-G25): the Duration price tier
+    expect(effect).toContain('...(v2 ? ["resolutionChoice", "damage", "saveChoice", "durationRounds", "durationTier", "effectCategory"] : [])'); // checkpoint 18: Save chosen at construction; Rounds-Duration count; checkpoint 19 (W2-G25): the Duration price tier
     expect(read(G + "definition/payload.ts")).toContain("if (schemaVersion >= 2 && branch === \"SPELL\" && effectFamily !== null && usesSpellEffectV2((payload as unknown as EffectDefinitionPayload).rules as JsonObject)) readSpellEffectV2(");
     const compile = read(G + "effect/compile.ts");
     expect(compile).toContain("amount, applied: false");
     expect(compile).toContain("readEffectRules(rawEffectRules, payload.effectFamily, branch, payload.resolution, [...eAt, \"rules\", \"effect\"], p, envelope.schemaVersion)");
-    expect(read(G + "definition/ability-construction-payload.ts")).toContain('d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true, authorityScopedPrerequisites: true } : {}');
+    expect(read(G + "definition/ability-construction-payload.ts")).toContain('d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true, authorityScopedPrerequisites: true } : d.definitionKind === "MANEUVER_EFFECT" && d.schemaVersion >= 2 ? { actionAlternatives: true } : {}');
+    // W2-G31 / W2-G29 (checkpoint 23): MANEUVER_EFFECT and SPELL_TRAIT gain version 2; version 1 reads as before.
+    expect(read(G + "vocabulary/families.ts")).toContain('MANEUVER_EFFECT: { ...component("MANEUVER", "EFFECT", ["GENERIC_RULE"]), schemaVersions: [1, 2] },');
+    expect(read(G + "vocabulary/families.ts")).toContain('SPELL_TRAIT: { ...component("SPELL", "TRAIT", ["SPELL_TRAIT"]), schemaVersions: [1, 2] },');
+    expect(read(G + "definition/trait-payload.ts")).toContain('const v2 = schemaVersion >= 2 && family === "SPELL";');
     // W2-C25 (checkpoint 18): a prerequisite scoped to other Authorities does not apply on this path.
     expect(read(G + "construction/legality.ts")).toContain("if (q.authorities !== undefined && !(q.authorities as readonly string[]).includes(path)) continue;");
   });

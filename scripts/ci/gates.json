@@ -1345,12 +1345,14 @@
         "packages/prowess-game/src/rules-wo2-duration-tier.test.ts",
         "packages/prowess-db/tests/unit/rules-wo2-sheet-request.test.ts",
         "packages/prowess-game/src/rules-wo2-g28.test.ts",
+        "packages/prowess-game/src/rules-wo2-g29.test.ts",
+        "packages/prowess-game/src/rules-wo2-g31.test.ts",
         "packages/prowess-game/src/rules-wo2-release-view.test.ts"
       ],
       "allOf": [],
       "controls": {
         "script": "scripts/rules-wo2-negative-controls.mjs",
-        "count": 102
+        "count": 109
       },
       "smoke": [],
       "previous": [],
