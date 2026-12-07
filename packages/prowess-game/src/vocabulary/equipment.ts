@@ -59,6 +59,9 @@ export type SavingThrowDc = (typeof SAVING_THROW_DCS)[number];
 
 /** Attack targeting forms (§32–§34). */
 export const ATTACK_TARGETING_MODES = deepFreeze(["MELEE", "CLOSE", "RANGED_MULTIPLIER", "LINE", "CONE"] as const);
+/** RULES-WO2 W2-G31: the Attack targeting modes that make a weapon a ranged weapon for a Maneuver Effect requirement
+ * ("Ranged weapon"); a weapon with none of them is a melee weapon. */
+export const RANGED_ATTACK_TARGETING_MODES: readonly string[] = deepFreeze(["RANGED_MULTIPLIER", "LINE", "CONE"]);
 export type AttackTargetingMode = (typeof ATTACK_TARGETING_MODES)[number];
 
 /** Areas a ranged Attack may detonate in (§34). */

@@ -521,7 +521,7 @@ export { EFFECT_CATEGORIES, EFFECT_ERROR_CODES, EFFECT_FORMULA_SOURCE_KINDS, isS
 export { compileEffectUse, validateEffectUse, readEffectRun, type EffectCharacterContext, type EffectUseRequest, type EffectUseResult, type EffectCompiledOutputs, type ProwessEffectCompiledPlan } from "./effect/compile.js";
 
 // M5-WO8: typed Traits and exact authored Spell/Maneuver Definition compilation.
-export { TRAIT_FAMILIES, TRAIT_MODIFICATIONS, TRAIT_MODIFICATIONS_V2, TRAIT_CONVERSION_DESTINATIONS, TRAIT_ERROR_CODES, type TraitCategory, type TraitConstraints, readTraitRules, readTraitCosts, type TraitRules, type TraitFamily, type TraitModification, type TraitSelectedModification } from "./definition/trait-payload.js";
+export { TRAIT_FAMILIES, TRAIT_MODIFICATIONS, TRAIT_MODIFICATIONS_V2, TRAIT_DURATION_OPERATIONS, TRAIT_SAVE_MARGIN_INCREASES, TRAIT_CONVERSION_DESTINATIONS, TRAIT_ERROR_CODES, type TraitCategory, type TraitConstraints, readTraitRules, readTraitCosts, type TraitRules, type TraitFamily, type TraitModification, type TraitSelectedModification } from "./definition/trait-payload.js";
 export { AUTHORED_ABILITY_ERROR_CODES, FOUNDATION_ACTION_CATEGORIES, validateAuthoredAbilityDefinition, serializeAuthoredAbilityDefinition, deserializeAuthoredAbilityDefinition, type SpellDefinitionPayload, type ManeuverDefinitionPayload, type AuthoredAbilityPayload, type AttackFoundationProfile, type ActionFoundationProfile, type FoundationProfile, isAttackFoundation } from "./definition/authored-ability-payload.js";
 export { compileAbilityDefinition, readAbilityDefinitionRun, evaluateAbilityDefinition, type AbilityDefinitionRequest, type ProwessAbilityDefinitionCompiledPlan, type AuthoredAbilityResult, type CompiledTrait } from "./ability/compile.js";
 

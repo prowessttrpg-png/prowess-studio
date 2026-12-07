@@ -20,7 +20,9 @@ const read = (prerequisites: unknown[], scoped: boolean) => {
 describe("RULES-WO2 Authority-scoped construction prerequisites (W2-C25)", () => {
   it("only SPELL_EFFECT version 2 admits them; every other kind and version reads as before", () => {
     expect(componentConstructionReadOptions({ definitionKind: "SPELL_EFFECT", schemaVersion: 2 })).toEqual({ rankedAffinityAccess: true, authorityScopedPrerequisites: true });
-    for (const d of [{ definitionKind: "SPELL_EFFECT", schemaVersion: 1 }, { definitionKind: "SPELL_TRAIT", schemaVersion: 2 }, { definitionKind: "MANEUVER_EFFECT", schemaVersion: 2 }, { definitionKind: "SPELL_TARGETING", schemaVersion: 1 }]) expect(componentConstructionReadOptions(d), JSON.stringify(d)).toEqual({});
+    // Checkpoint 23 (W2-G31): MANEUVER_EFFECT version 2 admits requirement alternatives only — never these two fields.
+    expect(componentConstructionReadOptions({ definitionKind: "MANEUVER_EFFECT", schemaVersion: 2 })).toEqual({ actionAlternatives: true });
+    for (const d of [{ definitionKind: "SPELL_EFFECT", schemaVersion: 1 }, { definitionKind: "SPELL_TRAIT", schemaVersion: 2 }, { definitionKind: "MANEUVER_EFFECT", schemaVersion: 1 }, { definitionKind: "SPELL_TARGETING", schemaVersion: 1 }]) expect(componentConstructionReadOptions(d), JSON.stringify(d)).toEqual({});
   });
   it("a scoped prerequisite is read with its Authorities; an unscoped one carries no field (byte-identical to before)", () => {
     const { out } = read([{ ...arcana, authorities: ["ARCANE_AUTHORITY"] }, medicine], true);

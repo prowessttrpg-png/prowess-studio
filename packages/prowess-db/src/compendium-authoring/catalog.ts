@@ -156,6 +156,8 @@ import {
   ALTERNATIVE_KINDS,
   WEAPON_RANGE_CLASSES,
   TRAIT_MODIFICATIONS_V2,
+  TRAIT_DURATION_OPERATIONS,
+  TRAIT_SAVE_MARGIN_INCREASES,
   TRAIT_CONVERSION_DESTINATIONS,
   EFFECT_CATEGORIES,
 } from "@prowess/game";
@@ -356,6 +358,8 @@ export function getAuthoringCatalog(): AuthoringCatalog {
       alternativeKinds: [...ALTERNATIVE_KINDS],
       weaponRangeClasses: [...WEAPON_RANGE_CLASSES],
       traitModificationsV2: [...TRAIT_MODIFICATIONS_V2],
+      traitDurationOperations: [...TRAIT_DURATION_OPERATIONS],
+      traitSaveMarginIncreases: [...TRAIT_SAVE_MARGIN_INCREASES],
       traitConversionDestinations: [...TRAIT_CONVERSION_DESTINATIONS],
       stackLimitKinds: [...STACK_LIMIT_KINDS],
       constructionSkillTracks: [...CONSTRUCTION_SKILL_TRACKS],

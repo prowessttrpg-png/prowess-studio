@@ -70,6 +70,8 @@ type Payload = Record<string, unknown>;
 export interface MechanicsKinds {
   readonly affinity: string;
   readonly maneuverTargeting: string;
+  /** RULES-WO2 W2-G29: the exact kind a version-2 Spell Trait's "Only these Effects" picker searches. */
+  readonly spellEffect?: string;
 }
 
 const words = (v: string, map?: Readonly<Record<string, string>>) =>
@@ -2494,8 +2496,8 @@ export function TraitMechanicsEditor({
           onChange={(v) => putTrait({ incompatibleTraits: [...v].sort() })}
         />
       </Section>
-      {schemaVersion >= 2 && traitKind === "SPELL_TRAIT" ? (
-        <TraitV2Editor trait={trait} putTrait={(patch) => putTrait(patch)} replaceTrait={(next) => onPayloadChange({ ...payload, rules: { ...rules, trait: next } })} catalog={catalog} />
+      {schemaVersion >= 2 && !maneuver ? (
+        <TraitV2Editor trait={trait} putTrait={(patch) => putTrait(patch)} replaceTrait={(next) => onPayloadChange({ ...payload, rules: { ...rules, trait: next } })} catalog={catalog} effectKind={kinds.spellEffect ?? ""} />
       ) : null}
       <ConstructionEditor
         construction={rules.construction}
@@ -2692,12 +2694,19 @@ function ContentTokenList({ label, options, value, onChange, testId }: { label: 
   );
 }
 
+/** The fields a new alternative starts with, by its governed kind (the kinds themselves come from the catalog). */
+const ALTERNATIVE_TEMPLATES: Readonly<Record<string, Record<string, unknown>>> = {
+  WEAPON: { match: {} },
+  SKILL_RANK_AT_LEAST: { skillKey: "", minimumRank: "" },
+  AFFINITY_RANK_AT_LEAST: { affinity: null, minimumRank: "" },
+  STAT_AT_LEAST: { stat: "", minimum: 1 },
+};
+
 export function AlternativesEditor({ value, onChange, catalog, kinds, testId }: { value: unknown; onChange: (v: Record<string, unknown>[]) => void; catalog: AuthoringCatalogDto; kinds: MechanicsKinds; testId: string }) {
   const groups = asArray(value);
   const altKinds = vocab(catalog, "alternativeKinds");
   const setGroup = (i: number, next: Record<string, unknown>) => onChange(groups.map((g, j) => (j === i ? next : g)));
-  const blank = (k: string): Record<string, unknown> =>
-    k === "WEAPON" ? { kind: k, match: {} } : k === "SKILL_RANK_AT_LEAST" ? { kind: k, skillKey: "", minimumRank: "" } : k === "AFFINITY_RANK_AT_LEAST" ? { kind: k, affinity: null, minimumRank: "" } : { kind: k, stat: "", minimum: 1 };
+  const blank = (k: string): Record<string, unknown> => ({ kind: k, ...(ALTERNATIVE_TEMPLATES[k] ?? {}) });
   return (
     <Section
       title="Requirements with alternatives"
@@ -2725,7 +2734,7 @@ export function AlternativesEditor({ value, onChange, catalog, kinds, testId }: 
               return (
                 <div key={j} className="prowess-authoring__card" data-testid={at}>
                   <p>{words(String(a.kind ?? ""), ALTERNATIVE_WORDS)}</p>
-                  {a.kind === "WEAPON" ? (
+                  {"match" in a ? (
                     <>
                       <Checks label="Weapon category" values={vocab(catalog, "weaponCategories")} chosen={Array.isArray(match.categories) ? (match.categories as string[]) : []} testId={`${at}-categories`} onChange={(v) => putMatch("categories", v)} />
                       <Checks label="Damage type of the Action's chosen damage" values={vocab(catalog, "damageTypes")} chosen={Array.isArray(match.damageTypes) ? (match.damageTypes as string[]) : []} testId={`${at}-damage`} onChange={(v) => putMatch("damageTypes", v)} />
@@ -2735,7 +2744,7 @@ export function AlternativesEditor({ value, onChange, catalog, kinds, testId }: 
                       <ContentTokenList label="Weapon properties the weapon carries" options="weaponTraits" value={match.weaponTraits} testId={`${at}-traits`} onChange={(v) => putMatch("weaponTraits", v)} />
                       <ContentTokenList label="Weapon families" options="weaponFamilies" value={match.families} testId={`${at}-families`} onChange={(v) => putMatch("families", v)} />
                     </>
-                  ) : a.kind === "SKILL_RANK_AT_LEAST" ? (
+                  ) : "skillKey" in a ? (
                     <>
                       <span className="gov-field">
                         <label htmlFor={`${at}-skill`}>Skill</label>
@@ -2746,7 +2755,7 @@ export function AlternativesEditor({ value, onChange, catalog, kinds, testId }: 
                         <ContentTokenSelect id={`${at}-rank`} value={a.minimumRank} options="skillRanks" onChange={(v) => setAlt(j, { ...a, minimumRank: v })} />
                       </span>
                     </>
-                  ) : a.kind === "AFFINITY_RANK_AT_LEAST" ? (
+                  ) : "affinity" in a ? (
                     <>
                       <RefChooser label="Affinity" kind={kinds.affinity} value={a.affinity} onChange={(v) => setAlt(j, { ...a, affinity: v })} testId={`${at}-affinity`} />
                       <Select label="At least this Affinity rank" value={a.minimumRank} options={vocab(catalog, "affinityRanks").map((r) => ({ value: r, label: tokenWords(r) }))} testId={`${at}-affinity-rank`} onChange={(v) => setAlt(j, { ...a, minimumRank: v })} />
@@ -2791,7 +2800,16 @@ const V2_MODIFICATION_WORDS: Readonly<Record<string, string>> = {
   SAVE_MARGIN: "A Save failed by a margin raises the penalty or the Duration",
 };
 
-function TraitV2Editor({ trait, putTrait, replaceTrait, catalog }: { trait: Record<string, unknown>; putTrait: (patch: Record<string, unknown>) => void; replaceTrait: (next: Record<string, unknown>) => void; catalog: AuthoringCatalogDto }) {
+const V2_MODIFICATION_TEMPLATES: Readonly<Record<string, Record<string, unknown>>> = {
+  DURATION: { operation: "", amount: 2 },
+  ADDITIONAL_TARGET: { amount: 1 },
+  CONVERT_TARGETING: { destination: "" },
+  SAVE_MARGIN: { margin: 5, increase: "", amount: 1 },
+};
+const DURATION_OPERATION_WORDS: Readonly<Record<string, string>> = { MULTIPLY: "Multiply the rounds by", ADD: "Add rounds" };
+const SAVE_MARGIN_WORDS: Readonly<Record<string, string>> = { PENALTY: "The penalty", DURATION_ROUNDS: "The Duration in rounds" };
+
+function TraitV2Editor({ trait, putTrait, replaceTrait, catalog, effectKind }: { trait: Record<string, unknown>; putTrait: (patch: Record<string, unknown>) => void; replaceTrait: (next: Record<string, unknown>) => void; catalog: AuthoringCatalogDto; effectKind: string }) {
   const category = asObject(trait.traitCategory);
   const constraints = asObject(trait.constraints);
   const mods = asArray(trait.modifications);
@@ -2808,14 +2826,13 @@ function TraitV2Editor({ trait, putTrait, replaceTrait, catalog }: { trait: Reco
     } else putTrait({ constraints: next });
   };
   const setMod = (i: number, next: Record<string, unknown>) => putTrait({ modifications: mods.map((m, j) => (j === i ? next : m)) });
-  const blank = (k: string): Record<string, unknown> =>
-    k === "DURATION" ? { kind: k, operation: "MULTIPLY", amount: 2 } : k === "ADDITIONAL_TARGET" ? { kind: k, amount: 1 } : k === "CONVERT_TARGETING" ? { kind: k, destination: "" } : k === "SAVE_MARGIN" ? { kind: k, margin: 5, increase: "PENALTY", amount: 1 } : { kind: k };
+  const blank = (k: string): Record<string, unknown> => ({ kind: k, ...(V2_MODIFICATION_TEMPLATES[k] ?? {}) });
   return (
     <Section title="Category, compatibility and Effect changes" help="The Trait's category inside its family and how many of that category one Effect may carry; which Effects and Spells it may modify; and the changes it makes to one Effect (calculated and shown; play applies them later)." testId="trait-v2">
       <WordsInput label="Trait category (for example Duration / Persistence)" value={category.key} testId="trait-v2-category" onChange={(v) => putTrait({ traitCategory: { key: asToken(String(v ?? ""), true), limit: typeof category.limit === "number" ? category.limit : 1 } })} />
       <NumberInput label="At most this many Traits of this category on one Effect" value={category.limit} testId="trait-v2-category-limit" onChange={(v) => putTrait({ traitCategory: { key: category.key ?? "", limit: v ?? 1 } })} allowBlank={false} />
       <Checks label="Only Effects of these categories" values={allCategories} chosen={Array.isArray(constraints.effectCategories) ? (constraints.effectCategories as string[]) : []} testId="trait-v2-effect-categories" onChange={(v) => putConstraint("effectCategories", v)} />
-      <RefList label="Only these Effects" kind="SPELL_EFFECT" value={constraints.effects} onChange={(v) => putConstraint("effects", v)} testId="trait-v2-effects" />
+      <RefList label="Only these Effects" kind={effectKind} value={constraints.effects} onChange={(v) => putConstraint("effects", v)} testId="trait-v2-effects" />
       <Checks label="Only Spells with this Targeting" values={vocab(catalog, "targetingSemanticShapes")} chosen={Array.isArray(constraints.targetings) ? (constraints.targetings as string[]) : []} testId="trait-v2-targetings" onChange={(v) => putConstraint("targetings", v)} />
       <Checks label="Only Spells with this Duration" values={vocab(catalog, "durationConcepts")} chosen={Array.isArray(constraints.durations) ? (constraints.durations as string[]) : []} testId="trait-v2-durations" onChange={(v) => putConstraint("durations", v)} />
       {mods.map((m, i) => {
@@ -2826,21 +2843,21 @@ function TraitV2Editor({ trait, putTrait, replaceTrait, catalog }: { trait: Reco
             <p>
               <strong>{words(String(m.kind), V2_MODIFICATION_WORDS)}</strong>
             </p>
-            {m.kind === "DURATION" ? (
+            {"operation" in m ? (
               <>
-                <Select label="How" value={m.operation} options={[{ value: "MULTIPLY", label: "Multiply the rounds by" }, { value: "ADD", label: "Add rounds" }]} testId={`${t}-operation`} onChange={(v) => setMod(i, { ...m, operation: v })} />
+                <Select label="How" value={m.operation} options={vocab(catalog, "traitDurationOperations").map((v) => ({ value: v, label: words(v, DURATION_OPERATION_WORDS) }))} testId={`${t}-operation`} onChange={(v) => setMod(i, { ...m, operation: v })} />
                 <NumberInput label="Amount" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
               </>
-            ) : m.kind === "ADDITIONAL_TARGET" ? (
-              <NumberInput label="Additional targets" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
-            ) : m.kind === "CONVERT_TARGETING" ? (
+            ) : "destination" in m ? (
               <Select label="Delivered as" value={m.destination} options={vocab(catalog, "traitConversionDestinations").map((v) => ({ value: v, label: tokenWords(v) }))} testId={`${t}-destination`} onChange={(v) => setMod(i, { ...m, destination: v })} />
-            ) : m.kind === "SAVE_MARGIN" ? (
+            ) : "margin" in m ? (
               <>
                 <NumberInput label="Failed by at least" value={m.margin} testId={`${t}-margin`} onChange={(v) => setMod(i, { ...m, margin: v ?? 1 })} allowBlank={false} />
-                <Select label="Raises" value={m.increase} options={[{ value: "PENALTY", label: "The penalty" }, { value: "DURATION_ROUNDS", label: "The Duration in rounds" }]} testId={`${t}-increase`} onChange={(v) => setMod(i, { ...m, increase: v })} />
+                <Select label="Raises" value={m.increase} options={vocab(catalog, "traitSaveMarginIncreases").map((v) => ({ value: v, label: words(v, SAVE_MARGIN_WORDS) }))} testId={`${t}-increase`} onChange={(v) => setMod(i, { ...m, increase: v })} />
                 <NumberInput label="By" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
               </>
+            ) : "amount" in m ? (
+              <NumberInput label="Additional targets" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
             ) : null}
             <button type="button" className="gov-link-button" onClick={() => putTrait({ modifications: mods.filter((_, j) => j !== i) })}>
               Remove this change

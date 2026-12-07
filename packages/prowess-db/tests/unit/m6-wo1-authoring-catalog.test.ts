@@ -78,6 +78,13 @@ import {
   WEAPON_PROFILE_KINDS,
   WEAPON_SCALING_MODELS,
   BONUS_TARGETS,
+  EFFECT_CATEGORIES,
+  ALTERNATIVE_KINDS,
+  WEAPON_RANGE_CLASSES,
+  TRAIT_MODIFICATIONS_V2,
+  TRAIT_DURATION_OPERATIONS,
+  TRAIT_SAVE_MARGIN_INCREASES,
+  TRAIT_CONVERSION_DESTINATIONS,
   CORE_PROCEDURES,
   DERIVED_STATISTICS,
 } from "@prowess/game";
@@ -245,6 +252,13 @@ describe("M6-WO1 authoring catalog (M6-I002 no second Definition catalog)", () =
       targetCategories: [...TARGET_CATEGORIES],
       traitFamilies: [...TRAIT_FAMILIES],
       traitModifications: [...TRAIT_MODIFICATIONS],
+      // RULES-WO2 W2-G31 / W2-G29.
+      alternativeKinds: [...ALTERNATIVE_KINDS],
+      weaponRangeClasses: [...WEAPON_RANGE_CLASSES],
+      traitModificationsV2: [...TRAIT_MODIFICATIONS_V2],
+      traitDurationOperations: [...TRAIT_DURATION_OPERATIONS],
+      traitSaveMarginIncreases: [...TRAIT_SAVE_MARGIN_INCREASES],
+      traitConversionDestinations: [...TRAIT_CONVERSION_DESTINATIONS],
       constructionPrerequisiteKinds: [...CONSTRUCTION_PREREQUISITE_KINDS],
       stackLimitKinds: [...STACK_LIMIT_KINDS],
       constructionSkillTracks: [...CONSTRUCTION_SKILL_TRACKS],
@@ -294,6 +308,7 @@ describe("M6-WO1 authoring catalog (M6-I002 no second Definition catalog)", () =
     expect(c.fixedLists["rollComparisonOperators"]).toEqual([...ROLL_COMPARISON_OPERATORS]);
     expect(c.fixedLists["naturalRolls:ADVANTAGE"]).toEqual([...ROLL_MODE_VARIABLES.ADVANTAGE]);
     expect(c.fixedLists["martialSaveRanks"]).toEqual(Object.keys(EFFECT_EXECUTION_POLICY.martialSaveControl));
+    for (const [family, cats] of Object.entries(EFFECT_CATEGORIES)) expect(c.fixedLists[`effectCategories:${family}`]).toEqual([...cats]);
     for (const [slot, vars] of Object.entries(CONSTRUCTION_FORMULA_INPUTS)) expect(c.fixedLists[`constructionInputs:${slot}`]).toEqual([...vars]);
     for (const [slot, vars] of Object.entries(CONDITION_POLICY_FORMULA_INPUTS)) expect(c.fixedLists[`conditionPolicyInputs:${slot}`]).toEqual([...vars]);
     for (const [slot, f] of Object.entries(MANEUVER_COST_POLICY.formulas)) expect(c.fixedLists[`maneuverCostInputs:${slot}`]).toEqual([...f.variables]);

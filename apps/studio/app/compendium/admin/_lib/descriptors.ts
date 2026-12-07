@@ -141,6 +141,8 @@ export type VocabularyName =
   | "weaponRangeClasses"
   | "traitModificationsV2"
   | "traitConversionDestinations"
+  | "traitDurationOperations"
+  | "traitSaveMarginIncreases"
   | "stackLimitKinds"
   | "constructionSkillTracks"
   // RULES-WO1 Phase F: mechanical relationships of Mage Art benefits, Condition outcomes and Summon hosts.
@@ -260,7 +262,7 @@ export type FieldDescriptor =
   /** RULES-WO1 Phase F: a whole Effect or Trait payload (key ""), edited in game language: what it does, how it
    *  resolves, the choices made when it is used, its costs, outcomes and construction rules. `branch` and
    *  `definitionKind` are filled in from the kind by descriptorFor. */
-  | (FieldBase & { readonly input: "componentMechanics"; readonly contract: MechanicsContract; readonly kinds?: { readonly affinity: string; readonly maneuverTargeting: string }; readonly branch?: string | null; readonly definitionKind?: string; /** RULES-WO2: the payload schema version being edited. */ readonly schemaVersion?: number });
+  | (FieldBase & { readonly input: "componentMechanics"; readonly contract: MechanicsContract; readonly kinds?: { readonly affinity: string; readonly maneuverTargeting: string; readonly spellEffect?: string }; readonly branch?: string | null; readonly definitionKind?: string; /** RULES-WO2: the payload schema version being edited. */ readonly schemaVersion?: number });
 /** The named lists the authoring-options service offers (RULES-WO1). */
 export type ContentTokenOptions = "skillRanks" | "calculatedValues" | "rankLadders" | "allRanks" | "weaponFamilies" | "weaponTraits" | "skills" | "maneuverComponents";
 
@@ -309,7 +311,7 @@ const RULES: FieldDescriptor = {
   help: "Structured rule data owned by the M5 contract for this kind. Everything that matters to the engine must be here — never only in Rules Text.",
 };
 /** RULES-WO1 Phase F: the exact kinds the guided component editors' reference pickers search (sanctioned literals). */
-const MECHANICS_KINDS = { affinity: "AFFINITY", maneuverTargeting: "MANEUVER_TARGETING" } as const;
+const MECHANICS_KINDS = { affinity: "AFFINITY", maneuverTargeting: "MANEUVER_TARGETING", spellEffect: "SPELL_EFFECT" } as const;
 const MECHANICS = (contract: MechanicsContract): FieldDescriptor => ({ key: "", label: "Mechanics", group: "Mechanics", input: "componentMechanics", contract, required: true });
 
 /** RULES-WO1 Phase F: how a STORED Effect / Trait reads in the Rules Reference — the game-language summary first, then

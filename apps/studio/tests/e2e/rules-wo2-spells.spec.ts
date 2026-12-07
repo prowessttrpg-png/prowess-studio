@@ -510,3 +510,89 @@ test("RULES-WO2 a Martial Expert builds and finalizes a Signature Maneuver from 
   expect(abilities.maneuvers?.length).toBe(1);
   expect(JSON.stringify(abilities.maneuvers)).toContain("Driving Cut");
 });
+
+// Checkpoint 23 (W2-G31): Bleeding Cut needs a Slashing or Piercing weapon, checked against the Action it is attached to.
+// One Maneuver holds the Long Blade's Slash AND its Bash. Attached to the Slash the Maneuver is valid; moved to the Bash of
+// the SAME Maneuver it is refused for that Action — the Slash beside it does not satisfy the requirement. Not finalized.
+test("RULES-WO2 W2-G31: Bleeding Cut is valid on the Slash and refused on the Bash of the same Maneuver", async ({ page }) => {
+  test.setTimeout(180_000);
+  const tab = (name: string) => page.getByRole("tab", { name, exact: true }).click();
+  const savedNow = async () => { await page.getByRole("button", { name: "Save now", exact: true }).click(); await expect(page.getByTestId("maneuver-save-state")).toHaveText("Saved", { timeout: 20_000 }); };
+  const attachTo = async (move: string) => {
+    const select = page.getByLabel("Attach effects1 to");
+    const value = await select.locator("option", { hasText: move }).first().getAttribute("value");
+    await select.selectOption(value!);
+  };
+  const validate = async () => { await page.getByRole("button", { name: "Validate Maneuver", exact: true }).click(); await expect(page.getByRole("button", { name: "Validate Maneuver", exact: true })).toBeEnabled({ timeout: 20_000 }); };
+  await page.goto(`${BASE}/characters/${world.martialistId}/maneuvers/new`);
+  await page.getByLabel("Maneuver name").fill("Opening Cut");
+  await page.getByRole("button", { name: "Start building" }).click();
+  await tab("Action Selection");
+  const attacks = page.getByRole("region", { name: "Weapon Attack" });
+  await attacks.getByRole("button", { name: /Long Blade — Slash/ }).click();
+  await attacks.getByRole("button", { name: /Long Blade — Bash/ }).click();
+  await tab("Effects");
+  const offer = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: "Select Bleeding Cut", exact: true }) });
+  await expect(offer.getByTestId("maneuver-option-action-requirement")).toContainText("checked against the Action it is attached to");
+  await expect(offer.getByTestId("maneuver-option-action-requirement")).toContainText("Slashing weapon; Piercing weapon");
+  await page.getByRole("button", { name: "Select Bleeding Cut", exact: true }).click();
+  await attachTo("Slash");
+  await tab("Duration");
+  await page.getByRole("button", { name: "Select Instant", exact: true }).click();
+  await savedNow();
+  await tab("Review");
+  await validate();
+  await expect(page.getByTestId("maneuver-issues")).toHaveCount(0);
+  await tab("Finalize");
+  await expect(page.getByRole("button", { name: "Finalize Maneuver", exact: true })).toBeEnabled({ timeout: 20_000 });
+  // The same Effect moved to the Bash (Bludgeoning) of the same Maneuver.
+  await tab("Effects");
+  await attachTo("Bash");
+  await savedNow();
+  await validate();
+  await expect(page.getByTestId("maneuver-issues")).toContainText(/prerequisite\.effect1\.requirement\.\w+/);
+  await tab("Finalize");
+  await expect(page.getByRole("button", { name: "Finalize Maneuver", exact: true })).toBeDisabled();
+  // The server agrees after a reload: the saved draft is refused for that Action only.
+  await page.reload();
+  await expect(page.getByTestId("maneuver-issues")).toContainText(/prerequisite\.effect1\.requirement\.\w+/, { timeout: 20_000 });
+});
+
+// Checkpoint 23 (W2-G29, SPELL_TRAIT version 2): Lingering Pressure (+8 MP) on Encumbering Pressure with the Rounds
+// Duration: 17 + 8 = 25 MP. The Trait is compatible only with a round-based Duration (s1012): switching the Spell to the
+// Combat Duration is refused with the Trait's own constraint. Not finalized.
+test("RULES-WO2 W2-G29: Lingering Pressure adds 8 MP to a Rounds Debuff and is refused with the Combat Duration", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto(`${BASE}/characters/${world.debufferId}?view=abilities`);
+  await expect(page.getByTestId("abilities-panel")).toBeVisible();
+  await page.getByTestId("abilities-new-spell").click();
+  await page.getByTestId("spell-new-name").fill("Lingering Steps");
+  await page.getByTestId("spell-new-start").click();
+  await expect(page.getByTestId("spell-builder")).toBeVisible();
+  await step(page, "AUTHORITY");
+  await page.getByTestId("spell-authority-ARCANE_AUTHORITY").check();
+  await step(page, "TARGETING");
+  await option(page, "spell-targeting-picker", "Single Target (Spell)").getByRole("radio").check();
+  await step(page, "EFFECTS");
+  await option(page, "spell-effect-picker", "Encumbering Pressure").getByTestId("spell-option-add").click();
+  await page.getByTestId("spell-effect").getByTestId("spell-resolution-save-stat").selectOption("CON");
+  await step(page, "DURATION");
+  await option(page, "spell-duration-picker", "Rounds").getByRole("radio").check();
+  await page.getByTestId("spell-panel-DURATION").getByTestId("spell-parameter-rounds").fill("2");
+  await saved(page);
+  await step(page, "REVIEW");
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("17 MP");
+  await step(page, "TRAITS");
+  await option(page, "spell-trait-picker", "Lingering Pressure").getByTestId("spell-option-add").click();
+  await expect(page.getByTestId("spell-trait")).toHaveCount(1);
+  await saved(page);
+  await step(page, "REVIEW");
+  await expect(page.getByTestId("spell-final-mp").first()).toHaveText("25 MP");
+  await expect(page.getByTestId("spell-issues")).toHaveCount(0);
+  await step(page, "DURATION");
+  await option(page, "spell-duration-picker", "Combat").getByRole("radio").check();
+  await saved(page);
+  await expect(page.getByTestId("spell-issues")).toContainText("trait.trait1.constraint.duration", { timeout: 20_000 });
+  await page.reload();
+  await expect(page.getByTestId("spell-issues")).toContainText("trait.trait1.constraint.duration", { timeout: 20_000 });
+});

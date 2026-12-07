@@ -61,6 +61,7 @@ describe("RULES-WO2 gate — the approved M5 change is narrow and exact", () => 
         "targeting/compile.ts", // W2-G27 option A: accepts a validated Release view (identity-checked); ordinary inputs unchanged
         "vocabulary/ability-construction.ts", // W2-G14: SIGNATURE_SLOT_USES gains SKILL_SLOT; W2-C28: Casting Condition capacity source AUTHORITY_RANK
         "vocabulary/core.ts", // bonus targets gain MAXIMUM_HP
+        "vocabulary/equipment.ts", // W2-G31: RANGED_ATTACK_TARGETING_MODES (a weapon is ranged for a Maneuver Effect requirement)
         "vocabulary/families.ts", // MANEUVER_EFFECT and SPELL_TRAIT [1, 2] (W2-G31, W2-G29); ANCESTRY, SKILL_BENEFIT and (B3) SPELL_EFFECT schemaVersions [1] → [1, 2]
       ].map((f) => G + f).sort(),
     );

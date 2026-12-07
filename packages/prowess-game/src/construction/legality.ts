@@ -606,7 +606,7 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
       for (const actionKey of targets) {
         const weaponFactKey = `maneuver.action.${actionKey ?? "unattached"}.weapon`;
         const bound = actionKey === null ? undefined : maneuverContext?.actionWeapons?.find((x) => x.actionKey === actionKey);
-        const members = bound === undefined ? [] : weaponFactMembers(bound.weapon);
+        const members = bound === undefined ? [] : weaponFactMembers(bound.facts);
         const ranks: JsonObject[] = [];
         const numericFacts: JsonObject[] = [];
         const key = `prerequisite.${c.use.componentKey}.${g.groupKey.toLowerCase()}.${actionKey ?? "unattached"}`;

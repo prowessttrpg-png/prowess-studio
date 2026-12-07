@@ -819,7 +819,7 @@ function FieldControl({ field, value, onChange, catalog, issues, payload, onCrea
       );
     case "componentMechanics": {
       const maneuver = shapeOf(TRAIT_FAMILY_SHAPES, field.branch) === "maneuver";
-      const kinds = field.kinds ?? { affinity: "", maneuverTargeting: "" };
+      const kinds = field.kinds ?? { affinity: "", maneuverTargeting: "", spellEffect: "" };
       return (
         <Shell field={field} issues={issues} composite>
           <MechanicsIssues.Provider value={issues}>

@@ -5,6 +5,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createRulesetContext } from "@prowess/rules";
 import { createProwessDefinitionBundle } from "./bundle/bundle.js";
+import { PROWESS_DEFINITION_STORAGE_KEY, validateStoredProwessDefinition } from "./index";
 import { signatureManeuverFixture } from "./testing/signature-maneuver-fixtures.js";
 import { martialProfile } from "./testing/weapon-fixtures.js";
 import { emptySignatureManeuverDraft, evaluateCharacterSignatureManeuver, type SignatureManeuverDraft } from "./character/signature-maneuver.js";
@@ -47,7 +48,6 @@ const w = withEffects([
   { key: "test.g31.effect.bleeding_cut", schemaVersion: 2, alternatives: SLASH_OR_PIERCE },
   { key: "test.g31.effect.stunning_blow", schemaVersion: 2, alternatives: STUNNING },
   { key: "test.g31.effect.thrown_form", schemaVersion: 2, alternatives: LIGHT_OR_BALANCED_MELEE },
-  { key: "test.g31.effect.version_one", schemaVersion: 1, alternatives: SLASH_OR_PIERCE },
   { key: "test.g31.effect.unknown_trait", schemaVersion: 2, alternatives: [{ kind: "WEAPON", match: { weaponTraits: ["WHIP_LIKE"] } }, { kind: "WEAPON", match: { damageTypes: ["SLASHING"] } }] },
 ]);
 const expert = martialProfile(base, "EXPERT");
@@ -96,9 +96,19 @@ describe("W2-G31 — requirement alternatives evaluated against the attached Act
     expect(run(draft("test.g31.effect.thrown_form", [action("attack1", 1, move("long_blade.slash"))], ["attack1"])).state).toBe("VALID");
   });
   it("version 1 refuses alternatives; an unknown weapon trait is a Definition defect", () => {
-    const v1 = run(draft("test.g31.effect.version_one", [action("attack1", 1, move("long_blade.slash"))], ["attack1"]));
-    expect(v1.state).toBe("INVALID");
-    expect(v1.issues.some((q) => q.code === "CONSTRUCTION.INVALID_COMPONENT_CONSTRUCTION_RULES" || /alternatives/.test(q.path))).toBe(true);
+    // Refused when it is stored (and so never reaches a Release or a bundle); version 2 with the same group is accepted,
+    // and the same version-1 payload without the group still reads exactly as before.
+    const stored = (schemaVersion: number, alternatives?: Alternatives) => {
+      const payload = JSON.parse(JSON.stringify(surge.payload)) as { rules: { construction?: Record<string, unknown> } };
+      payload.rules.construction = { prerequisites: [], stacking: { stackable: false }, ...(alternatives ? { alternatives: [{ groupKey: "WEAPON_REQUIREMENT", anyOf: alternatives }] } : {}) };
+      return validateStoredProwessDefinition({ entityType: PROWESS_DEFINITION_KINDS.MANEUVER_EFFECT.entityTypes[0] as never, structuredData: { [PROWESS_DEFINITION_STORAGE_KEY]: { schemaVersion, systemFamily: "MANEUVER", definitionKind: "MANEUVER_EFFECT", payload } } });
+    };
+    const v1 = stored(1, SLASH_OR_PIERCE);
+    expect(v1.ok).toBe(false);
+    expect(JSON.stringify(v1.ok ? null : v1.problems)).toMatch(/version-2 rule \(W2-G31\)/);
+    expect(stored(2, SLASH_OR_PIERCE).ok).toBe(true);
+    expect(stored(1).ok).toBe(true);
+    expect(stored(2, [{ kind: "WEAPON", match: { range: "SIDEWAYS" } }]).ok).toBe(false);
     const unknown = run(draft("test.g31.effect.unknown_trait", [action("attack1", 1, move("long_blade.slash"))], ["attack1"]));
     expect(unknown.state).toBe("INVALID");
     expect(unknown.issues.some((q) => /governed EQUIPMENT_TRAIT/.test(q.message))).toBe(true);
@@ -117,5 +127,8 @@ describe("W2-G31 — requirement alternatives evaluated against the attached Act
   it("Release identity: the shipped and earlier Effects carry no alternatives and evaluate as before", () => {
     void martial;
     expect(w.bundle.definitions.filter((d) => d.definitionKind === "MANEUVER_EFFECT" && d.schemaVersion === 1 && !d.canonicalKey.startsWith("test.g31")).every((d) => (d.payload as { rules: { construction?: { alternatives?: unknown } } }).rules.construction?.alternatives === undefined)).toBe(true);
+  });
+  it("registry: MANEUVER_EFFECT gains version 2 beside version 1 and nothing else changes", () => {
+    expect(PROWESS_DEFINITION_KINDS.MANEUVER_EFFECT.schemaVersions).toEqual([1, 2]);
   });
 });

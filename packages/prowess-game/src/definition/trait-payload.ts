@@ -10,6 +10,9 @@ export const TRAIT_FAMILIES = deepFreeze(["SHARED", "SPELL", "MANEUVER"] as cons
 export const TRAIT_MODIFICATIONS = deepFreeze(["DAMAGE_TYPE", "TARGETING_MEASURE", "RESOLUTION", "TRIGGER", "COST"] as const);
 /** RULES-WO2 W2-G29 (SPELL_TRAIT version 2): modifications of one Effect, calculated and shown, applied in play later. */
 export const TRAIT_MODIFICATIONS_V2 = deepFreeze(["DURATION", "ADDITIONAL_TARGET", "CONVERT_TARGETING", "COEXIST", "SAVE_MARGIN"] as const);
+/** RULES-WO2 W2-G29: how a DURATION modification changes a round-based Duration, and what a SAVE_MARGIN modification raises. */
+export const TRAIT_DURATION_OPERATIONS = deepFreeze(["MULTIPLY", "ADD"] as const);
+export const TRAIT_SAVE_MARGIN_INCREASES = deepFreeze(["PENALTY", "DURATION_ROUNDS"] as const);
 export const TRAIT_CONVERSION_DESTINATIONS = deepFreeze(["ZONE", "AURA"] as const);
 export const TRAIT_ERROR_CODES = deepFreeze({ INVALID: "PROWESS_TRAIT.INVALID", MISSING_RULE: "PROWESS_TRAIT.MISSING_RULE", INCOMPATIBLE: "PROWESS_TRAIT.INCOMPATIBLE", PARAMETER: "PROWESS_TRAIT.PARAMETER", CAPACITY_UNRESOLVED: "PROWESS_TRAIT.CAPACITY_UNRESOLVED" });
 export type TraitFamily = typeof TRAIT_FAMILIES[number];
@@ -149,10 +152,10 @@ function readV2Modification(v: unknown, kind: (typeof TRAIT_MODIFICATIONS_V2)[nu
   if (kind === "COEXIST") return readRecord(v, a, p, E, ["kind"], ["kind"]) ? { kind } : null;
   if (kind === "ADDITIONAL_TARGET") { const q = readRecord(v, a, p, E, ["kind", "amount"], ["kind", "amount"]); const n = q ? positive(own(q, "amount"), [...a, "amount"], "amount") : null; return n === null ? null : { kind, amount: n }; }
   if (kind === "CONVERT_TARGETING") { const q = readRecord(v, a, p, E, ["kind", "destination"], ["kind", "destination"]); const d = q ? readEnum(own(q, "destination"), TRAIT_CONVERSION_DESTINATIONS, [...a, "destination"], p, E, "conversion destination") : null; return d === null ? null : { kind, destination: d }; }
-  if (kind === "DURATION") { const q = readRecord(v, a, p, E, ["kind", "operation", "amount"], ["kind", "operation", "amount"]); const op = q ? readEnum(own(q, "operation"), ["MULTIPLY", "ADD"] as const, [...a, "operation"], p, E, "duration operation") : null; const n = q ? positive(own(q, "amount"), [...a, "amount"], "amount") : null; return op === null || n === null ? null : { kind, operation: op, amount: n }; }
+  if (kind === "DURATION") { const q = readRecord(v, a, p, E, ["kind", "operation", "amount"], ["kind", "operation", "amount"]); const op = q ? readEnum(own(q, "operation"), TRAIT_DURATION_OPERATIONS, [...a, "operation"], p, E, "duration operation") : null; const n = q ? positive(own(q, "amount"), [...a, "amount"], "amount") : null; return op === null || n === null ? null : { kind, operation: op, amount: n }; }
   const q = readRecord(v, a, p, E, ["kind", "margin", "increase", "amount"], ["kind", "margin", "increase", "amount"]);
   const margin = q ? positive(own(q, "margin"), [...a, "margin"], "margin") : null;
-  const increase = q ? readEnum(own(q, "increase"), ["PENALTY", "DURATION_ROUNDS"] as const, [...a, "increase"], p, E, "what the margin increases") : null;
+  const increase = q ? readEnum(own(q, "increase"), TRAIT_SAVE_MARGIN_INCREASES, [...a, "increase"], p, E, "what the margin increases") : null;
   const amount = q ? positive(own(q, "amount"), [...a, "amount"], "amount") : null;
   return margin === null || increase === null || amount === null ? null : { kind, margin, increase, amount };
 }

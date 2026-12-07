@@ -15,7 +15,7 @@ export interface ManeuverCompilationContext {
    */
   /** RULES-WO2 W2-G31: the authored Effect-to-Action attachments of the Maneuver being compiled. */
   readonly effectAttachments?: readonly { readonly effectKey: string; readonly actionKeys: readonly string[] }[];
-  readonly actionWeapons?: readonly { readonly actionKey: string; readonly weapon: ActionWeaponFacts; readonly provenance: readonly ProwessDefinitionRef[] }[];
+  readonly actionWeapons?: readonly { readonly actionKey: string; readonly facts: ActionWeaponFacts; readonly provenance: readonly ProwessDefinitionRef[] }[];
 }
 /** RULES-WO2 W2-G31: one Action's weapon, as governed data (never prose). */
 export interface ActionWeaponFacts {

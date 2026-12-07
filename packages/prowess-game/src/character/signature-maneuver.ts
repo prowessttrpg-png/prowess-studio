@@ -15,6 +15,7 @@ import type { ManeuverCompilationContext } from "../construction/maneuver-contex
 import { bindWeaponAttackToManeuver } from "../equipment/bridge.js";
 import { indexWeaponLibrary } from "../equipment/catalog.js";
 import type { CharacterAttackLibrary } from "../equipment/library.js";
+import { RANGED_ATTACK_TARGETING_MODES } from "../vocabulary/equipment.js";
 import { clonePlainData, deepFreeze, isPlainObject } from "../internal/plain-data.js";
 import { Problems, checkPlainData, finish, readRecord, isExactLabel, type ProwessProblem, type ProwessOutcome } from "../internal/problems.js";
 import type { CharacterMechanicalProfile } from "./advancement.js";
@@ -151,7 +152,7 @@ export function evaluateCharacterSignatureManeuver(request: { readonly bundle: P
     // RULES-WO2 W2-G31: the governed properties of THIS Action's weapon and selected damage profile.
     const entry = index.weapons.find(w => isSameExactDefinition(w.ref, source.weapon));
     const profile = attack.damage.find(d => d.profileKey === source.damageProfileKey);
-    if (entry && profile) weapons.push({ actionKey: a.componentKey, provenance: [source.weapon, source.attack], weapon: { category: entry.payload.category, damageType: profile.damageType, range: entry.attacks.some(x => x.payload.targeting.mode === "RANGED_MULTIPLIER" || x.payload.targeting.mode === "LINE" || x.payload.targeting.mode === "CONE") ? "RANGED" : "MELEE", weaponTraits: entry.weaponProperties.map(t => t.traitKey), equipmentRole: entry.payload.equipmentRole, profileKind: entry.payload.profileKind, family: entry.payload.familyKey } });
+    if (entry && profile) weapons.push({ actionKey: a.componentKey, provenance: [source.weapon, source.attack], facts: { category: entry.payload.category, damageType: profile.damageType, range: entry.attacks.some(x => RANGED_ATTACK_TARGETING_MODES.includes(x.payload.targeting.mode)) ? "RANGED" : "MELEE", weaponTraits: entry.weaponProperties.map(t => t.traitKey), equipmentRole: entry.payload.equipmentRole, profileKind: entry.payload.profileKind, family: entry.payload.familyKey } });
     return [{ componentKey: a.componentKey, order: a.order, definition: source.attack, parameters: {} }];
   });
   if (!context.ok) p.add("SIGNATURE_MANEUVER.INVALID_CONTEXT", ["ruleset"], "An exact valid Ruleset context is required");

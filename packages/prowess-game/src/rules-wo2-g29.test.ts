@@ -125,4 +125,7 @@ describe("W2-G29 items 1–4 — Effect categories, Trait categories, constraint
     const e = validateStoredProwessDefinition({ entityType: "SPELL_EFFECT", structuredData: { prowessDefinition: { schemaVersion: 2, systemFamily: "SPELL", definitionKind: "SPELL_EFFECT", payload: debuff("ROLL_IMPAIRMENT") } } });
     expect(e.ok, JSON.stringify(e)).toBe(true);
   });
+  it("registry: SPELL_TRAIT gains version 2 beside version 1 and nothing else changes", () => {
+    expect(PROWESS_DEFINITION_KINDS.SPELL_TRAIT.schemaVersions).toEqual([1, 2]);
+  });
 });

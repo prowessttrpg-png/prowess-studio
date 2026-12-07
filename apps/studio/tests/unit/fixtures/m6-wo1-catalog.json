@@ -362,9 +362,10 @@
         "GENERIC_RULE"
       ],
       "supportedSchemaVersions": [
-        1
+        1,
+        2
       ],
-      "authoringSchemaVersion": 1,
+      "authoringSchemaVersion": 2,
       "authorable": true
     },
     {
@@ -616,9 +617,10 @@
         "SPELL_TRAIT"
       ],
       "supportedSchemaVersions": [
-        1
+        1,
+        2
       ],
-      "authoringSchemaVersion": 1,
+      "authoringSchemaVersion": 2,
       "authorable": true
     },
     {
@@ -1435,6 +1437,35 @@
       "SKILL_RANK_AT_LEAST",
       "AFFINITY_RANK_AT_LEAST"
     ],
+    "alternativeKinds": [
+      "WEAPON",
+      "SKILL_RANK_AT_LEAST",
+      "AFFINITY_RANK_AT_LEAST",
+      "STAT_AT_LEAST"
+    ],
+    "weaponRangeClasses": [
+      "MELEE",
+      "RANGED"
+    ],
+    "traitModificationsV2": [
+      "DURATION",
+      "ADDITIONAL_TARGET",
+      "CONVERT_TARGETING",
+      "COEXIST",
+      "SAVE_MARGIN"
+    ],
+    "traitDurationOperations": [
+      "MULTIPLY",
+      "ADD"
+    ],
+    "traitSaveMarginIncreases": [
+      "PENALTY",
+      "DURATION_ROUNDS"
+    ],
+    "traitConversionDestinations": [
+      "ZONE",
+      "AURA"
+    ],
     "stackLimitKinds": [
       "FIXED",
       "TRACK_RANK_VALUE"
@@ -1663,6 +1694,28 @@
       "TRAINED",
       "EXPERT",
       "MASTER"
+    ],
+    "effectCategories:DEBUFF": [
+      "COST_INCREASE",
+      "ROLL_IMPAIRMENT",
+      "DEFENSE_DEGRADATION",
+      "RANGE_POSITION",
+      "LIMITED_ACTION"
+    ],
+    "effectCategories:BUFF": [
+      "STAT",
+      "ROLL",
+      "DEFENSIVE",
+      "ACTION",
+      "AURA"
+    ],
+    "effectCategories:CONTROL": [
+      "HARD_LOCK",
+      "MOVEMENT_LOCK",
+      "FORCED_MOVEMENT",
+      "COUNTER_ACTION",
+      "CASTING_INTERFERENCE",
+      "ZONE"
     ],
     "naturalRolls:NORMAL": [
       "r1"

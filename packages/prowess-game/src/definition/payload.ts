@@ -350,6 +350,14 @@ function readComponentPayload(contract: AbilityComponentContract, branch: "SPELL
       // Affinity access entry) is read as executable here — its typed rules, costs and construction rules. One that uses
       // none keeps the version-1 structure-only reading, so an unfinished draft validates exactly as before.
       if (schemaVersion >= 2 && branch === "SPELL" && effectFamily !== null && usesSpellEffectV2((payload as unknown as EffectDefinitionPayload).rules as JsonObject)) readSpellEffectV2(payload as unknown as EffectDefinitionPayload, at, p);
+      // RULES-WO2 W2-G31: requirement alternatives are a MANEUVER_EFFECT version-2 rule. A payload that states them is
+      // read here (so a malformed group, or one stored under version 1, is refused when it is stored, not only when a
+      // Maneuver is built); one that does not keeps the version-1 structure-only reading.
+      const maneuverConstruction = branch === "MANEUVER" ? own((payload as unknown as EffectDefinitionPayload).rules as Record<string, unknown>, "construction") : undefined;
+      if (isPlainObject(maneuverConstruction) && own(maneuverConstruction, "alternatives") !== undefined) {
+        if (schemaVersion < 2) p.add(C.INVALID_PAYLOAD, [...at, "rules", "construction", "alternatives"], "requirement alternatives are a MANEUVER_EFFECT version-2 rule (W2-G31); version 1 cannot state them");
+        else readComponentConstructionRules((payload as unknown as EffectDefinitionPayload).rules as JsonObject, [...at, "rules"], p, { actionAlternatives: true });
+      }
       break;
     }
     case "TRAIT": {

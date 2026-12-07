@@ -8,7 +8,7 @@ const RULES_WO1_KINDS: readonly string[] = ["CALCULATED_VALUE", "SKILL_BENEFIT",
 /** Reserved kinds a LATER Work Order (RULES-WO1 Phase C) activated: ONLY their schemaVersions change (rules-wo1-reference.test.ts). */
 const RULES_WO1_ACTIVATED: readonly string[] = ["ARMOR", "STATUS_CONDITION", "SUMMON_TYPE", "SUMMON_TRAIT", "MISSION_RULE"];
 /** Kinds a LATER Work Order (RULES-WO2) gave an additional schema version: ONLY their schemaVersions change (rules-wo2-ancestry.test.ts). */
-const RULES_WO2_VERSIONED: readonly string[] = ["ANCESTRY", "SPELL_EFFECT"]; // RULES-WO2 adds version 2 beside version 1
+const RULES_WO2_VERSIONED: readonly string[] = ["ANCESTRY", "SPELL_EFFECT", "MANEUVER_EFFECT", "SPELL_TRAIT"]; // RULES-WO2 adds version 2 beside version 1 (MANEUVER_EFFECT and SPELL_TRAIT at checkpoint 23: W2-G31, W2-G29)
 
 /**
  * PAS-10 M6-WO4 — registry change guard. Every Prowess Definition kind specification that existed at the M6-WO4 base
