@@ -550,12 +550,14 @@ test("RULES-WO2 W2-G31: Bleeding Cut is valid on the Slash and refused on the Ba
   await attachTo("Bash");
   await savedNow();
   await validate();
-  await expect(page.getByTestId("maneuver-issues")).toContainText(/prerequisite\.effect1\.requirement\.\w+/);
+  // The requirement fails for the Bash (action2) only; the Slash (action1) beside it is never consulted.
+  await expect(page.getByTestId("maneuver-issues")).toContainText("prerequisite.effects1.requirement.action2");
+  await expect(page.getByTestId("maneuver-issues")).not.toContainText("prerequisite.effects1.requirement.action1");
   await tab("Finalize");
   await expect(page.getByRole("button", { name: "Finalize Maneuver", exact: true })).toBeDisabled();
   // The server agrees after a reload: the saved draft is refused for that Action only.
   await page.reload();
-  await expect(page.getByTestId("maneuver-issues")).toContainText(/prerequisite\.effect1\.requirement\.\w+/, { timeout: 20_000 });
+  await expect(page.getByTestId("maneuver-issues")).toContainText("prerequisite.effects1.requirement.action2", { timeout: 20_000 });
 });
 
 // Checkpoint 23 (W2-G29, SPELL_TRAIT version 2): Lingering Pressure (+8 MP) on Encumbering Pressure with the Rounds
@@ -592,7 +594,10 @@ test("RULES-WO2 W2-G29: Lingering Pressure adds 8 MP to a Rounds Debuff and is r
   await step(page, "DURATION");
   await option(page, "spell-duration-picker", "Combat").getByRole("radio").check();
   await saved(page);
+  await expect(page.getByRole("tab", { name: /Traits \(needs attention\)/ })).toBeVisible();
+  await step(page, "REVIEW");
   await expect(page.getByTestId("spell-issues")).toContainText("trait.trait1.constraint.duration", { timeout: 20_000 });
   await page.reload();
+  await step(page, "REVIEW");
   await expect(page.getByTestId("spell-issues")).toContainText("trait.trait1.constraint.duration", { timeout: 20_000 });
 });
