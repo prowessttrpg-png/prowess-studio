@@ -51,6 +51,13 @@ unchanged.
 **Next step:** implement items 1–4 as one registered change, then author the Debuff, Buff and Control Traits whose
 modifications they cover.
 
+**Status at checkpoint 23:** items 1–4 are implemented (SPELL_EFFECT version 2 `effectCategory`; SPELL_TRAIT version 2
+`traitCategory`, `constraints` and the modifications `DURATION`, `ADDITIONAL_TARGET`, `CONVERT_TARGETING`
+(destination ZONE or AURA), `COEXIST`, `SAVE_MARGIN`). Eleven Debuff, Buff and Control Traits are populated; play
+defers the modifications. Held: the unresolved decisions above, W2-C40 (Traits that name "Spell Cost", "Action
+Cost", "Armor" or "Evasion" Effects) and further kinds (Save DC bonus, die steps, cost reduction with a floor, damage
+distribution and manipulation).
+
 ## W2-G30 — Spell Interference
 
 **Settled implementation:**
@@ -88,10 +95,16 @@ Zone question is answered.
 
 **Then:** populate Line and Radius Attack Conversion, the Range / Reach Effects and the Martial Condition Effects.
 
+**Status at checkpoint 23:** implemented as MANEUVER_EFFECT version 2 `rules.construction.alternatives`. Precision,
+Return Curve and Reach turned out to be governed weapon traits and are mapped; Chain and Whip-like are not mapped
+(`weapon-term-mapping-register.md`, W2-C36). Populated: Line, Radius, Thrown Form, Returning Strike and ten Martial
+Condition Effects. Held: Projected Edge (W2-C34), Force Thrust (W2-C35), Chain Lash (W2-C36), Ghost Reach (W2-C37).
+
 ## Order of work
 
 1. W2-G28 (a), (b), (c), (e) — done at checkpoint 22.
-2. W2-G31 (unlocks about 20 Maneuver Effects).
-3. W2-G29 items 1–4 (unlocks most Debuff, Buff and Control Traits).
+2. W2-G31 (unlocks about 20 Maneuver Effects) — done at checkpoint 23.
+3. W2-G29 items 1–4 (unlocks most Debuff, Buff and Control Traits) — done at checkpoint 23.
+3a. W2-G33 (Commitment Die and Damage Die Step tables) and the Maneuver Conditions catalogue (missing authoring).
 4. W2-G30.
 5. W2-G28 (d), after W2-C32.
