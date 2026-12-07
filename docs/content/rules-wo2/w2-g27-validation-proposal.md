@@ -105,8 +105,8 @@ continues and the 20 s browser allowance stays a functional timeout only.
     a module-private Symbol and throws otherwise, so nothing outside the module can construct a view.
   - `prepareReleaseView(input)` is the **only** way to get one. It runs the full `createProwessDefinitionBundle`
     validation and `createRulesetContext`, exactly as before, then builds a deep-frozen view.
-  - `isReleaseView(value)` is the private-field brand check (`#token in value`). A structurally identical copy, a JSON
-    round trip, an object with a forged `__releaseView` key or a getter does not pass it.
+  - `isReleaseView(value)` is the private-field brand check (`#token in value`). A spread copy, a JSON round trip, an
+    object built on the class prototype and the plain bundle do not pass it.
   - There is no module-level mutable state: no `let`, `Map`, `Set`, `WeakMap` or `WeakSet` at module scope. The M5-WO1
     static audit passes without an exemption.
 - At each of the nine public boundaries that take a bundle (legality, targeting, affinity, effect compile, core compile,
