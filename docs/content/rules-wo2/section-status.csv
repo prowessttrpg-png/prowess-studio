@@ -857,7 +857,7 @@ s854,B3,Damage Does Not Replace Other Branches,10,0,0,0,10,UNIMPLEMENTED,no,
 s855,B3,DAMAGE TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s856,B3,CORE DAMAGE TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
 s857,B3,Output,5,0,0,0,5,UNIMPLEMENTED,no,
-s858,B3,Trait Category Limits,9,0,0,0,9,UNIMPLEMENTED,no,
+s858,B3,Trait Category Limits,9,9,0,0,0,COMPLETE,yes,the per-category limit is the SPELL_TRAIT version-2 traitCategory contract (W2-G29); no Trait of this family is populated yet
 s859,B3,Damage Conversion and Saving Throws,3,0,0,0,3,UNIMPLEMENTED,no,
 s860,B3,Damage Types Do Not Automatically Apply Conditions,2,0,0,0,2,UNIMPLEMENTED,no,
 s861,B3,I. DAMAGE CONVERSION TRAITS,2,0,0,0,2,UNIMPLEMENTED,no,
@@ -876,36 +876,36 @@ s873,B3,Light,16,0,0,0,16,UNIMPLEMENTED,no,
 s874,B3,Dark,17,0,0,0,17,UNIMPLEMENTED,no,
 s875,B3,DAMAGE CONVERSION SUMMARY,14,0,0,0,14,PROVISIONAL,no,
 s876,B3,II. DAMAGE DISTRIBUTION TRAITS,7,0,0,0,7,UNIMPLEMENTED,no,
-s877,B3,Explosive,16,0,0,0,16,UNIMPLEMENTED,no,
-s878,B3,Fragmentation,15,0,0,0,15,UNIMPLEMENTED,no,
-s879,B3,Chain Reaction,14,0,0,0,14,UNIMPLEMENTED,no,
-s880,B3,Piercing Path,16,0,0,0,16,UNIMPLEMENTED,no,
-s881,B3,Cascade,12,0,0,0,12,UNIMPLEMENTED,no,
-s882,B3,Ricochet,22,0,0,0,22,UNIMPLEMENTED,no,
+s877,B3,Explosive,16,0,0,0,16,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s878,B3,Fragmentation,15,0,0,0,15,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s879,B3,Chain Reaction,14,0,0,0,14,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s880,B3,Piercing Path,16,0,0,0,16,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s881,B3,Cascade,12,0,0,0,12,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s882,B3,Ricochet,22,0,0,0,22,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
 s883,B3,III. IMPACT TRAITS,4,0,0,0,4,UNIMPLEMENTED,no,
 s884,B3,Impact Trigger Rule,7,0,0,0,7,UNIMPLEMENTED,no,
-s885,B3,Push,12,0,0,0,12,UNIMPLEMENTED,no,
-s886,B3,Knockback,13,0,0,0,13,UNIMPLEMENTED,no,
-s887,B3,Slam,13,0,0,0,13,UNIMPLEMENTED,no,
-s888,B3,Pull,11,0,0,0,11,UNIMPLEMENTED,no,
-s889,B3,Launch,13,0,0,0,13,UNIMPLEMENTED,no,
-s890,B3,Shockwave,14,0,0,0,14,UNIMPLEMENTED,no,
-s891,B3,Stagger,11,0,0,0,11,UNIMPLEMENTED,no,
-s892,B3,Pin,12,0,0,0,12,UNIMPLEMENTED,no,
+s885,B3,Push,12,0,0,0,12,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s886,B3,Knockback,13,0,0,0,13,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s887,B3,Slam,13,0,0,0,13,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s888,B3,Pull,11,0,0,0,11,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s889,B3,Launch,13,0,0,0,13,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s890,B3,Shockwave,14,0,0,0,14,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s891,B3,Stagger,11,0,0,0,11,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s892,B3,Pin,12,0,0,0,12,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
 s893,B3,IMPACT TRAIT SUMMARY,9,0,0,0,9,PROVISIONAL,no,
 s894,B3,IV. DAMAGE MANIPULATION TRAITS,8,0,0,0,8,UNIMPLEMENTED,no,
-s895,B3,Armor Piercing,12,0,0,0,12,UNIMPLEMENTED,no,
-s896,B3,Sundering,16,0,0,0,16,UNIMPLEMENTED,no,
-s897,B3,Overchannel,14,0,0,0,14,UNIMPLEMENTED,no,
-s898,B3,Devastating,13,0,0,0,13,UNIMPLEMENTED,no,
-s899,B3,Rending,11,0,0,0,11,UNIMPLEMENTED,no,
-s900,B3,Relentless,11,0,0,0,11,UNIMPLEMENTED,no,
-s901,B3,Corrosive,11,0,0,0,11,UNIMPLEMENTED,no,
-s902,B3,Rupture,11,0,0,0,11,UNIMPLEMENTED,no,
+s895,B3,Armor Piercing,12,0,0,0,12,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s896,B3,Sundering,16,0,0,0,16,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s897,B3,Overchannel,14,0,0,0,14,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s898,B3,Devastating,13,0,0,0,13,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s899,B3,Rending,11,0,0,0,11,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s900,B3,Relentless,11,0,0,0,11,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s901,B3,Corrosive,11,0,0,0,11,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
+s902,B3,Rupture,11,0,0,0,11,UNIMPLEMENTED,yes,"held: W2-G29 further kinds — damage distribution, impact and damage manipulation (beyond items 1–4)"
 s903,B3,DAMAGE MANIPULATION SUMMARY,9,0,0,0,9,PROVISIONAL,no,
 s904,B3,V. SAVE REFINEMENT TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
-s905,B3,Limited Save,13,0,0,0,13,UNIMPLEMENTED,no,
-s906,B3,Forced Save,13,0,0,0,13,UNIMPLEMENTED,no,
+s905,B3,Limited Save,13,0,0,0,13,UNRESOLVED_CANON,yes,Save Refinement: who chooses the Save
+s906,B3,Forced Save,13,0,0,0,13,UNRESOLVED_CANON,yes,Save Refinement: who chooses the Save
 s907,B3,SAVE REFINEMENT SUMMARY,3,0,0,0,3,PROVISIONAL,no,
 s908,B3,DAMAGE TRAIT SUMMARY BY CATEGORY,0,0,0,0,0,STRUCTURAL,no,
 s909,B3,Damage Conversion,14,0,0,0,14,UNIMPLEMENTED,no,
@@ -950,24 +950,24 @@ s947,B3,HEALING TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s948,B3,CORE HEALING TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
 s949,B3,Healing Trait Compatibility,6,0,0,0,6,UNIMPLEMENTED,no,
 s950,B3,Healing Dice Step,9,0,0,0,9,UNIMPLEMENTED,no,
-s951,B3,Healing Trait Category Limits,9,0,0,0,9,UNIMPLEMENTED,no,
+s951,B3,Healing Trait Category Limits,9,9,0,0,0,COMPLETE,yes,the per-category limit is the SPELL_TRAIT version-2 traitCategory contract (W2-G29); no Trait of this family is populated yet
 s952,B3,I. MAGNITUDE & EFFICIENCY TRAITS,1,0,0,0,1,UNIMPLEMENTED,no,
-s953,B3,Amplified Restoration,20,0,0,0,20,UNIMPLEMENTED,no,
-s954,B3,Focused Healing,9,0,0,0,9,UNIMPLEMENTED,no,
+s953,B3,Amplified Restoration,20,0,0,0,20,UNIMPLEMENTED,yes,held: W2-G29 further kind: a healing die step stacked to Arcana Rank
+s954,B3,Focused Healing,9,0,0,0,9,UNIMPLEMENTED,yes,held: W2-G29 further kind: Advantage on healing dice
 s955,B3,II. DISTRIBUTION & REDIRECTION TRAITS,1,0,0,0,1,UNIMPLEMENTED,no,
-s956,B3,Split Restoration,10,0,0,0,10,UNIMPLEMENTED,no,
-s957,B3,Chain Healing,14,0,0,0,14,UNIMPLEMENTED,no,
-s958,B3,Life Transfer,11,0,0,0,11,UNIMPLEMENTED,no,
+s956,B3,Split Restoration,10,0,0,0,10,UNIMPLEMENTED,yes,held: W2-G29 further kind: dividing dice between targets
+s957,B3,Chain Healing,14,0,0,0,14,UNIMPLEMENTED,yes,held: W2-G29 further kind: healing jumps
+s958,B3,Life Transfer,11,0,0,0,11,UNIMPLEMENTED,yes,held: W2-G29 further kind: an HP cost adding a die
 s959,B3,III. TIMING & SUSTAIN TRAITS,1,0,0,0,1,UNIMPLEMENTED,no,
-s960,B3,Sustained Regeneration,15,0,0,0,15,UNIMPLEMENTED,no,
-s961,B3,Delayed Restoration,10,0,0,0,10,UNIMPLEMENTED,no,
+s960,B3,Sustained Regeneration,15,0,0,0,15,UNIMPLEMENTED,yes,"held: Sustain (B4, Q-01–Q-04)"
+s961,B3,Delayed Restoration,10,0,0,0,10,UNIMPLEMENTED,yes,held: W2-G29 further kind: delayed resolution priced per round
 s962,B3,IV. RANGE & DELIVERY TRAITS,1,0,0,0,1,UNIMPLEMENTED,no,
-s963,B3,Remote Mending,10,0,0,0,10,UNIMPLEMENTED,no,
-s964,B3,Aura of Renewal,13,0,0,0,13,UNIMPLEMENTED,no,
+s963,B3,Remote Mending,10,0,0,0,10,UNIMPLEMENTED,yes,held: W2-G29: 'Extended Reach scaling rules' are not stated
+s964,B3,Aura of Renewal,13,0,0,0,13,UNIMPLEMENTED,yes,held: needs Area Healing (not populated)
 s965,B3,V. CONDITIONAL & REACTIVE HEALING TRAITS,1,0,0,0,1,UNIMPLEMENTED,no,
-s966,B3,Reactive Mend,10,0,0,0,10,UNIMPLEMENTED,no,
-s967,B3,Last Stand Restoration,13,0,0,0,13,UNIMPLEMENTED,no,
-s968,B3,HEALING TRAIT SUMMARY TABLE,12,0,0,0,12,PROVISIONAL,no,
+s966,B3,Reactive Mend,10,0,0,0,10,UNRESOLVED_CANON,yes,
+s967,B3,Last Stand Restoration,13,0,0,0,13,UNRESOLVED_CANON,yes,
+s968,B3,HEALING TRAIT SUMMARY TABLE,12,12,0,0,0,COMPLETE,yes,summary table
 s969,B3,HEALING TRAIT DESIGN NOTES,0,0,0,0,0,STRUCTURAL,no,
 s970,B3,Healing Traits Modify Restoration,3,0,0,0,3,UNIMPLEMENTED,no,
 s971,B3,"Healing Can Be Reliable or Efficient, Not Both for Free",4,0,0,0,4,UNIMPLEMENTED,no,
@@ -1008,26 +1008,26 @@ s1005,B3,Action Drain,18,14,0,4,4,PARTIAL,yes,"checkpoint 20: authored and price
 s1006,B3,DEBUFF EFFECT SUMMARY TABLE,26,24,0,2,2,PARTIAL,yes,summary table and Debuff Limits
 s1007,B3,DEBUFF TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s1008,B3,X. CORE DEBUFF TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
-s1009,B3,Debuff Traits Cannot Create Hard Lockdown,2,0,0,0,2,UNIMPLEMENTED,no,
-s1010,B3,Debuff Trait Category Limits,9,0,0,0,9,UNIMPLEMENTED,no,
+s1009,B3,Debuff Traits Cannot Create Hard Lockdown,2,2,0,0,0,COMPLETE,yes,Debuff Traits cannot create hard lockdown: none of the populated Debuff Traits converts a Debuff into Control
+s1010,B3,Debuff Trait Category Limits,9,9,0,0,0,COMPLETE,yes,each Debuff Trait names its category and the limit of one per Debuff Effect
 s1011,B3,XI. DURATION & PERSISTENCE TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1012,B3,Lingering Pressure,8,0,0,0,8,UNIMPLEMENTED,no,
-s1013,B3,Sustained Disruption,11,0,0,0,11,UNIMPLEMENTED,no,
+s1012,B3,Lingering Pressure,8,8,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1013,B3,Sustained Disruption,11,0,0,0,11,UNIMPLEMENTED,yes,"held: Sustain (B4, Q-01–Q-04)"
 s1014,B3,XII. TARGETING & AREA TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1015,B3,Spread Pressure,9,0,0,0,9,UNIMPLEMENTED,no,
-s1016,B3,Zone of Interference,11,0,0,0,11,UNIMPLEMENTED,no,
+s1015,B3,Spread Pressure,9,9,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1016,B3,Zone of Interference,11,11,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
 s1017,B3,XIII. COST ESCALATION TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1018,B3,Escalating Tax,9,0,0,0,9,UNIMPLEMENTED,no,
-s1019,B3,Persistent Drain,9,0,0,0,9,UNIMPLEMENTED,no,
+s1018,B3,Escalating Tax,9,9,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1019,B3,Persistent Drain,9,0,0,0,9,UNRESOLVED_CANON,yes,
 s1020,B3,XIV. TRIGGERED & REACTIVE TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1021,B3,Punishing Trigger,15,0,0,0,15,UNIMPLEMENTED,no,
-s1022,B3,Reactive Hex,10,0,0,0,10,UNIMPLEMENTED,no,
+s1021,B3,Punishing Trigger,15,0,0,0,15,UNRESOLVED_CANON,yes,
+s1022,B3,Reactive Hex,10,0,0,0,10,UNRESOLVED_CANON,yes,
 s1023,B3,XV. INTENSITY & COMMITMENT TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1024,B3,Focused Weakness,18,0,0,0,18,UNIMPLEMENTED,no,
-s1025,B3,Overpressurize,10,0,0,0,10,UNIMPLEMENTED,no,
+s1024,B3,Focused Weakness,18,0,0,0,18,UNIMPLEMENTED,yes,"held: W2-G29 further kind: a Save DC bonus, stacked to Arcana Rank"
+s1025,B3,Overpressurize,10,0,0,0,10,UNRESOLVED_CANON,yes,
 s1026,B3,XVI. STACKING & INTERACTION TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1027,B3,Layered Interference,12,0,0,0,12,UNIMPLEMENTED,no,
-s1028,B3,XVII. DEBUFF TRAIT SUMMARY TABLE,12,0,0,0,12,PROVISIONAL,no,
+s1027,B3,Layered Interference,12,12,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1028,B3,XVII. DEBUFF TRAIT SUMMARY TABLE,12,12,0,0,0,COMPLETE,yes,summary table
 s1029,B3,BUFF SPELL BRANCH,4,3,0,1,1,PARTIAL,yes,Buff Branch introduction
 s1030,B3,CORE BUFF RULES,0,0,0,0,0,STRUCTURAL,no,
 s1031,B3,Buffs Only Grant What Is Written,14,14,0,0,0,COMPLETE,yes,each Buff names the value it improves in its operation; none implies an unwritten benefit
@@ -1055,23 +1055,23 @@ s1052,B3,BUFF EFFECT SUMMARY TABLE,9,8,0,0,1,PARTIAL,yes,summary table
 s1053,B3,BUFF LIMITS,11,10,0,1,1,PARTIAL,yes,Buff Limits
 s1054,B3,BUFF TRAITS,4,0,0,0,4,UNIMPLEMENTED,no,
 s1055,B3,CORE BUFF TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
-s1056,B3,Buff Trait Category Limits,9,0,0,0,9,UNIMPLEMENTED,no,
+s1056,B3,Buff Trait Category Limits,9,9,0,0,0,COMPLETE,yes,each Buff Trait names its category and the limit of one per Buff Effect
 s1057,B3,DURATION MODIFICATION TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1058,B3,Extended Effect,8,0,0,0,8,UNIMPLEMENTED,no,
+s1058,B3,Extended Effect,8,8,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
 s1059,B3,SUSTAIN & MAINTENANCE TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1060,B3,Sustained Enhancement,11,0,0,0,11,UNIMPLEMENTED,no,
+s1060,B3,Sustained Enhancement,11,0,0,0,11,UNIMPLEMENTED,yes,"held: Sustain (B4, Q-01–Q-04)"
 s1061,B3,TARGETING & DISTRIBUTION TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1062,B3,Shared Buff,9,0,0,0,9,UNIMPLEMENTED,no,
-s1063,B3,Aura Conversion,12,0,0,0,12,UNIMPLEMENTED,no,
+s1062,B3,Shared Buff,9,9,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1063,B3,Aura Conversion,12,12,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3); the 'Aura' Keyword waits on KM-02"
 s1064,B3,CONDITIONAL & REACTIVE TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1065,B3,Triggered Buff,15,0,0,0,15,UNIMPLEMENTED,no,
-s1066,B3,Reactive Buff,15,0,0,0,15,UNIMPLEMENTED,no,
+s1065,B3,Triggered Buff,15,0,0,0,15,UNRESOLVED_CANON,yes,
+s1066,B3,Reactive Buff,15,0,0,0,15,UNRESOLVED_CANON,yes,
 s1067,B3,INTENSITY & RISK TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1068,B3,Overcommitted Enhancement,9,0,0,0,9,UNIMPLEMENTED,no,
-s1069,B3,Focused Application,9,0,0,0,9,UNIMPLEMENTED,no,
+s1068,B3,Overcommitted Enhancement,9,0,0,0,9,UNRESOLVED_CANON,yes,
+s1069,B3,Focused Application,9,0,0,0,9,UNIMPLEMENTED,yes,held: W2-G29 further kind: a cost reduction with a base-cost floor
 s1070,B3,STACKING & INTERACTION TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1071,B3,Layered Buff,12,0,0,0,12,UNIMPLEMENTED,no,
-s1072,B3,BUFF TRAIT SUMMARY TABLE,10,0,0,0,10,PROVISIONAL,no,
+s1071,B3,Layered Buff,12,12,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1072,B3,BUFF TRAIT SUMMARY TABLE,10,10,0,0,0,COMPLETE,yes,summary table
 s1073,B3,CONTROL SPELL BRANCH,9,9,0,0,0,COMPLETE,yes,Control Branch introduction
 s1074,B3,I. CORE CONTROL RULES,0,0,0,0,0,STRUCTURAL,no,
 s1075,B3,Control Denies Options,11,11,0,0,0,COMPLETE,yes,branch examples; the populated Effects follow them
@@ -1131,20 +1131,20 @@ s1128,B3,XXIII. SUPPRESSION RULES,5,0,0,0,5,UNIMPLEMENTED,yes,"held (checkpoint 
 s1129,B3,XXIV. DISRUPT,22,0,0,0,22,UNIMPLEMENTED,yes,"held (checkpoint 21): resolves by the caster's Prowess Save against another effect's Spell DC, with Counter Action / prepared activation (W2-G30)"
 s1130,B3,CONTROL TRAITS,3,0,0,0,3,UNIMPLEMENTED,no,
 s1131,B3,CORE CONTROL TRAIT RULES,0,0,0,0,0,STRUCTURAL,no,
-s1132,B3,Control Trait Category Limits,7,0,0,0,7,UNIMPLEMENTED,no,
-s1133,B3,Control Traits Cannot,8,0,0,0,8,UNIMPLEMENTED,no,
+s1132,B3,Control Trait Category Limits,7,7,0,0,0,COMPLETE,yes,each Control Trait names its category and the limit of one per Control Effect
+s1133,B3,Control Traits Cannot,8,8,0,0,0,COMPLETE,yes,Control Traits cannot: none of the populated Control Traits does any of the listed things; the Save-substitution Traits are held
 s1134,B3,SAVE CONVERSION TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1135,B3,Illusory Control,12,0,0,0,12,UNIMPLEMENTED,no,
-s1136,B3,Charm Control,12,0,0,0,12,UNIMPLEMENTED,no,
+s1135,B3,Illusory Control,12,0,0,0,12,UNRESOLVED_CANON,yes,Save conversion: who chooses the Save (held with W2-C33's Save question; s1133 'Stack multiple Save substitutions')
+s1136,B3,Charm Control,12,0,0,0,12,UNRESOLVED_CANON,yes,Save conversion: who chooses the Save (held with W2-C33's Save question; s1133 'Stack multiple Save substitutions')
 s1137,B3,DELIVERY & TIMING TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1138,B3,Delayed Hold,18,0,0,0,18,UNIMPLEMENTED,no,
-s1139,B3,Focused Lock,17,0,0,0,17,UNIMPLEMENTED,no,
+s1138,B3,Delayed Hold,18,0,0,0,18,UNRESOLVED_CANON,yes,
+s1139,B3,Focused Lock,17,0,0,0,17,UNIMPLEMENTED,yes,held: W2-G29 further kind: a Save DC bonus
 s1140,B3,POSITIONAL & ZONE CONTROL TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1141,B3,Tethered Control,13,0,0,0,13,UNIMPLEMENTED,no,
-s1142,B3,Zone Lock,13,0,0,0,13,UNIMPLEMENTED,no,
+s1141,B3,Tethered Control,13,0,0,0,13,UNIMPLEMENTED,yes,held: W2-G29 further kind: a cost reduction with a base-cost floor
+s1142,B3,Zone Lock,13,13,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
 s1143,B3,RISK & COMMITMENT TRAITS,0,0,0,0,0,STRUCTURAL,no,
-s1144,B3,Overwhelming Presence,9,0,0,0,9,UNIMPLEMENTED,no,
-s1145,B3,CONTROL TRAIT SUMMARY TABLE,8,0,0,0,8,PROVISIONAL,no,
+s1144,B3,Overwhelming Presence,9,9,0,0,0,COMPLETE,yes,"checkpoint 23: authored and priced (SPELL_TRAIT version 2: category limit, compatibility, Effect modification); play does not apply the modification (W2-G29, RULES-WO3)"
+s1145,B3,CONTROL TRAIT SUMMARY TABLE,8,8,0,0,0,COMPLETE,yes,summary table
 s1146,B4,SUMMONING SPELL BRANCH,13,0,0,0,13,UNIMPLEMENTED,no,
 s1147,B4,CORE SUMMONING CONCEPT,20,0,0,0,20,UNIMPLEMENTED,no,
 s1148,B4,SUMMONS USE SIGNATURE ABILITY SLOTS,12,0,0,0,12,UNIMPLEMENTED,no,
@@ -1997,20 +1997,20 @@ s1994,B3,Weapon Damage Formula,11,11,0,0,0,COMPLETE,yes,the shipped weapon damag
 s1995,B3,Maneuver Damage Notes,10,10,0,0,0,COMPLETE,yes,what Maneuver Effects may change
 s1996,B3,7. Powerful Blow,1,1,0,0,0,COMPLETE,yes,Powerful Blow introduction
 s1997,B3,Powerful Blow Rules,10,6,0,4,4,PARTIAL,yes,Powerful Blow is built in the Action Sequence (all included attack AP); one roll and one damage source are play rules
-s1998,B3,8. AoE Maneuvers,3,0,0,0,3,UNIMPLEMENTED,no,
-s1999,B3,AoE AP Costs,7,0,0,0,7,UNIMPLEMENTED,no,
-s2000,B3,AoE Save Standard,2,0,0,0,2,UNIMPLEMENTED,no,
+s1998,B3,8. AoE Maneuvers,3,2,0,1,1,PARTIAL,yes,"AoE Maneuvers are the Targeting Conversion Effects, limited by their AP"
+s1999,B3,AoE AP Costs,7,7,0,0,0,COMPLETE,yes,"each AoE shape's added AP is its Conversion Effect's price (Sweep +1, Line +2, Cone +2, Radius +3, Chain +3, Zone Carve +3 AP + 8 MP)"
+s2000,B3,AoE Save Standard,2,2,0,0,0,COMPLETE,yes,the Conversion Effects' outcomes: failure full damage and listed effect; success none
 s2001,B3,AoE Origin,8,8,0,0,0,COMPLETE,yes,"origin modes on each Maneuver Targeting record (geometry only, M5-SC-015 / M5-SC-017)"
 s2002,B3,Radius Size,1,1,0,0,0,COMPLETE,yes,Martial Rank Base x STR
 s2003,B3,Radius Formula,5,5,0,0,0,COMPLETE,yes,"rank_base (Trained 5, Expert 10, Master 15 ft) x STR"
 s2004,B3,Examples,7,7,0,0,0,COMPLETE,yes,worked examples
-s2005,B3,Radius Attack Conversion,10,0,0,0,10,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or alternatives (W2-G31)
-s2006,B3,Radius by Martial Rank,4,4,0,0,0,COMPLETE,yes,
-s2007,B3,Radius Origin,2,0,0,0,2,UNIMPLEMENTED,no,
-s2008,B3,Radius Origin Types,12,0,0,0,12,UNIMPLEMENTED,no,
-s2009,B3,9. Commitment Scaling,10,0,0,0,10,UNIMPLEMENTED,no,
-s2010,B3,Commitment Die,8,0,0,0,8,UNIMPLEMENTED,no,
-s2011,B3,Damage Die Step,7,0,0,0,7,UNIMPLEMENTED,no,
+s2005,B3,Radius Attack Conversion,10,9,0,1,1,PARTIAL,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32); radius Martial Rank Base × STR (M5-SC-018)"
+s2006,B3,Radius by Martial Rank,4,4,0,0,0,COMPLETE,yes,Radius by Martial Rank × STR
+s2007,B3,Radius Origin,2,0,0,2,2,APPLICATION_GAP,yes,where a Radius originates is chosen in play
+s2008,B3,Radius Origin Types,12,3,2,9,9,PARTIAL,yes,origin types are chosen in play; the Emitted Radius justification is the GM's
+s2009,B3,9. Commitment Scaling,10,0,0,0,10,UNIMPLEMENTED,yes,"missing authoring (W2-G33): Base AP is calculated by the Maneuver cost policy, but the Commitment Die (s2010) and Damage Die Step (s2011) tables have no structured home; Effects carry Commitment Die counts. Not blocked by a ruling"
+s2010,B3,Commitment Die,8,0,0,0,8,UNIMPLEMENTED,yes,missing authoring (W2-G33): the Commitment Die by Base AP table
+s2011,B3,Damage Die Step,7,0,0,0,7,UNIMPLEMENTED,yes,missing authoring (W2-G33): the Damage Die Step ladder (d12 → d12 + 1 damage)
 s2012,B3,10. Elemental Damage Conversion,3,0,0,0,3,UNIMPLEMENTED,yes,held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)
 s2013,B3,Elemental Damage Conversion,1,0,0,0,1,UNIMPLEMENTED,yes,held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)
 s2014,B3,Valid Elemental Damage Conversions,10,0,0,0,10,UNIMPLEMENTED,yes,held: Elemental Damage Conversion's cost (M5-SC-048) and its Damage Types (W2-C33)
@@ -2026,40 +2026,40 @@ s2023,B3,13. Maneuver Effect Catalog,1,1,0,0,0,COMPLETE,yes,catalogue introducti
 s2024,B3,Damage / Conversion Effects,5,3,0,0,2,PARTIAL,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2025,B3,Save-Based Attack Effects,6,6,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2026,B3,Glancing Blow,2,2,0,0,0,COMPLETE,yes,"checkpoint 22: authored; the incompatibility list is written, not yet refused by the builder (W2-G32)"
-s2027,B3,Targeting Conversion Effects,8,6,0,0,2,PARTIAL,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
-s2028,B3,Line Attack Conversion,9,0,0,0,9,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or alternatives (W2-G31)
+s2027,B3,Targeting Conversion Effects,8,8,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
+s2028,B3,Line Attack Conversion,9,8,0,0,1,PARTIAL,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32); the Emission-based length is calculated beside the Strength length — when a Line is Emission-based is not stated (W2-C38)"
 s2029,B3,Cone Attack Conversion,13,13,0,0,0,COMPLETE,yes,owner approval (checkpoint 22): the shipped record with martialRankValue; the weapon / skill requirement alternatives are not expressed (W2-G31)
-s2030,B3,Radius Attack Conversion,14,0,0,0,14,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or alternatives (W2-G31)
-s2031,B3,Range / Reach Effects,6,0,0,0,6,UNIMPLEMENTED,yes,held with the Range / Reach Effects (W2-G31)
-s2032,B3,Thrown Form,4,0,0,0,4,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)
-s2033,B3,Projected Edge,6,0,0,0,6,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)
-s2034,B3,Force Thrust,6,0,0,0,6,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)
-s2035,B3,Chain Lash,6,0,0,0,6,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)
-s2036,B3,Returning Strike,8,0,0,0,8,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)
-s2037,B3,Ghost Reach,2,0,0,0,2,UNIMPLEMENTED,yes,held (checkpoint 22): the requirement names weapon properties or Skill / Affinity alternatives (W2-G31)
+s2030,B3,Radius Attack Conversion,14,13,0,1,1,PARTIAL,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32); radius Martial Rank Base × STR (M5-SC-018)"
+s2031,B3,Range / Reach Effects,6,6,0,0,0,COMPLETE,yes,Range / Reach scale by Martial Rank (5 / 10 / 15 ft): the Effects' formulas
+s2032,B3,Thrown Form,4,4,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2033,B3,Projected Edge,6,0,0,0,6,UNRESOLVED_CANON,yes,"Projected Edge: Expert here, Trained in s2062"
+s2034,B3,Force Thrust,6,0,0,0,6,UNRESOLVED_CANON,yes,Force Thrust: which rank sets the thrust range when the requirement is met through an Affinity (table header 'Martial/ Affinity Rank'; s2031: Martial Rank unless stated otherwise)
+s2035,B3,Chain Lash,6,0,0,0,6,UNRESOLVED_CANON,yes,Chain Lash: 'Chain weapon' and 'Whip-like weapon' match no governed weapon property
+s2036,B3,Returning Strike,8,8,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32); the redirect Save is resolved in play"
+s2037,B3,Ghost Reach,2,0,0,0,2,UNRESOLVED_CANON,yes,"Ghost Reach: 'Emission Master or Manipulation Master, Divination Expert' — whether Divination Expert is a third alternative or required with either"
 s2038,B3,Damage Dice / Commitment Effects,10,10,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2039,B3,Power / Stat Scaling Effects,7,7,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2040,B3,Armor / Defense Effects,7,7,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2041,B3,Control Effects,9,9,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
-s2042,B3,Martial Condition Effects,5,0,0,0,5,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2043,B3,Bleeding Cut,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2044,B3,Stunning Blow,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2045,B3,Stunned,4,0,0,0,4,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2046,B3,Crippling Strike,2,0,0,0,2,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2047,B3,Hamstring,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2048,B3,Armor Crack,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2049,B3,Deep Wound,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2050,B3,Deep Wound,3,0,0,0,3,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2051,B3,Dazing Strike,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2052,B3,Dazed,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2053,B3,Guard Break,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2054,B3,Nerve Strike,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
-s2055,B3,Execution Wound,1,0,0,0,1,UNIMPLEMENTED,yes,held (checkpoint 22): every Martial Condition Effect's requirement names weapon properties or alternatives (W2-G31)
+s2042,B3,Martial Condition Effects,5,5,0,0,0,COMPLETE,yes,"checkpoint 23: Martial Condition Effects — trigger on hit or damage, then the listed Save; failure applies the condition"
+s2043,B3,Bleeding Cut,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2044,B3,Stunning Blow,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2045,B3,Stunned,4,4,0,0,0,COMPLETE,yes,the Stunned condition as written on the Effect's operation; play does not apply it (W2-G32)
+s2046,B3,Crippling Strike,2,2,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2047,B3,Hamstring,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2048,B3,Armor Crack,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2049,B3,Deep Wound,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2050,B3,Deep Wound,3,3,0,0,0,COMPLETE,yes,the Deep Wound condition as written on the Effect's operation; play does not apply it (W2-G32)
+s2051,B3,Dazing Strike,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2052,B3,Dazed,1,1,0,0,0,COMPLETE,yes,the Dazed condition as written on the Effect's operation; play does not apply it (W2-G32)
+s2053,B3,Guard Break,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2054,B3,Nerve Strike,1,1,0,0,0,COMPLETE,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
+s2055,B3,Execution Wound,1,0,0,1,1,APPLICATION_GAP,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32)"
 s2056,B3,Mobility Effects,7,7,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2057,B3,Guard / Counter Effects,8,8,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2058,B3,Terrain Effects,7,7,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2059,B3,Firearm / Engineering Effects,7,5,0,0,2,PARTIAL,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
-s2060,B3,Called Shot Options,4,0,0,0,4,UNIMPLEMENTED,no,
+s2060,B3,Called Shot Options,4,4,0,0,0,COMPLETE,yes,the Arm / Leg / Gear options on Called Shot's operation; play applies the chosen impairment (W2-G32)
 s2061,B3,Unarmed / Grapple Effects,6,6,0,0,0,COMPLETE,yes,checkpoint 22: the catalogue rows whose source states only a Martial Rank and an AP / MP cost are authored as Maneuver Effects
 s2062,B3,Affinity Maneuver Effects,19,2,0,0,17,PARTIAL,yes,"held (checkpoint 22): whether the Rank column is the Martial or the Affinity rank, and the required Affinity rank, are not stated; Projected Edge is Trained here and Expert in s2033 (W2-C34)"
 s2063,B3,Weapon Morph Trait Options,8,0,0,0,8,UNIMPLEMENTED,yes,held with the Affinity Maneuver Effects (W2-C34)
@@ -2093,23 +2093,23 @@ s2090,B3,Effects,1,1,0,0,0,COMPLETE,yes,card template / example Maneuver (refere
 s2091,B3,Resolution,5,5,0,0,0,COMPLETE,yes,card template / example Maneuver (reference)
 s2092,B3,16. GM Balance Checklist,12,12,0,0,0,COMPLETE,yes,design guidance
 s2093,B3,17. Core Design Principle,9,9,0,0,0,COMPLETE,yes,design guidance
-s2094,B3,Maneuver Conditions,3,0,0,0,3,UNIMPLEMENTED,no,
-s2095,B3,Condition Rules,7,0,0,0,7,UNIMPLEMENTED,no,
-s2096,B3,Condition Limit by Martial Rank,5,0,0,0,5,UNIMPLEMENTED,no,
-s2097,B3,Discount Scale,5,0,0,0,5,UNIMPLEMENTED,no,
-s2098,B3,I. Timing Conditions,10,0,0,0,10,UNIMPLEMENTED,no,
-s2099,B3,II. Movement Conditions,11,0,0,0,11,UNRESOLVED_CANON,no,
-s2100,B3,III. Defensive Risk Conditions,10,0,0,0,10,UNIMPLEMENTED,no,
-s2101,B3,IV. Accuracy and Failure Conditions,10,0,0,0,10,UNIMPLEMENTED,no,
-s2102,B3,V. Target Conditions,13,0,0,0,13,UNIMPLEMENTED,no,
-s2103,B3,VI. Weapon Conditions,12,0,0,0,12,UNIMPLEMENTED,no,
-s2104,B3,VII. Resource Conditions,10,0,0,0,10,UNIMPLEMENTED,no,
-s2105,B3,VIII. Environmental Conditions,13,0,0,0,13,UNIMPLEMENTED,no,
-s2106,B3,IX. Positional Conditions,12,0,0,0,12,UNIMPLEMENTED,no,
-s2107,B3,X. Tactical State Conditions,12,0,0,0,12,UNIMPLEMENTED,no,
-s2108,B3,XI. Counter Action Conditions,10,0,0,0,10,UNIMPLEMENTED,no,
-s2109,B3,XII. AoE Conditions,12,0,0,0,12,UNIMPLEMENTED,no,
-s2110,B3,XIII. Ally / Teamwork Conditions,8,0,0,0,8,UNIMPLEMENTED,no,
+s2094,B3,Maneuver Conditions,3,3,1,0,0,COMPLETE,yes,the −3 AP total cap (M5-SC-025) is the construction rule's Condition policy
+s2095,B3,Condition Rules,7,7,3,0,0,COMPLETE,yes,"Max Discount, Minimum AP and the Attack Floor are the Maneuver cost policy"
+s2096,B3,Condition Limit by Martial Rank,5,5,0,0,0,COMPLETE,yes,Condition capacity by Martial Rank (1 / 2 / 3) is the construction rule's condition capacity
+s2097,B3,Discount Scale,5,5,0,0,0,COMPLETE,yes,the discount scale guides authors; each Condition states its own discount
+s2098,B3,I. Timing Conditions,10,2,0,0,8,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2099,B3,II. Movement Conditions,11,3,0,0,8,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2100,B3,III. Defensive Risk Conditions,10,3,0,0,7,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2101,B3,IV. Accuracy and Failure Conditions,10,3,0,0,7,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2102,B3,V. Target Conditions,13,5,0,0,8,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2103,B3,VI. Weapon Conditions,12,2,0,0,10,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2104,B3,VII. Resource Conditions,10,2,0,0,8,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2105,B3,VIII. Environmental Conditions,13,2,0,0,11,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2106,B3,IX. Positional Conditions,12,2,0,0,10,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2107,B3,X. Tactical State Conditions,12,2,0,0,10,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2108,B3,XI. Counter Action Conditions,10,2,0,0,8,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2109,B3,XII. AoE Conditions,12,2,0,0,10,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
+s2110,B3,XIII. Ally / Teamwork Conditions,8,2,0,0,6,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"
 s2111,B3,XIV. Magic / Affinity Conditions,12,0,0,0,12,UNIMPLEMENTED,no,
 s2112,B3,XV. Suggested Condition Combos,0,0,0,0,0,STRUCTURAL,no,
 s2113,B3,Heavy Finisher,6,0,0,0,6,UNIMPLEMENTED,no,

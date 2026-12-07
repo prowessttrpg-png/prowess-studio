@@ -1,0 +1,825 @@
+{
+ "$comment": "RULES-WO2 B3 — Spell Traits unlocked by W2-G29 items 1–4 (checkpoint 23; SPELL_TRAIT version 2). Each Trait names its category with the family's per-Effect limit (s1010, s1056, s1132), its compatibility (Effect category, the Spell's Targeting or Duration) and one Effect modification (DURATION, ADDITIONAL_TARGET, CONVERT_TARGETING, COEXIST, SAVE_MARGIN). Held: Sustain Traits (Sustained Disruption, Sustained Enhancement, Sustained Regeneration — B4 / Q-01–Q-04); trigger and reactive Traits (Punishing Trigger, Reactive Hex, Triggered Buff, Reactive Buff, Delayed Hold, Reactive Mend, Last Stand Restoration — M5-SC-049); Save conversion (Illusory Control, Charm Control — who chooses the Save); Damage Conversion (W2-C33) and Save Refinement (Limited Save, Forced Save); Traits whose compatibility names categories the source does not define (Persistent Drain: 'Spell Cost' / 'Action Cost' Debuffs; Overpressurize and Overcommitted Enhancement: 'Armor' / 'Evasion' Debuffs and Buffs); and Traits that need modification kinds beyond items 1–4 (Focused Weakness and Focused Lock: Save DC bonus; Amplified Restoration: die step stacked to Arcana Rank; Tethered Control and Focused Application: cost reductions with a floor; Focused Healing, Split Restoration, Chain Healing, Life Transfer, Delayed Restoration, Remote Mending, Aura of Renewal; the Damage Distribution, Impact and Damage Manipulation Traits).",
+ "keywords": [
+  {
+   "canonicalKey": "keyword.extend",
+   "name": "Extend"
+  },
+  {
+   "canonicalKey": "keyword.split",
+   "name": "Split"
+  },
+  {
+   "canonicalKey": "keyword.augment",
+   "name": "Augment"
+  },
+  {
+   "canonicalKey": "keyword.synergistic",
+   "name": "Synergistic"
+  },
+  {
+   "canonicalKey": "keyword.overchannel",
+   "name": "Overchannel"
+  }
+ ],
+ "definitions": [
+  {
+   "canonicalKey": "spell.trait.lingering_pressure",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Lingering Pressure",
+   "shortDescription": "Debuff Trait — Duration (s1012): +8 MP; Arcana Trained.",
+   "rulesText": "Lingering Pressure (s1012; Trait — Duration). If the Debuff has a round-based duration, double its duration in rounds. Compatibility: every round-duration Debuff. Cost: +8 MP. Prerequisite: Arcana Trained. Category limit: one Duration / Persistence Trait per Debuff Effect (the Trait category limits do not override the Spell's Trait limit). It does not modify Combat, Scene or Mission duration upgrades (the Spell's Duration must be Rounds). If the Debuff lasts '1 round or until triggered', it applies only while the Debuff has not been triggered (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "DURATION",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.extend",
+     "keyword.debuff",
+     "keyword.duration"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.lingering_pressure.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 8
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Lingering Pressure",
+      "description": "If the Debuff has a round-based duration, double its duration in rounds. Compatibility: every round-duration Debuff.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "DURATION",
+        "operation": "MULTIPLY",
+        "amount": 2
+       }
+      ],
+      "effectFamilies": [
+       "DEBUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "DURATION_PERSISTENCE",
+       "limit": 1
+      },
+      "constraints": {
+       "durations": [
+        "ROUNDS"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.spread_pressure",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Spread Pressure",
+   "shortDescription": "Debuff Trait — Distribution (s1015): +14 MP; Arcana Expert.",
+   "rulesText": "Spread Pressure (s1015; Trait — Distribution). A Single Target Debuff may affect one additional valid target within Spell Range; both targets receive the same Debuff, penalty and duration. Compatibility: Single Target Debuffs only. Cost: +14 MP. Prerequisite: Arcana Expert. Category limit: one Targeting / Area Trait per Debuff Effect (the Trait category limits do not override the Spell's Trait limit). Additional targets cannot chain from this Trait; each target resolves the Debuff separately.\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "DISTRIBUTION",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.split",
+     "keyword.debuff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.spread_pressure.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 14
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Spread Pressure",
+      "description": "A Single Target Debuff may affect one additional valid target within Spell Range; both targets receive the same Debuff, penalty and duration. Compatibility: Single Target Debuffs only.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "ADDITIONAL_TARGET",
+        "amount": 1
+       }
+      ],
+      "effectFamilies": [
+       "DEBUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "TARGETING_AREA",
+       "limit": 1
+      },
+      "constraints": {
+       "targetings": [
+        "SINGLE_TARGET"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.zone_of_interference",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Zone of Interference",
+   "shortDescription": "Debuff Trait — Delivery (s1016): +15 MP; Arcana Master.",
+   "rulesText": "Zone of Interference (s1016; Trait — Delivery). Convert a Single Target Debuff into a Static Zone: creatures that enter the Zone or start their turn in it suffer the Debuff until the start of their next turn. Zone radius: the Spell's normal Zone targeting rules. Compatibility: Cost Increase and Roll Impairment Debuffs. Cost: +15 MP. Prerequisite: Arcana Master. Category limit: one Targeting / Area Trait per Debuff Effect (the Trait category limits do not override the Spell's Trait limit). It counts toward Concentration if Sustained; the Zone does not stack the same Debuff on the same target, and a creature resolves the Debuff once per round from the same Zone (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "DELIVERY",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.zone",
+     "keyword.debuff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.zone_of_interference.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 15
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Zone of Interference",
+      "description": "Convert a Single Target Debuff into a Static Zone: creatures that enter the Zone or start their turn in it suffer the Debuff until the start of their next turn. Zone radius: the Spell's normal Zone targeting rules. Compatibility: Cost Increase and Roll Impairment Debuffs.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "CONVERT_TARGETING",
+        "destination": "ZONE"
+       }
+      ],
+      "effectFamilies": [
+       "DEBUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "TARGETING_AREA",
+       "limit": 1
+      },
+      "constraints": {
+       "effectCategories": [
+        "COST_INCREASE",
+        "ROLL_IMPAIRMENT"
+       ],
+       "targetings": [
+        "SINGLE_TARGET"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.escalating_tax",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Escalating Tax",
+   "shortDescription": "Debuff Trait — Cost Pressure (s1018): +6 MP; Arcana Expert.",
+   "rulesText": "Escalating Tax (s1018; Trait — Cost Pressure). If the target fails its Save against this Debuff by 5 or more, increase the Debuff's AP or MP penalty by +1, once. Compatibility: Cost Increase Debuffs only. Cost: +6 MP. Prerequisite: Arcana Expert. Category limit: one Cost / Escalation Trait per Debuff Effect (the Trait category limits do not override the Spell's Trait limit). It cannot exceed the global cost caps, nor raise a cost above double its base value unless a Master-level feature says otherwise (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "COST_PRESSURE",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.augment",
+     "keyword.debuff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.escalating_tax.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Escalating Tax",
+      "description": "If the target fails its Save against this Debuff by 5 or more, increase the Debuff's AP or MP penalty by +1, once. Compatibility: Cost Increase Debuffs only.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "SAVE_MARGIN",
+        "margin": 5,
+        "increase": "PENALTY",
+        "amount": 1
+       }
+      ],
+      "effectFamilies": [
+       "DEBUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "COST_ESCALATION",
+       "limit": 1
+      },
+      "constraints": {
+       "effectCategories": [
+        "COST_INCREASE"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.layered_interference",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Layered Interference",
+   "shortDescription": "Debuff Trait — Stacking (s1027): +10 MP; Arcana Master.",
+   "rulesText": "Layered Interference (s1027; Trait — Stacking). Allows this Debuff to coexist with another Debuff affecting the same system; both apply normally. Compatibility: every Debuff category. Cost: +10 MP. Prerequisite: Arcana Master. Category limit: one Stacking / Interaction Trait per Debuff Effect (the Trait category limits do not override the Spell's Trait limit). Two instances of the same Debuff still do not stack (for example two Armor Shear spells); only different Debuffs on the same system coexist (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "STACKING",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.synergistic",
+     "keyword.debuff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.layered_interference.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Layered Interference",
+      "description": "Allows this Debuff to coexist with another Debuff affecting the same system; both apply normally. Compatibility: every Debuff category.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "COEXIST"
+       }
+      ],
+      "effectFamilies": [
+       "DEBUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "STACKING_INTERACTION",
+       "limit": 1
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.extended_effect",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Extended Effect",
+   "shortDescription": "Buff Trait — Duration (s1058): +6 MP; Arcana Trained.",
+   "rulesText": "Extended Effect (s1058; Trait — Duration). If the Buff has a round-based duration, double its duration in rounds. Compatibility: every round-duration Buff. Cost: +6 MP. Prerequisite: Arcana Trained. Category limit: one Duration / Modification Trait per Buff Effect (the Trait category limits do not override the Spell's Trait limit). It does not affect Combat, Scene or Mission duration upgrades (the Spell's Duration must be Rounds). If the Buff lasts '1 round or until triggered', it extends only while the Buff has not been triggered (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "DURATION",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.extend",
+     "keyword.buff",
+     "keyword.duration"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.extended_effect.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Extended Effect",
+      "description": "If the Buff has a round-based duration, double its duration in rounds. Compatibility: every round-duration Buff.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "DURATION",
+        "operation": "MULTIPLY",
+        "amount": 2
+       }
+      ],
+      "effectFamilies": [
+       "BUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "DURATION_MODIFICATION",
+       "limit": 1
+      },
+      "constraints": {
+       "durations": [
+        "ROUNDS"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.shared_buff",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Shared Buff",
+   "shortDescription": "Buff Trait — Distribution (s1062): +10 MP; Arcana Expert.",
+   "rulesText": "Shared Buff (s1062; Trait — Distribution). A Single Target Buff affects one additional valid target within Spell Range; both receive the same effect and duration. Compatibility: Single Target Buffs only. Cost: +10 MP. Prerequisite: Arcana Expert. Category limit: one Targeting / Distribution Trait per Buff Effect (the Trait category limits do not override the Spell's Trait limit). Additional targets cannot be chained or multiplied by this Trait; each target must be a valid willing target (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "DISTRIBUTION",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.split",
+     "keyword.buff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.shared_buff.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Shared Buff",
+      "description": "A Single Target Buff affects one additional valid target within Spell Range; both receive the same effect and duration. Compatibility: Single Target Buffs only.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "ADDITIONAL_TARGET",
+        "amount": 1
+       }
+      ],
+      "effectFamilies": [
+       "BUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "TARGETING_DISTRIBUTION",
+       "limit": 1
+      },
+      "constraints": {
+       "targetings": [
+        "SINGLE_TARGET"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.aura_conversion",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Aura Conversion",
+   "shortDescription": "Buff Trait — Delivery (s1063): +15 MP; Arcana Master.",
+   "rulesText": "Aura Conversion (s1063; Trait — Delivery). Convert a Single Target Buff into an Aura centred on the caster; all allies within the Aura gain the Buff's effect while inside it. Aura radius: normal Aura targeting rules. Compatibility: Stat, Roll and Defense Buffs. Cost: +15 MP. Prerequisite: Arcana Master. Category limit: one Targeting / Distribution Trait per Buff Effect (the Trait category limits do not override the Spell's Trait limit). The Buff ends for a creature that leaves the Aura and for all when the Aura ends; it counts toward Concentration; only one Aura-converted Buff may affect a creature at a time (play). Keywords: Aura, Buff — the 'Aura' Keyword is not attached while its mapping is open (KM-02).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "DELIVERY",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.buff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.aura_conversion.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 15
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Aura Conversion",
+      "description": "Convert a Single Target Buff into an Aura centred on the caster; all allies within the Aura gain the Buff's effect while inside it. Aura radius: normal Aura targeting rules. Compatibility: Stat, Roll and Defense Buffs.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "CONVERT_TARGETING",
+        "destination": "AURA"
+       }
+      ],
+      "effectFamilies": [
+       "BUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "TARGETING_DISTRIBUTION",
+       "limit": 1
+      },
+      "constraints": {
+       "effectCategories": [
+        "STAT",
+        "ROLL",
+        "DEFENSIVE"
+       ],
+       "targetings": [
+        "SINGLE_TARGET"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.layered_buff",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Layered Buff",
+   "shortDescription": "Buff Trait — Stacking (s1071): +10 MP; Arcana Master.",
+   "rulesText": "Layered Buff (s1071; Trait — Stacking). Allows this Buff to coexist with another Buff affecting the same Stat, Defense or Roll category; both apply normally. Compatibility: Stat, Defense and Roll Buffs. Cost: +10 MP. Prerequisite: Arcana Master. Category limit: one Stacking / Interaction Trait per Buff Effect (the Trait category limits do not override the Spell's Trait limit). Two instances of the same Buff still do not stack (for example two Armor Reinforcement spells) (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "STACKING",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.synergistic",
+     "keyword.buff"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.layered_buff.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Layered Buff",
+      "description": "Allows this Buff to coexist with another Buff affecting the same Stat, Defense or Roll category; both apply normally. Compatibility: Stat, Defense and Roll Buffs.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "COEXIST"
+       }
+      ],
+      "effectFamilies": [
+       "BUFF"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "STACKING_INTERACTION",
+       "limit": 1
+      },
+      "constraints": {
+       "effectCategories": [
+        "STAT",
+        "DEFENSIVE",
+        "ROLL"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.zone_lock",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Zone Lock",
+   "shortDescription": "Control Trait — Area Control (s1142): +12 MP; Arcana Master.",
+   "rulesText": "Zone Lock (s1142; Trait — Area Control). Convert a Single Target Control Effect into a Static Zone: creatures that enter the Zone or start their turn inside it are affected, each makes its own Save, and leaving the Zone ends the Control Effect on that creature. Zone radius: normal Zone targeting rules. Compatibility: Movement Lock and Casting Interference Control Effects. Cost: +12 MP. Prerequisite: Arcana Master. Affinity access under Affinity Authority: Conjuration or Manipulation (s1142). Category limit: one Positional / Zone Trait per Control Effect (the Trait category limits do not override the Spell's Trait limit). It does not stack the same Control Effect on the same target; a creature resolves the same Zone Lock once per round (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "AREA_CONTROL",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.control",
+     "keyword.zone"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.zone_lock.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 12
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": [
+       {
+        "$ref": "affinity.conjuration"
+       },
+       {
+        "$ref": "affinity.manipulation"
+       }
+      ]
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Zone Lock",
+      "description": "Convert a Single Target Control Effect into a Static Zone: creatures that enter the Zone or start their turn inside it are affected, each makes its own Save, and leaving the Zone ends the Control Effect on that creature. Zone radius: normal Zone targeting rules. Compatibility: Movement Lock and Casting Interference Control Effects.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "CONVERT_TARGETING",
+        "destination": "ZONE"
+       }
+      ],
+      "effectFamilies": [
+       "CONTROL"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "POSITIONAL_ZONE",
+       "limit": 1
+      },
+      "constraints": {
+       "effectCategories": [
+        "MOVEMENT_LOCK",
+        "CASTING_INTERFERENCE"
+       ],
+       "targetings": [
+        "SINGLE_TARGET"
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "spell.trait.overwhelming_presence",
+   "definitionKind": "SPELL_TRAIT",
+   "schemaVersion": 2,
+   "displayName": "Overwhelming Presence",
+   "shortDescription": "Control Trait — High-Risk Control (s1144): +10 MP; Arcana Master.",
+   "rulesText": "Overwhelming Presence (s1144; Trait — High-Risk Control). If the target fails its Save by 5 or more, the Control Effect's duration increases by 1 round. When the Control ends, the caster gains Fatigued until the end of the Scene. Compatibility: every Control Effect. Cost: +10 MP. Prerequisite: Arcana Master. Category limit: one Risk / Commitment Trait per Control Effect (the Trait category limits do not override the Spell's Trait limit). It does not allow Control to exceed global duration caps; it may be applied only once per spell (one per Effect is checked; a second Control Effect of the same Spell is not yet checked) (play).\nThe app checks compatibility, the category limit and the price when the Spell is built; play does not apply the modification yet (W2-G29, RULES-WO3).",
+   "payload": {
+    "traitFamily": "HIGH_RISK_CONTROL",
+    "scope": "EFFECT_SPECIFIC",
+    "keywords": [
+     "keyword.control",
+     "keyword.overchannel"
+    ],
+    "parameters": {},
+    "compatibility": [],
+    "costContributions": [
+     {
+      "contributionKey": "spell.trait.overwhelming_presence.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 10
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_ARCANA_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.arcana",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "stacking": {
+       "stackable": false
+      },
+      "affinityAccess": []
+     },
+     "trait": {
+      "family": "SPELL",
+      "name": "Overwhelming Presence",
+      "description": "If the target fails its Save by 5 or more, the Control Effect's duration increases by 1 round. When the Control ends, the caster gains Fatigued until the end of the Scene. Compatibility: every Control Effect.",
+      "parameters": [],
+      "modifications": [
+       {
+        "kind": "SAVE_MARGIN",
+        "margin": 5,
+        "increase": "DURATION_ROUNDS",
+        "amount": 1
+       }
+      ],
+      "effectFamilies": [
+       "CONTROL"
+      ],
+      "foundationCategories": [],
+      "incompatibleTraits": [],
+      "affinity": null,
+      "traitCategory": {
+       "key": "RISK_COMMITMENT",
+       "limit": 1
+      }
+     }
+    }
+   }
+  }
+ ]
+}

@@ -47,7 +47,9 @@ export interface ManeuverDetailDto {
   history: { revisionId: string; revisionNumber: number; createdAt: string; characterReleaseId: string; current: boolean; draft: ManeuverDraftDto | null; evaluation: ManeuverEvaluationDto | null }[];
   names: Record<string, string>;
 }
-export interface ManeuverOptionDto extends SpellComponentOptionDto { available: boolean; unavailableReason: string | null; foundationCategories: string[]; consumesSlot: boolean | null; slotExemption: string | null; performanceVersion: string | null }
+export interface ManeuverOptionDto extends SpellComponentOptionDto { available: boolean; unavailableReason: string | null; foundationCategories: string[]; consumesSlot: boolean | null; slotExemption: string | null; performanceVersion: string | null;
+  /** RULES-WO2 W2-G31: requirements with alternatives, checked against the Action the Effect is attached to. */
+  actionRequirements?: Array<{ groupKey: string; anyOf: Array<{ kind: string; match?: Record<string, string | string[]>; skillKey?: string; minimumRank?: string; affinity?: { canonicalKey: string }; stat?: string; minimum?: number }> }> }
 export interface ManeuverBuilderDto extends ManeuverDetailDto {
   loadoutVersion: number; stats: Record<string, number>;
   performance: { definition: DefinitionRefDto; currentRank: string | null; benefits: { rank: string; mpReduction: number; preparationAp: number }[] }[];

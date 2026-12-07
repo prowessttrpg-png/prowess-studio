@@ -175,6 +175,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "STAT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -393,6 +394,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ROLL",
       "targetCategories": [
        "CREATURE"
       ],
@@ -586,6 +588,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ROLL",
       "targetCategories": [
        "CREATURE"
       ],
@@ -781,6 +784,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSIVE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -996,6 +1000,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSIVE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1192,6 +1197,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSIVE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1385,6 +1391,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ACTION",
       "targetCategories": [
        "CREATURE"
       ],

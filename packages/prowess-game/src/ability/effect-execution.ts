@@ -262,6 +262,7 @@ export function compileExecutionCore<S>(p: Problems, request: Record<string, unk
     const result = authoredResults.find((x) => x.result.componentKey === key)!.result;
     const traits = plan.traits.filter((t) => t.scope.componentKey === key);
     if (traits.some((t) => t.modifications.some((m) => m.modification.kind === "TRIGGER"))) unresolved(["traits"], "M5-SC-049", "a Trait TRIGGER modification has no exact Effect Chain semantics");
+    if (traits.some((t) => t.modifications.some((m) => ["DURATION", "ADDITIONAL_TARGET", "CONVERT_TARGETING", "COEXIST", "SAVE_MARGIN"].includes(m.modification.kind)))) unresolved(["traits"], "W2-G29", "a version-2 Trait modification is calculated and shown; play applies it later (RULES-WO3)");
     const res = traits.flatMap((t) => t.modifications).filter((m) => m.modification.kind === "RESOLUTION").map((m) => m.modification as { mode: string; validSaves?: readonly string[] });
     const last = res.length ? res[res.length - 1]! : null;
     const resolution = resolutionOf(last ? last.mode : e.plan.outputs.resolution);

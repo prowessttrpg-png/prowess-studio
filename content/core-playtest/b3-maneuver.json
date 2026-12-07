@@ -1,5 +1,5 @@
 {
- "$comment": "RULES-WO2 B3 — the Maneuver chapter (s1978–s2110). Checkpoint 22 (owner decisions W2-C15 and the Cone Attack Conversion correction). Populated: the Action Foundations Move, Run, Sprint and Block (s1983; weapon Attack foundations come from the Character's weapon library, s1983 rows 1–3); the Maneuver Durations Instant, Until Next Turn and Rounds and the executable Maneuver Conditions (copied unchanged from the shipped M5-WO9 module; Cannot Move This Turn M5-SC-043, Weapon Lock, Environmental Lock and Once per Mission M5-SC-044 stay deferred); the shipped Targeting Conversions Sweep Attack, Cleave, Chain Attack and Zone Carve, and Cone Attack Conversion with the approved correction; and the catalogue Effects whose source row states only a Martial Rank and an AP / MP cost (s2024–s2026, s2038–s2041, s2056–s2059, s2061). Held: Effects whose requirement names a weapon property or alternatives (Line and Radius Attack Conversion, the Range / Reach Effects s2032–s2037, the Martial Condition Effects s2043–s2055) — W2-G31; Elemental Damage Conversion (M5-SC-048) and Hybrid Split (Damage Types, W2-C33); Armor-Piercing Load and Suppressive Pattern (ammunition costs, A-01); the Affinity Maneuver Effects (s2062: whether the Rank column is the Martial or the Affinity rank, and Projected Edge's rank differs from s2033 — W2-C34); the Maneuver Conditions catalogue beyond s2020 (s2094–s2110, next group). Effects keep their own secondary timing ('until the end of its next turn') in the operation; the Maneuver's Duration is chosen separately.",
+ "$comment": "RULES-WO2 B3 — the Maneuver chapter (s1978–s2110). Checkpoints 22–23 (owner decisions W2-C15 and the Cone Attack Conversion correction; checkpoint 23: W2-G31 requirement alternatives). Populated: the Action Foundations Move, Run, Sprint and Block (s1983; weapon Attack foundations come from the Character's weapon library, s1983 rows 1–3); the Maneuver Durations Instant, Until Next Turn and Rounds and the executable Maneuver Conditions (copied unchanged from the shipped M5-WO9 module; Cannot Move This Turn M5-SC-043, Weapon Lock, Environmental Lock and Once per Mission M5-SC-044 stay deferred); the shipped Targeting Conversions Sweep Attack, Cleave, Chain Attack and Zone Carve, and Cone Attack Conversion with the approved correction; and the catalogue Effects whose source row states only a Martial Rank and an AP / MP cost (s2024–s2026, s2038–s2041, s2056–s2059, s2061). Checkpoint 23 (W2-G31, MANEUVER_EFFECT version 2): Line and Radius Attack Conversion, Thrown Form, Returning Strike and the Martial Condition Effects s2043–s2055, each requirement checked against the Action the Effect is attached to. Held: Projected Edge (W2-C34), Force Thrust (W2-C35: which rank sets its range), Chain Lash (W2-C36: 'Chain weapon', 'Whip-like weapon'), Ghost Reach (W2-C37: how its requirement groups); Elemental Damage Conversion (M5-SC-048) and Hybrid Split (Damage Types, W2-C33); Armor-Piercing Load and Suppressive Pattern (ammunition costs, A-01); the Affinity Maneuver Effects (s2062: whether the Rank column is the Martial or the Affinity rank, and Projected Edge's rank differs from s2033 — W2-C34); the Maneuver Conditions catalogue beyond s2020 (s2094–s2110, next group). Effects keep their own secondary timing ('until the end of its next turn') in the operation; the Maneuver's Duration is chosen separately.",
  "keywords": [],
  "definitions": [
   {
@@ -1340,6 +1340,379 @@
    "displayName": "Cone Attack Conversion",
    "rulesText": "Cone Attack Conversion (s2029). Convert the Maneuver into a cone; length 5 ft × Martial Rank (Trained 5 ft, Expert 10 ft, Master 15 ft). Saves: Agility, Constitution or Strength. Failure: full Maneuver damage; success: no damage. Cost +2 AP; Martial Expert. Owner approval (checkpoint 22): the shipped M5-WO7 record with its variable renamed to martialRankValue — expression, source, rounding, minimum, unit, prerequisites and price unchanged. The source's further requirement (Heavy weapon, Slashing weapon, Shotgun, Shield, Wind Conversion or Athletics Expert) is not expressed, as in the shipped record (W2-G31).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
    "shortDescription": "Maneuver Effect (s2029) — targeting conversion."
+  },
+  {
+   "canonicalKey": "maneuver.effect.line_attack_conversion",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "payload": {
+    "effectFamily": "TARGETING_CONVERSION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONVERT_TARGETING",
+         "data": {
+          "destination": "maneuver.targeting.line"
+         }
+        },
+        {
+         "kind": "FOUNDATION_DAMAGE",
+         "data": {
+          "fraction": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.line_attack_conversion.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "weaponTraits": [
+            "REACH"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "PIERCING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "HEAVY"
+           ]
+          }
+         },
+         {
+          "kind": "AFFINITY_RANK_AT_LEAST",
+          "affinity": {
+           "$ref": "affinity.evocation"
+          },
+          "minimumRank": "TRAINED"
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.athletics",
+          "minimumRank": "EXPERT"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": "TARGETING_CONVERSION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "AGI",
+        "PRO",
+        "PER"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [
+       {
+        "formulaKey": "length",
+        "expression": "5 * str",
+        "rounding": "NONE",
+        "minimum": 5,
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "str",
+          "source": {
+           "kind": "STAT",
+           "stat": "STR"
+          }
+         }
+        ]
+       },
+       {
+        "formulaKey": "emissionLength",
+        "expression": "5 * pro",
+        "rounding": "NONE",
+        "minimum": 5,
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "pro",
+          "source": {
+           "kind": "STAT",
+           "stat": "PRO"
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": {
+       "destination": {
+        "$ref": "maneuver.targeting.line"
+       }
+      },
+      "restrictions": []
+     }
+    }
+   },
+   "displayName": "Line Attack Conversion",
+   "rulesText": "Line Attack Conversion (s2028). Convert the Maneuver into a line. Saves: Agility, Prowess or Perception. Failure: full Maneuver damage; success: no damage. Cost +2 AP; Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Reach weapon, Piercing weapon, Heavy weapon, Emission (Evocation) Trained or Athletics Expert. Length: 5 ft × Strength, or 5 ft × Prowess if Emission-based — both lengths are calculated and shown; the app does not decide when a Line is Emission-based (W2-C38). The shipped M5-WO7 record, with the requirement added (version 2) and the Emission length added.\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "shortDescription": "Maneuver Effect (s2028) — targeting conversion."
+  },
+  {
+   "canonicalKey": "maneuver.effect.radius_attack_conversion",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "payload": {
+    "effectFamily": "TARGETING_CONVERSION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONVERT_TARGETING",
+         "data": {
+          "destination": "maneuver.targeting.radius"
+         }
+        },
+        {
+         "kind": "FOUNDATION_DAMAGE",
+         "data": {
+          "fraction": 1
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "SINGLE_TARGET"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.radius_attack_conversion.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 3
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "weaponTraits": [
+            "THROWN"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "range": "RANGED"
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "HEAVY"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "BLUDGEONING"
+           ]
+          }
+         },
+         {
+          "kind": "AFFINITY_RANK_AT_LEAST",
+          "affinity": {
+           "$ref": "affinity.evocation"
+          },
+          "minimumRank": "TRAINED"
+         },
+         {
+          "kind": "AFFINITY_RANK_AT_LEAST",
+          "affinity": {
+           "$ref": "affinity.transmutation"
+          },
+          "minimumRank": "TRAINED"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": "TARGETING_CONVERSION",
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "AGI",
+        "PRO"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [
+       {
+        "formulaKey": "radius",
+        "expression": "5 * martialRankValue * str",
+        "rounding": "NONE",
+        "minimum": 5,
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "martialRankValue",
+          "source": {
+           "kind": "MARTIAL_RANK_VALUE"
+          }
+         },
+         {
+          "variable": "str",
+          "source": {
+           "kind": "STAT",
+           "stat": "STR"
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": {
+       "destination": {
+        "$ref": "maneuver.targeting.radius"
+       }
+      },
+      "restrictions": []
+     }
+    }
+   },
+   "displayName": "Radius Attack Conversion",
+   "rulesText": "Radius Attack Conversion (s2030). Convert the Maneuver into a radius. Saves: Agility or Prowess. Failure: full Maneuver damage; success: no damage. Cost +3 AP; Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): thrown weapon, ranged weapon, Heavy weapon, Bludgeoning weapon, Emission (Evocation) Trained or Transmutation Trained. Radius: Martial Rank Base × Strength (Trained 5 ft, Expert 10 ft, Master 15 ft × STR; designer ruling M5-SC-018 — s2002–s2006 stand and the s2030 Strength table is superseded). Valid origins (thrown impact, ranged impact, projectile impact, or the performer's location if Emitted) are chosen in play (W2-G20). The shipped M5-WO7 record, with the requirement and the M5-SC-018 radius added (version 2).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "shortDescription": "Maneuver Effect (s2030) — targeting conversion."
   },
   {
    "canonicalKey": "maneuver.effect.edge_conversion",
@@ -8800,6 +9173,1792 @@
        "validSaves": [
         "STR",
         "CON"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.thrown_form",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Thrown Form",
+   "shortDescription": "Maneuver Effect (s2032): Trained; +1 AP; Attack Roll (the Maneuver's own weapon attack).",
+   "rulesText": "Thrown Form (s2032). Throw a melee weapon. Range: 5 ft × Strength at Martial Trained, 10 ft × Strength at Expert, 15 ft × Strength at Master. The weapon must be retrieved unless it has Return Curve, Conjuration recall or another return feature. Rank: Martial Trained. Requirement (W2-G31, checked against the Action this Effect is attached to): Light or Balanced melee weapon. Cost: +1 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Attack Roll (the Maneuver's own weapon attack). Keywords: Ranged, Thrown (not defined as Keywords yet). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "RANGE_REACH",
+    "resolution": {
+     "mode": "ATTACK_ROLL",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "target": "ATTACK_RANGE",
+          "range": "throwRange",
+          "retrieveUnlessReturnFeature": true,
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.thrown_form.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "LIGHT",
+            "BALANCED"
+           ],
+           "range": "MELEE"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": "FOUNDATION_ATTACK",
+      "saveProfile": null,
+      "parameters": [],
+      "formulas": [
+       {
+        "formulaKey": "throwRange",
+        "expression": "5 * martialRankValue * str",
+        "rounding": "NONE",
+        "minimum": 5,
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "martialRankValue",
+          "source": {
+           "kind": "MARTIAL_RANK_VALUE"
+          }
+         },
+         {
+          "variable": "str",
+          "source": {
+           "kind": "STAT",
+           "stat": "STR"
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.returning_strike",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Returning Strike",
+   "shortDescription": "Maneuver Effect (s2036): Expert; +1 AP + 6 MP; Attack Roll (the Maneuver's own weapon attack).",
+   "rulesText": "Returning Strike (s2036). After resolving a thrown weapon attack, the weapon returns to your hand. If the attack misses, you may redirect the return path through another target within 5 ft × Martial Rank (Trained 5 ft, Expert 10 ft, Master 15 ft); that target makes an Agility Save — failure: half weapon damage; success: no damage. Rank: Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Thrown weapon, Return Curve, Conjuration Expert or Manipulation Expert. Cost: +1 AP + 6 MP (s1985: added to the Maneuver's base Actions). Roll / Save: Attack Roll (the Maneuver's own weapon attack). Keywords: Ranged, Thrown, Conjuration, Manipulation (not defined as Keywords yet). The redirect Save is resolved in play (RULES-WO3). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "RANGE_REACH",
+    "resolution": {
+     "mode": "ATTACK_ROLL",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "UTILITY",
+         "data": {
+          "function": "RETURN_WEAPON",
+          "onMissRedirect": {
+           "rangeFormula": "redirectRange",
+           "save": "AGI",
+           "failure": "HALF_WEAPON_DAMAGE",
+           "success": "NO_DAMAGE"
+          },
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.returning_strike.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 1
+      }
+     },
+     {
+      "contributionKey": "maneuver.effect.returning_strike.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "weaponTraits": [
+            "THROWN"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "weaponTraits": [
+            "RETURN_CURVE"
+           ]
+          }
+         },
+         {
+          "kind": "AFFINITY_RANK_AT_LEAST",
+          "affinity": {
+           "$ref": "affinity.conjuration"
+          },
+          "minimumRank": "EXPERT"
+         },
+         {
+          "kind": "AFFINITY_RANK_AT_LEAST",
+          "affinity": {
+           "$ref": "affinity.manipulation"
+          },
+          "minimumRank": "EXPERT"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": "FOUNDATION_ATTACK",
+      "saveProfile": null,
+      "parameters": [],
+      "formulas": [
+       {
+        "formulaKey": "redirectRange",
+        "expression": "5 * martialRankValue",
+        "rounding": "NONE",
+        "minimum": 5,
+        "unit": "ft",
+        "variables": [
+         {
+          "variable": "martialRankValue",
+          "source": {
+           "kind": "MARTIAL_RANK_VALUE"
+          }
+         }
+        ]
+       }
+      ],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.bleeding_cut",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Bleeding Cut",
+   "shortDescription": "Maneuver Effect (s2043): Trained; +1 AP; Saving Throw.",
+   "rulesText": "Bleeding Cut (s2043). Trigger: the target takes damage from the Maneuver. Failure: the target gains Bleed until the end of its next turn — damage equal to Martial Rank at the start of its turn. Success: no Bleed. Rank: Martial Trained. Requirement (W2-G31, checked against the Action this Effect is attached to): Slashing or Piercing weapon. Cost: +1 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONTROL",
+         "data": {
+          "control": "BLEED",
+          "damagePerTurn": "martialRankValue",
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "END_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.bleeding_cut.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "SLASHING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "PIERCING"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.stunning_blow",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Stunning Blow",
+   "shortDescription": "Maneuver Effect (s2044): Expert; +2 AP + 5 MP; Saving Throw.",
+   "rulesText": "Stunning Blow (s2044). Trigger: the target takes damage from the Maneuver. Failure: the target is Stunned until the end of its next turn (s2045: loses 1 AP on its next turn; cannot use Counter Actions and cannot benefit from Guard or Brace effects until the end of its next turn). Success: no Stun. Rank: Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Bludgeoning weapon, Heavy weapon, Unarmed or Shield. Cost: +2 AP + 5 MP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution, Prowess; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONTROL",
+         "data": {
+          "control": "STUNNED",
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "END_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.stunning_blow.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     },
+     {
+      "contributionKey": "maneuver.effect.stunning_blow.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 5
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "BLUDGEONING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "HEAVY"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "profileKinds": [
+            "UNARMED"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "equipmentRoles": [
+            "SHIELD"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON",
+        "PRO"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.crippling_strike",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Crippling Strike",
+   "shortDescription": "Maneuver Effect (s2046): Expert; +2 AP; Saving Throw.",
+   "rulesText": "Crippling Strike (s2046). Trigger: the target takes damage from the Maneuver. Failure: the target's Movement is reduced by 10 ft until the end of its next turn (15 ft at Martial Master). Success: no movement reduction. Rank: Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Slashing, Piercing or Precision weapon. Cost: +2 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution, Agility; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "target": "MOVEMENT",
+          "direction": "DECREASE",
+          "feetByMartialRank": {
+           "EXPERT": 10,
+           "MASTER": 15
+          },
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "END_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.crippling_strike.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "SLASHING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "PIERCING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "weaponTraits": [
+            "PRECISION"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON",
+        "AGI"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.hamstring",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Hamstring",
+   "shortDescription": "Maneuver Effect (s2047): Expert; +2 AP; Saving Throw.",
+   "rulesText": "Hamstring (s2047). Trigger: the target takes damage from the Maneuver. Failure: the target cannot Sprint until the end of its next turn. Success: no effect. Rank: Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Slashing weapon, Light weapon or Burglary Expert. Cost: +2 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Agility, Prowess; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONTROL",
+         "data": {
+          "control": "CANNOT_SPRINT",
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "END_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.hamstring.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "SLASHING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "LIGHT"
+           ]
+          }
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.burglary",
+          "minimumRank": "EXPERT"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "AGI",
+        "PRO"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.armor_crack",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Armor Crack",
+   "shortDescription": "Maneuver Effect (s2048): Trained; +1 AP; Saving Throw.",
+   "rulesText": "Armor Crack (s2048). Trigger: the target takes damage from the Maneuver. Failure: reduce the target's Armor by 1 per Martial Rank until the start of your next turn. Success: no Armor reduction. Rank: Martial Trained. Requirement (W2-G31, checked against the Action this Effect is attached to): Heavy weapon, Bludgeoning weapon, Piercing weapon or Engineering Trained. Cost: +1 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution, Strength; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "target": "ARMOR",
+          "direction": "DECREASE",
+          "amountPerMartialRank": 1,
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "START_OF_YOUR_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.armor_crack.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 1
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_TRAINED",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "TRAINED"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "HEAVY"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "BLUDGEONING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "PIERCING"
+           ]
+          }
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.engineering",
+          "minimumRank": "TRAINED"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON",
+        "STR"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.deep_wound",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Deep Wound",
+   "shortDescription": "Maneuver Effect (s2049): Master; +2 AP + 5 MP; Saving Throw.",
+   "rulesText": "Deep Wound (s2049). Trigger: the target takes damage from the Maneuver. Failure: the target gains Deep Wound until the end of its next turn (s2050: Bleed damage equal to 2 × Martial Rank at the start of its turn; healing received is halved until the condition ends). Success: no Deep Wound. Rank: Martial Master. Requirement (W2-G31, checked against the Action this Effect is attached to): Slashing or Piercing weapon. Cost: +2 AP + 5 MP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONTROL",
+         "data": {
+          "control": "DEEP_WOUND",
+          "damagePerTurn": "2 * martialRankValue",
+          "healingReceivedFraction": 0.5,
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "END_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.deep_wound.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     },
+     {
+      "contributionKey": "maneuver.effect.deep_wound.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 5
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "SLASHING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "PIERCING"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.dazing_strike",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Dazing Strike",
+   "shortDescription": "Maneuver Effect (s2051): Expert; +2 AP; Saving Throw.",
+   "rulesText": "Dazing Strike (s2051). Trigger: the target takes damage from the Maneuver. Failure: the target is Dazed until the end of its next turn (s2052: −2 to its next Attack Roll, Save or Skill Check). Success: no Daze. Rank: Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Bludgeoning weapon, Unarmed, Shield or Prowess 5. Cost: +2 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Resolve, Prowess; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONTROL",
+         "data": {
+          "control": "DAZED",
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "until": "END_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.dazing_strike.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "BLUDGEONING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "profileKinds": [
+            "UNARMED"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "equipmentRoles": [
+            "SHIELD"
+           ]
+          }
+         },
+         {
+          "kind": "STAT_AT_LEAST",
+          "stat": "PRO",
+          "minimum": 5
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "RES",
+        "PRO"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.guard_break",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Guard Break",
+   "shortDescription": "Maneuver Effect (s2053): Expert; +2 AP; Saving Throw.",
+   "rulesText": "Guard Break (s2053). Trigger: the target is hit by the Maneuver. Failure: the target loses the benefits of Block, Guard, Brace or Shield until the start of its next turn. Success: defensive benefits remain active. Rank: Martial Expert. Requirement (W2-G31, checked against the Action this Effect is attached to): Heavy weapon, Shield, Bludgeoning weapon or Martial Expert. Cost: +2 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Strength, Prowess; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "MODIFY_VALUE",
+         "data": {
+          "target": "DEFENSIVE_BENEFITS",
+          "value": "REMOVED",
+          "appliesTo": [
+           "BLOCK",
+           "GUARD",
+           "BRACE",
+           "SHIELD"
+          ],
+          "trigger": "TARGET_IS_HIT",
+          "until": "START_OF_TARGET_NEXT_TURN",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.guard_break.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_EXPERT",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "EXPERT"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "HEAVY"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "equipmentRoles": [
+            "SHIELD"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "BLUDGEONING"
+           ]
+          }
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.martial",
+          "minimumRank": "EXPERT"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "STR",
+        "PRO"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.nerve_strike",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Nerve Strike",
+   "shortDescription": "Maneuver Effect (s2054): Master; +2 AP + 6 MP; Saving Throw.",
+   "rulesText": "Nerve Strike (s2054). Trigger: the target takes damage from the Maneuver. Failure: the target loses 1 AP on its next turn and cannot use Counter Actions until the end of its next turn. Success: no secondary effect. Rank: Martial Master. Requirement (W2-G31, checked against the Action this Effect is attached to): Light weapon, Unarmed, Medicine Expert, Burglary Expert or Martial Master. Cost: +2 AP + 6 MP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution, Resolve; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "CONTROL",
+         "data": {
+          "control": "LOSE_AP_NEXT_TURN",
+          "amount": 1,
+          "noCounterActionsUntil": "END_OF_TARGET_NEXT_TURN",
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.nerve_strike.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     },
+     {
+      "contributionKey": "maneuver.effect.nerve_strike.mp",
+      "currency": "MP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 6
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "LIGHT"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "profileKinds": [
+            "UNARMED"
+           ]
+          }
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.medicine",
+          "minimumRank": "EXPERT"
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.burglary",
+          "minimumRank": "EXPERT"
+         },
+         {
+          "kind": "SKILL_RANK_AT_LEAST",
+          "skillKey": "skill.martial",
+          "minimumRank": "MASTER"
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON",
+        "RES"
+       ],
+       "selectionPolicy": "MARTIAL_CONTROL"
+      },
+      "parameters": [],
+      "formulas": [],
+      "duration": {
+       "allowed": [
+        "INSTANT"
+       ],
+       "default": "INSTANT",
+       "sustainEligible": false,
+       "manaLockEligible": false
+      },
+      "targetingConversion": null,
+      "restrictions": []
+     }
+    }
+   }
+  },
+  {
+   "canonicalKey": "maneuver.effect.execution_wound",
+   "definitionKind": "MANEUVER_EFFECT",
+   "schemaVersion": 2,
+   "displayName": "Execution Wound",
+   "shortDescription": "Maneuver Effect (s2055): Master; +2 AP; Saving Throw.",
+   "rulesText": "Execution Wound (s2055). The target must be Bloodied (checked in play). Trigger: the target takes damage from the Maneuver. Failure: add one Commitment Die to the Maneuver's damage. Success: no bonus damage. Rank: Martial Master. Requirement (W2-G31, checked against the Action this Effect is attached to): Slashing, Piercing or Heavy weapon; the target is Bloodied (a play-time condition, W2-G32). Cost: +2 AP (s1985: added to the Maneuver's base Actions). Roll / Save: Saving Throw — the defender chooses from Constitution, Prowess; the attacker narrows the profile by Martial Rank (s1991). Counts as one Maneuver Effect against the Martial Rank limit (s1984).\nThe app calculates the cost and validates the build; play does not apply the outcome yet (RULES-WO3).",
+   "payload": {
+    "effectFamily": "MARTIAL_CONDITION",
+    "resolution": {
+     "mode": "SAVING_THROW",
+     "data": {}
+    },
+    "outcomes": [
+     {
+      "outcomeKey": "SUCCESS",
+      "data": {
+       "operations": [
+        {
+         "kind": "FOUNDATION_DAMAGE",
+         "data": {
+          "commitmentDice": 1,
+          "requiresTargetBloodied": true,
+          "trigger": "TARGET_TAKES_DAMAGE",
+          "applied": false
+         }
+        }
+       ]
+      }
+     },
+     {
+      "outcomeKey": "FAILURE",
+      "data": {
+       "operations": [
+        {
+         "kind": "NO_EFFECT",
+         "data": {}
+        }
+       ]
+      }
+     }
+    ],
+    "keywords": [],
+    "parameters": {},
+    "compatibility": [
+     {
+      "relation": "TARGETING",
+      "allow": [
+       "CHAIN",
+       "CONE",
+       "LINE",
+       "MULTI_TARGET",
+       "RADIUS",
+       "SINGLE_TARGET",
+       "TOUCH",
+       "ZONE"
+      ]
+     }
+    ],
+    "costContributions": [
+     {
+      "contributionKey": "maneuver.effect.execution_wound.ap",
+      "currency": "AP",
+      "data": {
+       "kind": "FIXED",
+       "amount": 2
+      }
+     }
+    ],
+    "rules": {
+     "construction": {
+      "prerequisites": [
+       {
+        "prerequisiteKey": "SKILL_MARTIAL_MASTER",
+        "kind": "SKILL_RANK_AT_LEAST",
+        "skillKey": "skill.martial",
+        "minimumRank": "MASTER"
+       }
+      ],
+      "alternatives": [
+       {
+        "groupKey": "REQUIREMENT",
+        "anyOf": [
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "SLASHING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "damageTypes": [
+            "PIERCING"
+           ]
+          }
+         },
+         {
+          "kind": "WEAPON",
+          "match": {
+           "categories": [
+            "HEAVY"
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "effect": {
+      "branch": "MANEUVER",
+      "effectSubfamily": null,
+      "targetCategories": [
+       "CREATURE"
+      ],
+      "resolutionPolicy": "OWN",
+      "attackType": null,
+      "saveProfile": {
+       "validSaves": [
+        "CON",
+        "PRO"
        ],
        "selectionPolicy": "MARTIAL_CONTROL"
       },

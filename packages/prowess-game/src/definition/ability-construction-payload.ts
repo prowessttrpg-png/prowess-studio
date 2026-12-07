@@ -11,7 +11,8 @@ import {
   STACK_LIMIT_KINDS,
   type ConstructionSkillTrack,
 } from "../vocabulary/ability-construction.js";
-import { DERIVED_STATISTICS, type DerivedStatistic } from "../vocabulary/core.js";
+import { DERIVED_STATISTICS, PROWESS_STATS, type DerivedStatistic, type ProwessStat } from "../vocabulary/core.js";
+import { DAMAGE_TYPES, EQUIPMENT_ROLES, WEAPON_CATEGORIES, WEAPON_PROFILE_KINDS, type DamageType, type EquipmentRole, type WeaponCategory, type WeaponProfileKind } from "../vocabulary/equipment.js";
 import { CONSTRUCTION_ERROR_CODES as K, DEFINITION_ERROR_CODES as C } from "./codes.js";
 import { readSource, type CoreDefinitionSource } from "./core-payload.js";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
@@ -297,22 +298,122 @@ export interface ComponentConstructionRules {
    * rank (every version-1 component) grants access at any owned rank, exactly as before.
    */
   readonly affinityAccessRanks?: Readonly<Record<string, AffinityRank>>;
+  /** RULES-WO2 W2-G31 (MANEUVER_EFFECT version 2 only): requirement groups with alternatives, each met by any one. */
+  readonly alternatives?: readonly ConstructionAlternativeGroup[];
 }
 
 export const NO_COMPONENT_CONSTRUCTION_RULES: ComponentConstructionRules = Object.freeze({ prerequisites: Object.freeze([]), stacking: Object.freeze({ stackable: false as const }), affinityAccess: Object.freeze([]) });
+
+/**
+ * RULES-WO2 W2-G31 (MANEUVER_EFFECT version 2 only): a requirement with alternatives, such as "Slashing or Piercing
+ * weapon" or "Bludgeoning weapon, Unarmed, Shield, or Prowess 5". It is met when ANY alternative holds. A WEAPON
+ * alternative describes the weapon of the exact Action the Effect is attached to; every field it names must match, and
+ * within a field any listed value matches. It is evaluated once per attached Action, so a qualifying weapon on another
+ * Action of the same Maneuver never satisfies it. Character alternatives (a Skill rank, an Affinity rank, a Stat) do not
+ * depend on the Action.
+ */
+export const ALTERNATIVE_KINDS = Object.freeze(["WEAPON", "SKILL_RANK_AT_LEAST", "AFFINITY_RANK_AT_LEAST", "STAT_AT_LEAST"] as const);
+export type AlternativeKind = (typeof ALTERNATIVE_KINDS)[number];
+export const WEAPON_RANGE_CLASSES = Object.freeze(["MELEE", "RANGED"] as const);
+export type WeaponRangeClass = (typeof WEAPON_RANGE_CLASSES)[number];
+export interface WeaponMatch {
+  /** The weapon's category (s519). */
+  readonly categories?: readonly WeaponCategory[];
+  /** The damage type of the Action's selected damage profile. */
+  readonly damageTypes?: readonly DamageType[];
+  /** MELEE: no Attack of the weapon is ranged; RANGED: at least one is (Ranged Multiplier, Line or Cone). */
+  readonly range?: WeaponRangeClass;
+  /** Governed weapon property trait keys the weapon itself carries (for example THROWN, REACH, PRECISION). */
+  readonly weaponTraits?: readonly string[];
+  readonly equipmentRoles?: readonly EquipmentRole[];
+  readonly profileKinds?: readonly WeaponProfileKind[];
+  /** Exact weapon family keys (for example SHOTGUN). */
+  readonly families?: readonly string[];
+}
+export type ConstructionAlternative =
+  | { readonly kind: "WEAPON"; readonly match: WeaponMatch }
+  | { readonly kind: "SKILL_RANK_AT_LEAST"; readonly skillKey: string; readonly minimumRank: string }
+  | { readonly kind: "AFFINITY_RANK_AT_LEAST"; readonly affinity: ProwessDefinitionRef; readonly minimumRank: AffinityRank }
+  | { readonly kind: "STAT_AT_LEAST"; readonly stat: ProwessStat; readonly minimum: number };
+export interface ConstructionAlternativeGroup { readonly groupKey: string; readonly anyOf: readonly ConstructionAlternative[] }
+
+function readTokenList<T extends string>(raw: unknown, vocabulary: readonly T[] | null, at: readonly PathSegment[], p: Problems, label: string): T[] | null {
+  if (!Array.isArray(raw) || raw.length === 0) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, `${label} is a non-empty list`); return null; }
+  const out = raw.map((v, i) => (vocabulary === null ? (isToken(v) ? (v as T) : (p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...at, i], `${label} entries are SCREAMING_SNAKE tokens`), null)) : readEnum(v, vocabulary, [...at, i], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, label)));
+  if (out.some((v) => v === null)) return null;
+  if (new Set(out).size !== out.length) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, `${label} lists each value once`); return null; }
+  return out as T[];
+}
+
+function readAlternativeGroups(raw: unknown, at: readonly PathSegment[], p: Problems): ConstructionAlternativeGroup[] {
+  const groups: ConstructionAlternativeGroup[] = [];
+  if (!Array.isArray(raw)) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, "alternatives is an array of requirement groups"); return groups; }
+  raw.forEach((x: unknown, i: number) => {
+    const gat = [...at, i];
+    const g = readRecord(x, gat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["groupKey", "anyOf"], ["groupKey", "anyOf"]);
+    if (g === null) return;
+    const groupKey = own(g, "groupKey");
+    if (!isToken(groupKey) || groups.some((y) => y.groupKey === groupKey)) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...gat, "groupKey"], "groupKey is a unique SCREAMING_SNAKE token"); return; }
+    const rawAny = own(g, "anyOf");
+    if (!Array.isArray(rawAny) || rawAny.length < 1) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...gat, "anyOf"], "anyOf lists at least one alternative"); return; }
+    const before = p.count;
+    const anyOf: ConstructionAlternative[] = [];
+    rawAny.forEach((y: unknown, j: number) => {
+      const aat = [...gat, "anyOf", j];
+      if (!isPlainObject(y)) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, aat, "an alternative is a structured record"); return; }
+      const kind = readEnum(own(y, "kind"), ALTERNATIVE_KINDS, [...aat, "kind"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "alternative kind");
+      if (kind === null) return;
+      if (kind === "WEAPON") {
+        const q = readRecord(y, aat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["kind", "match"], ["kind", "match"]);
+        const m = q === null ? null : readRecord(own(q, "match"), [...aat, "match"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["categories", "damageTypes", "range", "weaponTraits", "equipmentRoles", "profileKinds", "families"], []);
+        if (m === null) return;
+        const mat = [...aat, "match"];
+        const match: Record<string, unknown> = {};
+        const list = <T extends string>(field: string, vocab: readonly T[] | null) => { if (own(m, field) !== undefined) { const v = readTokenList(own(m, field), vocab, [...mat, field], p, field); if (v !== null) match[field] = v; } };
+        list("categories", WEAPON_CATEGORIES); list("damageTypes", DAMAGE_TYPES); list("weaponTraits", null); list("equipmentRoles", EQUIPMENT_ROLES); list("profileKinds", WEAPON_PROFILE_KINDS); list("families", null);
+        if (own(m, "range") !== undefined) { const r = readEnum(own(m, "range"), WEAPON_RANGE_CLASSES, [...mat, "range"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "weapon range class"); if (r !== null) match.range = r; }
+        if (Object.keys(m).length === 0) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, mat, "a weapon alternative names at least one weapon property");
+        else anyOf.push({ kind, match: match as WeaponMatch });
+      } else if (kind === "SKILL_RANK_AT_LEAST") {
+        const q = readRecord(y, aat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["kind", "skillKey", "minimumRank"], ["kind", "skillKey", "minimumRank"]);
+        if (q === null) return;
+        const skillKey = own(q, "skillKey"), minimumRank = own(q, "minimumRank");
+        if (!isExactCanonicalKey(skillKey)) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...aat, "skillKey"], "skillKey is an exact Skill canonical key");
+        else if (!isToken(minimumRank)) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...aat, "minimumRank"], "minimumRank is a SKILL-ladder rank token");
+        else anyOf.push({ kind, skillKey, minimumRank });
+      } else if (kind === "AFFINITY_RANK_AT_LEAST") {
+        const q = readRecord(y, aat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["kind", "affinity", "minimumRank"], ["kind", "affinity", "minimumRank"]);
+        if (q === null) return;
+        const affinity = readDefinitionRef(own(q, "affinity"), [...aat, "affinity"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES);
+        const minimumRank = readEnum(own(q, "minimumRank"), AFFINITY_RANKS, [...aat, "minimumRank"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "Affinity Rank");
+        if (affinity !== null && affinity.definitionKind !== "AFFINITY") p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...aat, "affinity"], "an Affinity alternative names an exact AFFINITY Definition");
+        else if (affinity !== null && minimumRank !== null) anyOf.push({ kind, affinity, minimumRank });
+      } else {
+        const q = readRecord(y, aat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["kind", "stat", "minimum"], ["kind", "stat", "minimum"]);
+        if (q === null) return;
+        const stat = readEnum(own(q, "stat"), PROWESS_STATS, [...aat, "stat"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "Stat");
+        const minimum = readSafeInteger(own(q, "minimum"), [...aat, "minimum"], p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, "Stat minimum");
+        if (minimum !== null && minimum < 1) p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, [...aat, "minimum"], "a Stat minimum is at least 1");
+        else if (stat !== null && minimum !== null) anyOf.push({ kind, stat, minimum });
+      }
+    });
+    if (p.count === before) groups.push({ groupKey, anyOf });
+  });
+  return groups;
+}
 /** Options of the construction sub-contract reader: `rankedAffinityAccess` admits `{ affinity, minimumRank }` entries;
  * `authorityScopedPrerequisites` admits a prerequisite's `authorities` list. */
-export interface ComponentConstructionReadOptions { readonly rankedAffinityAccess?: boolean; readonly authorityScopedPrerequisites?: boolean }
+export interface ComponentConstructionReadOptions { readonly rankedAffinityAccess?: boolean; readonly authorityScopedPrerequisites?: boolean; readonly actionAlternatives?: boolean }
 /** RULES-WO2: the construction reading a component Definition's own kind and schema version admit (SPELL_EFFECT v2:
  * ranked access and Authority-scoped prerequisites). Every other kind and version reads exactly as before. */
-export const componentConstructionReadOptions = (d: { readonly definitionKind: string; readonly schemaVersion: number }): ComponentConstructionReadOptions => (d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true, authorityScopedPrerequisites: true } : {});
+export const componentConstructionReadOptions = (d: { readonly definitionKind: string; readonly schemaVersion: number }): ComponentConstructionReadOptions => (d.definitionKind === "SPELL_EFFECT" && d.schemaVersion >= 2 ? { rankedAffinityAccess: true, authorityScopedPrerequisites: true } : d.definitionKind === "MANEUVER_EFFECT" && d.schemaVersion >= 2 ? { actionAlternatives: true } : {});
 
 /** Reads `rules.construction` of a component payload. Errors are Definition defects (§41), never INVALID constructions. */
 export function readComponentConstructionRules(rules: JsonObject, at: readonly PathSegment[], p: Problems, options: ComponentConstructionReadOptions = {}): ComponentConstructionRules | null {
   const raw = own(rules as Record<string, unknown>, "construction");
   if (raw === undefined) return NO_COMPONENT_CONSTRUCTION_RULES;
   const cat = [...at, "construction"];
-  const r = readRecord(raw, cat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, ["prerequisites", "stacking", "affinityAccess"], []);
+  const r = readRecord(raw, cat, p, K.INVALID_COMPONENT_CONSTRUCTION_RULES, options.actionAlternatives === true ? ["prerequisites", "stacking", "affinityAccess", "alternatives"] : ["prerequisites", "stacking", "affinityAccess"], []);
   if (r === null) return null;
   const before = p.count;
 
@@ -411,5 +512,6 @@ export function readComponentConstructionRules(rules: JsonObject, at: readonly P
       }
       affinityAccess.push(ref);
     });
-  return p.count > before ? null : { prerequisites, stacking, affinityAccess, ...(options.rankedAffinityAccess === true ? { affinityAccessRanks } : {}) };
+  const alternatives = options.actionAlternatives === true && own(r, "alternatives") !== undefined ? readAlternativeGroups(own(r, "alternatives"), [...cat, "alternatives"], p) : null;
+  return p.count > before ? null : { prerequisites, stacking, affinityAccess, ...(options.rankedAffinityAccess === true ? { affinityAccessRanks } : {}), ...(alternatives === null ? {} : { alternatives }) };
 }

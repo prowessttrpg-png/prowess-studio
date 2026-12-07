@@ -1024,13 +1024,13 @@ describe("RULES-WO2 B3 — Buff Effects (s1029–s1053) with Duration-tier price
   });
 });
 
-describe("RULES-WO2 B3 — the Maneuver chapter (s1978–s2110; checkpoint 22)", () => {
+describe("RULES-WO2 B3 — the Maneuver chapter (s1978–s2110; checkpoints 22–23)", () => {
   const mv = read("content/core-playtest/b3-maneuver.json") as { definitions: Def[] };
   const by = (k: string) => mv.definitions.find((d) => d.canonicalKey === k)!;
   const kinds = (k: string) => mv.definitions.filter((d) => d.definitionKind === k).length;
-  it("is in the candidate: four Action Foundations, three Durations, seven executable Conditions and 70 Maneuver Effects", () => {
+  it("is in the candidate: four Action Foundations, three Durations, seven executable Conditions and 84 Maneuver Effects (checkpoint 23: 14 more with W2-G31 requirements)", () => {
     expect(CANDIDATE.sources.some((s) => s.curated === "b3-maneuver.json")).toBe(true);
-    expect([kinds("MANEUVER_FOUNDATION"), kinds("MANEUVER_DURATION"), kinds("MANEUVER_CONDITION"), kinds("MANEUVER_EFFECT")]).toEqual([4, 3, 7, 70]);
+    expect([kinds("MANEUVER_FOUNDATION"), kinds("MANEUVER_DURATION"), kinds("MANEUVER_CONDITION"), kinds("MANEUVER_EFFECT")]).toEqual([4, 3, 7, 84]);
     expect(mv.definitions.filter((d) => d.definitionKind === "MANEUVER_FOUNDATION").map((d) => [d.canonicalKey, (d.payload as unknown as { costContributions: Array<{ data: { amount: number } }> }).costContributions[0]!.data.amount])).toEqual([["maneuver.foundation.move", 1], ["maneuver.foundation.run", 2], ["maneuver.foundation.sprint", 3], ["maneuver.foundation.block", 2]]); // s1983
   });
   it("the Cone Attack Conversion carries the owner-approved correction: 5 × martialRankValue, Martial Expert, +2 AP (formula, prerequisites and price otherwise unchanged)", () => {
@@ -1046,7 +1046,63 @@ describe("RULES-WO2 B3 — the Maneuver chapter (s1978–s2110; checkpoint 22)",
     expect(e("sunder_frame").rules.construction.prerequisites[0]).toMatchObject({ skillKey: "skill.martial", minimumRank: "MASTER" });
     expect(e("trip").rules.effect.saveProfile).toEqual({ validSaves: ["STR", "AGI", "PRO"], selectionPolicy: "MARTIAL_CONTROL" }); // s1989–s1991
   });
-  it("held, with named dependencies: weapon-property requirements (W2-G31), Elemental Damage Conversion (M5-SC-048), Hybrid Split (W2-C33), ammunition costs (A-01), the Affinity Maneuver Effects (W2-C34)", () => {
-    for (const k of ["line_attack_conversion", "radius_attack_conversion", "thrown_form", "force_thrust", "bleeding_cut", "stunning_blow", "elemental_damage_conversion", "hybrid_split", "armor_piercing_load", "suppressive_pattern", "reinforced_strike", "projected_edge"]) expect(mv.definitions.some((d) => d.canonicalKey === `maneuver.effect.${k}`), k).toBe(false);
+  it("held, with named dependencies: Force Thrust (W2-C35), Chain Lash (W2-C36), Ghost Reach (W2-C37), Elemental Damage Conversion (M5-SC-048), Hybrid Split (W2-C33), ammunition costs (A-01), the Affinity Maneuver Effects (W2-C34)", () => {
+    for (const k of ["force_thrust", "chain_lash", "ghost_reach", "elemental_damage_conversion", "hybrid_split", "armor_piercing_load", "suppressive_pattern", "reinforced_strike", "projected_edge"]) expect(mv.definitions.some((d) => d.canonicalKey === `maneuver.effect.${k}`), k).toBe(false);
+  });
+  type Alt = { kind: string; match?: Record<string, unknown>; skillKey?: string; minimumRank?: string; affinity?: { $ref: string }; stat?: string; minimum?: number };
+  const alts = (k: string) => { const d = by(`maneuver.effect.${k}`); return [d.schemaVersion, (d.payload as unknown as { rules: { construction: { alternatives?: Array<{ groupKey: string; anyOf: Alt[] }> } } }).rules.construction.alternatives]; };
+  it("checkpoint 23 (W2-G31): every weapon-property requirement is a version-2 group of alternatives, as written in the source", () => {
+    const W = (match: Record<string, unknown>) => ({ kind: "WEAPON", match });
+    const group = (...anyOf: unknown[]) => [2, [{ groupKey: "REQUIREMENT", anyOf }]];
+    expect(alts("line_attack_conversion")).toEqual(group(W({ weaponTraits: ["REACH"] }), W({ damageTypes: ["PIERCING"] }), W({ categories: ["HEAVY"] }), { kind: "AFFINITY_RANK_AT_LEAST", affinity: { $ref: "affinity.evocation" }, minimumRank: "TRAINED" }, { kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.athletics", minimumRank: "EXPERT" })); // s2028
+    expect(alts("radius_attack_conversion")).toEqual(group(W({ weaponTraits: ["THROWN"] }), W({ range: "RANGED" }), W({ categories: ["HEAVY"] }), W({ damageTypes: ["BLUDGEONING"] }), { kind: "AFFINITY_RANK_AT_LEAST", affinity: { $ref: "affinity.evocation" }, minimumRank: "TRAINED" }, { kind: "AFFINITY_RANK_AT_LEAST", affinity: { $ref: "affinity.transmutation" }, minimumRank: "TRAINED" })); // s2030
+    expect(alts("thrown_form")).toEqual(group(W({ categories: ["LIGHT", "BALANCED"], range: "MELEE" }))); // s2032 "Light or Balanced melee weapon"
+    expect(alts("bleeding_cut")).toEqual(group(W({ damageTypes: ["SLASHING"] }), W({ damageTypes: ["PIERCING"] }))); // s2043
+    expect(alts("dazing_strike")).toEqual(group(W({ damageTypes: ["BLUDGEONING"] }), W({ profileKinds: ["UNARMED"] }), W({ equipmentRoles: ["SHIELD"] }), { kind: "STAT_AT_LEAST", stat: "PRO", minimum: 5 })); // s2051 "or Prowess 5"
+    expect(alts("armor_crack")).toEqual(group(W({ categories: ["HEAVY"] }), W({ damageTypes: ["BLUDGEONING"] }), W({ damageTypes: ["PIERCING"] }), { kind: "SKILL_RANK_AT_LEAST", skillKey: "skill.engineering", minimumRank: "TRAINED" })); // s2048
+    expect(alts("crippling_strike")).toEqual(group(W({ damageTypes: ["SLASHING"] }), W({ damageTypes: ["PIERCING"] }), W({ weaponTraits: ["PRECISION"] }))); // s2046
+    for (const k of ["stunning_blow", "hamstring", "deep_wound", "guard_break", "nerve_strike", "execution_wound", "returning_strike"]) expect(alts(k)[0], k).toBe(2);
+    // Earlier Effects keep version 1 and no alternatives.
+    expect(alts("impact_driver")).toEqual([1, undefined]);
+    expect(alts("cone_attack_conversion")).toEqual([1, undefined]);
+  });
+  it("checkpoint 23: the Radius is Martial Rank Base × STR (ruling M5-SC-018 — the s2030 Strength table is superseded); both Line lengths (s2028) are formulas; Thrown Form's range scales with Martial Rank (s2032)", () => {
+    const f = (k: string) => (by(`maneuver.effect.${k}`).payload as unknown as { rules: { effect: { formulas: Array<{ formulaKey: string; expression: string }> } } }).rules.effect.formulas.map((x) => [x.formulaKey, x.expression]);
+    expect(f("radius_attack_conversion")).toEqual([["radius", "5 * martialRankValue * str"]]);
+    expect(f("line_attack_conversion")).toEqual([["length", "5 * str"], ["emissionLength", "5 * pro"]]);
+    expect(f("thrown_form")).toEqual([["throwRange", "5 * martialRankValue * str"]]);
+  });
+});
+
+describe("RULES-WO2 B3 — W2-G29 items 1–4: Effect categories and the Spell Traits they unlock (checkpoint 23)", () => {
+  const files = ["b3-spell-debuff-control.json", "b3-spell-buff.json"].map((f) => read(`content/core-playtest/${f}`) as { definitions: Def[] });
+  const effects = files.flatMap((f) => f.definitions).filter((d) => d.definitionKind === "SPELL_EFFECT");
+  const category = (k: string) => ((effects.find((d) => d.canonicalKey === `spell.effect.${k}`)!.payload as { rules: { effect: { effectCategory?: string } } }).rules.effect.effectCategory);
+  const tr = read("content/core-playtest/b3-spell-traits.json") as { definitions: Def[] };
+  type TraitRules = { traitCategory: { key: string; limit: number }; constraints?: Record<string, string[]>; modifications: Array<Record<string, unknown>>; effectFamilies: string[] };
+  const trait = (k: string) => { const d = tr.definitions.find((x) => x.canonicalKey === `spell.trait.${k}`)!; const p = d.payload as unknown as { costContributions: Array<{ data: { amount: number } }>; rules: { construction: { prerequisites: Array<{ minimumRank: string }> }; trait: TraitRules } }; return { v: d.schemaVersion, mp: p.costContributions[0]!.data.amount, rank: p.rules.construction.prerequisites[0]!.minimumRank, ...p.rules.trait }; };
+  it("item 1: every populated Debuff, Buff and Control Effect names its source category (s985, s1037, s1083)", () => {
+    expect(effects.filter((d) => ["DEBUFF", "BUFF", "CONTROL"].includes(String((d.payload as { effectFamily: string }).effectFamily))).every((d) => typeof (d.payload as { rules: { effect: { effectCategory?: string } } }).rules.effect.effectCategory === "string")).toBe(true);
+    expect([category("encumbering_pressure"), category("poisoned_state"), category("corrode"), category("action_drain"), category("haste_protocol"), category("evasive_surge"), category("sleep"), category("freeze"), category("jam"), category("control_zone")]).toEqual(["COST_INCREASE", "ROLL_IMPAIRMENT", "DEFENSE_DEGRADATION", "LIMITED_ACTION", "ACTION", "DEFENSIVE", "HARD_LOCK", "MOVEMENT_LOCK", "CASTING_INTERFERENCE", "ZONE"]);
+  });
+  it("items 2–4: eleven version-2 Traits, each with its category limit, compatibility, modification, price and Arcana rank as written", () => {
+    expect(tr.definitions.map((d) => d.canonicalKey.split(".").pop()).sort()).toEqual(["aura_conversion", "escalating_tax", "extended_effect", "layered_buff", "layered_interference", "lingering_pressure", "overwhelming_presence", "shared_buff", "spread_pressure", "zone_lock", "zone_of_interference"]);
+    expect(tr.definitions.every((d) => d.schemaVersion === 2)).toBe(true);
+    const t = (k: string) => { const x = trait(k); return [x.traitCategory.key, x.traitCategory.limit, x.constraints ?? null, x.modifications, x.mp, x.rank]; };
+    expect(t("lingering_pressure")).toEqual(["DURATION_PERSISTENCE", 1, { durations: ["ROUNDS"] }, [{ kind: "DURATION", operation: "MULTIPLY", amount: 2 }], 8, "TRAINED"]); // s1012
+    expect(t("spread_pressure")).toEqual(["TARGETING_AREA", 1, { targetings: ["SINGLE_TARGET"] }, [{ kind: "ADDITIONAL_TARGET", amount: 1 }], 14, "EXPERT"]); // s1015
+    expect(t("zone_of_interference")).toEqual(["TARGETING_AREA", 1, { effectCategories: ["COST_INCREASE", "ROLL_IMPAIRMENT"], targetings: ["SINGLE_TARGET"] }, [{ kind: "CONVERT_TARGETING", destination: "ZONE" }], 15, "MASTER"]); // s1016
+    expect(t("escalating_tax")).toEqual(["COST_ESCALATION", 1, { effectCategories: ["COST_INCREASE"] }, [{ kind: "SAVE_MARGIN", margin: 5, increase: "PENALTY", amount: 1 }], 6, "EXPERT"]); // s1018
+    expect(t("layered_interference")).toEqual(["STACKING_INTERACTION", 1, null, [{ kind: "COEXIST" }], 10, "MASTER"]); // s1027
+    expect(t("extended_effect")).toEqual(["DURATION_MODIFICATION", 1, { durations: ["ROUNDS"] }, [{ kind: "DURATION", operation: "MULTIPLY", amount: 2 }], 6, "TRAINED"]); // s1058
+    expect(t("shared_buff")).toEqual(["TARGETING_DISTRIBUTION", 1, { targetings: ["SINGLE_TARGET"] }, [{ kind: "ADDITIONAL_TARGET", amount: 1 }], 10, "EXPERT"]); // s1062
+    expect(t("aura_conversion")).toEqual(["TARGETING_DISTRIBUTION", 1, { effectCategories: ["STAT", "ROLL", "DEFENSIVE"], targetings: ["SINGLE_TARGET"] }, [{ kind: "CONVERT_TARGETING", destination: "AURA" }], 15, "MASTER"]); // s1063
+    expect(t("layered_buff")).toEqual(["STACKING_INTERACTION", 1, { effectCategories: ["STAT", "DEFENSIVE", "ROLL"] }, [{ kind: "COEXIST" }], 10, "MASTER"]); // s1071
+    expect(t("zone_lock")).toEqual(["POSITIONAL_ZONE", 1, { effectCategories: ["MOVEMENT_LOCK", "CASTING_INTERFERENCE"], targetings: ["SINGLE_TARGET"] }, [{ kind: "CONVERT_TARGETING", destination: "ZONE" }], 12, "MASTER"]); // s1142
+    expect(t("overwhelming_presence")).toEqual(["RISK_COMMITMENT", 1, null, [{ kind: "SAVE_MARGIN", margin: 5, increase: "DURATION_ROUNDS", amount: 1 }], 10, "MASTER"]); // s1144
+    expect(trait("aura_conversion").effectFamilies).toEqual(["BUFF"]);
+  });
+  it("held: Sustain, trigger, Save-conversion, Damage Conversion and the Traits needing further modification kinds", () => {
+    for (const k of ["sustained_disruption", "sustained_enhancement", "sustained_regeneration", "punishing_trigger", "reactive_hex", "triggered_buff", "reactive_buff", "delayed_hold", "illusory_control", "charm_control", "persistent_drain", "overpressurize", "overcommitted_enhancement", "focused_weakness", "focused_lock", "tethered_control", "focused_application", "amplified_restoration", "explosive", "fire", "limited_save"]) expect(tr.definitions.some((d) => d.canonicalKey === `spell.trait.${k}`), k).toBe(false);
   });
 });

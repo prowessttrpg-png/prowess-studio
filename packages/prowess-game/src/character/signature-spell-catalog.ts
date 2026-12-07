@@ -4,7 +4,9 @@ import { EFFECT_CHAIN_BEHAVIORS, EFFECT_CHAIN_FAILURE_POLICIES } from "../defini
 import { SPELL_AUTHORITIES } from "./signature-spell.js";
 import { definitionRefOf, type ProwessDefinitionEnvelope, type ProwessDefinitionRef } from "../definition/envelope.js";
 import { clonePlainData, deepFreeze, isPlainObject } from "../internal/plain-data.js";
-import { own } from "../internal/problems.js";
+import { Problems, own } from "../internal/problems.js";
+import { readTraitRules } from "../definition/trait-payload.js";
+import type { TraitScope } from "../vocabulary/construction.js";
 import type { CharacterMechanicalProfile } from "./advancement.js";
 import { componentEligibilityMap, type ComponentEligibility } from "./eligibility.js";
 
@@ -72,6 +74,13 @@ export interface SpellComponentOption {
   /** Traits: scope and the Effect families they may modify. */
   readonly traitScope: string | null;
   readonly effectFamilies: readonly string[];
+  /** RULES-WO2 W2-G29 (SPELL_EFFECT version 2): the Effect's category inside its family. */
+  readonly effectCategory?: string;
+  /** RULES-WO2 W2-G29 (SPELL_TRAIT version 2): the Trait's category and its per-Effect limit, its compatibility
+   * constraints and its Effect modifications (shown; the server checks them when the Spell is validated). */
+  readonly traitCategory?: { readonly key: string; readonly limit: number };
+  readonly traitConstraints?: { readonly effectCategories?: readonly string[]; readonly effects?: readonly ProwessDefinitionRef[]; readonly targetings?: readonly string[]; readonly durations?: readonly string[] };
+  readonly traitModifications?: readonly Record<string, unknown>[];
   /** Durations: the future runtime metadata (Sustain / Mana Lock / Concentration), as authored. */
   readonly futureRuntime: { readonly sustain: boolean; readonly manaLock: boolean; readonly concentration: string } | null;
   readonly description: string | null;
@@ -178,6 +187,13 @@ export function buildSignatureSpellCatalog(request: { readonly bundle: ProwessDe
     };
   };
   const rankOf = (x: Record<string, unknown> | undefined) => { const r = x === undefined ? null : str(own(x, "minimumRank")); return r === null ? {} : { explicitAccessMinimumRank: r }; };
+  const traitV2Option = (d: ProwessDefinitionEnvelope, kind: SpellComponentKind, trait: unknown, effect: unknown) => {
+    if (kind === "SPELL_EFFECT" && d.schemaVersion >= 2 && typeof dig(effect, ["effectCategory"]) === "string") return { effectCategory: dig(effect, ["effectCategory"]) as string };
+    if (kind !== "SPELL_TRAIT" || d.schemaVersion < 2) return {};
+    const rules = readTraitRules(trait, "SPELL", own(d.payload as Record<string, unknown>, "scope") as TraitScope, [], new Problems(), d.schemaVersion);
+    if (rules === null) return {};
+    return { ...(rules.traitCategory ? { traitCategory: rules.traitCategory } : {}), ...(rules.constraints ? { traitConstraints: rules.constraints } : {}), traitModifications: rules.modifications.map((m) => ({ ...m })) };
+  };
   const option = (d: ProwessDefinitionEnvelope, kind: SpellComponentKind): SpellComponentOption => {
     const payload = d.payload as Record<string, unknown>;
     const keywords = strings(own(payload, "keywords"));
@@ -200,6 +216,7 @@ export function buildSignatureSpellCatalog(request: { readonly bundle: ProwessDe
       durationsAllowed: kind === "SPELL_EFFECT" ? strings(dig(rules("effect"), ["duration", "allowed"])) : [],
       traitScope: kind === "SPELL_TRAIT" || kind === "SHARED_TRAIT" ? str(own(payload, "scope")) : null,
       effectFamilies: kind === "SPELL_TRAIT" || kind === "SHARED_TRAIT" ? strings(dig(rules("trait"), ["effectFamilies"])) : [],
+      ...traitV2Option(d, kind, rules("trait"), rules("effect")),
       futureRuntime: isPlainObject(future) ? { sustain: own(future, "sustain") === true, manaLock: own(future, "manaLock") === true, concentration: String(own(future, "concentration")) } : null,
       description: str(dig(rules("trait"), ["description"])),
       ...effectV2Option(d, kind, rules("effect")),

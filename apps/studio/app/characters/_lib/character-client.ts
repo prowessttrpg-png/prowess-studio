@@ -817,6 +817,11 @@ export interface SpellComponentOptionDto {
   durationTierParameter?: string;
   /** RULES-WO2 (Spell Effect version 2, Damage): dice parameter, default Damage Type, authored outcomes per resolution. */
   damage?: { diceParameter: string; defaultDamageType: string | null; outcomes: Record<string, { SUCCESS: string; FAILURE: string }> };
+  /** RULES-WO2 W2-G29: the Effect's category; a version-2 Trait's category, compatibility and Effect changes. */
+  effectCategory?: string;
+  traitCategory?: { key: string; limit: number };
+  traitConstraints?: { effectCategories?: string[]; effects?: DefinitionRefDto[]; targetings?: string[]; durations?: string[] };
+  traitModifications?: Array<Record<string, unknown>>;
 }
 export interface SpellCatalogDto {
   targeting: SpellComponentOptionDto[];

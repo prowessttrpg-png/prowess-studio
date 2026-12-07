@@ -178,7 +178,7 @@ function damageConversion(composition: AbilityComposition, bundle: ProwessDefini
     if (t.appliesTo.componentKey !== componentKey) continue;
     const d = findBundleDefinition(bundle, t.definition); if (!d) continue;
     const tp = d.payload as Record<string, unknown>; const raw = own((own(tp, "rules") ?? {}) as Record<string, unknown>, "trait"); if (raw === undefined) continue;
-    const rules = readTraitRules(raw, branch, own(tp, "scope") as TraitScope, ["definitions", d.canonicalKey, "payload", "rules", "trait"], p); if (!rules) continue;
+    const rules = readTraitRules(raw, branch, own(tp, "scope") as TraitScope, ["definitions", d.canonicalKey, "payload", "rules", "trait"], p, d.schemaVersion); if (!rules) continue;
     for (const m of rules.modifications) {
       if (m.kind !== "DAMAGE_TYPE") continue;
       const q = rules.parameters.find((x) => x.parameter === m.parameter)!;

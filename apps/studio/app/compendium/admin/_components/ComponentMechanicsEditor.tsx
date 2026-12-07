@@ -1169,6 +1169,7 @@ export function ConstructionEditor({
   kinds,
   testId,
   rankedAffinityAccess = false,
+  actionAlternatives = false,
 }: {
   construction: unknown;
   onChange: (v: Record<string, unknown> | undefined) => void;
@@ -1177,6 +1178,8 @@ export function ConstructionEditor({
   testId: string;
   /** RULES-WO2 (Spell Effect version 2): each Affinity access entry may name the minimum rank it needs. */
   rankedAffinityAccess?: boolean;
+  /** RULES-WO2 W2-G31 (Maneuver Effect version 2): requirements with alternatives, checked against the attached Action. */
+  actionAlternatives?: boolean;
 }) {
   const c = asObject(construction);
   const pre = asArray(c.prerequisites);
@@ -1310,6 +1313,19 @@ export function ConstructionEditor({
           </button>
         );
       })}
+      {actionAlternatives ? (
+        <AlternativesEditor
+          value={c.alternatives}
+          catalog={catalog}
+          kinds={kinds}
+          testId={`${testId}-alternatives`}
+          onChange={(v) => {
+            const { alternatives: _drop, ...rest } = c;
+            void _drop;
+            onChange(v.length === 0 ? rest : { ...rest, alternatives: v });
+          }}
+        />
+      ) : null}
       <div role="radiogroup" aria-label="Taken more than once">
         <p>Can it be taken more than once in one Spell or Maneuver?</p>
         <label className="prowess-authoring__check">
@@ -1532,6 +1548,21 @@ export function EffectMechanicsEditor({
           path="payload.rules.effect.effectSubfamily"
           onChange={(v) => putEffect({ effectSubfamily: v === "" ? null : v })}
         />
+        {v2 && (catalog.fixedLists?.[`effectCategories:${String(payload.effectFamily ?? "")}`] ?? []).length > 0 ? (
+          <Select
+            label="Category within its family (Traits name it in their compatibility)"
+            value={effect.effectCategory ?? ""}
+            blank="None"
+            options={(catalog.fixedLists?.[`effectCategories:${String(payload.effectFamily ?? "")}`] ?? []).map((f) => ({ value: f, label: tokenWords(f) }))}
+            testId="effect-category"
+            path="payload.rules.effect.effectCategory"
+            onChange={(v) => {
+              const { effectCategory: _drop, ...rest } = effect;
+              void _drop;
+              onPayloadChange({ ...payload, rules: { ...rules, effect: v === "" ? rest : { ...rest, effectCategory: v } } });
+            }}
+          />
+        ) : null}
         <Checks
           label="It can affect"
           values={vocab(catalog, "targetCategories")}
@@ -1837,6 +1868,7 @@ export function EffectMechanicsEditor({
         kinds={kinds}
         testId="effect-construction"
         rankedAffinityAccess={v2}
+        actionAlternatives={maneuver && schemaVersion >= 2}
         onChange={(v) =>
           onPayloadChange({
             ...payload,
@@ -2146,6 +2178,7 @@ export function TraitMechanicsEditor({
   onPayloadChange,
   catalog,
   kinds,
+  schemaVersion = 1,
 }: {
   family: string;
   maneuver: boolean;
@@ -2154,6 +2187,8 @@ export function TraitMechanicsEditor({
   onPayloadChange: (p: Payload) => void;
   catalog: AuthoringCatalogDto;
   kinds: MechanicsKinds;
+  /** RULES-WO2 W2-G29: a version-2 Spell Trait also offers its category, compatibility and Effect modifications. */
+  schemaVersion?: number;
 }) {
   const rules = asObject(payload.rules);
   const trait =
@@ -2255,6 +2290,7 @@ export function TraitMechanicsEditor({
           <p className="gov-muted">No changes yet.</p>
         ) : null}
         {mods.map((m, i) => {
+          if (vocab(catalog, "traitModificationsV2").includes(String(m.kind))) return null;
           const s = shapeOf(TRAIT_MODIFICATION_SHAPES, m.kind);
           const t = `trait-modification-${i}`;
           return (
@@ -2458,6 +2494,9 @@ export function TraitMechanicsEditor({
           onChange={(v) => putTrait({ incompatibleTraits: [...v].sort() })}
         />
       </Section>
+      {schemaVersion >= 2 && traitKind === "SPELL_TRAIT" ? (
+        <TraitV2Editor trait={trait} putTrait={(patch) => putTrait(patch)} replaceTrait={(next) => onPayloadChange({ ...payload, rules: { ...rules, trait: next } })} catalog={catalog} />
+      ) : null}
       <ConstructionEditor
         construction={rules.construction}
         catalog={catalog}
@@ -2615,6 +2654,205 @@ function DamageRuleEditor({ effect, keywords, modes, catalog, onChange }: { effe
           })}
         </>
       ) : null}
+    </Section>
+  );
+}
+
+
+// ---- RULES-WO2 W2-G31: requirements with alternatives (Maneuver Effect version 2) ------------------------------------
+
+const ALTERNATIVE_WORDS: Readonly<Record<string, string>> = {
+  WEAPON: "A weapon property of the Action it is attached to",
+  SKILL_RANK_AT_LEAST: "A Skill rank",
+  AFFINITY_RANK_AT_LEAST: "An Affinity rank",
+  STAT_AT_LEAST: "A Stat score",
+};
+
+/** A list of the Release's own tokens (weapon traits, weapon families): choose one to add, remove any. */
+function ContentTokenList({ label, options, value, onChange, testId }: { label: string; options: "weaponTraits" | "weaponFamilies"; value: unknown; onChange: (v: string[]) => void; testId: string }) {
+  const list = Array.isArray(value) ? (value as string[]) : [];
+  const id = useId();
+  return (
+    <div className="prowess-authoring__checks" data-testid={testId}>
+      <p>{label}</p>
+      {list.length === 0 ? <p className="gov-muted">Any.</p> : null}
+      <ul>
+        {list.map((t) => (
+          <li key={t}>
+            {tokenWords(t)}{" "}
+            <button type="button" className="gov-link-button" data-testid={`${testId}-remove-${t}`} onClick={() => onChange(list.filter((x) => x !== t))}>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+      <label htmlFor={id}>Add</label>
+      <ContentTokenSelect id={id} value="" options={options} onChange={(v) => (v === "" || list.includes(v) ? undefined : onChange([...list, v]))} />
+    </div>
+  );
+}
+
+export function AlternativesEditor({ value, onChange, catalog, kinds, testId }: { value: unknown; onChange: (v: Record<string, unknown>[]) => void; catalog: AuthoringCatalogDto; kinds: MechanicsKinds; testId: string }) {
+  const groups = asArray(value);
+  const altKinds = vocab(catalog, "alternativeKinds");
+  const setGroup = (i: number, next: Record<string, unknown>) => onChange(groups.map((g, j) => (j === i ? next : g)));
+  const blank = (k: string): Record<string, unknown> =>
+    k === "WEAPON" ? { kind: k, match: {} } : k === "SKILL_RANK_AT_LEAST" ? { kind: k, skillKey: "", minimumRank: "" } : k === "AFFINITY_RANK_AT_LEAST" ? { kind: k, affinity: null, minimumRank: "" } : { kind: k, stat: "", minimum: 1 };
+  return (
+    <Section
+      title="Requirements with alternatives"
+      help="Each group is met when ANY one of its alternatives holds. A weapon alternative describes the weapon of the Action this Effect is attached to; it is checked once per attached Action, so another Action's weapon never counts."
+      testId={testId}
+    >
+      {groups.length === 0 ? <p className="gov-muted">None.</p> : null}
+      {groups.map((g, i) => {
+        const any = asArray(g.anyOf);
+        const setAlt = (j: number, next: Record<string, unknown>) => setGroup(i, { ...g, anyOf: any.map((a, k) => (k === j ? next : a)) });
+        const t = `${testId}-${i}`;
+        return (
+          <div key={i} className="prowess-authoring__card" data-testid={t}>
+            <p>
+              <strong>Needs one of:</strong>
+            </p>
+            {any.map((a, j) => {
+              const at = `${t}-${j}`;
+              const match = asObject(a.match);
+              const putMatch = (field: string, v: unknown) => {
+                const { [field]: _drop, ...rest } = match;
+                void _drop;
+                setAlt(j, { ...a, match: v === undefined || (Array.isArray(v) && v.length === 0) ? rest : { ...rest, [field]: v } });
+              };
+              return (
+                <div key={j} className="prowess-authoring__card" data-testid={at}>
+                  <p>{words(String(a.kind ?? ""), ALTERNATIVE_WORDS)}</p>
+                  {a.kind === "WEAPON" ? (
+                    <>
+                      <Checks label="Weapon category" values={vocab(catalog, "weaponCategories")} chosen={Array.isArray(match.categories) ? (match.categories as string[]) : []} testId={`${at}-categories`} onChange={(v) => putMatch("categories", v)} />
+                      <Checks label="Damage type of the Action's chosen damage" values={vocab(catalog, "damageTypes")} chosen={Array.isArray(match.damageTypes) ? (match.damageTypes as string[]) : []} testId={`${at}-damage`} onChange={(v) => putMatch("damageTypes", v)} />
+                      <Select label="Melee or ranged weapon" value={match.range ?? ""} blank="Either" options={vocab(catalog, "weaponRangeClasses").map((v) => ({ value: v, label: tokenWords(v) }))} testId={`${at}-range`} onChange={(v) => putMatch("range", v === "" ? undefined : v)} />
+                      <Checks label="Unarmed or improvised" values={vocab(catalog, "weaponProfileKinds")} chosen={Array.isArray(match.profileKinds) ? (match.profileKinds as string[]) : []} testId={`${at}-profile`} onChange={(v) => putMatch("profileKinds", v)} />
+                      <Checks label="Weapon or Shield" values={vocab(catalog, "equipmentRoles")} chosen={Array.isArray(match.equipmentRoles) ? (match.equipmentRoles as string[]) : []} testId={`${at}-role`} onChange={(v) => putMatch("equipmentRoles", v)} />
+                      <ContentTokenList label="Weapon properties the weapon carries" options="weaponTraits" value={match.weaponTraits} testId={`${at}-traits`} onChange={(v) => putMatch("weaponTraits", v)} />
+                      <ContentTokenList label="Weapon families" options="weaponFamilies" value={match.families} testId={`${at}-families`} onChange={(v) => putMatch("families", v)} />
+                    </>
+                  ) : a.kind === "SKILL_RANK_AT_LEAST" ? (
+                    <>
+                      <span className="gov-field">
+                        <label htmlFor={`${at}-skill`}>Skill</label>
+                        <ContentTokenSelect id={`${at}-skill`} value={a.skillKey} options="skills" onChange={(v) => setAlt(j, { ...a, skillKey: v })} />
+                      </span>
+                      <span className="gov-field">
+                        <label htmlFor={`${at}-rank`}>At least this rank</label>
+                        <ContentTokenSelect id={`${at}-rank`} value={a.minimumRank} options="skillRanks" onChange={(v) => setAlt(j, { ...a, minimumRank: v })} />
+                      </span>
+                    </>
+                  ) : a.kind === "AFFINITY_RANK_AT_LEAST" ? (
+                    <>
+                      <RefChooser label="Affinity" kind={kinds.affinity} value={a.affinity} onChange={(v) => setAlt(j, { ...a, affinity: v })} testId={`${at}-affinity`} />
+                      <Select label="At least this Affinity rank" value={a.minimumRank} options={vocab(catalog, "affinityRanks").map((r) => ({ value: r, label: tokenWords(r) }))} testId={`${at}-affinity-rank`} onChange={(v) => setAlt(j, { ...a, minimumRank: v })} />
+                    </>
+                  ) : (
+                    <>
+                      <Select label="Stat" value={a.stat} options={vocab(catalog, "prowessStats").map((v) => ({ value: v, label: v }))} testId={`${at}-stat`} onChange={(v) => setAlt(j, { ...a, stat: v })} />
+                      <NumberInput label="At least" value={a.minimum} testId={`${at}-minimum`} onChange={(v) => setAlt(j, { ...a, minimum: v ?? 1 })} allowBlank={false} />
+                    </>
+                  )}
+                  <button type="button" className="gov-link-button" onClick={() => setGroup(i, { ...g, anyOf: any.filter((_, k) => k !== j) })}>
+                    Remove this alternative
+                  </button>
+                </div>
+              );
+            })}
+            {altKinds.map((k) => (
+              <button key={k} type="button" className="gov-button" data-testid={`${t}-add-${k.toLowerCase()}`} onClick={() => setGroup(i, { ...g, anyOf: [...any, blank(k)] })}>
+                {`Or: ${words(k, ALTERNATIVE_WORDS).toLowerCase()}`}
+              </button>
+            ))}
+            <button type="button" className="gov-link-button" onClick={() => onChange(groups.filter((_, j) => j !== i))}>
+              Remove this group
+            </button>
+          </div>
+        );
+      })}
+      <button type="button" className="gov-button" data-testid={`${testId}-add`} onClick={() => onChange([...groups, { groupKey: groups.length === 0 ? "REQUIREMENT" : `REQUIREMENT_${groups.length + 1}`, anyOf: [] }])}>
+        Add a requirement with alternatives
+      </button>
+    </Section>
+  );
+}
+
+// ---- RULES-WO2 W2-G29: version-2 Spell Trait category, compatibility and Effect modifications ------------------------
+
+const V2_MODIFICATION_WORDS: Readonly<Record<string, string>> = {
+  DURATION: "Changes a round-based Duration",
+  ADDITIONAL_TARGET: "Adds targets",
+  CONVERT_TARGETING: "Converts a Single Target Effect into a Zone or Aura",
+  COEXIST: "May coexist with a different Effect on the same system",
+  SAVE_MARGIN: "A Save failed by a margin raises the penalty or the Duration",
+};
+
+function TraitV2Editor({ trait, putTrait, replaceTrait, catalog }: { trait: Record<string, unknown>; putTrait: (patch: Record<string, unknown>) => void; replaceTrait: (next: Record<string, unknown>) => void; catalog: AuthoringCatalogDto }) {
+  const category = asObject(trait.traitCategory);
+  const constraints = asObject(trait.constraints);
+  const mods = asArray(trait.modifications);
+  const v2Kinds = vocab(catalog, "traitModificationsV2");
+  const allCategories = Object.entries(catalog.fixedLists ?? {}).filter(([k]) => k.startsWith("effectCategories:")).flatMap(([, v]) => v);
+  const putConstraint = (field: string, v: unknown) => {
+    const { [field]: _drop, ...rest } = constraints;
+    void _drop;
+    const next = v === undefined || (Array.isArray(v) && v.length === 0) ? rest : { ...rest, [field]: v };
+    if (Object.keys(next).length === 0) {
+      const { constraints: _c, ...t } = trait;
+      void _c;
+      replaceTrait(t);
+    } else putTrait({ constraints: next });
+  };
+  const setMod = (i: number, next: Record<string, unknown>) => putTrait({ modifications: mods.map((m, j) => (j === i ? next : m)) });
+  const blank = (k: string): Record<string, unknown> =>
+    k === "DURATION" ? { kind: k, operation: "MULTIPLY", amount: 2 } : k === "ADDITIONAL_TARGET" ? { kind: k, amount: 1 } : k === "CONVERT_TARGETING" ? { kind: k, destination: "" } : k === "SAVE_MARGIN" ? { kind: k, margin: 5, increase: "PENALTY", amount: 1 } : { kind: k };
+  return (
+    <Section title="Category, compatibility and Effect changes" help="The Trait's category inside its family and how many of that category one Effect may carry; which Effects and Spells it may modify; and the changes it makes to one Effect (calculated and shown; play applies them later)." testId="trait-v2">
+      <WordsInput label="Trait category (for example Duration / Persistence)" value={category.key} testId="trait-v2-category" onChange={(v) => putTrait({ traitCategory: { key: asToken(String(v ?? ""), true), limit: typeof category.limit === "number" ? category.limit : 1 } })} />
+      <NumberInput label="At most this many Traits of this category on one Effect" value={category.limit} testId="trait-v2-category-limit" onChange={(v) => putTrait({ traitCategory: { key: category.key ?? "", limit: v ?? 1 } })} allowBlank={false} />
+      <Checks label="Only Effects of these categories" values={allCategories} chosen={Array.isArray(constraints.effectCategories) ? (constraints.effectCategories as string[]) : []} testId="trait-v2-effect-categories" onChange={(v) => putConstraint("effectCategories", v)} />
+      <RefList label="Only these Effects" kind="SPELL_EFFECT" value={constraints.effects} onChange={(v) => putConstraint("effects", v)} testId="trait-v2-effects" />
+      <Checks label="Only Spells with this Targeting" values={vocab(catalog, "targetingSemanticShapes")} chosen={Array.isArray(constraints.targetings) ? (constraints.targetings as string[]) : []} testId="trait-v2-targetings" onChange={(v) => putConstraint("targetings", v)} />
+      <Checks label="Only Spells with this Duration" values={vocab(catalog, "durationConcepts")} chosen={Array.isArray(constraints.durations) ? (constraints.durations as string[]) : []} testId="trait-v2-durations" onChange={(v) => putConstraint("durations", v)} />
+      {mods.map((m, i) => {
+        if (!v2Kinds.includes(String(m.kind))) return null;
+        const t = `trait-v2-modification-${i}`;
+        return (
+          <div key={i} className="prowess-authoring__card" data-testid={t}>
+            <p>
+              <strong>{words(String(m.kind), V2_MODIFICATION_WORDS)}</strong>
+            </p>
+            {m.kind === "DURATION" ? (
+              <>
+                <Select label="How" value={m.operation} options={[{ value: "MULTIPLY", label: "Multiply the rounds by" }, { value: "ADD", label: "Add rounds" }]} testId={`${t}-operation`} onChange={(v) => setMod(i, { ...m, operation: v })} />
+                <NumberInput label="Amount" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
+              </>
+            ) : m.kind === "ADDITIONAL_TARGET" ? (
+              <NumberInput label="Additional targets" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
+            ) : m.kind === "CONVERT_TARGETING" ? (
+              <Select label="Delivered as" value={m.destination} options={vocab(catalog, "traitConversionDestinations").map((v) => ({ value: v, label: tokenWords(v) }))} testId={`${t}-destination`} onChange={(v) => setMod(i, { ...m, destination: v })} />
+            ) : m.kind === "SAVE_MARGIN" ? (
+              <>
+                <NumberInput label="Failed by at least" value={m.margin} testId={`${t}-margin`} onChange={(v) => setMod(i, { ...m, margin: v ?? 1 })} allowBlank={false} />
+                <Select label="Raises" value={m.increase} options={[{ value: "PENALTY", label: "The penalty" }, { value: "DURATION_ROUNDS", label: "The Duration in rounds" }]} testId={`${t}-increase`} onChange={(v) => setMod(i, { ...m, increase: v })} />
+                <NumberInput label="By" value={m.amount} testId={`${t}-amount`} onChange={(v) => setMod(i, { ...m, amount: v ?? 1 })} allowBlank={false} />
+              </>
+            ) : null}
+            <button type="button" className="gov-link-button" onClick={() => putTrait({ modifications: mods.filter((_, j) => j !== i) })}>
+              Remove this change
+            </button>
+          </div>
+        );
+      })}
+      {v2Kinds.map((k) => (
+        <button key={k} type="button" className="gov-button" data-testid={`trait-v2-add-${k.toLowerCase()}`} onClick={() => putTrait({ modifications: [...mods, blank(k)] })}>
+          {words(k, V2_MODIFICATION_WORDS)}
+        </button>
+      ))}
     </Section>
   );
 }

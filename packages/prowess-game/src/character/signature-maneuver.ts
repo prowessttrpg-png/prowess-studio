@@ -129,6 +129,7 @@ export function evaluateCharacterSignatureManeuver(request: { readonly bundle: P
   const index = indexWeaponLibrary(bundle), library = request.attackLibrary;
   const attacks = [...(library.unarmed?.attacks ?? []), ...(library.mainHand?.attacks ?? []), ...(library.offHand?.attacks ?? [])];
   const projections: ManeuverCompilationContext["foundations"][number][] = [];
+  const weapons: NonNullable<ManeuverCompilationContext["actionWeapons"]>[number][] = [];
   const single = bundle.definitions.filter(d => d.definitionKind === "MANEUVER_TARGETING" && (d.payload as { semanticShape?: string }).semanticShape === "SINGLE_TARGET");
   const actions = draft.actions.flatMap(a => {
     if (a.source.kind === "FOUNDATION") {
@@ -147,11 +148,15 @@ export function evaluateCharacterSignatureManeuver(request: { readonly bundle: P
     const bound = bindWeaponAttackToManeuver({ index, attack, damageProfileKey: source.damageProfileKey, targeting });
     if (!bound.ok) { p.list.push(...bound.problems.map(q => ({ ...q, path: `/actions/${a.componentKey}${q.path}` }))); return []; }
     projections.push({ actionKey: a.componentKey, reference: source.attack, payload: bound.value.foundationPayload as unknown as FoundationDefinitionPayload, provenance: [source.weapon, source.attack] });
+    // RULES-WO2 W2-G31: the governed properties of THIS Action's weapon and selected damage profile.
+    const entry = index.weapons.find(w => isSameExactDefinition(w.ref, source.weapon));
+    const profile = attack.damage.find(d => d.profileKey === source.damageProfileKey);
+    if (entry && profile) weapons.push({ actionKey: a.componentKey, provenance: [source.weapon, source.attack], weapon: { category: entry.payload.category, damageType: profile.damageType, range: entry.attacks.some(x => x.payload.targeting.mode === "RANGED_MULTIPLIER" || x.payload.targeting.mode === "LINE" || x.payload.targeting.mode === "CONE") ? "RANGED" : "MELEE", weaponTraits: entry.weaponProperties.map(t => t.traitKey), equipmentRole: entry.payload.equipmentRole, profileKind: entry.payload.profileKind, family: entry.payload.familyKey } });
     return [{ componentKey: a.componentKey, order: a.order, definition: source.attack, parameters: {} }];
   });
   if (!context.ok) p.add("SIGNATURE_MANEUVER.INVALID_CONTEXT", ["ruleset"], "An exact valid Ruleset context is required");
   if (p.count || !context.ok || !catalog) return fail(p.list);
-  const scoped: ManeuverCompilationContext = { foundations: projections, actionKeys: draft.actions.map(a => a.componentKey), enforceActionBlockCapacity: true };
+  const scoped: ManeuverCompilationContext = { foundations: projections, actionKeys: draft.actions.map(a => a.componentKey), enforceActionBlockCapacity: true, actionWeapons: weapons };
   const payload = readAuthoredAbilityPayload("MANEUVER_DEFINITION", { name: "Character Signature Maneuver", description: "", actions, effectAttachments: draft.effectAttachments, powerfulBlow: draft.powerfulBlow, composition: { compositionKey: "character.signature_maneuver", abilityKind: "MANEUVER", authority: null, affinity: draft.affinity ? { componentKey: "affinity", definition: draft.affinity, parameters: {} } : null, keywords: [], effects: draft.effects, traits: draft.traits, duration: { componentKey: "duration", ...draft.duration! }, conditions: draft.conditions } }, [], p, projections.map(x => x.reference)) as ManeuverDefinitionPayload | null;
   if (!payload || p.count) return fail(p.list);
   const owned = profile.constructionContext.affinityProfile as { affinities?: readonly { affinity: ProwessDefinitionRef; rank: string; role: string; acquisition?: unknown }[] } | null;

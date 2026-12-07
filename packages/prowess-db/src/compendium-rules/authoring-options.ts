@@ -46,6 +46,9 @@ export async function listAuthoringOptions(list: unknown): Promise<readonly Auth
   } else if (list === "weaponFamilies") {
     // Phase D: the Weapon families the Compendium defines (a Weapon's family, also named by its Attacks).
     for (const { displayName, payload } of await payloadsOf("WEAPON")) if (typeof payload.familyKey === "string" && !seen.has(payload.familyKey)) seen.set(payload.familyKey, `${words(payload.familyKey)} (for example ${displayName})`);
+  } else if (list === "weaponTraits") {
+    // RULES-WO2 W2-G31: the governed weapon property traits (an Effect requirement may name one, for example THROWN).
+    for (const { displayName, payload } of await payloadsOf("EQUIPMENT_TRAIT")) if (typeof payload.traitKey === "string" && !seen.has(payload.traitKey)) seen.set(payload.traitKey, displayName);
   } else if (list === "skills") {
     // Phase D: a Skill by name, for fields that store the Skill's canonical key (a Skill-rank prerequisite).
     const rows = await prisma.entityVersion.findMany({

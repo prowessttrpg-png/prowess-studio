@@ -123,6 +123,8 @@ export function compileAuthoredAbilityCore<S>(p: Problems, r: Record<string, unk
   const constructionOptions = spellData?.constructionOptions ?? { effectSlotsTradedForTraits: 0 };
   if (own(r, "constructionOptions") !== undefined && JSON.stringify(clonePlainData(own(r, "constructionOptions"))) !== JSON.stringify(clonePlainData(constructionOptions))) p.add(A.INVALID, ["constructionOptions"], "validation cannot override the authored Effect-slot exchange selection");
   const man = spell ? null : authored as ManeuverDefinitionPayload;
+  // RULES-WO2 W2-G31: every construction check of this Maneuver sees its exact Effect-to-Action attachments.
+  if (man && maneuverContext) maneuverContext = { ...maneuverContext, effectAttachments: man.effectAttachments };
   const actions: { componentKey: string; definition: ProwessDefinitionRef; profile: FoundationProfile }[] = [];
   if (man) for (const action of man.actions) {
     const definition = findBundleDefinition(bundle, action.definition);
@@ -191,7 +193,7 @@ export function compileAuthoredAbilityCore<S>(p: Problems, r: Record<string, unk
     const definition = findBundleDefinition(bundle, trait.definition)!;
     const payload = definition.payload as unknown as TraitDefinitionPayload;
     if (Object.keys(payload.rules).some(k => !["trait", "construction"].includes(k))) p.add(T.INVALID, ["traits", trait.componentKey], "executable Trait rules use only permanent construction and typed trait contracts");
-    const tr = readTraitRules(payload.rules.trait, spell ? definition.definitionKind === "SHARED_TRAIT" ? null : "SPELL" : definition.definitionKind === "SHARED_TRAIT" ? null : "MANEUVER", payload.scope, ["traits", trait.componentKey], p);
+    const tr = readTraitRules(payload.rules.trait, spell ? definition.definitionKind === "SHARED_TRAIT" ? null : "SPELL" : definition.definitionKind === "SHARED_TRAIT" ? null : "MANEUVER", payload.scope, ["traits", trait.componentKey], p, definition.schemaVersion);
     const cr = readComponentConstructionRules(payload.rules, ["traits", trait.componentKey, "rules"], p);
     if (!tr || !cr) continue;
     const costs = readTraitCosts(payload.costContributions, tr, ["traits", trait.componentKey, "costs"], p);
@@ -218,6 +220,21 @@ export function compileAuthoredAbilityCore<S>(p: Problems, r: Record<string, unk
     const targetEffect = composition.effects.find(x => x.componentKey === trait.appliesTo.componentKey);
     const effect = targetEffect ? findBundleDefinition(bundle, targetEffect.definition) : null;
     if (tr.effectFamilies.length) check(`trait.${trait.componentKey}.effect`, { kind: "SET_CONTAINS", factKey: "trait.allowed", member: effect ? (effect.payload as unknown as EffectDefinitionPayload).effectFamily : "NO_EFFECT" }, asJson({ ...emptyFacts(), sets: [{ key: "trait.allowed", members: tr.effectFamilies }] }), [trait.definition, ...(targetEffect ? [targetEffect.definition] : [])], [trait.componentKey]);
+    // RULES-WO2 W2-G29 (SPELL_TRAIT version 2): the Trait's category limit on its Effect, and its compatibility constraints.
+    if (tr.traitCategory) {
+      const categoryOf = (ref: ProwessDefinitionRef) => { const d = findBundleDefinition(bundle, ref); const t = (d?.payload.rules as JsonObject | undefined)?.trait as JsonObject | undefined; return (t?.traitCategory as JsonObject | undefined)?.key; };
+      const count = composition.traits.filter((t) => t.appliesTo.componentKey === trait.appliesTo.componentKey && categoryOf(t.definition) === tr.traitCategory!.key).length;
+      check(`trait.${trait.componentKey}.category.${tr.traitCategory.key.toLowerCase()}`, { kind: "NUMERIC_COMPARE", factKey: "trait.category_count", operator: "<=", expected: tr.traitCategory.limit }, asJson({ ...emptyFacts(), numeric: [{ key: "trait.category_count", value: count }] }), [trait.definition, ...(targetEffect ? [targetEffect.definition] : [])], [trait.componentKey]);
+    }
+    if (tr.constraints) {
+      const c = tr.constraints, targetRefs = [trait.definition, ...(targetEffect ? [targetEffect.definition] : [])];
+      const member = (key: string, value: string, allowed: readonly string[], refs: readonly ProwessDefinitionRef[] = targetRefs) => check(`trait.${trait.componentKey}.constraint.${key}`, { kind: "SET_CONTAINS", factKey: `trait.constraint.${key}`, member: value }, asJson({ ...emptyFacts(), sets: [{ key: `trait.constraint.${key}`, members: allowed }] }), refs, [trait.componentKey]);
+      const effectRules = effect ? ((effect.payload as unknown as EffectDefinitionPayload).rules as JsonObject).effect as JsonObject | undefined : undefined;
+      if (c.effectCategories) member("effect_category", typeof effectRules?.effectCategory === "string" ? effectRules.effectCategory : "NONE", c.effectCategories);
+      if (c.effects) member("effect", effect ? effect.entityVersionId : "NONE", c.effects.map((x) => x.entityVersionId));
+      if (c.targetings) { const t = findBundleDefinition(bundle, composition.targeting.definition); member("targeting", String((t?.payload as { semanticShape?: unknown } | undefined)?.semanticShape ?? "NONE"), c.targetings, [trait.definition, composition.targeting.definition]); }
+      if (c.durations) { const d = composition.duration ? findBundleDefinition(bundle, composition.duration.definition) : null; member("duration", String((d?.payload as { durationConcept?: unknown } | undefined)?.durationConcept ?? "NONE"), c.durations, [trait.definition, ...(composition.duration ? [composition.duration.definition] : [])]); }
+    }
     for (const incompatible of tr.incompatibleTraits) check(`trait.${trait.componentKey}.incompatible.${incompatible}`, { kind: "NONE", children: [{ kind: "SET_CONTAINS", factKey: "trait.present", member: incompatible }] }, asJson({ ...emptyFacts(), sets: [{ key: "trait.present", members: composition.traits.map(t => t.definition.canonicalKey) }] }), [trait.definition], [trait.componentKey]);
     const related = maneuverContext && trait.appliesTo.scope === "ACTION_SPECIFIC" ? actions.filter(a => a.componentKey === trait.appliesTo.componentKey) : maneuverContext && trait.appliesTo.scope === "TARGETING" ? actions.filter(a => `${a.componentKey}.targeting` === trait.appliesTo.componentKey) : man && targetEffect ? actions.filter(a => man.effectAttachments.find(x => x.effectKey === targetEffect.componentKey)?.actionKeys.includes(a.componentKey)) : actions;
     for (const action of related) if (tr.foundationCategories.length) check(`trait.${trait.componentKey}.foundation.${action.componentKey}`, { kind: "SET_CONTAINS", factKey: "trait.foundation", member: action.profile.category }, asJson({ ...emptyFacts(), sets: [{ key: "trait.foundation", members: tr.foundationCategories }] }), [trait.definition, action.definition], [trait.componentKey, action.componentKey]);
@@ -232,6 +249,7 @@ export function compileAuthoredAbilityCore<S>(p: Problems, r: Record<string, unk
     }
     const modifications: TraitSelectedModification[] = tr.modifications.map(modification => ({ definition: trait.definition, componentKey: trait.componentKey, targetComponentKey: trait.appliesTo.componentKey, modification, selected: "parameter" in modification ? selected[modification.parameter] ?? null : null }));
     for (const m of modifications) {
+      if ((m.modification.kind === "DURATION" || m.modification.kind === "ADDITIONAL_TARGET" || m.modification.kind === "CONVERT_TARGETING" || m.modification.kind === "COEXIST" || m.modification.kind === "SAVE_MARGIN") && !effect) p.add(T.INCOMPATIBLE, ["traits", trait.componentKey], "a version-2 Effect modification needs the selected Effect");
       if (m.modification.kind === "DAMAGE_TYPE" && (!effect || (effect.payload as unknown as EffectDefinitionPayload).effectFamily !== "DAMAGE")) p.add(T.INCOMPATIBLE, ["traits", trait.componentKey], "conversion requires an existing Damage Effect; it cannot add damage");
       if (m.modification.kind === "TARGETING_MEASURE") {
         const actionTarget = maneuverContext && trait.appliesTo.scope === "TARGETING" ? actions.find(a => `${a.componentKey}.targeting` === trait.appliesTo.componentKey)?.profile.targeting : null;

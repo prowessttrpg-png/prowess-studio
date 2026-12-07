@@ -2,7 +2,7 @@ import type { JsonObject } from "@prowess/model";
 import { validateFormulaProgram } from "@prowess/rules";
 import { readDefinitionRef, type ProwessDefinitionRef } from "./envelope.js";
 import type { CostContribution, EffectDefinitionPayload } from "./payload.js";
-import { isPlainObject, type PathSegment } from "../internal/plain-data.js";
+import { deepFreeze, isPlainObject, type PathSegment } from "../internal/plain-data.js";
 import { Problems, isExactCanonicalKey, isToken, own, readEnum, readRecord, readSafeInteger } from "../internal/problems.js";
 import { DURATION_CONCEPTS, RESOLUTION_MODES, type DurationConcept, type ResolutionMode } from "../vocabulary/construction.js";
 import { PROWESS_STATS, type ProwessStat } from "../vocabulary/core.js";
@@ -49,7 +49,7 @@ export type EffectFormulaVariable = { readonly variable: string; readonly source
 export interface EffectFormula { readonly formulaKey: string; readonly expression: string; readonly rounding: "NONE" | "FLOOR" | "CEIL"; readonly minimum: number | null; readonly unit: string | null; readonly variables: readonly EffectFormulaVariable[]; }
 export interface EffectSaveProfile { readonly validSaves: readonly ProwessStat[]; readonly selectionPolicy: EffectSaveSelectionPolicy; }
 export interface EffectDurationPolicy { readonly allowed: readonly DurationConcept[]; readonly default: DurationConcept | null; readonly sustainEligible: boolean; readonly manaLockEligible: boolean; }
-export interface EffectRules { readonly branch: "SPELL" | "MANEUVER"; readonly effectSubfamily: EffectSubfamily | null; readonly targetCategories: readonly TargetCategory[]; readonly resolutionPolicy: EffectResolutionPolicy; readonly attackType: EffectAttackType | null; readonly saveProfile: EffectSaveProfile | null; readonly parameters: readonly EffectParameterRule[]; readonly formulas: readonly EffectFormula[]; readonly duration: EffectDurationPolicy; readonly targetingConversion: { readonly destination: ProwessDefinitionRef } | null; readonly restrictions: readonly string[]; readonly resolutionChoice: EffectResolutionChoice | null; readonly damage: EffectDamageRule | null; readonly saveChoice?: EffectSaveChoice; readonly durationRounds?: EffectDurationRounds; readonly durationTier?: EffectDurationTier; }
+export interface EffectRules { readonly branch: "SPELL" | "MANEUVER"; readonly effectSubfamily: EffectSubfamily | null; readonly targetCategories: readonly TargetCategory[]; readonly resolutionPolicy: EffectResolutionPolicy; readonly attackType: EffectAttackType | null; readonly saveProfile: EffectSaveProfile | null; readonly parameters: readonly EffectParameterRule[]; readonly formulas: readonly EffectFormula[]; readonly duration: EffectDurationPolicy; readonly targetingConversion: { readonly destination: ProwessDefinitionRef } | null; readonly restrictions: readonly string[]; readonly resolutionChoice: EffectResolutionChoice | null; readonly damage: EffectDamageRule | null; readonly saveChoice?: EffectSaveChoice; readonly durationRounds?: EffectDurationRounds; readonly durationTier?: EffectDurationTier; readonly effectCategory?: string; }
 /**
  * RULES-WO2 (SPELL_EFFECT version 2): the resolution is chosen when the Spell is built (s838, s842 b11–b14). Two TOKEN
  * parameters of the Effect carry the choice: `parameter` (Attack Roll or Saving Throw) and `save.parameter` (one of the
@@ -266,9 +266,20 @@ function readDamageRule(v: unknown, ps: readonly EffectParameterRule[], modes: r
   return p.count > before || !dq || !def || !conversion ? null : { diceParameter: dq.parameter, damageType: { default: def, keyword: keyword as string, conversion }, outcomes };
 }
 
+/**
+ * RULES-WO2 W2-G29 (SPELL_EFFECT version 2): the Effect's category inside its family, as the source's section headings
+ * name them (s985 Debuff categories, s1037 Buff categories, s1083 Control categories). Trait compatibility (s1016, s1063,
+ * s1142 …) names these categories. Healing and Damage have no categories in the source.
+ */
+export const EFFECT_CATEGORIES = deepFreeze({
+  DEBUFF: ["COST_INCREASE", "ROLL_IMPAIRMENT", "DEFENSE_DEGRADATION", "RANGE_POSITION", "LIMITED_ACTION"],
+  BUFF: ["STAT", "ROLL", "DEFENSIVE", "ACTION", "AURA"],
+  CONTROL: ["HARD_LOCK", "MOVEMENT_LOCK", "FORCED_MOVEMENT", "COUNTER_ACTION", "CASTING_INTERFERENCE", "ZONE"],
+} as const);
+
 export function readEffectRules(v: unknown, effectFamily: string, branch: "SPELL" | "MANEUVER", resolution: EffectDefinitionPayload["resolution"], at: readonly PathSegment[], p: Problems, schemaVersion = 1): EffectRules | null {
   const v2 = schemaVersion >= 2 && branch === "SPELL";
-  const before = p.count; const fields = ["branch", "effectSubfamily", "targetCategories", "resolutionPolicy", "attackType", "saveProfile", "parameters", "formulas", "duration", "targetingConversion", "restrictions", ...(v2 ? ["resolutionChoice", "damage", "saveChoice", "durationRounds", "durationTier"] : [])];
+  const before = p.count; const fields = ["branch", "effectSubfamily", "targetCategories", "resolutionPolicy", "attackType", "saveProfile", "parameters", "formulas", "duration", "targetingConversion", "restrictions", ...(v2 ? ["resolutionChoice", "damage", "saveChoice", "durationRounds", "durationTier", "effectCategory"] : [])];
   const chosen = v2 && isPlainObject(v) && own(v, "resolutionChoice") != null;
   const r = readRecord(v, at, p, E.INVALID_EFFECT_RULES, fields, ["branch", "resolutionPolicy", "parameters", "formulas", "duration"]); if (!r) return null;
   const authoredBranch = readEnum(own(r, "branch"), ["SPELL", "MANEUVER"] as const, [...at, "branch"], p, E.INVALID_EFFECT_RULES, "branch"); if (authoredBranch && authoredBranch !== branch) p.add(E.INVALID_EFFECT_RULES, [...at, "branch"], "branch matches Definition kind");
@@ -325,11 +336,18 @@ export function readEffectRules(v: unknown, effectFamily: string, branch: "SPELL
       durationTier = { parameter: q.parameter, ...(requirements === undefined ? {} : { requirements }) };
     }
   }
+  const rawCategory = v2 ? own(r, "effectCategory") : undefined;
+  const categories = (EFFECT_CATEGORIES as Record<string, readonly string[]>)[effectFamily];
+  let effectCategory: string | null = null;
+  if (rawCategory != null) {
+    if (categories === undefined) p.add(E.INVALID_EFFECT_RULES, [...at, "effectCategory"], `${effectFamily} Effects have no categories`);
+    else effectCategory = readEnum(rawCategory, categories, [...at, "effectCategory"], p, E.INVALID_EFFECT_RULES, `${effectFamily} category`);
+  }
   const rawDamage = v2 ? own(r, "damage") : undefined;
   if (rawDamage != null && effectFamily !== "DAMAGE") p.add(E.INVALID_EFFECT_RULES, [...at, "damage"], "only a Damage Effect has a damage rule");
   const modes: readonly ResolutionMode[] = resolutionChoice ? ["ATTACK_ROLL", "SAVING_THROW"] : mode ? [mode] : [];
   const damage = rawDamage != null && effectFamily === "DAMAGE" ? readDamageRule(rawDamage, ps, modes, [...at, "damage"], p) : null;
-  return p.count > before || !authoredBranch || !resolutionPolicy || !du ? null : { branch: authoredBranch, effectSubfamily, targetCategories, resolutionPolicy, attackType, saveProfile, parameters: ps, formulas: fs, duration: du, targetingConversion, restrictions, resolutionChoice, damage, ...(saveChoice === null ? {} : { saveChoice }), ...(durationRounds === null ? {} : { durationRounds }), ...(durationTier === null ? {} : { durationTier }) };
+  return p.count > before || !authoredBranch || !resolutionPolicy || !du ? null : { branch: authoredBranch, effectSubfamily, targetCategories, resolutionPolicy, attackType, saveProfile, parameters: ps, formulas: fs, duration: du, targetingConversion, restrictions, resolutionChoice, damage, ...(saveChoice === null ? {} : { saveChoice }), ...(durationRounds === null ? {} : { durationRounds }), ...(durationTier === null ? {} : { durationTier }), ...(effectCategory === null ? {} : { effectCategory }) };
 }
 
 export function readEffectCosts(value: readonly CostContribution[], rules: EffectRules, at: readonly PathSegment[], p: Problems): EffectCostRule[] {

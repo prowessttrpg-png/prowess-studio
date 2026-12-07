@@ -245,6 +245,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "COST_INCREASE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -418,6 +419,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "COST_INCREASE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -593,6 +595,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "COST_INCREASE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -769,6 +772,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ROLL_IMPAIRMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -954,6 +958,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ROLL_IMPAIRMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1122,6 +1127,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "HARD_LOCK",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1291,6 +1297,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "HARD_LOCK",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1460,6 +1467,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "MOVEMENT_LOCK",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1629,6 +1637,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "MOVEMENT_LOCK",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1799,6 +1808,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "MOVEMENT_LOCK",
       "targetCategories": [
        "CREATURE"
       ],
@@ -1972,6 +1982,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSE_DEGRADATION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -2175,6 +2186,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSE_DEGRADATION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -2369,6 +2381,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSE_DEGRADATION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -2569,6 +2582,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "RANGE_POSITION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -2740,6 +2754,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "RANGE_POSITION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -2905,6 +2920,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "LIMITED_ACTION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -3078,6 +3094,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSE_DEGRADATION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -3277,6 +3294,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ROLL_IMPAIRMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -3434,6 +3452,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "HARD_LOCK",
       "targetCategories": [
        "CREATURE"
       ],
@@ -3592,6 +3611,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "FORCED_MOVEMENT",
+      "effectCategory": "FORCED_MOVEMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -3758,6 +3778,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "FORCED_MOVEMENT",
+      "effectCategory": "FORCED_MOVEMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -3924,6 +3945,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "FORCED_MOVEMENT",
+      "effectCategory": "FORCED_MOVEMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -4093,6 +4115,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "COUNTER_ACTION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -4264,6 +4287,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "COUNTER_ACTION",
       "targetCategories": [
        "CREATURE"
       ],
@@ -4427,6 +4451,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "CASTING_INTERFERENCE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -4603,6 +4628,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "CASTING_INTERFERENCE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -4775,6 +4801,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "CASTING_INTERFERENCE",
       "targetCategories": [
        "CREATURE"
       ],
@@ -4950,6 +4977,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "ROLL_IMPAIRMENT",
       "targetCategories": [
        "CREATURE"
       ],
@@ -5138,6 +5166,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": "MODIFICATION",
+      "effectCategory": "DEFENSE_DEGRADATION",
       "targetCategories": [
        "CREATURE",
        "OBJECT"
@@ -5316,6 +5345,7 @@
      "effect": {
       "branch": "SPELL",
       "effectSubfamily": null,
+      "effectCategory": "ZONE",
       "targetCategories": [
        "CREATURE",
        "AREA"

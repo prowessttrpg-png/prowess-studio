@@ -67,6 +67,25 @@ function OptionSummary({ o, names, catalog, affinity }: { o: SpellComponentOptio
       ) : null}
       {o.durationsAllowed.length > 0 ? <span className="gov-muted"> · Durations: {o.durationsAllowed.map((x) => formatEnumLabel(x)).join(", ")}</span> : null}
       {o.traitScope ? <span className="gov-muted"> · Scope: {formatEnumLabel(o.traitScope)}</span> : null}
+      {o.effectCategory ? <span className="gov-muted" data-testid="spell-option-effect-category"> · Category: {formatEnumLabel(o.effectCategory)}</span> : null}
+      {o.traitCategory ? (
+        <span className="gov-muted" data-testid="spell-option-trait-category">
+          {" "}
+          · Trait category: {formatEnumLabel(o.traitCategory.key)} (at most {o.traitCategory.limit} per Effect)
+        </span>
+      ) : null}
+      {o.traitConstraints ? (
+        <span className="gov-muted" data-testid="spell-option-trait-constraints">
+          {" "}
+          · Only for:{" "}
+          {[
+            ...(o.traitConstraints.effectCategories ? [`${o.traitConstraints.effectCategories.map((x) => formatEnumLabel(x)).join(" or ")} Effects`] : []),
+            ...(o.traitConstraints.targetings ? [`${o.traitConstraints.targetings.map((x) => formatEnumLabel(x)).join(" or ")} Spells`] : []),
+            ...(o.traitConstraints.durations ? [`${o.traitConstraints.durations.map((x) => formatEnumLabel(x)).join(" or ")} Duration`] : []),
+            ...(o.traitConstraints.effects ? [o.traitConstraints.effects.map((x) => x.canonicalKey).join(", ")] : []),
+          ].join("; ")}
+        </span>
+      ) : null}
       {o.description ? (
         <>
           <br />

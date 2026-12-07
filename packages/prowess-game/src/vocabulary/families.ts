@@ -133,13 +133,13 @@ const DEFINITION_KIND_TABLE = {
   SPELL_TARGETING: component("SPELL", "TARGETING", ["TARGETING"]),
   // RULES-WO2: version 2 adds the construction-time resolution choice, the damage rule and ranked Affinity access.
   SPELL_EFFECT: { ...component("SPELL", "EFFECT", ["SPELL_EFFECT"]), schemaVersions: [1, 2] },
-  SPELL_TRAIT: component("SPELL", "TRAIT", ["SPELL_TRAIT"]),
+  SPELL_TRAIT: { ...component("SPELL", "TRAIT", ["SPELL_TRAIT"]), schemaVersions: [1, 2] }, // RULES-WO2 (W2-G29): version 2 adds Trait categories, constraints and Effect modifications
   SPELL_CASTING_CONDITION: component("SPELL", "ABILITY_CONDITION", ["GENERIC_RULE"]),
   SPELL_DURATION: component("SPELL", "DURATION", ["GENERIC_RULE"]),
 
   // Maneuver branch — same contracts, different catalogs.
   MANEUVER_TARGETING: component("MANEUVER", "TARGETING", ["TARGETING"]),
-  MANEUVER_EFFECT: component("MANEUVER", "EFFECT", ["GENERIC_RULE"]),
+  MANEUVER_EFFECT: { ...component("MANEUVER", "EFFECT", ["GENERIC_RULE"]), schemaVersions: [1, 2] }, // RULES-WO2 (W2-G31): version 2 adds requirement alternatives
   MANEUVER_TRAIT: component("MANEUVER", "TRAIT", ["GENERIC_RULE"]),
   MANEUVER_CONDITION: component("MANEUVER", "ABILITY_CONDITION", ["GENERIC_RULE"]),
   MANEUVER_DURATION: component("MANEUVER", "DURATION", ["GENERIC_RULE"]),

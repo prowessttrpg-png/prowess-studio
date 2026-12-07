@@ -153,6 +153,11 @@ import {
   ACTIVE_MAGIC_FORMULA_INPUTS,
   EFFECT_EXECUTION_POLICY,
   ACTIVE_MAGIC_POLICY,
+  ALTERNATIVE_KINDS,
+  WEAPON_RANGE_CLASSES,
+  TRAIT_MODIFICATIONS_V2,
+  TRAIT_CONVERSION_DESTINATIONS,
+  EFFECT_CATEGORIES,
 } from "@prowess/game";
 import { FORMULA_ROUNDING_MODES, RESOURCE_CEILINGS, RESOURCE_KINDS, RESOURCE_OVERFLOW_POLICIES, RESOURCE_REFRESH_TARGETS } from "@prowess/rules";
 import { CHARACTER_FIELD_TOKENS, DERIVED_FORMULA_SOURCE_KINDS, FORMULA_SOURCE_KINDS, INITIATIVE_FORMULA_SOURCE_KINDS, MOVEMENT_GRANT_SOURCE_KINDS, ROLL_FORMULA_SOURCE_KINDS } from "../compendium-rules/formula-vocabulary.js";
@@ -347,6 +352,11 @@ export function getAuthoringCatalog(): AuthoringCatalog {
       traitFamilies: [...TRAIT_FAMILIES],
       traitModifications: [...TRAIT_MODIFICATIONS],
       constructionPrerequisiteKinds: [...CONSTRUCTION_PREREQUISITE_KINDS],
+      // RULES-WO2 W2-G31 / W2-G29.
+      alternativeKinds: [...ALTERNATIVE_KINDS],
+      weaponRangeClasses: [...WEAPON_RANGE_CLASSES],
+      traitModificationsV2: [...TRAIT_MODIFICATIONS_V2],
+      traitConversionDestinations: [...TRAIT_CONVERSION_DESTINATIONS],
       stackLimitKinds: [...STACK_LIMIT_KINDS],
       constructionSkillTracks: [...CONSTRUCTION_SKILL_TRACKS],
       mageArtImmunityKinds: [...MAGE_ART_IMMUNITY_KINDS],
@@ -391,6 +401,7 @@ export function getAuthoringCatalog(): AuthoringCatalog {
     fixedLists: Object.fromEntries([
       ["rollComparisonOperators", [...ROLL_COMPARISON_OPERATORS]],
       ["martialSaveRanks", Object.keys(EFFECT_EXECUTION_POLICY.martialSaveControl)],
+      ...Object.entries(EFFECT_CATEGORIES).map(([family, list]) => [`effectCategories:${family}`, [...list]]),
       ...Object.entries(ROLL_MODE_VARIABLES).map(([mode, vars]) => [`naturalRolls:${mode}`, [...vars]]),
       ...Object.entries(CONSTRUCTION_FORMULA_INPUTS).map(([slot, vars]) => [`constructionInputs:${slot}`, [...vars]]),
       ...Object.entries(CONDITION_POLICY_FORMULA_INPUTS).map(([slot, vars]) => [`conditionPolicyInputs:${slot}`, [...vars]]),

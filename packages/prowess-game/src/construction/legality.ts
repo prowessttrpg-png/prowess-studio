@@ -1,4 +1,4 @@
-import { componentPayload, type ManeuverCompilationContext } from "../construction/maneuver-context.js";
+import { componentPayload, weaponFactMembers, type ManeuverCompilationContext } from "../construction/maneuver-context.js";
 import { bundleOfReleaseView, checkRequestPlainData, isReleaseView } from "../bundle/release-view.js";
 import type { JsonObject } from "@prowess/model";
 import { createRulesetContext, orchestrateRulesEvaluation, type EvaluationPlan, type EvaluationRun, type RuleProvenance } from "@prowess/rules";
@@ -576,6 +576,74 @@ export function compileAbilityConstruction(request: unknown, maneuverContext?: M
         if (o !== null) children.push({ kind: "RANK_AT_LEAST", factKey: affinityFactKey(entry.ref), requiredRankKey: required.rank, requiredOrder: required.order, provenance: affinityProv });
         const ranks = o === null ? [] : [{ key: affinityFactKey(entry.ref), rankKey: o.rank, order: rankEntry(index, o.rank).order, provenance: affinityProv }];
         requirement(key, "PREREQUISITE", c.use.componentKey, CONSTRUCTION_ORDER.PREREQUISITES, { requirement: { kind: "ALL", children, provenance: null }, facts: { ...emptyFacts(), ranks, ownedEntityIds: ownedIds } }, [], [c.use.componentKey, affinityKey, AFFINITY_RULE], [c.use.definition, entry.ref, index.rankRule.ref]);
+      }
+    }
+  }
+
+  // ---- RULES-WO2 W2-G31: requirements with alternatives, checked per attached Action ----------------------------------
+  // "Slashing or Piercing weapon" names the weapon of the Action receiving the Effect. One requirement is emitted per
+  // attached Action (or one for an unattached Effect, which has no weapon). Character alternatives do not depend on the
+  // Action. A weapon on another Action of the same Maneuver is never consulted.
+  const governedTraits = new Set(bundle.definitions.filter((d) => d.definitionKind === "EQUIPMENT_TRAIT").map((d) => String((d.payload as { traitKey?: unknown }).traitKey)));
+  const governedFamilies = new Set(bundle.definitions.filter((d) => d.definitionKind === "WEAPON").map((d) => String((d.payload as { familyKey?: unknown }).familyKey)));
+  for (const c of compositionComponents(composition)) {
+    if (c.slot !== "effects") continue;
+    const groups = componentRules.get(c.use.componentKey)?.alternatives ?? [];
+    if (groups.length === 0) continue;
+    const at = ["definitions", c.use.definition.canonicalKey, "payload", "rules", "construction", "alternatives"];
+    const attached = maneuverContext?.effectAttachments?.find((a) => a.effectKey === c.use.componentKey)?.actionKeys ?? [];
+    const targets: (string | null)[] = attached.length === 0 ? [null] : [...attached];
+    for (const g of groups) {
+      let defect = false;
+      for (const alt of g.anyOf) {
+        if (alt.kind === "WEAPON" && (alt.match.weaponTraits ?? []).some((t) => !governedTraits.has(t))) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, `${g.groupKey}: a weapon trait is a governed EQUIPMENT_TRAIT traitKey of this Release`); defect = true; }
+        if (alt.kind === "WEAPON" && (alt.match.families ?? []).some((f) => !governedFamilies.has(f))) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, `${g.groupKey}: a weapon family is the familyKey of a WEAPON of this Release`); defect = true; }
+        if (alt.kind === "SKILL_RANK_AT_LEAST" && !ladder.some((l) => l.rankKey === alt.minimumRank)) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, `${g.groupKey}: ${alt.minimumRank} is not a ${rule.ladder.payload.ladderKey} rank`); defect = true; }
+        if (alt.kind === "AFFINITY_RANK_AT_LEAST" && findAffinityEntry(index, alt.affinity) === null) { p.add(K.INVALID_COMPONENT_CONSTRUCTION_RULES, at, `${g.groupKey}: an Affinity alternative names an exact executable AFFINITY Definition of this Ruleset`); defect = true; }
+        if (alt.kind === "STAT_AT_LEAST" && character.stats[alt.stat] === undefined) { p.add(K.INVALID_CONSTRUCTION_REQUEST, ["character", "stats", alt.stat], `${g.groupKey}: the Character's ${alt.stat} score is required`); defect = true; }
+      }
+      if (defect) continue;
+      for (const actionKey of targets) {
+        const weaponFactKey = `maneuver.action.${actionKey ?? "unattached"}.weapon`;
+        const bound = actionKey === null ? undefined : maneuverContext?.actionWeapons?.find((x) => x.actionKey === actionKey);
+        const members = bound === undefined ? [] : weaponFactMembers(bound.weapon);
+        const ranks: JsonObject[] = [];
+        const numericFacts: JsonObject[] = [];
+        const key = `prerequisite.${c.use.componentKey}.${g.groupKey.toLowerCase()}.${actionKey ?? "unattached"}`;
+        const keys: string[] = [c.use.componentKey];
+        const refs: ProwessDefinitionRef[] = [c.use.definition];
+        const cited = (k: string, r: readonly ProwessDefinitionRef[]) => { cite(k, r); keys.push(k); refs.push(...r); };
+        if (bound !== undefined && g.anyOf.some((a) => a.kind === "WEAPON")) cited(`${key}.weapon`, bound.provenance);
+        const children: JsonObject[] = g.anyOf.map((alt): JsonObject => {
+          if (alt.kind === "WEAPON") {
+            const m = alt.match;
+            const fields: [string, readonly string[] | undefined][] = [["CATEGORY", m.categories], ["DAMAGE_TYPE", m.damageTypes], ["RANGE", m.range === undefined ? undefined : [m.range]], ["TRAIT", m.weaponTraits], ["ROLE", m.equipmentRoles], ["PROFILE", m.profileKinds], ["FAMILY", m.families]];
+            return { kind: "ALL", provenance: null, children: fields.filter(([, v]) => v !== undefined).map(([prefix, v]) => ({ kind: "ANY", provenance: null, children: v!.map((x) => ({ kind: "SET_CONTAINS", factKey: weaponFactKey, member: `${prefix}:${x}`, provenance: null })) })) };
+          }
+          if (alt.kind === "SKILL_RANK_AT_LEAST") {
+            const floor = ladderRank(alt.minimumRank);
+            const f = skillFact(alt.skillKey);
+            if (!ranks.some((x) => x.key === f.key)) ranks.push(f as unknown as JsonObject);
+            return { kind: "RANK_AT_LEAST", factKey: skillFactKey(alt.skillKey), requiredRankKey: floor.rankKey, requiredOrder: floor.order, provenance: ladderProv };
+          }
+          if (alt.kind === "AFFINITY_RANK_AT_LEAST") {
+            const entry = findAffinityEntry(index, alt.affinity)!;
+            if (!keys.includes(`${key}.affinity.${entry.ref.canonicalKey}`)) cited(`${key}.affinity.${entry.ref.canonicalKey}`, [entry.ref]);
+            if (!keys.includes(AFFINITY_RULE)) cited(AFFINITY_RULE, [index.rankRule.ref]);
+            const o = owned(entry.ref);
+            const required = rankEntry(index, alt.minimumRank);
+            const kids: JsonObject[] = [{ kind: "ENTITY_OWNED", entityId: entry.ref.entityId, provenance: provenanceJson(entry.provenance) }];
+            if (o !== null) {
+              kids.push({ kind: "RANK_AT_LEAST", factKey: affinityFactKey(entry.ref), requiredRankKey: required.rank, requiredOrder: required.order, provenance: affinityProv });
+              if (!ranks.some((x) => x.key === affinityFactKey(entry.ref))) ranks.push({ key: affinityFactKey(entry.ref), rankKey: o.rank, order: rankEntry(index, o.rank).order, provenance: affinityProv });
+            }
+            return { kind: "ALL", provenance: null, children: kids };
+          }
+          const factKey = `character.stat.${alt.stat}`;
+          if (!numericFacts.some((x) => x.key === factKey)) numericFacts.push({ key: factKey, value: character.stats[alt.stat] as number, provenance: null });
+          return { kind: "NUMERIC_COMPARE", factKey, operator: ">=", expected: alt.minimum, provenance: null };
+        });
+        requirement(key, "PREREQUISITE", c.use.componentKey, CONSTRUCTION_ORDER.PREREQUISITES, { requirement: { kind: "ANY", provenance: null, children }, facts: { ...emptyFacts(), ranks, numeric: numericFacts, sets: [{ key: weaponFactKey, members, provenance: null }], ownedEntityIds: ownedIds } }, [], keys, refs.filter((x, i) => refs.findIndex((y) => y.entityVersionId === x.entityVersionId) === i));
       }
     }
   }

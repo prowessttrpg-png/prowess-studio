@@ -136,6 +136,11 @@ export type VocabularyName =
   | "traitFamilies"
   | "traitModifications"
   | "constructionPrerequisiteKinds"
+  // RULES-WO2 W2-G31 / W2-G29: requirement alternatives, weapon range classes, version-2 Trait modifications.
+  | "alternativeKinds"
+  | "weaponRangeClasses"
+  | "traitModificationsV2"
+  | "traitConversionDestinations"
   | "stackLimitKinds"
   | "constructionSkillTracks"
   // RULES-WO1 Phase F: mechanical relationships of Mage Art benefits, Condition outcomes and Summon hosts.
@@ -257,7 +262,7 @@ export type FieldDescriptor =
    *  `definitionKind` are filled in from the kind by descriptorFor. */
   | (FieldBase & { readonly input: "componentMechanics"; readonly contract: MechanicsContract; readonly kinds?: { readonly affinity: string; readonly maneuverTargeting: string }; readonly branch?: string | null; readonly definitionKind?: string; /** RULES-WO2: the payload schema version being edited. */ readonly schemaVersion?: number });
 /** The named lists the authoring-options service offers (RULES-WO1). */
-export type ContentTokenOptions = "skillRanks" | "calculatedValues" | "rankLadders" | "allRanks" | "weaponFamilies" | "skills" | "maneuverComponents";
+export type ContentTokenOptions = "skillRanks" | "calculatedValues" | "rankLadders" | "allRanks" | "weaponFamilies" | "weaponTraits" | "skills" | "maneuverComponents";
 
 export interface ContractDescriptor {
   /** Short explanation of what this kind of Definition is FOR (§59) — presentation only. */
