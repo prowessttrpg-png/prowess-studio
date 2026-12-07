@@ -79,9 +79,11 @@ describe("W2-G31 — requirement alternatives evaluated against the attached Act
     const onBlade = run(draft("test.g31.effect.bleeding_cut", actions, ["attack1"]));
     expect(onBlade.state, JSON.stringify(onBlade.issues)).toBe("VALID");
   });
-  it("an unattached Effect has no weapon: weapon alternatives cannot be met through any Action", () => {
+  it("an unattached Effect has no weapon: it is refused before any requirement, so no Action's weapon is borrowed", () => {
     const out = run(draft("test.g31.effect.bleeding_cut", [action("attack1", 1, move("long_blade.slash"))], null));
     expect(out.state).toBe("INVALID");
+    expect(out.issues.map((q) => q.message)).toContain("every Maneuver Effect has an explicit attachment");
+    expect(out.issues.some((q) => q.message.startsWith("prerequisite."))).toBe(false);
   });
   it("Shield, Unarmed and Bludgeoning alternatives each match their own governed property; a Stat alternative holds for any Action", () => {
     expect(run(draft("test.g31.effect.stunning_blow", [action("attack1", 1, move("light_shield.shield_bash"))], ["attack1"])).state).toBe("VALID");

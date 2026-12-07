@@ -296,7 +296,7 @@
       "packages/prowess-game/src/rules-wo2-duration-tier.test.ts": "ffbdd4a7f08c864f78e0533e12cefee0de45d8d7d2e4072ad7e791f5ffb22d9d",
       "packages/prowess-game/src/rules-wo2-g28.test.ts": "b5c44d27feff698252009d84817a71958ae64faa3de00acf064376cb729cb629",
       "packages/prowess-game/src/rules-wo2-g29.test.ts": "7f9d5d43f837c2ee4836c7b4a0796a81d291cd8513aca4a5794ef49d5bf9284c",
-      "packages/prowess-game/src/rules-wo2-g31.test.ts": "76f0b14e2b961464d2c3a3b6eb08ea4974fba3a49c4ffbdeae04b24a7261289c",
+      "packages/prowess-game/src/rules-wo2-g31.test.ts": "f5cfd7f726fef589781a31fd72049351e9ee38fc455967c3a662799344e8c52b",
       "packages/prowess-game/src/rules-wo2-healing.test.ts": "0096ed9ea1ee132c975458e95a70b228f6df9d035689788a30492a59aca248f1",
       "packages/prowess-game/src/rules-wo2-release-view.test.ts": "a6dff6457747000dfa978126bc939b024ec8a8aee9ba39313386443b566557ec",
       "packages/prowess-game/src/rules-wo2-resistances.test.ts": "a2cf4d765b46d0fb7a6f078abb01ae5b51d432027fc4f5e4891f6284e5e0d4c3",
