@@ -2007,7 +2007,7 @@ s2004,B3,Examples,7,7,0,0,0,COMPLETE,yes,worked examples
 s2005,B3,Radius Attack Conversion,10,9,0,1,1,PARTIAL,yes,"checkpoint 23: authored, priced and validated against the attached Action (W2-G31); play does not apply the outcome (W2-G32); radius Martial Rank Base × STR (M5-SC-018)"
 s2006,B3,Radius by Martial Rank,4,4,0,0,0,COMPLETE,yes,Radius by Martial Rank × STR
 s2007,B3,Radius Origin,2,0,0,2,2,APPLICATION_GAP,yes,where a Radius originates is chosen in play
-s2008,B3,Radius Origin Types,12,3,2,9,9,PARTIAL,yes,origin types are chosen in play; the Emitted Radius justification is the GM's
+s2008,B3,Radius Origin Types,12,3,1,9,9,PARTIAL,yes,origin types are chosen in play; the Emitted Radius justification is the GM's
 s2009,B3,9. Commitment Scaling,10,0,0,0,10,UNIMPLEMENTED,yes,"missing authoring (W2-G33): Base AP is calculated by the Maneuver cost policy, but the Commitment Die (s2010) and Damage Die Step (s2011) tables have no structured home; Effects carry Commitment Die counts. Not blocked by a ruling"
 s2010,B3,Commitment Die,8,0,0,0,8,UNIMPLEMENTED,yes,missing authoring (W2-G33): the Commitment Die by Base AP table
 s2011,B3,Damage Die Step,7,0,0,0,7,UNIMPLEMENTED,yes,missing authoring (W2-G33): the Damage Die Step ladder (d12 → d12 + 1 damage)
@@ -2093,8 +2093,8 @@ s2090,B3,Effects,1,1,0,0,0,COMPLETE,yes,card template / example Maneuver (refere
 s2091,B3,Resolution,5,5,0,0,0,COMPLETE,yes,card template / example Maneuver (reference)
 s2092,B3,16. GM Balance Checklist,12,12,0,0,0,COMPLETE,yes,design guidance
 s2093,B3,17. Core Design Principle,9,9,0,0,0,COMPLETE,yes,design guidance
-s2094,B3,Maneuver Conditions,3,3,1,0,0,COMPLETE,yes,the −3 AP total cap (M5-SC-025) is the construction rule's Condition policy
-s2095,B3,Condition Rules,7,7,3,0,0,COMPLETE,yes,"Max Discount, Minimum AP and the Attack Floor are the Maneuver cost policy"
+s2094,B3,Maneuver Conditions,3,3,0,0,0,COMPLETE,yes,the −3 AP total cap (M5-SC-025) is the construction rule's Condition policy
+s2095,B3,Condition Rules,7,7,1,0,0,COMPLETE,yes,"Max Discount, Minimum AP and the Attack Floor are the Maneuver cost policy"
 s2096,B3,Condition Limit by Martial Rank,5,5,0,0,0,COMPLETE,yes,Condition capacity by Martial Rank (1 / 2 / 3) is the construction rule's condition capacity
 s2097,B3,Discount Scale,5,5,0,0,0,COMPLETE,yes,the discount scale guides authors; each Condition states its own discount
 s2098,B3,I. Timing Conditions,10,2,0,0,8,PARTIAL,yes,"checkpoint 23 review: missing authoring, not blocked: a settled discount and restriction, authorable with the M5-WO9 Condition contract (restriction key, AP discount, incompatibilities); play checks the restriction when the Maneuver is used (RULES-WO3)"

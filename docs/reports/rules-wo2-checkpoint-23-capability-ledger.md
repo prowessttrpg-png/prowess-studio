@@ -7,7 +7,7 @@ settled and a contract exists or is named, but no record is written yet; "missin
 exists and is priced, but play does not apply it.
 
 Batch B3: **2,122 of 5,196** entries resolved (populated, reference, duplicate, ruled or table judgment), up from 1,772
-at checkpoint 22. Ledger statuses: POPULATED 1,281 · REFERENCE_ONLY 735 · DUPLICATE 55 · RULED 31 · TABLE_JUDGMENT 20 ·
+at checkpoint 22. Ledger statuses: POPULATED 1,281 · REFERENCE_ONLY 739 · DUPLICATE 55 · RULED 31 · TABLE_JUDGMENT 16 ·
 UNIMPLEMENTED 2,173 · UNRESOLVED_CANON 425 · APPLICATION_GAP 292 · provisional 171 · later batch 13.
 
 ## Contracts changed
@@ -30,7 +30,7 @@ UNIMPLEMENTED 2,173 · UNRESOLVED_CANON 425 · APPLICATION_GAP 292 · provisiona
 | Projected Edge, Force Thrust, Chain Lash, Ghost Reach | s2033–s2035, s2037 | **Held** | Blocked by rulings W2-C34, W2-C35, W2-C36, W2-C37 | — |
 | Martial Condition Effects (10) | s2042–s2055 | Populated (v2) | Complete; condition definitions s2045, s2050, s2052 on the Effects | Missing (W2-G32) |
 | AoE Maneuvers | s1998–s2000 | Populated through the Conversion Effects | Complete | Missing (W2-G32) |
-| Radius Origin | s2007–s2008 | Application gap | Complete | **Missing play execution** (W2-G20); "usually requires" / GM justification is table judgment |
+| Radius Origin | s2007–s2008 | Application gap | Complete | **Missing play execution** (W2-G20); the "GM-approved physical justification" is table judgment |
 | Commitment Scaling | s2009–s2011 | Unimplemented | **Missing authoring** (W2-G33): no governed home for the Commitment Die and Damage Die Step tables. Not blocked by a ruling | Missing |
 | Called Shot Options | s2060 | Populated | On Called Shot's operation | Missing (W2-G32) |
 | Maneuver Conditions catalogue | s2094–s2110 | Rules populated; 117 catalogue rows: 6 populated (shipped), 3 blocked by rulings (M5-SC-043, M5-SC-044), **108 missing authoring** | Authorable with the existing M5-WO9 Condition contract; not blocked | Play checks the restriction (RULES-WO3) |

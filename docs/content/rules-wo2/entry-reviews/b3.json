@@ -10889,8 +10889,8 @@
      "status": "REFERENCE_ONLY"
     },
     "b1": {
-     "status": "TABLE_JUDGMENT",
-     "note": "'usually requires' one of the listed justifications"
+     "status": "REFERENCE_ONLY",
+     "note": "introduces the usual justifications; the last (b8) is the GM's"
     },
     "b8": {
      "status": "TABLE_JUDGMENT",
@@ -10933,8 +10933,8 @@
      "status": "REFERENCE_ONLY"
     },
     "b2": {
-     "status": "TABLE_JUDGMENT",
-     "note": "whether a Condition meaningfully limits the Maneuver"
+     "status": "REFERENCE_ONLY",
+     "note": "authoring guidance: an authored Condition must restrict the Maneuver; the discount is the Condition's own"
     }
    }
   },
@@ -10949,11 +10949,12 @@
      "status": "REFERENCE_ONLY"
     },
     "t1r4": {
-     "status": "TABLE_JUDGMENT"
+     "status": "REFERENCE_ONLY",
+     "note": "authoring guidance (no discount for a restriction that does not restrict)"
     },
     "t1r5": {
-     "status": "TABLE_JUDGMENT",
-     "note": "similarity of Conditions; incompatible restrictions are authored per Condition"
+     "status": "REFERENCE_ONLY",
+     "note": "authoring guidance; incompatible restrictions are authored per Condition (M5-WO9)"
     },
     "t1r6": {
      "status": "TABLE_JUDGMENT"
