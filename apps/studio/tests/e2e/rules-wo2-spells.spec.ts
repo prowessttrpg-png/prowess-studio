@@ -492,7 +492,7 @@ test("RULES-WO2 a Martial Expert builds and finalizes a Signature Maneuver from 
   await expect(limitations).not.toContainText("No exact defense Action Foundation");
   await tab("Effects");
   await page.getByRole("button", { name: "Select Impact Driver", exact: true }).click();
-  await page.getByLabel("Attach effect1 to").selectOption({ index: 1 });
+  await page.getByLabel("Attach effects1 to").selectOption({ index: 1 });
   await tab("Duration");
   await page.getByRole("button", { name: "Select Instant", exact: true }).click();
   await savedNow();
@@ -506,7 +506,7 @@ test("RULES-WO2 a Martial Expert builds and finalizes a Signature Maneuver from 
   await expect(page.getByTestId("maneuver-history-revision")).toContainText("Revision 1 (current)");
   await expect(page.getByTestId("maneuver-detail")).toContainText("Impact Driver");
   // The API agrees: one finalized Maneuver, with the Effect and the server's cost.
-  const abilities = await (await fetch(`${BASE}/api/characters/${world.martialistId}/abilities`)).json() as { maneuvers?: unknown[] };
+  const abilities = (await (await fetch(`${BASE}/api/characters/${world.martialistId}/abilities`)).json()).data as { maneuvers?: unknown[] };
   expect(abilities.maneuvers?.length).toBe(1);
   expect(JSON.stringify(abilities.maneuvers)).toContain("Driving Cut");
 });
