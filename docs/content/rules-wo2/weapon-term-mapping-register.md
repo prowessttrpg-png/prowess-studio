@@ -9,7 +9,7 @@ How a requirement is evaluated: each `WEAPON` alternative is checked against the
 Effect is attached to** (its category, the damage type of that Action's selected damage profile, its range class,
 its weapon-level traits, its equipment role, its profile kind and its family). Another Action's weapon, or another
 weapon the Character carries, never satisfies it (W2-G31; tests `rules-wo2-g31.test.ts`, the pack proof's crossed
-build, controls 103–106).
+build, controls 103–105 and 110).
 
 ## Mapped terms
 

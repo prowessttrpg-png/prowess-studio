@@ -9,14 +9,14 @@ workspace was changed. W2-G27 stays at option A as implemented at checkpoint 22;
 | Commit | Tree | What it is |
 | --- | --- | --- |
 | `c842640` | `4cae38f4…` | W2-G31 requirement alternatives (MANEUVER_EFFECT v2); W2-G29 items 1–4 (SPELL_EFFECT v2 `effectCategory`, SPELL_TRAIT v2); Line / Radius, Thrown Form, Returning Strike, ten Martial Condition Effects; Effect categories on 37 Effects; eleven Spell Traits; entry reviews; pack proofs |
-| `a2828f6` | `0b289b47…` | Gates, M5 change registry, negative controls 103–109 |
+| `a2828f6` | `0b289b47…` | Gates, M5 change registry, negative controls 103–109 (W2-G31: 103–105 and, from `c47a6be`, 110; W2-G29: 106–108; Radius formula: 109) |
 | `27c4081` | `6a852267…` | Decision register (W2-C35–C38, W2-C40, W2-G33; W2-G29 and W2-G31 implemented; KM-02 extended); weapon-term mapping register; contract plan status; README §27 |
 | `c47a6be` | `9ad9bc4f…` | Alternatives refused when **stored** at version 1 or malformed; governed `RANGED_ATTACK_TARGETING_MODES`, `TRAIT_DURATION_OPERATIONS`, `TRAIT_SAVE_MARGIN_INCREASES`; guided editors read every value from the catalog; editor unit tests; two selected browser journeys; control 104 retargeted to the storage gate and control 110 added; registry characterizations |
 | `7ef8397` | `1e622eaa…` | Browser journeys use the builder's keys (`effects1`, `action2`) and the Review step; capability ledger. **The full run started here** |
 | `4e40945` | `8b0207ef…` | Entry reviews: table judgment only where the text names the GM (s2008 b8, s2095 t1r6); found by the db unit run on `7ef8397` |
 | `a43ac78` | `cec6d8bb…` | Control anchors 07 and 88 made unique again; found by the controls run on `4e40945` |
 | `78074de` | `1f02855b…` | Control 105 replaced (see below); the unattached-Effect test states the actual refusal. **The verified candidate** |
-| this commit | | Documentation only: this record and the capability ledger's wording on unattached Effects |
+| `8dd4dc0`, and the commit holding this text | | Documentation only: this record; the capability ledger's wording on unattached Effects; the control numbers per gap in the register, README and mapping register |
 
 **Found and fixed during verification.**
 - *Store-time gap (c47a6be).* A version-1 MANEUVER_EFFECT carrying `alternatives` passed `validateStoredProwessDefinition`

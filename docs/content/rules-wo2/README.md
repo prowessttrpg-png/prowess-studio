@@ -941,10 +941,10 @@ Conditions (s669–s676), Traits (s779–s831) and Metamagic (s688–s690); then
   group is satisfied by any one of its alternatives — a property of the weapon (category, damage type, range class,
   weapon trait, equipment role, profile kind, family), a Skill rank, an Affinity rank or a Stat minimum. The group is
   evaluated once **per attached Action**, against that Action's own weapon and selected damage profile, so a second
-  weapon or a second Action cannot satisfy it. Version 1 Effects read exactly as before. Controls 103–106.
+  weapon or a second Action cannot satisfy it. Version 1 Effects read exactly as before. Controls 103–105 and 110.
 - **W2-G29 items 1–4 implemented:** SPELL_EFFECT version 2 `effectCategory` (37 Debuff, Buff and Control Effects carry
   it); SPELL_TRAIT version 2 `traitCategory {key, limit}`, `constraints` and five modification kinds. The modifications
-  are priced and validated at construction and deferred in play (VALID_WITH_RUNTIME_DEFERRED). Controls 107–109.
+  are priced and validated at construction and deferred in play (VALID_WITH_RUNTIME_DEFERRED). Controls 106–108; control 109 guards the Radius formula (M5-SC-018).
 - **Populated:** Line (both lengths shown; W2-C38) and Radius (Martial Rank Base × STR, M5-SC-018) Attack Conversion,
   Thrown Form, Returning Strike and ten Martial Condition Effects (`b3-maneuver.json`, 98 Definitions, 84 Maneuver
   Effects); eleven Spell Traits (`b3-spell-traits.json`).
