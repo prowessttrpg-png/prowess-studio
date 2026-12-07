@@ -147,6 +147,11 @@ Interleaved A/B, in-process `getCharacterSheet` medians, 5 timed runs per phase 
 | 3 | 3,103 / 3,356 / 3,426 | 2,400 / 2,343 / 2,808 | 3,356 → 2,400 | 28% |
 | 6 | 4,644 / 5,282 / 5,331 | 3,388 / 3,309 / 3,301 | 5,282 → 3,309 | 37% |
 
+**Confirmation round on the final code (`1067e2a`, after the lint and gate corrections).** One more interleaved round:
+base 1,292 / 1,868 / 2,974 / 4,753 ms and candidate 1,363 / 1,741 / 2,070 / 2,740 ms for 0 / 1 / 3 / 6 Spells. With no
+Spells the two are within run-to-run noise (the candidate was 5% slower in this round); with 3 and 6 Spells the
+candidate was 30% and 42% faster. All 21 snapshots were again byte-identical to the base.
+
 The saving grows with the number of Spells, because each Spell evaluation no longer re-walks the Release. It is short
 of the 42–46% the reverted registry showed, because the per-step M4 RulesetContext re-read (option C) remains: it was
 about 25% of the six-Spell profile before option A.
