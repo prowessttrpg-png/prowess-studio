@@ -1,0 +1,6 @@
+#!/bin/sh
+# DEV-WO1 offline adaptation: stands in for the Prisma schema engine where it cannot be downloaded, so the Prisma CLI
+# fails FAST (instead of hanging on a refused download) for commands that genuinely need the engine. `prisma generate`
+# does not use the engine. Never used when the real engine is available (see `pnpm devtools doctor`).
+echo "Prisma schema engine unavailable in this environment (DEV-WO1 offline adaptation); this command needs it." >&2
+exit 1

@@ -1,0 +1,184 @@
+// DEV-WO1 runner fault tests: failing children, interruption, crash + orphan, stale inputs, missing logs, recipe change,
+// dirty control worktree, lock contention, and paths with spaces / Unicode. Automation correctness only.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { test } from "node:test";
+import { alive, devtools, devtoolsAsync, fixtureRepo, runIdOf, sh, waitFor } from "./helpers.mjs";
+
+const RECIPES = "recipes.json";
+const runJson = (fx, id) => JSON.parse(readFileSync(path.join(fx.state, "runs", id, "run.json"), "utf8"));
+
+test("a failing child fails the run (exit 1); its dependant is SKIPPED; the log is kept", (t) => {
+  const fx = fixtureRepo(t);
+  const r = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok,fail,after-fail"]);
+  assert.equal(r.status, 1, r.stderr);
+  const run = runJson(fx, runIdOf(r.stdout));
+  assert.equal(run.result, "FAILED");
+  assert.equal(run.checks.ok.status, "PASSED");
+  assert.equal(run.checks.fail.status, "FAILED");
+  assert.equal(run.checks.fail.attempts[0].steps[0].exitCode, 3);
+  assert.equal(run.checks["after-fail"].status, "SKIPPED");
+  const log = path.join(run.dir, run.checks.fail.attempts[0].log.path);
+  assert.match(readFileSync(log, "utf8"), /fixture deliberate failure/);
+  assert.equal(run.source.commit, sh(fx.repo, "git", ["rev-parse", "HEAD"]));
+  assert.ok(existsSync(path.join(run.dir, "report.md")));
+});
+
+test("a retry is a new attempt: the original failure and its log stay visible", (t) => {
+  const fx = fixtureRepo(t);
+  const marker = path.join(fx.base, "marker");
+  const first = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "flaky"], { FIXTURE_MARKER: marker });
+  assert.equal(first.status, 1);
+  const id = runIdOf(first.stdout);
+  writeFileSync(marker, "now");
+  const again = devtools(fx, ["resume", "--run", id], { FIXTURE_MARKER: marker });
+  assert.equal(again.status, 0, again.stderr);
+  const run = runJson(fx, id);
+  assert.deepEqual(run.checks.flaky.attempts.map((a) => a.status), ["FAILED", "PASSED"]);
+  assert.ok(existsSync(path.join(run.dir, run.checks.flaky.attempts[0].log.path)), "the failed attempt's log is kept");
+  assert.equal(run.result, "PASSED");
+  assert.match(readFileSync(path.join(run.dir, "report.md"), "utf8"), /attempt 1: FAILED/);
+});
+
+test("SIGTERM interrupts: the whole child tree is terminated and the check is INTERRUPTED, never PASSED", async (t) => {
+  const fx = fixtureRepo(t);
+  const pidfile = path.join(fx.base, "pids.json");
+  const child = devtoolsAsync(fx, ["verify", "--recipes", RECIPES, "--check", "sleep"], { FIXTURE_PIDFILE: pidfile });
+  let out = "";
+  child.stdout.on("data", (d) => { out += d; });
+  child.stderr.on("data", (d) => { out += d; });
+  assert.ok(await waitFor(() => existsSync(pidfile)), "the check started");
+  const pids = JSON.parse(readFileSync(pidfile, "utf8"));
+  child.kill("SIGTERM");
+  const code = await new Promise((r) => child.on("close", r));
+  assert.equal(code, 130, out);
+  assert.ok(await waitFor(() => !alive(pids.child) && !alive(pids.grandchild), 10_000), "child and grandchild terminated");
+  const run = runJson(fx, runIdOf(out));
+  assert.equal(run.state, "INTERRUPTED");
+  assert.equal(run.result, "INTERRUPTED");
+  assert.equal(run.checks.sleep.status, "INTERRUPTED");
+  assert.equal(run.checks.sleep.attempts[0].status, "INTERRUPTED");
+  assert.ok(!existsSync(path.join(fx.state, "locks", `${encodeURIComponent("res:shared")}.lock`)), "lock released");
+});
+
+test("a crashed runner leaves an orphan: resume refuses, then terminates it on request and records uncertain cleanup", async (t) => {
+  const fx = fixtureRepo(t);
+  const pidfile = path.join(fx.base, "pids.json");
+  const child = devtoolsAsync(fx, ["verify", "--recipes", RECIPES, "--check", "sleep"], { FIXTURE_PIDFILE: pidfile });
+  let out = "";
+  child.stdout.on("data", (d) => { out += d; });
+  child.stderr.on("data", (d) => { out += d; });
+  assert.ok(await waitFor(() => existsSync(pidfile)));
+  const pids = JSON.parse(readFileSync(pidfile, "utf8"));
+  child.kill("SIGKILL"); // no handler runs: the children survive
+  await new Promise((r) => child.on("close", r));
+  assert.ok(alive(pids.child), "orphan still running");
+  const id = runIdOf(out);
+  const refused = devtools(fx, ["resume", "--run", id]);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /live process group/);
+  const resumed = devtools(fx, ["resume", "--run", id, "--terminate-orphans"], { FIXTURE_SLEEP: "0", FIXTURE_PIDFILE: pidfile });
+  assert.equal(resumed.status, 0, resumed.stderr);
+  assert.ok(!alive(pids.child) && !alive(pids.grandchild));
+  const run = runJson(fx, id);
+  const [first, second] = run.checks.sleep.attempts;
+  assert.equal(first.status, "INTERRUPTED");
+  assert.match(first.reason, /UNCERTAIN/);
+  assert.match(first.cleanup, /terminated orphan/);
+  assert.equal(second.status, "PASSED");
+  assert.ok(run.resumes[0].findings.some((f) => /left RUNNING/.test(f)));
+});
+
+test("stale inputs, an altered recipe and a missing log prevent reuse; unchanged evidence is reused", (t) => {
+  const fx = fixtureRepo(t);
+  const input = path.join(fx.base, "entrée.txt");
+  writeFileSync(input, "v1");
+  const first = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "input,ok"], { FIXTURE_INPUT: input });
+  assert.equal(first.status, 0, first.stderr);
+  const id1 = runIdOf(first.stdout);
+  const reused = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "input,ok", "--reuse-from", id1], { FIXTURE_INPUT: input });
+  const r2 = runJson(fx, runIdOf(reused.stdout));
+  assert.equal(r2.checks.input.status, "REUSED");
+  assert.equal(r2.checks.input.reusedFrom.runId, id1);
+  assert.match(readFileSync(path.join(r2.dir, "report.md"), "utf8"), /Reused \(earlier evidence\)/);
+  writeFileSync(input, "v2");
+  const stale = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "input,ok", "--reuse-from", id1], { FIXTURE_INPUT: input });
+  const r3 = runJson(fx, runIdOf(stale.stdout));
+  assert.equal(r3.checks.input.status, "PASSED");
+  assert.equal(r3.checks.input.reuseRefused, "inputs changed");
+  assert.equal(r3.checks.ok.status, "REUSED");
+  // An external recipe file whose check definition changed.
+  const external = path.join(fx.base, "recettes externes.json");
+  const recipes = JSON.parse(readFileSync(path.join(fx.repo, RECIPES), "utf8"));
+  writeFileSync(external, JSON.stringify(recipes));
+  const ext1 = devtools(fx, ["verify", "--recipes", external, "--check", "ok"]);
+  recipes.checks.find((c) => c.id === "ok").timeoutSec = 61;
+  writeFileSync(external, JSON.stringify(recipes));
+  const ext2 = devtools(fx, ["verify", "--recipes", external, "--check", "ok", "--reuse-from", runIdOf(ext1.stdout)]);
+  assert.equal(runJson(fx, runIdOf(ext2.stdout)).checks.ok.reuseRefused, "recipe changed");
+  // Missing log.
+  const okLog = path.join(fx.state, "runs", id1, runJson(fx, id1).checks.ok.attempts[0].log.path);
+  rmSync(okLog);
+  const noLog = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok", "--reuse-from", id1]);
+  const r4 = runJson(fx, runIdOf(noLog.stdout));
+  assert.equal(r4.checks.ok.status, "PASSED");
+  assert.equal(r4.checks.ok.reuseRefused, "log missing");
+});
+
+test("a new commit is never covered by its ancestor's evidence", (t) => {
+  const fx = fixtureRepo(t);
+  const first = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  writeFileSync(path.join(fx.repo, "notes.md"), "documentation only\n");
+  sh(fx.repo, "git", ["add", "notes.md"]);
+  sh(fx.repo, "git", ["-c", "user.email=f@example.invalid", "-c", "user.name=F", "commit", "-q", "-m", "docs"]);
+  const second = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok", "--reuse-from", runIdOf(first.stdout)]);
+  const run = runJson(fx, runIdOf(second.stdout));
+  assert.equal(run.checks.ok.reuseRefused, "source changed");
+  assert.equal(run.checks.ok.status, "PASSED");
+  assert.equal(run.source.commit, sh(fx.repo, "git", ["rev-parse", "HEAD"]));
+});
+
+test("a check that leaves the snapshot dirty fails and is restored; a dirty snapshot is refused; the developer checkout is untouched", (t) => {
+  const fx = fixtureRepo(t);
+  const r = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "mutate"]);
+  assert.equal(r.status, 1);
+  const run = runJson(fx, runIdOf(r.stdout));
+  assert.equal(run.checks.mutate.status, "FAILED");
+  assert.match(run.checks.mutate.reason, /left the snapshot/);
+  assert.ok(run.checks.mutate.attempts[0].restoredFiles.some((f) => f.includes("tracked.txt")));
+  assert.equal(readFileSync(path.join(run.snapshot.path, "tracked.txt"), "utf8"), "pristine\n");
+  assert.equal(readFileSync(path.join(fx.repo, "tracked.txt"), "utf8"), "pristine\n");
+  assert.equal(sh(fx.repo, "git", ["status", "--porcelain"]), "");
+  // Dirty the snapshot by hand (an interrupted control that could not restore).
+  writeFileSync(path.join(run.snapshot.path, "tracked.txt"), "residue\n");
+  const refused = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /snapshot .* is dirty/s);
+  const restored = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok", "--restore-snapshot"]);
+  assert.equal(restored.status, 0, restored.stderr);
+  assert.ok(runJson(fx, runIdOf(restored.stdout)).snapshot.restoredBeforeRun.some((f) => f.includes("tracked.txt")));
+});
+
+test("unavailable prerequisites make the run INCOMPLETE (exit 3); Windows checks are PENDING, not passed", (t) => {
+  const fx = fixtureRepo(t);
+  const r = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok,needs-tool,windows"]);
+  const run = runJson(fx, runIdOf(r.stdout));
+  assert.equal(run.checks.ok.status, "PASSED");
+  assert.equal(run.checks["needs-tool"].status, "UNAVAILABLE");
+  assert.equal(run.checks.windows.status, process.platform === "win32" ? "PASSED" : "PENDING_WINDOWS");
+  assert.equal(r.status, 3);
+  assert.equal(run.result, "INCOMPLETE");
+});
+
+test("a second run cannot take a snapshot or resource another live run holds", async (t) => {
+  const fx = fixtureRepo(t);
+  const pidfile = path.join(fx.base, "pids.json");
+  const child = devtoolsAsync(fx, ["verify", "--recipes", RECIPES, "--check", "sleep"], { FIXTURE_PIDFILE: pidfile });
+  assert.ok(await waitFor(() => existsSync(pidfile)));
+  const second = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  assert.equal(second.status, 2);
+  assert.match(second.stderr, /in use by run/);
+  child.kill("SIGTERM");
+  await new Promise((r) => child.on("close", r));
+});
