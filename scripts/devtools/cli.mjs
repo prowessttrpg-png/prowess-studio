@@ -9,6 +9,7 @@
  *   verify  --work-order ID --profile P      runs them in a fixed-commit snapshot and records evidence
  *   resume  --run RUN                        conservative continuation of an interrupted / failed run
  *   runs | report --run RUN                  list runs / print a run's report
+ *   supersede --run RUN --check ID --by RUN --reason TEXT   mark invalid evidence (append-only) and name its replacement
  *   unlock  --stale                          remove resource locks whose holder process is gone (same host)
  *   content check    --batch FILE            validate a reviewed batch (no output written)
  *   content generate --batch FILE --out DIR  stage generated candidate records + a diff against existing content
@@ -22,7 +23,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs, repoRoot, writeNewFile } from "./lib/util.mjs";
 
-const USAGE = `usage: pnpm devtools <doctor|status|registry validate|plan|verify|resume|runs|report|unlock|content check|content generate|package> [options]
+const USAGE = `usage: pnpm devtools <doctor|status|registry validate|plan|verify|resume|runs|report|supersede|unlock|content check|content generate|package> [options]
 see docs/devtools/README.md`;
 
 async function workOrderBase(root, id) {
@@ -92,6 +93,12 @@ async function main(argv) {
       const { renderRunReport } = await import("./lib/report.mjs");
       const r = loadRun(root, opts.run);
       emit(renderRunReport(r), r);
+      return 0;
+    }
+    case "supersede": {
+      const { supersede } = await import("./lib/runner.mjs");
+      const e = supersede(root, { runId: opts.run, checkId: opts.check, byRunId: opts.by, reason: opts.reason });
+      emit(`SUPERSEDED ${opts.check} in ${opts.run} → valid replacement ${e.replacedBy.runId} attempt ${e.replacedBy.attempt}\n`, e);
       return 0;
     }
     case "unlock": {

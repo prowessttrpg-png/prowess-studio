@@ -103,7 +103,9 @@ const controls = [
   // 33 · Unrelated Skill progress satisfies a requirement.
   ["unrelated Skill rank satisfies a requirement", ELIG, replace("  const owned = ctx.profile.constructionContext.skillRanks.find((s) => s.skillKey === skillKey);", "  const owned = ctx.profile.constructionContext.skillRanks.find((s) => s.skillKey === skillKey) ?? ctx.profile.constructionContext.skillRanks.at(-1);"), game],
   // 34 · Every evaluated component is eligible.
-  ["unmet requirement reported as eligible", ELIG, replace('requirements.every((r) => r.satisfied === true) ? "ELIGIBLE" : "INELIGIBLE"', '"ELIGIBLE"'), game],
+  //      DEV-WO1 retarget (RULES-WO2 W2-C25 option 2a, 8a282f2): "every requirement holds" now lives in metOnSomePath
+  //      (identical when no requirement is Authority-scoped); the defect is the same — an unmet requirement reads ELIGIBLE.
+  ["unmet requirement reported as eligible", ELIG, replace('metOnSomePath(requirements) ? "ELIGIBLE" : "INELIGIBLE"', '"ELIGIBLE"'), game],
   // 35 · A new prerequisite kind is invented.
   ["new prerequisite kind invented", ELIG, replace('  readonly kind: "SKILL_RANK_AT_LEAST" | "AFFINITY_RANK_AT_LEAST";', '  readonly kind: "SKILL_RANK_AT_LEAST" | "AFFINITY_RANK_AT_LEAST" | "LEVEL_AT_LEAST";'), studio],
   // 36 · Rules Text decides eligibility.

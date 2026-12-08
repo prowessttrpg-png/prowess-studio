@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
 import { DEVTOOLS, REPO, devtools, devtoolsAsync, runIdOf, sh, tempDir, waitFor } from "./helpers.mjs";
 
 function controlsRepo(t) {
@@ -46,4 +47,27 @@ test("SIGTERM during a mutation: the harness restores the file and exits 130; th
   const log = readFileSync(path.join(run.dir, attempt.log.path), "utf8");
   assert.match(log, /interrupted by SIGTERM; every mutated file restored/);
   assert.equal(readFileSync(path.join(fx.repo, "rule.txt"), "utf8"), "strict\n", "the developer checkout never changed");
+});
+
+test("anchor audit: every stale or no-op mutation is reported (not only the first), nothing is written, no guard runs", (t) => {
+  const fx = controlsRepo(t);
+  const script = path.join(fx.repo, "audit-controls.mjs");
+  writeFileSync(script, [
+    'import path from "node:path";',
+    'import { fileURLToPath } from "node:url";',
+    'import { keyedGuard, runControls } from "./lib/control-harness.mjs";',
+    'const root = path.dirname(fileURLToPath(import.meta.url));',
+    'const guard = keyedGuard("never", () => { throw new Error("a guard ran during the audit"); });',
+    'const once = (from, to) => (t) => { if (t.split(from).length !== 2) throw new Error(`stale anchor: ${from}`); return t.replace(from, to); };',
+    'runControls({ root, title: "Audit", controls: [',
+    '  { name: "a applies", file: "rule.txt", mutate: once("strict", "lenient"), guard },',
+    '  { name: "b stale", file: "rule.txt", mutate: once("gone", "x"), guard },',
+    '  { name: "c no-op", file: "rule.txt", mutate: (t) => t, guard },',
+    '  { name: "d stale", file: "rule.txt", mutate: once("missing", "x"), guard },',
+    '] });',
+  ].join("\n"));
+  const r = spawnSync(process.execPath, [script], { cwd: fx.repo, encoding: "utf8", env: { ...process.env, PROWESS_CONTROLS_ANCHOR_AUDIT: "1" } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  for (const line of ["ANCHOR b stale: stale anchor: gone", "ANCHOR c no-op: mutation changed nothing", "ANCHOR d stale: stale anchor: missing", "Audit anchor audit: 1 of 4 mutations apply"]) assert.match(r.stdout, new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.equal(readFileSync(path.join(fx.repo, "rule.txt"), "utf8"), "strict\n");
 });

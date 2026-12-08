@@ -630,7 +630,7 @@
       "allOf": [],
       "controls": {
         "script": "scripts/m5-wo5-negative-controls.mjs",
-        "count": 29,
+        "count": 31,
         "kind": "negative"
       },
       "smoke": [],
@@ -1010,7 +1010,7 @@
       "allOf": [],
       "controls": {
         "script": "scripts/m6-wo5-negative-controls.mjs",
-        "count": 33,
+        "count": 34,
         "kind": "mutation"
       },
       "smoke": [],

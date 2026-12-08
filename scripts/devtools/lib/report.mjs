@@ -26,6 +26,7 @@ export function renderRunReport(r) {
   if (r.plan.unknownImpact?.length) lines.push(`Unknown impact (selection broadened): ${r.plan.unknownImpact.join(", ")}`);
   if (r.error) lines.push(`Runner error: ${r.error}`);
   for (const res of r.resumes ?? []) lines.push(`Resumed ${res.at}: ${res.findings.length ? res.findings.join("; ") : "nothing to clean up"}`);
+  for (const s of r.supersessions ?? []) lines.push(`**SUPERSEDED** \`${s.checkId}\` (recorded ${s.originalStatus}): ${s.reason}. Valid replacement: run ${s.replacedBy.runId} attempt ${s.replacedBy.attempt} (commit ${s.replacedBy.commit.slice(0, 12)}, ${s.replacedBy.status}). Recorded ${s.recordedAt}.`);
   lines.push("");
   const checks = Object.values(r.checks);
   lines.push("| Status | Count |", "|---|---|");
@@ -38,7 +39,8 @@ export function renderRunReport(r) {
     for (const c of list) {
       const last = c.attempts.at(-1);
       const tail = c.reusedFrom ? ` — from run ${c.reusedFrom.runId} attempt ${c.reusedFrom.attempt} (commit ${c.reusedFrom.commit.slice(0, 12)})` : last ? ` — attempt ${last.attempt}, ${dur(last)}, commit ${last.fingerprint.commit.slice(0, 12)}` : "";
-      lines.push(`- \`${c.id}\`${tail}${c.reason ? `: ${c.reason}` : ""}`);
+      const sup = (r.supersessions ?? []).find((s) => s.checkId === c.id);
+      lines.push(`- \`${c.id}\`${tail}${c.reason ? `: ${c.reason}` : ""}${sup ? ` — **SUPERSEDED** (invalid evidence; replaced by run ${sup.replacedBy.runId})` : ""}`);
       if (c.attempts.length > 1 || ["FAILED", "INTERRUPTED"].includes(c.status)) for (const a of c.attempts) lines.push(`  - attempt ${a.attempt}: ${a.status}${a.reason ? ` (${a.reason})` : ""}, ${dur(a)}, log \`${a.log.path}\`${a.log.sha256 ? ` sha256 ${a.log.sha256.slice(0, 16)}…` : ""}${a.restoredFiles?.length ? `, snapshot restored: ${a.restoredFiles.join("; ")}` : ""}${a.cleanup ? `, ${a.cleanup}` : ""}`);
     }
     lines.push("");

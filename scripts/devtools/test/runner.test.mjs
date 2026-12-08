@@ -182,3 +182,25 @@ test("a second run cannot take a snapshot or resource another live run holds", a
   child.kill("SIGTERM");
   await new Promise((r) => child.on("close", r));
 });
+
+test("supersede: invalid evidence is marked append-only beside the run, named with its valid replacement, reported, and never reused", (t) => {
+  const fx = fixtureRepo(t);
+  const first = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  const second = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  const [id1, id2] = [runIdOf(first.stdout), runIdOf(second.stdout)];
+  const before = readFileSync(path.join(fx.state, "runs", id1, "run.json"), "utf8");
+  // Refusals: no replacement, the run itself, an unknown check.
+  assert.equal(devtools(fx, ["supersede", "--run", id1, "--check", "ok", "--by", id1, "--reason", "x"]).status, 2);
+  assert.equal(devtools(fx, ["supersede", "--run", id1, "--check", "nope", "--by", id2, "--reason", "x"]).status, 2);
+  assert.equal(devtools(fx, ["supersede", "--run", id1, "--check", "ok", "--by", id2]).status, 2);
+  const s = devtools(fx, ["supersede", "--run", id1, "--check", "ok", "--by", id2, "--reason", "the proof ran the wrong migration chain"]);
+  assert.equal(s.status, 0, s.stderr);
+  assert.equal(devtools(fx, ["supersede", "--run", id1, "--check", "ok", "--by", id2, "--reason", "again"]).status, 2, "recorded once");
+  assert.equal(readFileSync(path.join(fx.state, "runs", id1, "run.json"), "utf8"), before, "the run record itself is never edited");
+  const report = devtools(fx, ["report", "--run", id1]).stdout;
+  assert.match(report, new RegExp(`SUPERSEDED.*the proof ran the wrong migration chain.*${id2}`));
+  const reuse = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok", "--reuse-from", id1]);
+  const r = runJson(fx, runIdOf(reuse.stdout));
+  assert.equal(r.checks.ok.status, "PASSED");
+  assert.match(r.checks.ok.reuseRefused, /^superseded: the proof ran the wrong migration chain/);
+});

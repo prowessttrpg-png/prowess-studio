@@ -135,6 +135,8 @@ function attemptFingerprint(runRecord, check, env) {
 /** Whether `previous` (an attempt record of `prevRun`) still proves `check` under `current` (null = reusable). */
 export function reuseRefusal(prevRun, previous, check, currentFingerprint) {
   if (!previous || previous.status !== "PASSED") return "no passing attempt";
+  const superseded = (prevRun.supersessions ?? []).find((s) => s.checkId === check.id);
+  if (superseded) return `superseded: ${superseded.reason}`;
   if (previous.fingerprint?.commit !== currentFingerprint.commit || previous.fingerprint?.tree !== currentFingerprint.tree) return "source changed";
   if (previous.fingerprint?.checkHash !== currentFingerprint.checkHash) return "recipe changed";
   if (fingerprint(previous.fingerprint.inputs) !== fingerprint(currentFingerprint.inputs)) return "inputs changed";
@@ -428,6 +430,7 @@ async function execute(ctx, order, log) {
 function applyReuse(ctx, prevDir, log) {
   const prev = readJson(path.join(prevDir, "run.json"));
   prev.dir = prevDir;
+  prev.supersessions = readSupersessions(prevDir);
   const { runRecord, recipes } = ctx;
   for (const [id, rec] of Object.entries(runRecord.checks)) {
     if (rec.status !== "PENDING") continue;
@@ -487,7 +490,7 @@ export async function resume({ root, runId, terminateOrphans = false, restoreSna
       const last = rec.attempts.at(-1);
       if (rec.status === "PASSED" || rec.status === "REUSED") {
         const c = recipes.byId.get(id);
-        const refusal = rec.status === "REUSED" ? null : reuseRefusal(runRecord, last, c, { ...attemptFingerprint(runRecord, c, process.env), runId });
+        const refusal = rec.status === "REUSED" ? null : reuseRefusal({ ...runRecord, supersessions: readSupersessions(runRecord.dir ?? path.dirname(file)) }, last, c, { ...attemptFingerprint(runRecord, c, process.env), runId });
         const dbInvalid = dbTouched && c.resources.includes("db:prowess_studio_test") && !c.freshDatabase;
         if (refusal || dbInvalid) { rec.status = "PENDING"; rec.reason = `re-run on resume: ${refusal ?? "the test database was left in an uncertain state"}`; findings.push(`${id}: not reusable (${rec.reason})`); }
         continue;
@@ -512,7 +515,38 @@ export function loadRun(root, runId) {
   const dir = path.join(home, "runs", runId);
   const r = readJson(path.join(dir, "run.json"));
   r.dir = dir;
+  r.supersessions = readSupersessions(dir);
   return r;
+}
+
+/** The append-only corrections recorded beside a run (never stored in run.json). */
+export function readSupersessions(dir) {
+  const file = path.join(dir, "supersessions.json");
+  return existsSync(file) ? readJson(file).supersessions : [];
+}
+
+/**
+ * Records that a check's result in a run is SUPERSEDED (invalid evidence) and names its valid replacement. The run's own
+ * record (run.json) is never edited: the correction is an append-only `supersessions.json` beside it. A superseded check
+ * is reported as such and is never reused. The replacement must be a PASSED attempt of the same check in another run.
+ */
+export function supersede(root, { runId, checkId, byRunId, reason }) {
+  if (!runId || !checkId || !byRunId || !reason) throw new Error("supersede needs --run, --check, --by and --reason");
+  const r = loadRun(root, runId);
+  const c = r.checks[checkId];
+  if (!c) throw new Error(`run ${runId} has no check ${checkId}`);
+  if (byRunId === runId) throw new Error("a check cannot be superseded by its own run");
+  const by = loadRun(root, byRunId);
+  const replacement = by.checks[checkId];
+  if (!replacement || replacement.status !== "PASSED") throw new Error(`run ${byRunId} has no PASSED ${checkId} to replace it`);
+  const last = replacement.attempts.at(-1);
+  const file = path.join(r.dir, "supersessions.json");
+  const current = existsSync(file) ? readJson(file) : { schema: "prowess-devtools-supersessions/1", runId, supersessions: [] };
+  if (current.supersessions.some((s) => s.checkId === checkId)) throw new Error(`${checkId} in ${runId} is already superseded`);
+  const entry = { checkId, originalStatus: c.status, originalAttempts: c.attempts.length, reason, replacedBy: { runId: byRunId, attempt: last.attempt, commit: last.fingerprint.commit, status: replacement.status, endedAt: last.endedAt }, recordedAt: new Date().toISOString() };
+  current.supersessions.push(entry);
+  writeJsonAtomic(file, current);
+  return entry;
 }
 export function listRuns(root) {
   const dir = path.join(stateHome(root), "runs");

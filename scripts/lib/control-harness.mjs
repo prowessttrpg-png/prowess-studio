@@ -90,6 +90,24 @@ export function runControls({
   const expected = process.env.PROWESS_EXPECT_CONTROLS;
   if (expected !== undefined) assert.equal(controls.length, Number(expected), `${title}: control inventory changed (expected ${expected}, found ${controls.length})`);
   const abs = (file) => path.join(root, file);
+  // DEV-WO1: PROWESS_CONTROLS_ANCHOR_AUDIT=1 applies every mutation to the pristine text IN MEMORY only (nothing is
+  // written, no guard runs) and reports every control whose mutation cannot be applied or changes nothing, instead of
+  // stopping at the first. It proves nothing about catching: a normal run is still required.
+  if (process.env.PROWESS_CONTROLS_ANCHOR_AUDIT === "1") {
+    const problems = [];
+    for (const { name, file, mutate } of controls) {
+      try {
+        const original = readFileSync(abs(file), "utf8");
+        if (mutate(original) === original) problems.push(`${name}: mutation changed nothing`);
+      } catch (error) {
+        problems.push(`${name}: ${String(error.message).split("\n")[0]}`);
+      }
+    }
+    for (const p of problems) console.log(`ANCHOR ${p}`);
+    console.log(`${title} anchor audit: ${controls.length - problems.length} of ${controls.length} mutations apply; nothing written, no guard run.`);
+    if (problems.length) process.exitCode = 1;
+    return { controls: controls.length, anchorProblems: problems.length };
+  }
   const before = treeState(root);
   const originals = new Map();
   const green = new Set(); // guard keys with a green baseline on the pristine tree
