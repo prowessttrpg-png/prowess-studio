@@ -201,7 +201,8 @@
         "docs/content/rules-wo2/decision-register.md",
         "content/core-playtest/b3-maneuver.json",
         "package.json",
-        ".github/workflows/ci.yml"
+        ".github/workflows/ci.yml",
+        "docs/devtools/**"
       ],
       "source": "gates.json#checks/DEV-WO1-DEVTOOLS",
       "ci": [
