@@ -2,7 +2,11 @@
 /**
  * DEV-WO1 — applies this checkout's migration chain to a DISPOSABLE *_test database on a loopback host.
  *
- *   node scripts/devtools/migrate-test-db.mjs [--reset] <database name ending in _test>
+ *   node scripts/devtools/migrate-test-db.mjs [--reset] [--print-plan] <database name ending in _test> [<checkout dir>]
+ *
+ * <checkout dir> (optional; the PROWESS_MIGRATE_SCRIPT hook passes it for an upgrade proof) is the checkout whose
+ * migration chain is applied — for example the RELEASED build's — default this checkout. --print-plan prints the chain
+ * that would be applied and touches no database.
  *
  * The base connection comes from DATABASE_URL (or apps/studio/.env.test); only the database name is replaced. Every
  * call passes the existing safety guard (packages/prowess-db testDatabaseGuard: loopback host, `_test` name, explicit
@@ -25,8 +29,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
 const reset = args.includes("--reset");
-const name = args.filter((a) => !a.startsWith("--"))[0];
-if (!name) { console.error("usage: migrate-test-db.mjs [--reset] <database name ending in _test>"); process.exit(2); }
+const [name, checkoutArg] = args.filter((a) => !a.startsWith("--"));
+if (!name) { console.error("usage: migrate-test-db.mjs [--reset] [--print-plan] <database name ending in _test> [<checkout dir>]"); process.exit(2); }
+const checkout = path.resolve(checkoutArg ?? root);
+const dir = path.join(checkout, "packages/prowess-db/prisma/migrations");
+if (!existsSync(dir)) { console.error(`no migration chain at ${dir}`); process.exit(2); }
+const migrations = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+if (args.includes("--print-plan")) { console.log(JSON.stringify({ database: name, checkout, migrations })); process.exit(0); }
 
 process.env.NODE_ENV ??= "test";
 const { loadStudioEnv } = await import(pathToFileURL(path.join(root, "scripts/load-studio-env.mjs")).href);
@@ -56,12 +65,10 @@ if (reset) {
 
 if (process.env.PROWESS_DEVTOOLS_SCHEMA_ENGINE === "available") {
   console.log(`migrate ${name}: prisma migrate deploy`);
-  const r = spawnSync(process.execPath, [path.join(root, "packages/prowess-db/node_modules/prisma/build/index.js"), "migrate", "deploy"], { cwd: path.join(root, "packages/prowess-db"), env: { ...process.env, DATABASE_URL: target.toString() }, stdio: "inherit" });
+  const r = spawnSync(process.execPath, [path.join(checkout, "packages/prowess-db/node_modules/prisma/build/index.js"), "migrate", "deploy"], { cwd: path.join(checkout, "packages/prowess-db"), env: { ...process.env, DATABASE_URL: target.toString() }, stdio: "inherit" });
   process.exit(r.status ?? 1);
 }
 
-const dir = path.join(root, "packages/prowess-db/prisma/migrations");
-const migrations = readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 const c = new Client(target.toString());
 await c.connect();
 let applied = 0;
@@ -84,4 +91,4 @@ try {
     applied += 1;
   }
 } finally { await c.end(); }
-console.log(`migrate ${name}: offline SQL adaptation — ${applied} applied, ${migrations.length} in the chain`);
+console.log(`migrate ${name}: offline SQL adaptation — ${applied} applied, ${migrations.length} in the chain of ${checkout === root ? "this checkout" : checkout}`);
