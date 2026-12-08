@@ -82,13 +82,18 @@ export function sourceIdentity(cwd) {
 }
 
 /**
- * The shared, untracked state directory for runs, snapshots and locks. Default: <git common dir>/prowess-devtools —
- * inside the repository's .git (never tracked, shared by every worktree). PROWESS_DEVTOOLS_HOME overrides it.
+ * The shared state directory for runs, snapshots and locks — OUTSIDE every repository and worktree (never tracked;
+ * shared by all worktrees of one repository). Default: $PROWESS_DEVTOOLS_HOME, else
+ * <XDG_STATE_HOME or ~/.local/state | %LOCALAPPDATA%>/prowess-devtools/<repository id>, where the id is derived from
+ * the repository's common Git directory. (Not inside .git: TypeScript cannot emit declarations for a workspace whose
+ * path contains /.git/, so snapshot builds there fail with TS2742.)
  */
 export function stateHome(cwd) {
   if (process.env.PROWESS_DEVTOOLS_HOME) return path.resolve(process.env.PROWESS_DEVTOOLS_HOME);
   const common = git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
-  return path.join(common, "prowess-devtools");
+  const base = process.platform === "win32" ? (process.env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local")) : (process.env.XDG_STATE_HOME ?? path.join(os.homedir(), ".local", "state"));
+  const name = path.basename(path.dirname(common)).replace(/[^A-Za-z0-9._-]/g, "_");
+  return path.join(base, "prowess-devtools", `${name}-${sha256(common).slice(0, 12)}`);
 }
 
 export function processAlive(pid) {

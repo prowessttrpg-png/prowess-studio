@@ -369,7 +369,7 @@ export async function verify({ root, profile = "focused", workOrder = null, base
     if (recipesFile) { const abs = path.resolve(recipesFile); const rel = path.relative(root, abs); recipesAt = rel.startsWith("..") || path.isAbsolute(rel) ? abs : path.join(snap.dir, rel); }
     const recipes = loadRecipes(snap.dir, recipesAt ? { file: recipesAt, derive: !process.env.PROWESS_DEVTOOLS_NO_DERIVE } : {});
     if (recipes.problems.length) throw new Error(`invalid recipes:\n  ${recipes.problems.join("\n  ")}`);
-    const doc = await runDoctor(snap.dir);
+    const doc = await runDoctor(snap.dir, { probeRoots: [snap.dir, root] });
     const changedFiles = base ? git(root, ["diff", "--name-only", `${base}..${commit}`]).split("\n").filter(Boolean) : [];
     const plan = buildPlan(recipes, doc, { profile, changedFiles, include, only, workOrder, base });
     const runRecord = {

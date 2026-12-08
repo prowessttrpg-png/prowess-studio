@@ -32,18 +32,19 @@ function schemaEngine(root) {
   return found.length ? { available: true, where: found[0] } : { available: false, where: null };
 }
 
-function chromium(root) {
+function chromium(roots) {
   let version = null;
-  try { version = JSON.parse(readFileSync(path.join(root, "apps/studio/node_modules/@playwright/test/package.json"), "utf8")).version; } catch { /* not installed */ }
+  for (const root of roots) { try { version = JSON.parse(readFileSync(path.join(root, "apps/studio/node_modules/@playwright/test/package.json"), "utf8")).version; break; } catch { /* not installed here */ } }
   const cache = process.env.PLAYWRIGHT_BROWSERS_PATH ?? (process.platform === "win32" ? path.join(os.homedir(), "AppData", "Local", "ms-playwright") : process.platform === "darwin" ? path.join(os.homedir(), "Library", "Caches", "ms-playwright") : path.join(os.homedir(), ".cache", "ms-playwright"));
   let browsers = [];
   try { browsers = readdirSync(cache).filter((d) => /^chromium/.test(d)); } catch { /* none */ }
   return { playwright: version, cache, browsers, available: Boolean(version) && browsers.length > 0 };
 }
 
-async function postgres(root) {
+async function postgres(root, roots) {
   let pg;
-  try { pg = createRequire(path.join(root, "packages/prowess-db/package.json"))("pg"); } catch { return { available: false, reason: "the pg client is not installed (run pnpm install)" }; }
+  for (const r of roots) { try { pg = createRequire(path.join(r, "packages/prowess-db/package.json"))("pg"); break; } catch { /* not installed here */ } }
+  if (!pg) return { available: false, reason: "the pg client is not installed (run pnpm install)" };
   const envFile = path.join(root, "apps/studio/.env.test");
   if (!existsSync(envFile)) return { available: false, reason: "apps/studio/.env.test not found" };
   const env = readFileSync(envFile, "utf8");
@@ -80,15 +81,16 @@ function input(name) {
   return { name, set: Boolean(value), exists: Boolean(value) && existsSync(value), path: value ?? null };
 }
 
-export async function doctor(root) {
+/** `probeRoots`: where to look for installed client modules (pg, Playwright) — a fresh snapshot has none until prep. */
+export async function doctor(root, { probeRoots = [root] } = {}) {
   const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
   const wantPnpm = pkg.packageManager?.split("@")[1] ?? null;
   const node = process.version;
   const pnpm = toolVersion("pnpm", ["--version"]) ?? toolVersion(process.platform === "win32" ? "pnpm.cmd" : "pnpm");
   const gitVersion = toolVersion("git");
   const engine = schemaEngine(root);
-  const browser = chromium(root);
-  const db = await postgres(root);
+  const browser = chromium(probeRoots);
+  const db = await postgres(root, probeRoots);
   const home = stateHome(root);
   let free = null;
   try { const s = statfsSync(root); free = s.bavail * s.bsize; } catch { /* unsupported */ }
