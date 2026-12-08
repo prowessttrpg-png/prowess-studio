@@ -110,7 +110,8 @@
         "livePlay": "n/a",
         "distribution": "pending"
       },
-      "decisions": []
+      "decisions": [],
+      "note": "Full-local run-20261208T053617Z-5ea933 on code commit ce47aeb: 110 passed, 5 failed, 2 unavailable (offline schema engine), 3 pending Windows. The 5 failures are pre-existing stale mutation anchors in earlier-milestone control scripts (RW2-STALE-CONTROL-ANCHORS), not DEV-WO1 changes; validation stays partial until they pass."
     },
     {
       "id": "DEV-HOSTED-CI",

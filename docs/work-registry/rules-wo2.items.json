@@ -4,6 +4,43 @@
   "workOrder": "RULES-WO2",
   "items": [
     {
+      "id": "RW2-STALE-CONTROL-ANCHORS",
+      "title": "Five earlier-milestone negative-control scripts stop at a stale mutation anchor after RULES-WO2 code changes (M5-WO5, M6-WO4, M6-WO5, M6-WO7, M6-WO8)",
+      "kind": "verification",
+      "sources": {
+        "sections": []
+      },
+      "decisions": [],
+      "locations": {
+        "tests": [
+          "scripts/m5-wo5-negative-controls.mjs",
+          "scripts/m6-wo4-negative-controls.mjs",
+          "scripts/m6-wo5-negative-controls.mjs",
+          "scripts/m6-wo7-negative-controls.mjs",
+          "scripts/m6-wo8-negative-controls.mjs"
+        ]
+      },
+      "dependsOn": [],
+      "proposedOwner": "proposed: RULES-WO2 checkpoint 24 (first task, before new content)",
+      "blocker": null,
+      "checks": [
+        "controls:M5-WO5",
+        "controls:M6-WO4",
+        "controls:M6-WO5",
+        "controls:M6-WO7",
+        "controls:M6-WO8"
+      ],
+      "closureEvidence": "each script retargeted to the current code with the same guarded behaviour, then every control in it caught and restored (full-local); each script currently stops at its first stale anchor, so later anchors in the same script are unchecked",
+      "note": "Found by DEV-WO1 full-local run run-20261208T053617Z-5ea933 on ce47aeb; pre-existing on RULES-WO2 head 79ef75e (DEV-WO1 changed no file these anchors read). Anchors changed by 7f96da9 (cp19), 8a282f2 (cp18), 8bdab90/52930ff, c3737e5 (cp14), ea2ac12/c3737e5. Checkpoints 14-23 ran only selected control scripts.",
+      "status": {
+        "authoring": "n/a",
+        "validation": "missing",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
       "id": "RW2-B3-MANEUVER-CONDITIONS",
       "title": "Maneuver Conditions catalogue rows (s2098–s2110) marked missing authoring: 108 of 117 rows; 6 shipped rows populated",
       "kind": "authoring",

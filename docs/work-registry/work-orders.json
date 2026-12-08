@@ -28,13 +28,15 @@
     {
       "id": "DEV-WO1",
       "title": "Development automation and verification",
-      "state": "IN PROGRESS",
+      "state": "LOCAL DELIVERY (code ce47aeb); full-local has 5 pre-existing RULES-WO2 control failures; hosted CI and Windows pending; not merged",
       "branch": "dev-wo1-automation",
-      "head": null,
+      "head": "ce47aeb4fa335782871f032cc32f573ee47ce163",
       "base": "79ef75e15da5ee085e5466f8552a68be61ea841c",
       "verificationBase": "79ef75e15da5ee085e5466f8552a68be61ea841c",
-      "dependsOn": ["RULES-WO2"],
-      "dependencyNote": "dev-wo1-automation is based on the UNPUBLISHED RULES-WO2 branch (79ef75e), not on released main (46ec828). A pull request from it to main would also merge all of unfinished RULES-WO2. Publication must either land RULES-WO2 first or rebase/cherry-pick the DEV-WO1 commits (scripts/devtools, docs/devtools, docs/work-registry, the package.json script, the control-harness and three proof-script integration fixes) onto the agreed target, with this dependency stated in the PR.",
+      "dependsOn": [
+        "RULES-WO2"
+      ],
+      "dependencyNote": "dev-wo1-automation is based on the UNPUBLISHED RULES-WO2 branch (79ef75e), not on released main (46ec828). A pull request from it to main would also merge all of unfinished RULES-WO2. Publication must either land RULES-WO2 first or rebase/cherry-pick the DEV-WO1 commits (scripts/devtools, docs/devtools, docs/work-registry, the package.json script, the control-harness, four proof-script, ci.yml, gates.json and db unit-test integration fixes) onto the agreed target, with this dependency stated in the PR.",
       "authoritative": {
         "recipes": "scripts/devtools/recipes.json",
         "gateInventory": "scripts/ci/gates.json",
