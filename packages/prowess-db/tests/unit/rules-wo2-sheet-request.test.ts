@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+// A unit test needs no database: like m6-wo8-lifecycle-contract.test.ts, it replaces the Prisma client module, so the
+// suite also runs where DATABASE_URL is not set (the CI unit-packages job). Found by the DEV-WO1 clean-environment run.
+vi.mock("../../src/client.js", () => ({ prisma: {} }));
 import { preparedFor, type SheetRequest } from "../../src/character/sheet-request";
 
 /**

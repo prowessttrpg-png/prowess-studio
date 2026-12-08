@@ -1,0 +1,545 @@
+{
+  "$comment": "RULES-WO2 work items at checkpoint 23 (authored). Statuses: authoring, validation, calculation/preview, live play, distribution — kept separate. Counts and entry statuses come from the entry ledger, not from these items.",
+  "version": 1,
+  "workOrder": "RULES-WO2",
+  "items": [
+    {
+      "id": "RW2-B3-MANEUVER-CONDITIONS",
+      "title": "Maneuver Conditions catalogue rows (s2098–s2110) marked missing authoring: 108 of 117 rows; 6 shipped rows populated",
+      "kind": "authoring",
+      "batch": "B3",
+      "sources": {
+        "sections": [
+          "s2098-s2110"
+        ]
+      },
+      "decisions": [],
+      "locations": {
+        "content": [
+          "content/core-playtest/b3-maneuver.json"
+        ],
+        "contract": [
+          "packages/prowess-game/src/definition/duration-condition-payload.ts"
+        ],
+        "editor": [
+          "apps/studio/app/compendium/admin/_components/ComponentMechanicsEditor.tsx"
+        ],
+        "calculation": [
+          "packages/prowess-game/src/ability/duration-conditions.ts"
+        ],
+        "tests": [
+          "packages/prowess-db/tests/unit/rules-wo2-content.test.ts"
+        ]
+      },
+      "dependsOn": [],
+      "proposedOwner": "proposed: RULES-WO2 checkpoint 24",
+      "blocker": null,
+      "checks": [
+        "suite:db-unit",
+        "proof:rules-wo2-pack"
+      ],
+      "closureEvidence": "each row authored with its exact discount, restriction and source reference; content test; pack proof; representative builder journeys (valid, invalid, cap, floor)",
+      "note": "Authorable with the existing M5-WO9 MANEUVER_CONDITION contract. Live play checks the restriction later (RULES-WO3).",
+      "status": {
+        "authoring": "partial",
+        "validation": "partial",
+        "calculation": "partial",
+        "livePlay": "missing",
+        "distribution": "partial"
+      }
+    },
+    {
+      "id": "RW2-B3-CONDITIONS-RULED",
+      "title": "Three Maneuver Condition rows that wait on rulings",
+      "kind": "ruling",
+      "batch": "B3",
+      "sources": {
+        "entries": [
+          "s2099.t1r5",
+          "s2103.t1r1",
+          "s2104.t1r8"
+        ]
+      },
+      "decisions": [
+        "M5-SC-043",
+        "M5-SC-044"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling",
+        "refs": [
+          "M5-SC-043",
+          "M5-SC-044"
+        ]
+      },
+      "closureEvidence": "owner rulings recorded in the decision register",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-W2-G33-CONTRACT",
+      "title": "W2-G33: governed Commitment Die (Base AP → die) and Damage Die Step tables",
+      "kind": "contract",
+      "batch": "B3",
+      "sources": {
+        "sections": [
+          "s2009-s2011"
+        ]
+      },
+      "decisions": [
+        "W2-G33"
+      ],
+      "locations": {
+        "calculation": [
+          "packages/prowess-game/src/ability/maneuver-cost.ts"
+        ]
+      },
+      "dependsOn": [],
+      "proposedOwner": "proposed: RULES-WO2 checkpoint 24",
+      "blocker": null,
+      "closureEvidence": "registered, version-gated contract with controls; boundary tests against the source table values; guided editor",
+      "status": {
+        "authoring": "missing",
+        "validation": "missing",
+        "calculation": "missing",
+        "livePlay": "missing",
+        "distribution": "missing"
+      }
+    },
+    {
+      "id": "RW2-B3-COMMITMENT-SCALING",
+      "title": "Commitment Scaling sections s2009–s2011 (25 entries)",
+      "kind": "authoring",
+      "batch": "B3",
+      "sources": {
+        "sections": [
+          "s2009-s2011"
+        ]
+      },
+      "decisions": [],
+      "dependsOn": [
+        "RW2-W2-G33-CONTRACT"
+      ],
+      "blocker": null,
+      "closureEvidence": "entries populated from the governed tables",
+      "status": {
+        "authoring": "missing",
+        "validation": "missing",
+        "calculation": "missing",
+        "livePlay": "missing",
+        "distribution": "missing"
+      }
+    },
+    {
+      "id": "RW2-W2-G29-NEXT-KINDS",
+      "title": "W2-G29 further settled Trait modifications: Save DC bonus, die steps, cost reduction with a floor",
+      "kind": "contract",
+      "batch": "B3",
+      "decisions": [
+        "W2-G29"
+      ],
+      "locations": {
+        "contract": [
+          "packages/prowess-game/src/definition/trait-payload.ts"
+        ],
+        "calculation": [
+          "packages/prowess-game/src/ability/compile.ts"
+        ],
+        "editor": [
+          "apps/studio/app/compendium/admin/_components/ComponentMechanicsEditor.tsx"
+        ]
+      },
+      "dependsOn": [],
+      "proposedOwner": "proposed: RULES-WO2 checkpoint 24",
+      "blocker": null,
+      "closureEvidence": "SPELL_TRAIT version-2 kinds with readers, calculation order and floors, controls, editor; Traits populated",
+      "status": {
+        "authoring": "missing",
+        "validation": "missing",
+        "calculation": "missing",
+        "livePlay": "missing",
+        "distribution": "missing"
+      }
+    },
+    {
+      "id": "RW2-B3-TRAITS-NEXT",
+      "title": "Spell Traits unlocked by the next W2-G29 kinds",
+      "kind": "authoring",
+      "batch": "B3",
+      "decisions": [],
+      "dependsOn": [
+        "RW2-W2-G29-NEXT-KINDS"
+      ],
+      "blocker": null,
+      "closureEvidence": "Traits populated; compatibility, category limits and floors tested",
+      "status": {
+        "authoring": "missing",
+        "validation": "missing",
+        "calculation": "missing",
+        "livePlay": "missing",
+        "distribution": "missing"
+      }
+    },
+    {
+      "id": "RW2-W2-G29-HELD",
+      "title": "Spell Traits held on decisions: Damage Conversion and Save selection, triggers, undefined Trait categories, Sustain",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "W2-C33",
+        "M5-SC-049",
+        "W2-C40",
+        "Q-01",
+        "Q-02",
+        "Q-03",
+        "Q-04"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "owner rulings",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-W2-G30-INTERFERENCE",
+      "title": "W2-G30 Spell Interference: resolution mode and Disrupt are settled; Dispel waits on the Zone-delivery question",
+      "kind": "contract",
+      "batch": "B3",
+      "decisions": [
+        "W2-G30"
+      ],
+      "dependsOn": [],
+      "blocker": null,
+      "closureEvidence": "resolution mode + Disrupt; Dispel after the owner's answer",
+      "note": "The Zone-delivery question is recorded in w2-g28-g31-contract-plan.md, not yet as a register row.",
+      "status": {
+        "authoring": "missing",
+        "validation": "missing",
+        "calculation": "missing",
+        "livePlay": "missing",
+        "distribution": "missing"
+      }
+    },
+    {
+      "id": "RW2-W2-G28D-SILENCE",
+      "title": "W2-G28 (d) a Targeting-keyed Effect price, with Silence",
+      "kind": "contract",
+      "batch": "B3",
+      "decisions": [
+        "W2-G28",
+        "W2-C32"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling",
+        "refs": [
+          "W2-C32"
+        ]
+      },
+      "closureEvidence": "W2-C32 ruled; contract and Silence built together",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-CLEANSE",
+      "title": "Cleanse Effects",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "W2-C27"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "W2-C27 ruled",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-RANGE-REACH-HELD",
+      "title": "Projected Edge, Force Thrust, Chain Lash, Ghost Reach and the Affinity Maneuver Effects",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "W2-C34",
+        "W2-C35",
+        "W2-C36",
+        "W2-C37"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "rulings; then authoring",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-LINE-LENGTH",
+      "title": "Line Attack Conversion: which length applies (both are calculated and shown)",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "W2-C38"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "W2-C38 ruled",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "partial",
+        "livePlay": "missing",
+        "distribution": "done"
+      }
+    },
+    {
+      "id": "RW2-ELEMENTAL-CONVERSION",
+      "title": "Elemental Damage Conversion price",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "M5-SC-048"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "M5-SC-048 ruled",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-AURA-KEYWORD",
+      "title": "The Aura Keyword (Tactical Uplink; Aura Conversion carries none)",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "KM-02"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "KM-02 mapped",
+      "status": {
+        "authoring": "partial",
+        "validation": "partial",
+        "calculation": "partial",
+        "livePlay": "n/a",
+        "distribution": "partial"
+      }
+    },
+    {
+      "id": "RW2-SPELL-AREA-DAMAGE",
+      "title": "Area, Line, Cone and Chain Spell damage and related open canon",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "W2-C16",
+        "W2-C17",
+        "W2-C18",
+        "W2-C19",
+        "W2-C20",
+        "W2-C22"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "rulings",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-PROVISIONAL-P",
+      "title": "Provisional interpretations awaiting the owner (P-01, P-02)",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "P-01",
+        "P-02"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "owner approval",
+      "status": {
+        "authoring": "partial",
+        "validation": "partial",
+        "calculation": "partial",
+        "livePlay": "n/a",
+        "distribution": "partial"
+      }
+    },
+    {
+      "id": "RW2-ARMOR-PIERCING",
+      "title": "Armor-Piercing Load and Suppressive Pattern",
+      "kind": "ruling",
+      "batch": "B3",
+      "decisions": [
+        "A-01"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling"
+      },
+      "closureEvidence": "A-01 ruled",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-ACCESS-EXCEPTIONS",
+      "title": "Source-specific access exceptions",
+      "kind": "ruling",
+      "batch": "B3",
+      "sources": {
+        "sections": [
+          "s1259",
+          "s1295",
+          "s1330",
+          "s1427",
+          "s1689"
+        ]
+      },
+      "decisions": [],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "ruling",
+        "refs": [
+          "source access exceptions (kept open at the owner's instruction)"
+        ]
+      },
+      "closureEvidence": "owner decision",
+      "status": {
+        "authoring": "blocked",
+        "validation": "n/a",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-RUNTIME-PLAY",
+      "title": "Live play of authored outcomes (Maneuver Effects, Debuff/Control outcomes, Durations, Trait modifications …)",
+      "kind": "runtime",
+      "batch": "B3",
+      "decisions": [
+        "W2-G20",
+        "W2-G21",
+        "W2-G22",
+        "W2-G24",
+        "W2-G26",
+        "W2-G32"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "runtime",
+        "refs": [
+          "RULES-WO3 (not begun)"
+        ]
+      },
+      "closureEvidence": "RULES-WO3",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "done",
+        "livePlay": "missing",
+        "distribution": "done"
+      }
+    },
+    {
+      "id": "RW2-B2-OUTSTANDING",
+      "title": "Batch B2 outstanding capability gaps",
+      "kind": "authoring",
+      "batch": "B2",
+      "locations": {
+        "content": [
+          "docs/content/rules-wo2/b2-capability-gaps.md"
+        ]
+      },
+      "decisions": [],
+      "dependsOn": [],
+      "blocker": null,
+      "closureEvidence": "each gap in b2-capability-gaps.md closed or ruled",
+      "note": "See b2-capability-gaps.md for the itemized list.",
+      "status": {
+        "authoring": "partial",
+        "validation": "partial",
+        "calculation": "partial",
+        "livePlay": "partial",
+        "distribution": "partial"
+      }
+    },
+    {
+      "id": "RW2-W2-G27-OPTIONS",
+      "title": "Character Sheet server time: option A implemented; B contingent, C not approved",
+      "kind": "contract",
+      "batch": "B3",
+      "decisions": [
+        "W2-G27"
+      ],
+      "dependsOn": [],
+      "blocker": {
+        "kind": "external",
+        "refs": [
+          "owner approval for option B or C"
+        ]
+      },
+      "closureEvidence": "owner decision on B / C",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "done",
+        "livePlay": "n/a",
+        "distribution": "done"
+      }
+    }
+  ]
+}

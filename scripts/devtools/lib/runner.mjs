@@ -27,6 +27,8 @@ import { checkHash, loadRecipes, recipeIdentity, substitute } from "./recipes.mj
 import { DEVTOOLS_VERSION, fingerprint, git, gitStatus, groupAlive, killTree, newRunId, platformInfo, processAlive, readJson, run, sha256, sha256File, stateHome, writeJsonAtomic } from "./util.mjs";
 
 export const RUN_SCHEMA = "prowess-devtools-run/1";
+/** Project configuration a check must not inherit from the developer's shell. */
+export const SCRUBBED = /^(DATABASE_URL|APP_URL|LOG_LEVEL|DEVELOPMENT_MODE|NODE_ENV|TEST_DATABASE_ALLOWED|CI|GITHUB_[A-Z_]+|PROWESS_[A-Z0-9_]+|PRISMA_[A-Z_]+)$/;
 const TERMINAL_OK = new Set(["PASSED", "REUSED"]);
 const GRACE_MS = Number(process.env.PROWESS_DEVTOOLS_GRACE_MS ?? 15_000);
 
@@ -155,8 +157,9 @@ function resolveCommand(argv) {
 }
 
 function stepEnv(runRecord, check, step, values, recipes) {
-  const base = { ...process.env };
-  delete base.PROWESS_EXPECT_CONTROLS;
+  // The developer's shell must not leak project configuration into a check (a CI job starts without it): project
+  // variables are removed unless the recipe sets them explicitly. Devtools' own and fixture variables pass through.
+  const base = Object.fromEntries(Object.entries(process.env).filter(([k]) => !SCRUBBED.test(k) || /^PROWESS_DEVTOOLS_/.test(k)));
   const job = check.environment ? recipes.environments[check.environment] : {};
   const adapt = {};
   for (const a of runRecord.environment.adaptations) if (a.id === "offline-schema-engine") Object.assign(adapt, {
@@ -379,7 +382,7 @@ export async function verify({ root, profile = "focused", workOrder = null, base
       source: { repository: root, commit, tree, base, changedFiles, developerCheckoutDirty: devStatus !== "", developerCheckoutStatusSha256: sha256(devStatus) },
       snapshot: { path: snap.dir, created: snap.created, restoredBeforeRun: snap.restored },
       recipes: recipeIdentity(recipes),
-      environment: { ...platformInfo(), node: process.version, pnpm: doc.toolchain.pnpm.version, git: doc.toolchain.git.version, lockfileSha256: doc.toolchain.lockfileSha256, postgres: doc.postgres.available ? { serverVersion: doc.postgres.serverVersion, host: doc.postgres.host, port: doc.postgres.port, testDatabase: doc.postgres.testDatabase, migrationsSha256: treeHash(path.join(snap.dir, "packages/prowess-db/prisma/migrations")) } : { unavailable: doc.postgres.reason }, schemaEngine: doc.prisma.schemaEngine.available, playwright: doc.browser.playwright, adaptations: doc.adaptations, capabilities: doc.capabilities },
+      environment: { ...platformInfo(), node: process.version, pnpm: doc.toolchain.pnpm.version, git: doc.toolchain.git.version, lockfileSha256: doc.toolchain.lockfileSha256, postgres: doc.postgres.available ? { serverVersion: doc.postgres.serverVersion, host: doc.postgres.host, port: doc.postgres.port, testDatabase: doc.postgres.testDatabase, migrationsSha256: treeHash(path.join(snap.dir, "packages/prowess-db/prisma/migrations")) } : { unavailable: doc.postgres.reason }, scrubbedVariables: Object.keys(process.env).filter((k) => SCRUBBED.test(k) && !/^PROWESS_DEVTOOLS_/.test(k)).sort(), schemaEngine: doc.prisma.schemaEngine.available, playwright: doc.browser.playwright, adaptations: doc.adaptations, capabilities: doc.capabilities },
       plan: { unknownImpact: plan.unknownImpact, counts: plan.counts, order: plan.entries.map((e) => e.id) },
       checks: Object.fromEntries(plan.entries.map((e) => [e.id, { id: e.id, description: e.check.description, source: e.check.source, effect: e.check.effect, resources: e.check.resources, selectedBecause: e.selectedBecause, status: e.reason ? e.reason.kind : "PENDING", reason: e.reason?.text ?? null, attempts: [] }])),
     };

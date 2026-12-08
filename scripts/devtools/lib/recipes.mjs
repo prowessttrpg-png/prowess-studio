@@ -173,7 +173,8 @@ export function validateRecipes(recipes) {
 
 /** Cycles in a dependency graph given as [id, [dependencies]] pairs. */
 export function findCycles(edges) {
-  const graph = new Map(edges);
+  const graph = new Map();
+  for (const [id, deps] of edges) graph.set(id, [...(graph.get(id) ?? []), ...deps]); // duplicates merge (reported separately)
   const state = new Map();
   const cycles = [];
   const stack = [];

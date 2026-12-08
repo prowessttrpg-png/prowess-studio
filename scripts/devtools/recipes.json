@@ -170,8 +170,11 @@
             "node",
             "--test",
             "--test-concurrency=1",
-            "scripts/devtools/test/"
-          ]
+            "scripts/devtools/test/*.test.mjs"
+          ],
+          "env": {
+            "PROWESS_DEVTOOLS_REQUIRE_BUILD": "1"
+          }
         }
       ],
       "needs": [
@@ -197,11 +200,12 @@
         "docs/content/rules-wo2/entry-summary.json",
         "docs/content/rules-wo2/decision-register.md",
         "content/core-playtest/b3-maneuver.json",
-        "package.json"
+        "package.json",
+        ".github/workflows/ci.yml"
       ],
-      "source": "devtools",
+      "source": "gates.json#checks/DEV-WO1-DEVTOOLS",
       "ci": [
-        "node --test --test-concurrency=1 scripts/devtools/test/"
+        "node --test --test-concurrency=1 \"scripts/devtools/test/*.test.mjs\""
       ]
     },
     {

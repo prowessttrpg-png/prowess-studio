@@ -91,6 +91,10 @@ jobs:
         run: |
           node --test scripts/distribution/prototype-evidence.test.mjs scripts/distribution/desktop/desktop-boundary.test.mjs scripts/distribution/desktop/installed-upgrade.test.mjs
           PROWESS_EXPECT_CONTROLS=6 node scripts/distribution/desktop/negative-controls.mjs
+      # DEV-WO1: the development workflow's own fault tests (failing children, interruption, orphans, stale evidence,
+      # dirty control worktrees, registry validation, WO2 accounting, the content pilot, packaging and recovery).
+      - name: DEV-WO1 development automation self-tests
+        run: node --test --test-concurrency=1 "scripts/devtools/test/*.test.mjs"
 
   unit-packages:
     name: Unit — model, ui, import, rules, db

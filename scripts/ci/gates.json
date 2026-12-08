@@ -1483,6 +1483,13 @@
       "name": "DIST-WO2 — production browser content pack transfer",
       "job": "e2e",
       "command": "node scripts/distribution/verify-dist-wo2-transfer.mjs --browser"
+    },
+    {
+      "id": "DEV-WO1-DEVTOOLS",
+      "name": "DEV-WO1 development automation self-tests",
+      "job": "static",
+      "kind": "static",
+      "command": "node --test --test-concurrency=1 \"scripts/devtools/test/*.test.mjs\""
     }
   ],
   "retired": [

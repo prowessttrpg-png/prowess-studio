@@ -1,0 +1,61 @@
+{
+  "$comment": "DEV-WO1 work registry (version 1). Work orders and the item files that link existing authoritative records. Read by `pnpm devtools status` / `registry validate`. Items never copy the entry ledgers; they reference them.",
+  "version": 1,
+  "workOrders": [
+    {
+      "id": "RULES-WO2",
+      "title": "Content population and rule reconciliation",
+      "state": "PAUSED at checkpoint 23 (delivery head 79ef75e) while DEV-WO1 runs",
+      "branch": "rules-wo2-content-population",
+      "head": "79ef75e15da5ee085e5466f8552a68be61ea841c",
+      "base": "46ec828b582ff08c408be47c287b9ac978635224",
+      "verificationBase": "46ec828b582ff08c408be47c287b9ac978635224",
+      "dependsOn": [],
+      "authoritative": {
+        "entryLedger": "docs/content/rules-wo2/entry-ledger.csv",
+        "entrySummary": "docs/content/rules-wo2/entry-summary.json",
+        "sectionStatus": "docs/content/rules-wo2/section-status.csv",
+        "entryReviews": "docs/content/rules-wo2/entry-reviews",
+        "decisionRegister": "docs/content/rules-wo2/decision-register.md",
+        "keywordRegister": "docs/content/rules-wo2/keyword-mapping-register.md",
+        "weaponTermRegister": "docs/content/rules-wo2/weapon-term-mapping-register.md",
+        "capabilityGaps": "docs/content/rules-wo2/b2-capability-gaps.md",
+        "contractPlan": "docs/content/rules-wo2/w2-g28-g31-contract-plan.md",
+        "capabilityLedger": "docs/reports/rules-wo2-checkpoint-23-capability-ledger.md"
+      },
+      "items": "docs/work-registry/rules-wo2.items.json"
+    },
+    {
+      "id": "DEV-WO1",
+      "title": "Development automation and verification",
+      "state": "IN PROGRESS",
+      "branch": "dev-wo1-automation",
+      "head": null,
+      "base": "79ef75e15da5ee085e5466f8552a68be61ea841c",
+      "verificationBase": "79ef75e15da5ee085e5466f8552a68be61ea841c",
+      "dependsOn": ["RULES-WO2"],
+      "dependencyNote": "dev-wo1-automation is based on the UNPUBLISHED RULES-WO2 branch (79ef75e), not on released main (46ec828). A pull request from it to main would also merge all of unfinished RULES-WO2. Publication must either land RULES-WO2 first or rebase/cherry-pick the DEV-WO1 commits (scripts/devtools, docs/devtools, docs/work-registry, the package.json script, the control-harness and three proof-script integration fixes) onto the agreed target, with this dependency stated in the PR.",
+      "authoritative": {
+        "recipes": "scripts/devtools/recipes.json",
+        "gateInventory": "scripts/ci/gates.json",
+        "readme": "docs/devtools/README.md",
+        "inventory": "docs/devtools/automation-inventory.md"
+      },
+      "items": "docs/work-registry/dev-wo1.items.json"
+    },
+    {
+      "id": "DIST",
+      "title": "Distribution requirements (mapping of existing checks; not a new work order)",
+      "state": "MAPPING ONLY",
+      "branch": null,
+      "head": null,
+      "base": null,
+      "dependsOn": [],
+      "authoritative": {
+        "upgradeBaseline": "scripts/distribution/upgrade-baseline.json",
+        "workflow": ".github/workflows/ci.yml"
+      },
+      "items": "docs/work-registry/distribution.items.json"
+    }
+  ]
+}
