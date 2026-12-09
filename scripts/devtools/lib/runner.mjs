@@ -24,7 +24,7 @@ import path from "node:path";
 import { doctor as runDoctor } from "./doctor.mjs";
 import { buildPlan } from "./plan.mjs";
 import { checkHash, loadRecipes, recipeIdentity, substitute } from "./recipes.mjs";
-import { DEVTOOLS_VERSION, fingerprint, git, gitStatus, groupAlive, killTree, newRunId, platformInfo, processAlive, readJson, run, sha256, sha256File, stateHome, writeJsonAtomic } from "./util.mjs";
+import { DEVTOOLS_VERSION, MACHINE_RESOURCE, lockDirs, machineLockDir, fingerprint, git, gitStatus, groupAlive, killTree, newRunId, platformInfo, processAlive, readJson, run, sha256, sha256File, stateHome, writeJsonAtomic } from "./util.mjs";
 
 export const RUN_SCHEMA = "prowess-devtools-run/1";
 /** Project configuration a check must not inherit from the developer's shell. */
@@ -69,7 +69,7 @@ const snapshotIdentity = (dir) => ({ head: git(dir, ["rev-parse", "HEAD"]), tree
 
 // ---- locks ----------------------------------------------------------------------------------------------------------------
 
-const lockFile = (home, resource) => path.join(home, "locks", `${encodeURIComponent(resource)}.lock`);
+const lockFile = (home, resource) => path.join(MACHINE_RESOURCE.test(resource) ? machineLockDir() : path.join(home, "locks"), `${encodeURIComponent(resource)}.lock`);
 export function acquireLock(home, resource, holder) {
   const file = lockFile(home, resource);
   mkdirSync(path.dirname(file), { recursive: true });
@@ -92,14 +92,15 @@ export function releaseLock(home, resource, runId) {
 }
 /** Removes locks whose holder process is gone (same host only); returns what was removed. */
 export function clearStaleLocks(home, { runId = null } = {}) {
-  const dir = path.join(home, "locks");
-  if (!existsSync(dir)) return [];
   const removed = [];
-  for (const f of readdirSync(dir).filter((x) => x.endsWith(".lock"))) {
-    let h = null;
-    try { h = JSON.parse(readFileSync(path.join(dir, f), "utf8")); } catch { /* unreadable */ }
-    const stale = h && h.host === os.hostname() && !processAlive(h.pid);
-    if (stale && (runId === null || h.runId === runId)) { rmSync(path.join(dir, f)); removed.push({ resource: h.resource, runId: h.runId, pid: h.pid }); }
+  for (const dir of lockDirs(home)) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".lock"))) {
+      let h = null;
+      try { h = JSON.parse(readFileSync(path.join(dir, f), "utf8")); } catch { /* unreadable */ }
+      const stale = h && h.host === os.hostname() && !processAlive(h.pid);
+      if (stale && (runId === null || h.runId === runId)) { rmSync(path.join(dir, f)); removed.push({ resource: h.resource, runId: h.runId, pid: h.pid }); }
+    }
   }
   return removed;
 }

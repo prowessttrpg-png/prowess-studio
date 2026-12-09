@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { DEVTOOLS_DIR, gitOk, platformInfo, processAlive, run, sha256File, sourceIdentity, stateHome, toolVersion } from "./util.mjs";
+import { DEVTOOLS_DIR, gitOk, lockDirs, machineLockDir, platformInfo, processAlive, run, sha256File, sourceIdentity, stateHome, toolVersion } from "./util.mjs";
 
 const semver = (v) => (String(v).match(/(\d+)\.(\d+)\.(\d+)/) ?? []).slice(1).map(Number);
 const atLeast = (have, want) => { const a = semver(have), b = semver(want); for (let i = 0; i < 3; i += 1) { if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0); } return true; };
@@ -67,13 +67,11 @@ async function postgres(root, roots) {
 }
 
 function locks(home) {
-  const dir = path.join(home, "locks");
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith(".lock")).map((f) => {
+  return lockDirs(home).flatMap((dir, i) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".lock")).map((f) => {
     let holder = null;
     try { holder = JSON.parse(readFileSync(path.join(dir, f), "utf8")); } catch { /* unreadable */ }
-    return { resource: decodeURIComponent(f.slice(0, -5)), holder, alive: holder ? processAlive(holder.pid) && holder.host === os.hostname() : false };
-  });
+    return { resource: decodeURIComponent(f.slice(0, -5)), scope: i === 0 ? "state home" : "machine", holder, alive: holder ? processAlive(holder.pid) && holder.host === os.hostname() : false };
+  }) : []));
 }
 
 function input(name) {
@@ -132,7 +130,7 @@ export async function doctor(root, { probeRoots = [root] } = {}) {
     browser,
     windows: { pwsh: pwsh ?? null, note: process.platform === "win32" ? null : "Windows packaging, installed-artifact and upgrade checks need a Windows runner (CI windows-* jobs); they stay PENDING here." },
     inputs: ["PROWESS_PREVIOUS_BUILD_DIR", "PROWESS_DEMO_010_BACKUP", "PROWESS_DEMO_010_DIR", "PROWESS_DEMO_012_PACK", "PROWESS_PREVIOUS_PACKAGE_MANIFEST", "PROWESS_DEMO_PACK", "PROWESS_WINDOWS_ARTIFACT"].map(input),
-    state: { home, locks: locks(home) },
+    state: { home, machineLocks: machineLockDir(), locks: locks(home) },
     diskFreeBytes: free,
     github: { note: "doctor never contacts GitHub; publication needs the owner's authorization" },
     capabilities,
@@ -163,7 +161,8 @@ export function renderDoctor(d) {
   lines.push("", "External inputs (local proofs only):");
   for (const i of d.inputs) lines.push(`  ${i.name}: ${i.set ? (i.exists ? `set (${i.path})` : `set but MISSING (${i.path})`) : "not set"}`);
   lines.push("", `State: ${d.state.home}`);
-  for (const l of d.state.locks) lines.push(`  lock ${l.resource}: run ${l.holder?.runId ?? "?"} pid ${l.holder?.pid ?? "?"} ${l.alive ? "ALIVE" : "STALE"}`);
+  lines.push(`  machine-wide locks (shared test database, ports): ${d.state.machineLocks}`);
+  for (const l of d.state.locks) lines.push(`  lock ${l.resource} (${l.scope}): run ${l.holder?.runId ?? "?"} pid ${l.holder?.pid ?? "?"} ${l.alive ? "ALIVE" : "STALE"}`);
   if (d.diskFreeBytes !== null) lines.push(`Disk free: ${(d.diskFreeBytes / 1e9).toFixed(1)} GB`);
   lines.push("", "Adaptations a run will apply:");
   if (!d.adaptations.length) lines.push("  none");

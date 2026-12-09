@@ -88,6 +88,20 @@ export function sourceIdentity(cwd) {
  * the repository's common Git directory. (Not inside .git: TypeScript cannot emit declarations for a workspace whose
  * path contains /.git/, so snapshot builds there fail with TS2742.)
  */
+/**
+ * Machine-wide resources — the shared test database and fixed ports — are one per machine user, whichever checkout or
+ * state home a run uses. Their locks live in ONE directory so runs from different clones / worktrees / state homes
+ * exclude each other: `$PROWESS_DEVTOOLS_MACHINE_LOCKS`, else `<state base>/prowess-devtools/machine-locks`.
+ * Every other lock (snapshot, build output, source mutation) stays in the run's state home.
+ */
+export const MACHINE_RESOURCE = /^(?:db|port):/;
+export function machineLockDir() {
+  if (process.env.PROWESS_DEVTOOLS_MACHINE_LOCKS) return path.resolve(process.env.PROWESS_DEVTOOLS_MACHINE_LOCKS);
+  const base = process.platform === "win32" ? (process.env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local")) : (process.env.XDG_STATE_HOME ?? path.join(os.homedir(), ".local", "state"));
+  return path.join(base, "prowess-devtools", "machine-locks");
+}
+export const lockDirs = (home) => [path.join(home, "locks"), machineLockDir()];
+
 export function stateHome(cwd) {
   if (process.env.PROWESS_DEVTOOLS_HOME) return path.resolve(process.env.PROWESS_DEVTOOLS_HOME);
   const common = git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);

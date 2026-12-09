@@ -19,7 +19,7 @@ function controlsRepo(t) {
   sh(repo, "git", ["add", "-A"]);
   sh(repo, "git", ["-c", "user.email=f@example.invalid", "-c", "user.name=F", "commit", "-q", "-m", "fixture"]);
   const state = path.join(base, "état");
-  return { base, repo, state, env: { ...process.env, PROWESS_DEVTOOLS_HOME: state, PROWESS_DEVTOOLS_NO_DERIVE: "1", PROWESS_DEVTOOLS_GRACE_MS: "20000" } };
+  return { base, repo, state, env: { ...process.env, PROWESS_DEVTOOLS_HOME: state, PROWESS_DEVTOOLS_MACHINE_LOCKS: path.join(base, "verrous machine"), PROWESS_DEVTOOLS_NO_DERIVE: "1", PROWESS_DEVTOOLS_GRACE_MS: "20000" } };
 }
 
 test("the control passes normally and leaves the tree as it was", (t) => {

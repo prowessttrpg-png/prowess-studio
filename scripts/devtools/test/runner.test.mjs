@@ -204,3 +204,29 @@ test("supersede: invalid evidence is marked append-only beside the run, named wi
   assert.equal(r.checks.ok.status, "PASSED");
   assert.match(r.checks.ok.reuseRefused, /^superseded: the proof ran the wrong migration chain/);
 });
+
+test("machine-wide resources: runs from two different checkouts and state homes exclude each other on the shared database; per-checkout snapshots do not", async (t) => {
+  const a = fixtureRepo(t);
+  const b = fixtureRepo(t);
+  const machine = path.join(a.base, "verrous partagés ü");
+  for (const fx of [a, b]) fx.env.PROWESS_DEVTOOLS_MACHINE_LOCKS = machine;
+  assert.notEqual(a.state, b.state);
+  const pidfile = path.join(a.base, "pids.json");
+  const holder = devtoolsAsync(a, ["verify", "--recipes", RECIPES, "--check", "hold-db"], { FIXTURE_PIDFILE: pidfile });
+  t.after(() => holder.kill("SIGKILL"));
+  assert.ok(await waitFor(() => existsSync(pidfile)));
+  // Another checkout: its own snapshot and state home are free, the machine-wide database is not.
+  const free = devtools(b, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  assert.equal(free.status, 0, free.stderr);
+  const blocked = devtools(b, ["verify", "--recipes", RECIPES, "--check", "use-db"]);
+  assert.equal(blocked.status, 3, blocked.stdout + blocked.stderr); // INCOMPLETE: it could not run, never PASSED
+  const rb = runJson(b, runIdOf(blocked.stdout));
+  assert.match(rb.error, /resource db:fixture_test is in use by run run-\S+ \(pid \d+/);
+  assert.notEqual(rb.checks["use-db"].status, "PASSED");
+  const doctor = JSON.parse(devtools(b, ["doctor", "--json"]).stdout);
+  assert.ok(doctor.state.locks.some((l) => l.resource === "db:fixture_test" && l.scope === "machine" && l.alive), JSON.stringify(doctor.state.locks));
+  holder.kill("SIGTERM");
+  await new Promise((r) => holder.on("close", r));
+  const after = devtools(b, ["verify", "--recipes", RECIPES, "--check", "use-db"]);
+  assert.equal(after.status, 0, after.stderr);
+});

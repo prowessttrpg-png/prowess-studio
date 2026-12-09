@@ -2,7 +2,7 @@
   "$comment": "DEV-WO1 runner fault fixture recipes (isolated from production recipes).",
   "version": 1,
   "placeholders": ["reportsDir", "artifactsDir", "runDir", "snapshot", "migrateScript", "commit"],
-  "resources": { "fs:source-mutation": "fixture", "res:shared": "fixture shared resource" },
+  "resources": { "fs:source-mutation": "fixture", "res:shared": "fixture shared resource", "db:fixture_test": "fixture stand-in for the shared test database (machine-wide)" },
   "environments": {},
   "ciSetupCommands": [],
   "checks": [
@@ -11,6 +11,8 @@
     { "id": "after-fail", "description": "depends on fail", "needs": ["fail"], "steps": [{ "argv": ["node", "fixture.mjs", "ok"] }], "tools": ["node"], "effect": "read-only", "concurrency": "parallel-safe", "timeoutSec": 60, "profiles": ["full-local"] },
     { "id": "flaky", "description": "fails until the marker exists", "steps": [{ "argv": ["node", "fixture.mjs", "flaky"] }], "tools": ["node"], "effect": "read-only", "concurrency": "parallel-safe", "timeoutSec": 60, "profiles": ["full-local"] },
     { "id": "sleep", "description": "sleeps with a grandchild", "steps": [{ "argv": ["node", "fixture.mjs", "sleep"] }], "tools": ["node"], "effect": "mutating", "resources": ["res:shared"], "concurrency": "exclusive", "timeoutSec": 120, "profiles": ["full-local"] },
+    { "id": "hold-db", "description": "holds the machine-wide fixture database while it sleeps", "steps": [{ "argv": ["node", "fixture.mjs", "sleep"] }], "tools": ["node"], "effect": "mutating", "resources": ["db:fixture_test"], "concurrency": "exclusive", "timeoutSec": 120, "profiles": ["full-local"] },
+    { "id": "use-db", "description": "uses the machine-wide fixture database briefly", "steps": [{ "argv": ["node", "fixture.mjs", "ok"] }], "tools": ["node"], "effect": "mutating", "resources": ["db:fixture_test"], "concurrency": "exclusive", "timeoutSec": 60, "profiles": ["full-local"] },
     { "id": "mutate", "description": "edits a tracked file and leaves it", "steps": [{ "argv": ["node", "fixture.mjs", "mutate", "tracked.txt"] }], "tools": ["node"], "effect": "mutating", "resources": ["fs:source-mutation"], "concurrency": "exclusive", "timeoutSec": 60, "profiles": ["full-local"] },
     { "id": "input", "description": "reads an external input", "steps": [{ "argv": ["node", "fixture.mjs", "cat", "{input:FIXTURE_INPUT}"] }], "inputs": [{ "name": "FIXTURE_INPUT", "kind": "file", "fingerprint": "sha256" }], "tools": ["node"], "effect": "read-only", "concurrency": "parallel-safe", "timeoutSec": 60, "profiles": ["full-local"] },
     { "id": "needs-tool", "description": "needs a tool this machine lacks", "steps": [{ "argv": ["node", "fixture.mjs", "ok"] }], "tools": ["nsis"], "effect": "read-only", "concurrency": "parallel-safe", "timeoutSec": 60, "profiles": ["full-local"] },

@@ -15,6 +15,7 @@ pnpm devtools verify --work-order DEV-WO1 --profile focused      # run it; print
 pnpm devtools verify --profile full-local                        # every applicable local acceptance check
 pnpm devtools resume --run <run-id>                    # continue an interrupted / failed run conservatively
 pnpm devtools runs | pnpm devtools report --run <run-id>
+pnpm devtools supersede --run <run-id> --check <id> --by <run-id> --reason "<why>"   # mark invalid evidence
 pnpm devtools content check    --batch <reviewed-batch.json>
 pnpm devtools content generate --batch <reviewed-batch.json> --out <staging-dir>
 pnpm devtools package --run <run-id> --out <delivery-dir> [--pack <file> --pack-origin "<how>"]
@@ -68,8 +69,13 @@ artifacts all still match. Checks on the shared test database or on build output
 commit is never covered by its ancestor's evidence; `package` states any change after the verified commit and flags
 executable files as not covered.
 
-**Isolation.** Shared resources are locked (`locks/<resource>.lock`, holder run / pid / host), also across concurrent
-runs: `db:prowess_studio_test`, `port:3100`, `fs:source-mutation`, the snapshot itself. Mutating database checks reset
+**Isolation.** Shared resources are locked (`<resource>.lock`, holder run / pid / check / host), also across concurrent
+runs. **Machine-wide** resources — the shared test database `db:prowess_studio_test` and `port:3100` — are locked in
+ONE directory per machine user (`$PROWESS_DEVTOOLS_MACHINE_LOCKS`, else `<state base>/prowess-devtools/machine-locks`),
+so runs from different clones, worktrees or state homes exclude each other; the snapshot, `fs:build-output` and
+`fs:source-mutation` are locked in the run's state home. A check that cannot take a lock (and `--lock-wait` has
+expired) ends the run INCOMPLETE (exit 3) naming the holder; a run whose snapshot is held is refused (exit 2).
+`doctor` lists every lock with its scope. Mutating database checks reset
 `prowess_studio_test` first (through the existing guard) or use their own disposable `*_test` databases. Controls run
 only in the snapshot; the control harness restores its files on SIGINT/SIGTERM/SIGHUP, and the runner restores the
 snapshot if anything is left. `--jobs N` runs only `parallel-safe` checks with disjoint resources together (default 1).
@@ -80,6 +86,14 @@ runner or any recorded process group is alive (`--terminate-orphans` stops them 
 crashed runner left running as `INTERRUPTED` with **uncertain cleanup**, refuses a dirty snapshot unless
 `--restore-snapshot`, re-runs every check that is not provably reusable (and every database check if the test database
 may have been left mid-change), and keeps every earlier attempt.
+
+**Corrections.** Evidence found invalid after the fact is never edited out: `supersede` appends to
+`runs/<run-id>/supersessions.json` (beside the untouched `run.json`) the check, its recorded status, the reason and the
+PASSED attempt of another run that replaces it. Reports mark it **SUPERSEDED**, and a superseded result is never reused.
+
+**Control maintenance.** `PROWESS_CONTROLS_ANCHOR_AUDIT=1 node scripts/<wo>-negative-controls.mjs` applies every
+mutation of a control script in memory and lists every stale or no-op one (nothing written, no guard run); a normal
+run is still what proves each mutation is caught. See `control-maintenance-dev-wo1.md`.
 
 **Adaptations** are explicit environment substitutions recorded in the run. `offline-schema-engine`: where the Prisma
 schema engine cannot be downloaded, generation runs without it, migrations of disposable `*_test` databases use
