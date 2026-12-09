@@ -44,7 +44,7 @@ export function renderRunReport(r) {
       const tail = c.reusedFrom ? ` — from run ${c.reusedFrom.runId} attempt ${c.reusedFrom.attempt} (commit ${c.reusedFrom.commit.slice(0, 12)})` : last ? ` — attempt ${last.attempt}, ${dur(last)}, commit ${last.fingerprint.commit.slice(0, 12)}` : "";
       const sup = (r.supersessions ?? []).find((s) => s.checkId === c.id);
       lines.push(`- \`${c.id}\`${tail}${c.reason ? `: ${c.reason}` : ""}${sup ? ` — **SUPERSEDED** (invalid evidence; replaced by run ${sup.replacedBy.runId})` : ""}`);
-      if (c.attempts.length > 1 || ["FAILED", "INTERRUPTED"].includes(c.status)) for (const a of c.attempts) lines.push(`  - attempt ${a.attempt}: ${a.status}${a.reason ? ` (${a.reason})` : ""}, ${dur(a)}, log \`${a.log.path}\`${a.log.sha256 ? ` sha256 ${a.log.sha256.slice(0, 16)}…` : ""}${a.restoredFiles?.length ? `, snapshot restored: ${a.restoredFiles.join("; ")}` : ""}${a.cleanup ? `, ${a.cleanup}` : ""}`);
+      if (c.attempts.length > 1 || ["FAILED", "INTERRUPTED"].includes(c.status)) for (const a of c.attempts) lines.push(`  - attempt ${a.attempt}: ${a.status}${a.reason ? ` (${a.reason})` : ""}, ${dur(a)}, log \`${a.log.path}\`${a.log.sha256 ? ` sha256 ${a.log.sha256.slice(0, 16)}…` : ""}${a.restoredFiles?.length ? `, snapshot restored: ${a.restoredFiles.join("; ")}` : ""}${a.cleanup ? `, ${a.cleanup}` : ""}${a.preservedEarlierArtifacts?.length ? `, earlier attempt's evidence preserved at ${a.preservedEarlierArtifacts.map((m) => m.to).join("; ")}` : ""}`);
     }
     lines.push("");
   }

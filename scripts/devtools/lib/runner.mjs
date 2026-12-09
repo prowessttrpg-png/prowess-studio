@@ -18,7 +18,7 @@
  * RUNNING as INTERRUPTED with uncertain cleanup, and re-runs everything that is not provably reusable.
  */
 import { spawn } from "node:child_process";
-import { closeSync, createWriteStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, createWriteStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { doctor as runDoctor } from "./doctor.mjs";
@@ -215,6 +215,42 @@ function hashArtifacts(check, values) {
   return out;
 }
 
+/**
+ * The top-level entries under {artifactsDir} that a check writes (its evidence directories and expected artifacts). Other
+ * checks may READ them (the upgrade proof reads the pack proof's pack), so the location is stable across attempts.
+ */
+function ownedArtifactEntries(check, values) {
+  const root = values.artifactsDir;
+  const raw = [...check.artifacts, ...check.steps.flatMap((st) => Object.values(st.env ?? {}))].filter((v) => typeof v === "string" && v.includes("{artifactsDir}"));
+  const entries = new Set();
+  for (const v of raw) {
+    const rel = path.relative(root, path.resolve(values.snapshot, substitute(v, values)));
+    if (rel && !rel.startsWith("..") && !path.isAbsolute(rel)) entries.add(rel.split(path.sep)[0]);
+  }
+  return [...entries].sort();
+}
+
+/**
+ * A new attempt never writes over an earlier attempt's evidence: whatever an earlier attempt of this check left in its
+ * artifact locations (complete or partial, e.g. after a crash) is MOVED to artifacts/_attempts/<check>/attempt-<n>/ and
+ * recorded, so the earlier attempt's evidence is preserved and the new attempt starts clean.
+ */
+function preserveEarlierArtifacts(check, values, attemptNo) {
+  if (attemptNo < 2) return [];
+  const moved = [];
+  const dest = path.join(values.artifactsDir, "_attempts", check.id.replace(/[^a-zA-Z0-9._-]/g, "_"), `attempt-${attemptNo - 1}`);
+  for (const entry of ownedArtifactEntries(check, values)) {
+    const from = path.join(values.artifactsDir, entry);
+    if (!existsSync(from)) continue;
+    mkdirSync(dest, { recursive: true });
+    const to = path.join(dest, entry);
+    if (existsSync(to)) throw new Error(`${check.id}: preserved evidence ${to} already exists; refusing to overwrite it`);
+    renameSync(from, to);
+    moved.push({ from: path.relative(values.runDir, from), to: path.relative(values.runDir, to) });
+  }
+  return moved;
+}
+
 async function executeCheck(ctx, check) {
   const { runRecord, recipes, state } = ctx;
   const rec = runRecord.checks[check.id];
@@ -227,7 +263,8 @@ async function executeCheck(ctx, check) {
   const log = createWriteStream(logAbs);
   const values = placeholderValues(runRecord, check, env0);
   mkdirSync(values.reportsDir, { recursive: true }); mkdirSync(values.artifactsDir, { recursive: true });
-  const attempt = { attempt: attemptNo, status: "RUNNING", startedAt: new Date().toISOString(), endedAt: null, runnerPid: process.pid, pgids: [], steps: [], fingerprint: fp, fresh: true, snapshotBefore: snapshotIdentity(runRecord.snapshot.path), snapshotAfter: null, restoredFiles: [], log: { path: logRel.split(path.sep).join("/") } };
+  const preservedEarlierArtifacts = preserveEarlierArtifacts(check, values, attemptNo);
+  const attempt = { attempt: attemptNo, preservedEarlierArtifacts, status: "RUNNING", startedAt: new Date().toISOString(), endedAt: null, runnerPid: process.pid, pgids: [], steps: [], fingerprint: fp, fresh: true, snapshotBefore: snapshotIdentity(runRecord.snapshot.path), snapshotAfter: null, restoredFiles: [], log: { path: logRel.split(path.sep).join("/") } };
   rec.attempts.push(attempt);
   rec.status = "RUNNING";
   save(ctx);

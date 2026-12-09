@@ -237,3 +237,20 @@ test("reports state the scope: a selected run says it is not the acceptance prof
   const report = readFileSync(path.join(runJson(fx, runIdOf(r.stdout)).dir, "report.md"), "utf8");
   assert.match(report, /Scope: \*\*SELECTED\*\* — 1 check\(s\) chosen by explicit --check\. This is NOT the acceptance profile/);
 });
+
+test("a new attempt never writes over an earlier attempt's evidence: it is moved aside, recorded, and the retry starts clean", (t) => {
+  const fx = fixtureRepo(t);
+  const marker = path.join(fx.base, "marker");
+  const first = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "evidence"], { FIXTURE_MARKER: marker });
+  assert.equal(first.status, 1, first.stderr);
+  const id = runIdOf(first.stdout);
+  writeFileSync(marker, "now");
+  const again = devtools(fx, ["resume", "--run", id], { FIXTURE_MARKER: marker });
+  assert.equal(again.status, 0, again.stdout + again.stderr);
+  const run = runJson(fx, id);
+  const [a1, a2] = run.checks.evidence.attempts;
+  assert.deepEqual([a1.status, a2.status], ["FAILED", "PASSED"]);
+  assert.deepEqual(a2.preservedEarlierArtifacts, [{ from: path.join("artifacts", "fixture-evidence"), to: path.join("artifacts", "_attempts", "evidence", "attempt-1", "fixture-evidence") }]);
+  assert.equal(readFileSync(path.join(run.dir, "artifacts/_attempts/evidence/attempt-1/fixture-evidence/out.txt"), "utf8"), "first attempt (partial)\n");
+  assert.equal(readFileSync(path.join(run.dir, "artifacts/fixture-evidence/out.txt"), "utf8"), "second attempt\n");
+});
