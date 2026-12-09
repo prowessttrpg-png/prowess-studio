@@ -254,3 +254,16 @@ test("a new attempt never writes over an earlier attempt's evidence: it is moved
   assert.equal(readFileSync(path.join(run.dir, "artifacts/_attempts/evidence/attempt-1/fixture-evidence/out.txt"), "utf8"), "first attempt (partial)\n");
   assert.equal(readFileSync(path.join(run.dir, "artifacts/fixture-evidence/out.txt"), "utf8"), "second attempt\n");
 });
+
+test("--commit given as an abbreviation or a ref is recorded as the full SHA, and its evidence is reusable", (t) => {
+  const fx = fixtureRepo(t);
+  const full = sh(fx.repo, "git", ["rev-parse", "HEAD"]);
+  const first = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok", "--commit", full.slice(0, 7)]);
+  const r1 = runJson(fx, runIdOf(first.stdout));
+  assert.equal(r1.source.commit, full);
+  assert.equal(r1.checks.ok.attempts[0].fingerprint.commit, full);
+  const second = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok", "--commit", "main", "--reuse-from", r1.runId]);
+  const r2 = runJson(fx, runIdOf(second.stdout));
+  assert.equal(r2.source.commit, full);
+  assert.equal(r2.checks.ok.status, "REUSED");
+});

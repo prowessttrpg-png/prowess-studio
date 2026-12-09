@@ -397,7 +397,7 @@ function overall(runRecord) {
 /** `devtools verify`: plan, snapshot, execute, record. Returns { runId, dir, result, exitCode }. */
 export async function verify({ root, profile = "focused", workOrder = null, base = null, only = null, include = [], commit = null, recipesFile = null, jobs = 1, failFast = false, lockWaitSec = 0, restoreSnapshot: restore = false, reuseFrom = null, log = (m) => process.stderr.write(`${m}\n`) }) {
   const home = stateHome(root);
-  commit ??= git(root, ["rev-parse", "HEAD"]);
+  commit = git(root, ["rev-parse", "--verify", `${commit ?? "HEAD"}^{commit}`]); // always the full SHA (an abbreviation or ref is resolved; never recorded as given)
   const tree = git(root, ["rev-parse", `${commit}^{tree}`]);
   const devStatus = gitStatus(root);
   const runId = newRunId("run");
