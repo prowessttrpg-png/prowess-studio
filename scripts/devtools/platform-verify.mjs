@@ -121,9 +121,14 @@ if (stId) {
   }
   const log = attempt.log.path;
   const text = readFileSync(path.join(env.PROWESS_DEVTOOLS_HOME, "runs", stId, log), "utf8");
+  // The workflow uploads journals, not the entire state home. Keep the actual
+  // assertions/stacks there so a hosted failure can be diagnosed after cleanup.
+  const selfTestLog = path.join(logs, "self-tests.tap.log");
+  writeFileSync(selfTestLog, text);
   const failed = [...text.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]);
   const passed = [...text.matchAll(/^ok \d+ - (.*)$/gm)].length;
   note("self-tests: per-test result", failed.length === 0 && passed > 0, `${passed} passed${failed.length ? `; FAILED: ${failed.join(" | ")}` : ""}`);
+  results.at(-1).log = path.relative(work, selfTestLog);
 }
 // A failed self-test already prevents acceptance. Preserve its evidence rather
 // than starting the long crash/recovery exercise on a known failing baseline.
