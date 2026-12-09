@@ -1,0 +1,84 @@
+# DEV-WO1 — native-Windows verification of the devtools workflow itself (scripts/devtools/platform-verify.mjs).
+#
+# Bounded to the promised platform support (docs/devtools/README.md): the devtools self-tests, the documented command
+# sequence, snapshot lock contention, a hard runner crash with orphan refusal and --terminate-orphans recovery, and
+# packaging with automated recovery verification, all under paths containing spaces and Unicode. It does NOT replace the
+# installer jobs of ci.yml (windows-package / windows-installed / windows-upgrade), and nothing here is a product test.
+#
+# Toolchain: exactly the verified acceptance toolchain (Node 22.23.5, pnpm 9.15.9). No broader Node support is claimed.
+# Triggers: pushes to dev-wo1-automation only (so it runs before anything reaches main) and manual dispatch.
+name: devtools platform verification (Windows)
+
+on:
+  push:
+    branches: [dev-wo1-automation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devtools-platform-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  devtools-windows:
+    name: devtools on native Windows (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - name: Checkout (full history; the bundle's prerequisite 46ec828 must be present)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22.23.5 (verified toolchain; no cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+
+      - name: pnpm 9.15.9 through corepack
+        shell: pwsh
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.9 --activate
+          node --version
+          pnpm --version
+
+      - name: Candidate bundle from the tested commit (attached or detached checkout)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sha = (git rev-parse HEAD).Trim()
+          $tree = (git rev-parse 'HEAD^{tree}').Trim()
+          # update-ref works whether HEAD is attached to dev-wo1-automation (git branch -f refuses to move the
+          # current branch) or detached (workflow_dispatch / any other ref): it only sets the ref the driver fetches.
+          git update-ref refs/heads/dev-wo1-automation $sha
+          if ($LASTEXITCODE -ne 0) { throw "update-ref failed" }
+          git bundle create "$env:RUNNER_TEMP\candidate.bundle" refs/heads/dev-wo1-automation ^46ec828b582ff08c408be47c287b9ac978635224
+          if ($LASTEXITCODE -ne 0) { throw "bundle create failed" }
+          "TESTED_SHA=$sha" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "TESTED_TREE=$tree" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Output "tested commit $sha tree $tree (event ${{ github.event_name }}, ref ${{ github.ref }})"
+
+      - name: Verify devtools on native Windows
+        shell: pwsh
+        run: >-
+          node scripts/devtools/platform-verify.mjs
+          --bundle "$env:RUNNER_TEMP\candidate.bundle"
+          --base-repo "$env:GITHUB_WORKSPACE"
+          --expect-head $env:TESTED_SHA
+          --expect-tree $env:TESTED_TREE
+          --work "$env:RUNNER_TEMP\prowess dévtools ✓"
+
+      - name: Upload the verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: devtools-platform-windows-${{ github.sha }}
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/prowess dévtools ✓/summary.md
+            ${{ runner.temp }}/prowess dévtools ✓/results.json
+            ${{ runner.temp }}/prowess dévtools ✓/SHA256SUMS
+            ${{ runner.temp }}/prowess dévtools ✓/journaux/
