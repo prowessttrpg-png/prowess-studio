@@ -230,3 +230,10 @@ test("machine-wide resources: runs from two different checkouts and state homes 
   const after = devtools(b, ["verify", "--recipes", RECIPES, "--check", "use-db"]);
   assert.equal(after.status, 0, after.stderr);
 });
+
+test("reports state the scope: a selected run says it is not the acceptance profile", (t) => {
+  const fx = fixtureRepo(t);
+  const r = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
+  const report = readFileSync(path.join(runJson(fx, runIdOf(r.stdout)).dir, "report.md"), "utf8");
+  assert.match(report, /Scope: \*\*SELECTED\*\* — 1 check\(s\) chosen by explicit --check\. This is NOT the acceptance profile/);
+});

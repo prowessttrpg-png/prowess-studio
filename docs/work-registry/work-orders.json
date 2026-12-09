@@ -38,6 +38,7 @@
       ],
       "dependencyNote": "dev-wo1-automation is based on the UNPUBLISHED RULES-WO2 branch (79ef75e), not on released main (46ec828). A pull request from it to main would also merge all of unfinished RULES-WO2. Publication must either land RULES-WO2 first or rebase/cherry-pick the DEV-WO1 commits (scripts/devtools, docs/devtools, docs/work-registry, the package.json script, the control-harness, four proof-script, ci.yml, gates.json and db unit-test integration fixes) onto the agreed target, with this dependency stated in the PR.",
       "authoritative": {
+        "workOrder": "docs/work-registry/DEV-WO1-work-order.md",
         "recipes": "scripts/devtools/recipes.json",
         "gateInventory": "scripts/ci/gates.json",
         "readme": "docs/devtools/README.md",

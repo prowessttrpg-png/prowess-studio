@@ -9,6 +9,7 @@
  *   verify  --work-order ID --profile P      runs them in a fixed-commit snapshot and records evidence
  *   resume  --run RUN                        conservative continuation of an interrupted / failed run
  *   runs | report --run RUN                  list runs / print a run's report
+ *   pack compare A B                         archive checksums (file integrity) + normalized content equivalence
  *   supersede --run RUN --check ID --by RUN --reason TEXT   mark invalid evidence (append-only) and name its replacement
  *   unlock  --stale                          remove resource locks whose holder process is gone (same host)
  *   content check    --batch FILE            validate a reviewed batch (no output written)
@@ -23,7 +24,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs, repoRoot, writeNewFile } from "./lib/util.mjs";
 
-const USAGE = `usage: pnpm devtools <doctor|status|registry validate|plan|verify|resume|runs|report|supersede|unlock|content check|content generate|package> [options]
+const USAGE = `usage: pnpm devtools <doctor|status|registry validate|plan|verify|resume|runs|report|supersede|pack compare|unlock|content check|content generate|package> [options]
 see docs/devtools/README.md`;
 
 async function workOrderBase(root, id) {
@@ -94,6 +95,15 @@ async function main(argv) {
       const r = loadRun(root, opts.run);
       emit(renderRunReport(r), r);
       return 0;
+    }
+    case "pack": {
+      if (sub !== "compare") throw new Error("usage: pack compare <a.prowesspack> <b.prowesspack>");
+      const files = argv.slice(2).filter((a) => !a.startsWith("--"));
+      if (files.length !== 2) throw new Error("pack compare needs two .prowesspack files");
+      const { comparePacks, renderComparison } = await import("./lib/pack-compare.mjs");
+      const c = await comparePacks(root, path.resolve(files[0]), path.resolve(files[1]));
+      emit(renderComparison(c), c);
+      return c.equivalentContent ? 0 : 1;
     }
     case "supersede": {
       const { supersede } = await import("./lib/runner.mjs");

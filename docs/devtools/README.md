@@ -15,6 +15,7 @@ pnpm devtools verify --work-order DEV-WO1 --profile focused      # run it; print
 pnpm devtools verify --profile full-local                        # every applicable local acceptance check
 pnpm devtools resume --run <run-id>                    # continue an interrupted / failed run conservatively
 pnpm devtools runs | pnpm devtools report --run <run-id>
+pnpm devtools pack compare <a.prowesspack> <b.prowesspack>   # archive checksums + normalized content equivalence
 pnpm devtools supersede --run <run-id> --check <id> --by <run-id> --reason "<why>"   # mark invalid evidence
 pnpm devtools content check    --batch <reviewed-batch.json>
 pnpm devtools content generate --batch <reviewed-batch.json> --out <staging-dir>
@@ -90,6 +91,12 @@ may have been left mid-change), and keeps every earlier attempt.
 **Corrections.** Evidence found invalid after the fact is never edited out: `supersede` appends to
 `runs/<run-id>/supersessions.json` (beside the untouched `run.json`) the check, its recorded status, the reason and the
 PASSED attempt of another run that replaces it. Reports mark it **SUPERSEDED**, and a superseded result is never reused.
+
+**Packs.** A `.prowesspack` archive's SHA-256 is its FILE-INTEGRITY identity and is always kept as is. Two exports of
+the same content from different databases are different files (generated UUIDs, times and the hashes over them), so
+equivalence is checked separately: `pack compare` reads both with the repository's reader (integrity verified), replaces
+each UUID with what it refers to, masks times and hash-named fields (listed in the output), sorts records, and compares
+the canonical result. Exit 0 only when the content is equivalent.
 
 **Control maintenance.** `PROWESS_CONTROLS_ANCHOR_AUDIT=1 node scripts/<wo>-negative-controls.mjs` applies every
 mutation of a control script in memory and lists every stale or no-op one (nothing written, no guard run); a normal

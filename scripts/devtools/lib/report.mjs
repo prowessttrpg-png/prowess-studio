@@ -17,6 +17,9 @@ export function renderRunReport(r) {
   lines.push(`# Verification run ${r.runId}`, "");
   lines.push(`Result: **${r.result ?? r.state}**${r.interruptedBy ? ` (interrupted by ${r.interruptedBy})` : ""}`);
   lines.push(`Work order: ${r.workOrder ?? "—"} · profile: ${r.profile} · devtools ${r.devtools}`);
+  lines.push(r.profile === "full-local"
+    ? `Scope: **FULL-LOCAL** — every applicable local acceptance check (${Object.keys(r.checks).length} selected); hosted CI and Windows are separate.`
+    : `Scope: **SELECTED** — ${Object.keys(r.checks).length} check(s) chosen by ${r.profile === "focused" ? "change impact (advisory)" : "explicit --check"}. This is NOT the acceptance profile and proves nothing about checks it did not select.`);
   lines.push(`Source: commit \`${r.source.commit}\`, tree \`${r.source.tree}\`${r.source.base ? `, changes since \`${r.source.base}\` (${r.source.changedFiles.length} files)` : ""}`);
   lines.push(`Snapshot: ${r.snapshot.path}${r.source.developerCheckoutDirty ? " — the developer checkout had uncommitted changes, which this run did NOT verify" : ""}`);
   lines.push(`Recipes: ${r.recipes.file} v${r.recipes.version}, sha256 ${r.recipes.fileSha256}; gates.json ${r.recipes.gatesSha256 ?? "—"}`);
