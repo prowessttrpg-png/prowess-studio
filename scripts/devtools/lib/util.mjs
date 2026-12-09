@@ -127,8 +127,14 @@ export function killTree(pid, signal = "SIGTERM") {
   try { process.kill(-pid, signal); } catch { /* already gone */ }
 }
 
-export function toolVersion(command, args = ["--version"]) {
-  const r = run(command, args, { timeout: 20_000 });
+export function toolVersion(command, args = ["--version"], { platform = process.platform, execute = run } = {}) {
+  // Windows cannot spawn a .cmd shim directly with shell:false. Only this fixed,
+  // read-only probe goes through cmd; no caller-supplied arguments enter a shell.
+  const pnpmShim = platform === "win32" && ["pnpm", "pnpm.cmd"].includes(command)
+    && args.length === 1 && args[0] === "--version";
+  const r = pnpmShim
+    ? execute("cmd.exe", ["/d", "/s", "/c", "pnpm.cmd --version"], { timeout: 20_000 })
+    : execute(command, args, { timeout: 20_000 });
   return r.status === 0 ? (r.stdout || r.stderr).trim().split("\n")[0] : null;
 }
 

@@ -112,12 +112,22 @@ devtools("plan full-local (Windows jobs runnable only on Windows)", ["plan", "--
 const st = devtools("verify --check devtools:self-test (all self-tests, in a snapshot)", ["verify", "--check", "devtools:self-test"], { describe: "exit 0 (PASSED)" });
 const stId = runIdOf(st.out);
 if (stId) {
-  const log = runJson(stId).checks["devtools:self-test"].attempts.at(-1).log.path;
+  const check = runJson(stId).checks["devtools:self-test"];
+  const attempt = check?.attempts?.at(-1);
+  if (!attempt?.log?.path) {
+    finish(st.status === 3 ? 3 : 1, st.status === 3
+      ? `self-tests did not start (${check?.status ?? "unknown"}); see the verify log for unavailable prerequisites`
+      : null);
+  }
+  const log = attempt.log.path;
   const text = readFileSync(path.join(env.PROWESS_DEVTOOLS_HOME, "runs", stId, log), "utf8");
   const failed = [...text.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]);
   const passed = [...text.matchAll(/^ok \d+ - (.*)$/gm)].length;
   note("self-tests: per-test result", failed.length === 0 && passed > 0, `${passed} passed${failed.length ? `; FAILED: ${failed.join(" | ")}` : ""}`);
 }
+// A failed self-test already prevents acceptance. Preserve its evidence rather
+// than starting the long crash/recovery exercise on a known failing baseline.
+if (!st.rec.ok || !stId || results.some((r) => !r.ok)) finish(1);
 
 // ---- 4. locks, process termination and interrupted-run recovery (real runs, this platform) -----------------------------
 // Run A holds the snapshot and runs the self-tests (minutes). While it runs: a second run on the same commit is refused;
