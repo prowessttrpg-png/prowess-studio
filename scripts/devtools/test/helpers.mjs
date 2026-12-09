@@ -1,6 +1,6 @@
 // DEV-WO1 test helpers: disposable fixture repositories whose paths contain spaces and Unicode.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,14 +9,20 @@ export const DEVTOOLS = path.resolve(path.dirname(fileURLToPath(import.meta.url)
 export const REPO = path.resolve(DEVTOOLS, "../..");
 export const CLI = path.join(DEVTOOLS, "cli.mjs");
 
+export const trace = (message) => { if (process.env.PROWESS_DEVTOOLS_FIXTURE_TRACE === "1") writeSync(2, `[fixture] ${message}\n`); };
+
 export function tempDir(t, label = "prowess dév ✓ fixture") {
+  trace("creating temporary directory");
   const dir = mkdtempSync(path.join(os.tmpdir(), `${label} `));
+  trace(`created ${dir}`);
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
 
 export const sh = (cwd, cmd, args) => {
+  trace(`spawn ${cmd} ${args.join(" ")}`);
   const r = spawnSync(cmd, args, { cwd, encoding: "utf8" });
+  trace(`spawn returned ${r.status}`);
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(" ")}: ${r.stderr}`);
   return r.stdout.trim();
 };
@@ -26,7 +32,9 @@ export function fixtureRepo(t) {
   const base = tempDir(t);
   const repo = path.join(base, "dépôt avec espaces");
   mkdirSync(repo);
+  trace("copy runner fixture");
   cpSync(path.join(DEVTOOLS, "test/fixtures/runner"), repo, { recursive: true });
+  trace("copied runner fixture");
   writeFileSync(path.join(repo, "tracked.txt"), "pristine\n");
   writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "fixture", private: true, engines: { node: ">=20.0.0" } }));
   writeFileSync(path.join(repo, ".gitignore"), "node_modules/\n");
@@ -38,6 +46,7 @@ export function fixtureRepo(t) {
 }
 
 export function devtools(fx, args, env = {}) {
+  trace(`devtools ${args.join(" ")}`);
   const r = spawnSync(process.execPath, [CLI, ...args, "--repo", fx.repo], { cwd: fx.repo, env: { ...fx.env, ...env }, encoding: "utf8", timeout: 180_000 });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }

@@ -62,6 +62,8 @@ jobs:
           Write-Output "tested commit $sha tree $tree (event ${{ github.event_name }}, ref ${{ github.ref }})"
 
       - name: Verify devtools on native Windows
+        env:
+          PROWESS_DEVTOOLS_FIXTURE_TRACE: "1"
         shell: pwsh
         run: >-
           node scripts/devtools/platform-verify.mjs

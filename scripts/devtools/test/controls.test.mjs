@@ -5,13 +5,15 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node
 import path from "node:path";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
-import { DEVTOOLS, REPO, devtools, devtoolsAsync, runIdOf, sh, tempDir, waitFor } from "./helpers.mjs";
+import { DEVTOOLS, REPO, devtools, devtoolsAsync, runIdOf, sh, tempDir, trace, waitFor } from "./helpers.mjs";
 
 function controlsRepo(t) {
   const base = tempDir(t);
   const repo = path.join(base, "contrôles");
   mkdirSync(path.join(repo, "lib"), { recursive: true });
+  trace("copy controls fixture");
   cpSync(path.join(DEVTOOLS, "test/fixtures/controls"), repo, { recursive: true });
+  trace("copied controls fixture");
   cpSync(path.join(REPO, "scripts/lib/control-harness.mjs"), path.join(repo, "lib/control-harness.mjs"));
   writeFileSync(path.join(repo, "rule.txt"), "strict\n");
   writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "fixture", private: true }));
