@@ -11,8 +11,9 @@ function controlsRepo(t) {
   const base = tempDir(t);
   const repo = path.join(base, "contrôles");
   mkdirSync(path.join(repo, "lib"), { recursive: true });
+  // Preserve all files and Unicode paths; avoid Node's native copyDir crash (#59636).
   trace("copy controls fixture");
-  cpSync(path.join(DEVTOOLS, "test/fixtures/controls"), repo, { recursive: true });
+  cpSync(path.join(DEVTOOLS, "test/fixtures/controls"), repo, { recursive: true, filter: () => true });
   trace("copied controls fixture");
   cpSync(path.join(REPO, "scripts/lib/control-harness.mjs"), path.join(repo, "lib/control-harness.mjs"));
   writeFileSync(path.join(repo, "rule.txt"), "strict\n");

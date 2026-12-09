@@ -32,8 +32,10 @@ export function fixtureRepo(t) {
   const base = tempDir(t);
   const repo = path.join(base, "dépôt avec espaces");
   mkdirSync(repo);
+  // Keep every file; a filter selects Node's JS traversal instead of the Windows
+  // native copyDir path, which aborts on these Unicode paths (nodejs/node#59636).
   trace("copy runner fixture");
-  cpSync(path.join(DEVTOOLS, "test/fixtures/runner"), repo, { recursive: true });
+  cpSync(path.join(DEVTOOLS, "test/fixtures/runner"), repo, { recursive: true, filter: () => true });
   trace("copied runner fixture");
   writeFileSync(path.join(repo, "tracked.txt"), "pristine\n");
   writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "fixture", private: true, engines: { node: ">=20.0.0" } }));
