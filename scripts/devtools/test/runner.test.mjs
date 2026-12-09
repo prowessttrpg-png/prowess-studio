@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { alive, devtools, devtoolsAsync, fixtureRepo, runIdOf, sh, waitFor } from "./helpers.mjs";
+import { alive, devtools, devtoolsAsync, fixtureRepo, interrupt, runIdOf, sh, waitFor } from "./helpers.mjs";
 
 const RECIPES = "recipes.json";
 const runJson = (fx, id) => JSON.parse(readFileSync(path.join(fx.state, "runs", id, "run.json"), "utf8"));
@@ -41,7 +41,7 @@ test("a retry is a new attempt: the original failure and its log stay visible", 
   assert.match(readFileSync(path.join(run.dir, "report.md"), "utf8"), /attempt 1: FAILED/);
 });
 
-test("SIGTERM interrupts: the whole child tree is terminated and the check is INTERRUPTED, never PASSED", async (t) => {
+test("graceful interruption: the whole child tree is terminated and the check is INTERRUPTED, never PASSED", async (t) => {
   const fx = fixtureRepo(t);
   const pidfile = path.join(fx.base, "pids.json");
   const child = devtoolsAsync(fx, ["verify", "--recipes", RECIPES, "--check", "sleep"], { FIXTURE_PIDFILE: pidfile });
@@ -50,7 +50,7 @@ test("SIGTERM interrupts: the whole child tree is terminated and the check is IN
   child.stderr.on("data", (d) => { out += d; });
   assert.ok(await waitFor(() => existsSync(pidfile)), "the check started");
   const pids = JSON.parse(readFileSync(pidfile, "utf8"));
-  child.kill("SIGTERM");
+  interrupt(child);
   const code = await new Promise((r) => child.on("close", r));
   assert.equal(code, 130, out);
   assert.ok(await waitFor(() => !alive(pids.child) && !alive(pids.grandchild), 10_000), "child and grandchild terminated");
@@ -179,7 +179,7 @@ test("a second run cannot take a snapshot or resource another live run holds", a
   const second = devtools(fx, ["verify", "--recipes", RECIPES, "--check", "ok"]);
   assert.equal(second.status, 2);
   assert.match(second.stderr, /in use by run/);
-  child.kill("SIGTERM");
+  interrupt(child);
   await new Promise((r) => child.on("close", r));
 });
 
@@ -225,7 +225,7 @@ test("machine-wide resources: runs from two different checkouts and state homes 
   assert.notEqual(rb.checks["use-db"].status, "PASSED");
   const doctor = JSON.parse(devtools(b, ["doctor", "--json"]).stdout);
   assert.ok(doctor.state.locks.some((l) => l.resource === "db:fixture_test" && l.scope === "machine" && l.alive), JSON.stringify(doctor.state.locks));
-  holder.kill("SIGTERM");
+  interrupt(holder);
   await new Promise((r) => holder.on("close", r));
   const after = devtools(b, ["verify", "--recipes", RECIPES, "--check", "use-db"]);
   assert.equal(after.status, 0, after.stderr);
@@ -266,4 +266,26 @@ test("--commit given as an abbreviation or a ref is recorded as the full SHA, an
   const r2 = runJson(fx, runIdOf(second.stdout));
   assert.equal(r2.source.commit, full);
   assert.equal(r2.checks.ok.status, "REUSED");
+});
+
+
+test("supervisor IPC: malformed requests are ignored; a valid request interrupts and cleans the child tree", async (t) => {
+  const fx = fixtureRepo(t);
+  const pidfile = path.join(fx.base, "pids.json");
+  const child = devtoolsAsync(fx, ["verify", "--recipes", RECIPES, "--check", "sleep"], { FIXTURE_PIDFILE: pidfile });
+  let out = "";
+  child.stdout.on("data", (d) => { out += d; });
+  child.stderr.on("data", (d) => { out += d; });
+  assert.ok(await waitFor(() => existsSync(pidfile)), "the child tree is running");
+  const pids = JSON.parse(readFileSync(pidfile, "utf8"));
+  child.send({ type: "prowess-devtools:interrupt", pid: pids.child });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.ok(alive(child.pid) && alive(pids.child), "extra fields cannot trigger cleanup");
+  child.send({ type: "prowess-devtools:interrupt" });
+  assert.equal(await new Promise((resolve) => child.on("close", resolve)), 130, out);
+  assert.ok(await waitFor(() => !alive(pids.child) && !alive(pids.grandchild), 10_000));
+  const record = runJson(fx, runIdOf(out));
+  assert.equal(record.result, "INTERRUPTED");
+  assert.equal(record.checks.sleep.attempts[0].status, "INTERRUPTED");
+  assert.match(record.checks.sleep.attempts[0].reason, /IPC/);
 });

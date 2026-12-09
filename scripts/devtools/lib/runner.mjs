@@ -186,7 +186,9 @@ function placeholderValues(runRecord, check, env) {
 function runStep(argv, { cwd, env, log, timeoutMs, state }) {
   return new Promise((resolve) => {
     const [cmd, ...args] = resolveCommand(argv);
-    const child = spawn(cmd, args, { cwd, env, detached: process.platform !== "win32", stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    // Independent child groups survive a runner crash, so resume can detect and stop them.
+    // On Windows detached also avoids the parent-owned job killing children silently.
+    const child = spawn(cmd, args, { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     state.children.add(child.pid);
     state.current = { pid: child.pid };
     let tail = "";
@@ -383,7 +385,17 @@ function installSignalHandlers(ctx) {
     setTimeout(() => { for (const pid of ctx.state.children) killTree(pid, "SIGKILL"); }, GRACE_MS).unref();
   };
   for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(s, handler);
-  return () => { for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.off(s, handler); };
+  // A supervisor can request the same cleanup over its inherited IPC channel.
+  // Windows process.kill(SIGTERM) is an unconditional kill, not a graceful signal.
+  // No socket is opened and no command or PID is accepted from the message.
+  const onMessage = (message) => {
+    if (message?.type === "prowess-devtools:interrupt" && Object.keys(message).length === 1) handler("IPC");
+  };
+  if (process.send) { process.on("message", onMessage); process.channel?.unref(); }
+  return () => {
+    for (const s of ["SIGINT", "SIGTERM", "SIGHUP"]) process.off(s, handler);
+    process.off("message", onMessage);
+  };
 }
 
 function overall(runRecord) {

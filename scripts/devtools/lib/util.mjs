@@ -120,10 +120,10 @@ export function groupAlive(pgid) {
   if (process.platform === "win32") return processAlive(pgid);
   try { process.kill(-pgid, 0); return true; } catch (e) { return e.code === "EPERM"; }
 }
-/** Signals a whole process tree: the process group on POSIX, `taskkill /T` on Windows. */
+/** Signals a whole process tree: the process group on POSIX, `taskkill /T /F` on Windows (console children require force). */
 export function killTree(pid, signal = "SIGTERM") {
   if (!Number.isInteger(pid) || pid <= 0) return;
-  if (process.platform === "win32") { run("taskkill", ["/PID", String(pid), "/T", ...(signal === "SIGKILL" ? ["/F"] : [])]); return; }
+  if (process.platform === "win32") { run("taskkill", ["/PID", String(pid), "/T", "/F"]); return; }
   try { process.kill(-pid, signal); } catch { /* already gone */ }
 }
 

@@ -1,5 +1,6 @@
 // DEV-WO1 packaging: unique, checksummed delivery; incremental bundle recovered in a repository holding only the base;
 // an empty repository refuses it; an earlier delivery is never overwritten; coverage after the verified commit is stated.
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -35,6 +36,11 @@ test("package: manifest, checksums, explicit head ref, verified recovery, no ove
     const [sum, file] = line.split(/ {2}/);
     assert.equal(createHash("sha256").update(readFileSync(path.join(dir, file))).digest("hex"), sum, file);
   }
+  const extracted = path.join(fx.base, "evidence extraite ✓");
+  mkdirSync(extracted);
+  const untar = spawnSync("tar", ["-xzf", "-"], { cwd: extracted, input: readFileSync(path.join(dir, "evidence.tar.gz")), encoding: "utf8" });
+  assert.equal(untar.status, 0, untar.stderr);
+  assert.deepEqual(readFileSync(path.join(extracted, "run.json")), readFileSync(path.join(fx.state, "runs", runId, "run.json")), "archive preserves exact evidence bytes through Unicode paths");
   const bundleRefs = sh(fx.repo, "git", ["bundle", "list-heads", path.join(dir, "fixture-delivery.bundle")]);
   assert.match(bundleRefs, new RegExp(`^${head} refs/heads/main$`, "m"), "the delivery head is an explicit ref");
   assert.match(readFileSync(path.join(dir, "verification-report.md"), "utf8"), /documentation-only changes after the verified commit/);

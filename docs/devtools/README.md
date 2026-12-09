@@ -81,8 +81,14 @@ expired) ends the run INCOMPLETE (exit 3) naming the holder; a run whose snapsho
 only in the snapshot; the control harness restores its files on SIGINT/SIGTERM/SIGHUP, and the runner restores the
 snapshot if anything is left. `--jobs N` runs only `parallel-safe` checks with disjoint resources together (default 1).
 
-**Interruption and resume.** Ctrl-C / SIGTERM terminates every running process tree (TERM, then KILL after a grace
-period), records the attempts as `INTERRUPTED`, releases locks and exits 130. `resume --run <id>` refuses while the
+**Interruption and resume.** A handled Ctrl-C (or POSIX SIGTERM) terminates every running process tree, records the
+attempts as `INTERRUPTED`, restores the snapshot, releases locks and exits 130. POSIX sends TERM then KILL after a
+grace period. Windows stops the check tree with `taskkill /T /F`; a hard-stopped control cannot restore itself, so the
+runner performs and records that restoration. A supervisor that starts the CLI with a Node IPC channel may send
+exactly `{ "type": "prowess-devtools:interrupt" }` to request the same cleanup. No socket or arbitrary command is
+accepted. The Windows self-tests use this supervisor request, not an emulated POSIX signal. Sending
+`process.kill(pid, "SIGTERM")` on Windows kills the runner unconditionally: that is a crash, handled by conservative
+resume, not graceful interruption. `resume --run <id>` refuses while the
 runner or any recorded process group is alive (`--terminate-orphans` stops them and records it), marks attempts a
 crashed runner left running as `INTERRUPTED` with **uncertain cleanup**, refuses a dirty snapshot unless
 `--restore-snapshot`, re-runs every check that is not provably reusable (and every database check if the test database
@@ -149,7 +155,8 @@ fresh repository holding only the base history must verify it, fetch the ref, ma
 
 Tested on Linux (Node 22, pnpm 9.15.9, PostgreSQL 16), with fixture repositories, state directories and outputs whose
 paths contain spaces and non-ASCII characters. The code uses argument vectors, `path` APIs and `taskkill /T` on Windows,
-but **Windows has not been executed**; treat Windows support as unverified until the self-tests pass there.
+but **Windows acceptance has not passed yet**; real hosted runs exposed platform defects now under repair.
+See `docs/reports/dev-wo1-hosted-verification.md`. Windows support remains unverified until all required checks pass.
 
 ## Adding checks
 

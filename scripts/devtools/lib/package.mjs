@@ -18,7 +18,8 @@
  * the ref, compare commit and tree, `git fsck --full`; and an empty repository must REFUSE the incremental bundle.
  * Works without GitHub.
  */
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { closeSync, openSync, copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadRegistry, renderStatus, validateRegistry } from "./registry.mjs";
@@ -77,8 +78,14 @@ export async function packageRun({ root, runId, out, pack = null, packOrigin = n
   try {
     const archive = path.join(tmp, "evidence.tar.gz");
     const entries = ["run.json", "report.md", "logs", "reports", "artifacts"].filter((e) => existsSync(path.join(record.dir, e)));
-    const t = run("tar", ["-czf", archive, "-C", record.dir, ...entries]);
-    if (t.status !== 0) throw new Error(`tar failed: ${t.stderr}`);
+    // Windows tar loses Unicode in path arguments. Node opens the destination
+    // using its wide-path API; tar receives only fixed ASCII entries and writes
+    // to stdout. Its working directory is also passed by Node, not via tar -C.
+    const fd = openSync(archive, "wx");
+    try {
+      const t = spawnSync("tar", ["-czf", "-", ...entries], { cwd: record.dir, stdio: ["ignore", fd, "pipe"], encoding: "utf8", timeout: 120_000, windowsHide: true });
+      if (t.status !== 0) throw new Error(`tar failed: ${t.stderr || t.error?.message}`);
+    } finally { closeSync(fd); }
     put("evidence.tar.gz", readFileSync(archive));
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 

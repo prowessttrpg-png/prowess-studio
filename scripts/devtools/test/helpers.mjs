@@ -37,6 +37,7 @@ export function fixtureRepo(t) {
   trace("copy runner fixture");
   cpSync(path.join(DEVTOOLS, "test/fixtures/runner"), repo, { recursive: true, filter: () => true });
   trace("copied runner fixture");
+  writeFileSync(path.join(repo, ".gitattributes"), "* text eol=lf\n");
   writeFileSync(path.join(repo, "tracked.txt"), "pristine\n");
   writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "fixture", private: true, engines: { node: ">=20.0.0" } }));
   writeFileSync(path.join(repo, ".gitignore"), "node_modules/\n");
@@ -53,8 +54,13 @@ export function devtools(fx, args, env = {}) {
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 export function devtoolsAsync(fx, args, env = {}) {
-  return spawn(process.execPath, [CLI, ...args, "--repo", fx.repo], { cwd: fx.repo, env: { ...fx.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  return spawn(process.execPath, [CLI, ...args, "--repo", fx.repo], { cwd: fx.repo, env: { ...fx.env, ...env }, stdio: ["ignore", "pipe", "pipe", "ipc"] });
 }
 export const runIdOf = (out) => (out.match(/\b(run-\d{8}T\d{6}Z-[0-9a-f]{6})\b/) ?? [])[1];
 export const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
 export const waitFor = async (pred, ms = 30_000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await pred()) return true; await new Promise((r) => setTimeout(r, 200)); } return false; };
+
+export function interrupt(child) {
+  if (process.platform === "win32") child.send({ type: "prowess-devtools:interrupt" });
+  else child.kill("SIGTERM");
+}

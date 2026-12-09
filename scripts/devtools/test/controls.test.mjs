@@ -1,11 +1,11 @@
-// DEV-WO1: a negative control interrupted while its mutation is on disk restores the file itself (the shared harness),
-// exits non-zero, and the runner records INTERRUPTED — the snapshot is clean without the runner having to restore it.
+// DEV-WO1: interruption restores a mutation byte-for-byte and records INTERRUPTED. POSIX uses the harness
+// signal handler; Windows hard-stops the check tree and the runner records its snapshot restoration.
 import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { spawnSync } from "node:child_process";
-import { DEVTOOLS, REPO, devtools, devtoolsAsync, runIdOf, sh, tempDir, trace, waitFor } from "./helpers.mjs";
+import { DEVTOOLS, REPO, devtools, devtoolsAsync, runIdOf, sh, interrupt, tempDir, trace, waitFor } from "./helpers.mjs";
 
 function controlsRepo(t) {
   const base = tempDir(t);
@@ -16,6 +16,7 @@ function controlsRepo(t) {
   cpSync(path.join(DEVTOOLS, "test/fixtures/controls"), repo, { recursive: true, filter: () => true });
   trace("copied controls fixture");
   cpSync(path.join(REPO, "scripts/lib/control-harness.mjs"), path.join(repo, "lib/control-harness.mjs"));
+  writeFileSync(path.join(repo, ".gitattributes"), "* text eol=lf\n");
   writeFileSync(path.join(repo, "rule.txt"), "strict\n");
   writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "fixture", private: true }));
   sh(repo, "git", ["init", "-q", "-b", "main"]);
@@ -31,7 +32,7 @@ test("the control passes normally and leaves the tree as it was", (t) => {
   assert.equal(r.status, 0, r.stderr + r.stdout);
 });
 
-test("SIGTERM during a mutation: the harness restores the file and exits 130; the run is INTERRUPTED", async (t) => {
+test("interruption during a mutation restores the file and exits 130; the run is INTERRUPTED", async (t) => {
   const fx = controlsRepo(t);
   const marker = path.join(fx.base, "mutation-running");
   const child = devtoolsAsync(fx, ["verify", "--recipes", "recipes.json", "--check", "controls:fixture"], { FIXTURE_MUTATION_MARKER: marker });
@@ -39,16 +40,21 @@ test("SIGTERM during a mutation: the harness restores the file and exits 130; th
   child.stdout.on("data", (d) => { out += d; });
   child.stderr.on("data", (d) => { out += d; });
   assert.ok(await waitFor(() => existsSync(marker), 60_000), "the mutation guard is running");
-  child.kill("SIGTERM");
+  interrupt(child);
   const code = await new Promise((r) => child.on("close", r));
   assert.equal(code, 130, out);
   const run = JSON.parse(readFileSync(path.join(fx.state, "runs", runIdOf(out), "run.json"), "utf8"));
   const attempt = run.checks["controls:fixture"].attempts[0];
   assert.equal(attempt.status, "INTERRUPTED");
-  assert.deepEqual(attempt.restoredFiles, [], "the harness restored the file itself; the runner had nothing to restore");
+  if (process.platform === "win32") {
+    assert.ok(attempt.restoredFiles.some((f) => f.includes("rule.txt")), "hard-stopped Windows control is restored by the runner");
+    assert.match(attempt.reason, /interrupted by IPC/);
+  } else {
+    assert.deepEqual(attempt.restoredFiles, [], "the harness restored the file itself; the runner had nothing to restore");
+  }
   assert.equal(readFileSync(path.join(run.snapshot.path, "rule.txt"), "utf8"), "strict\n");
   const log = readFileSync(path.join(run.dir, attempt.log.path), "utf8");
-  assert.match(log, /interrupted by SIGTERM; every mutated file restored/);
+  if (process.platform !== "win32") assert.match(log, /interrupted by SIGTERM; every mutated file restored/);
   assert.equal(readFileSync(path.join(fx.repo, "rule.txt"), "utf8"), "strict\n", "the developer checkout never changed");
 });
 
