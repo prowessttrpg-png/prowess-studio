@@ -49,7 +49,7 @@ The results are in the DEV-WO1 verification report.
   same, placed inside the ARCANE_RANK arm, with the same guard.
 - **Superseded in part.** M5-I157 says "under either Authority". For AUTHORITY_RANK rules W2-C28 supersedes that.
   The replacement requirement had no unit test or control; only the RULES-WO2 pack proof covered it. Added:
-  - `packages/prowess-game/src/rules-wo2-condition-capacity.test.ts`:
+  - `packages/prowess-db/tests/unit/rules-wo2-condition-capacity.test.ts`:
     - Affinity Authority reads the governing Affinity's rank.
     - The ranks are never combined, and the other Authority's rank is never used. Example: Arcana EXPERT with
       Evocation TRAINED gives 1 under Affinity Authority and 2 under Arcane Authority.

@@ -14,7 +14,7 @@ import { runControls, vitestGuard } from "./lib/control-harness.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const vitest = (pkgDir, args) => vitestGuard(root, pkgDir, args, { timeout: 180_000 });
 const golden = (pattern) => vitest("packages/prowess-game", ["src/construction-legality-golden.test.ts", "-t", pattern]);
-const conditionCapacity = vitest("packages/prowess-game", ["src/rules-wo2-condition-capacity.test.ts"]);
+const conditionCapacity = vitest("packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-condition-capacity.test.ts"]);
 const contracts = (pattern) => vitest("packages/prowess-game", ["src/construction-legality-contracts.test.ts", "-t", pattern]);
 const staticWo5 = (pattern) => vitest("apps/studio", ["tests/unit/m5-wo5-static.test.ts", "-t", pattern]);
 const staticWo1 = (pattern) => vitest("apps/studio", ["tests/unit/m5-wo1-static.test.ts", "-t", pattern]);

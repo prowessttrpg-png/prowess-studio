@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CONSTRUCTION_RULE_PAYLOAD, constructionFixture, spellOf } from "./testing/construction-fixtures.js";
-import { failing, runConstruction } from "./testing/construction-run.js";
+import { CONSTRUCTION_RULE_PAYLOAD, constructionFixture, spellOf } from "../../../prowess-game/src/testing/construction-fixtures.js";
+import { failing, runConstruction } from "../../../prowess-game/src/testing/construction-run.js";
 
 /**
  * RULES-WO2 W2-C28 (owner decision, checkpoint 19) — the replacement requirement for M5-I157 under an AUTHORITY_RANK
@@ -8,6 +8,9 @@ import { failing, runConstruction } from "./testing/construction-run.js";
  * the governing Affinity's rank under Affinity Authority (Trained 1, Expert 2, Master 3); the two ranks are never
  * combined, and the rank of the other Authority is never used. Under the shipped ARCANE_RANK rule M5-I157 is unchanged
  * (construction-legality-golden.test.ts §74–§76).
+ *
+ * It lives in the db unit tests, beside the existing importers of the game's test fixtures, so the frozen M5 source set
+ * (packages/prowess-game/src, pinned by the M6 gates) is unchanged.
  *
  * Added by DEV-WO1 verification maintenance: before this file the AUTHORITY_RANK legality branch was proven only by the
  * RULES-WO2 pack proof, so no negative control could guard it. M5-WO5 controls §152c / §152d mutate that branch.
