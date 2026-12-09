@@ -21,7 +21,7 @@
         ]
       },
       "dependsOn": [],
-      "proposedOwner": "proposed: RULES-WO2 checkpoint 24 (first task, before new content)",
+      "proposedOwner": "proposed: RULES-WO2 checkpoint 24 (closed by DEV-WO1 verification maintenance)",
       "blocker": null,
       "checks": [
         "controls:M5-WO5",
@@ -30,11 +30,45 @@
         "controls:M6-WO7",
         "controls:M6-WO8"
       ],
-      "closureEvidence": "each script retargeted to the current code with the same guarded behaviour, then every control in it caught and restored (full-local); each script currently stops at its first stale anchor, so later anchors in the same script are unchecked",
-      "note": "Found by DEV-WO1 full-local run run-20261208T053617Z-5ea933 on ce47aeb; pre-existing on RULES-WO2 head 79ef75e (DEV-WO1 changed no file these anchors read). Anchors changed by 7f96da9 (cp19), 8a282f2 (cp18), 8bdab90/52930ff, c3737e5 (cp14), ea2ac12/c3737e5. Checkpoints 14-23 ran only selected control scripts.",
+      "closureEvidence": "each script retargeted with the same guarded behaviour (docs/devtools/control-maintenance-dev-wo1.md); anchor audit 0 stale; every mutation caught and restored in run-20261209T001032Z-fbd234 and in the final full-local run",
+      "note": "Found by DEV-WO1 full-local run run-20261208T053617Z-5ea933 on ce47aeb; pre-existing on RULES-WO2 head 79ef75e (DEV-WO1 changed no file these anchors read). Anchors changed by 7f96da9 (cp19), 8a282f2 (cp18), 8bdab90/52930ff, c3737e5 (cp14), ea2ac12/c3737e5. Checkpoints 14-23 ran only selected control scripts. Closed by DEV-WO1 verification maintenance (6e57c3d, 0efa286): M5-WO5 31, M6-WO4 37, M6-WO5 34, M6-WO7 68, M6-WO8 36.",
       "status": {
         "authoring": "n/a",
-        "validation": "missing",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      }
+    },
+    {
+      "id": "RW2-W2-C25-PATH-CONTROL",
+      "title": "W2-C25 Authority-scoped prerequisites: no code-level negative control guards the path rule (all on one Authority, never mixed)",
+      "kind": "verification",
+      "sources": {
+        "sections": []
+      },
+      "decisions": [
+        "W2-C25"
+      ],
+      "locations": {
+        "calculation": [
+          "packages/prowess-game/src/character/eligibility.ts"
+        ],
+        "tests": [
+          "scripts/rules-wo2-negative-controls.mjs"
+        ]
+      },
+      "dependsOn": [],
+      "proposedOwner": "proposed: RULES-WO2 (with W2-C25)",
+      "blocker": null,
+      "checks": [
+        "controls:RULES-WO2"
+      ],
+      "closureEvidence": "a unit test of metOnSomePath with scoped requirements met on different Authorities (must be INELIGIBLE) and a control mutating that rule, caught",
+      "note": "Recorded by DEV-WO1 while repairing M6-WO4 control 34 (equivalent protection kept). Today covered by content / parse controls 82, 85, 87 and end to end by the RULES-WO2 pack proof.",
+      "status": {
+        "authoring": "n/a",
+        "validation": "partial",
         "calculation": "n/a",
         "livePlay": "n/a",
         "distribution": "n/a"

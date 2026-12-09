@@ -102,16 +102,16 @@
         "devtools:self-test"
       ],
       "blocker": null,
-      "closureEvidence": "package + recovery verified; full-local run on the final code commit",
+      "closureEvidence": "package + verified recovery; full-local on the final code commit with every runnable check passing (hosted / Windows tracked by DEV-HOSTED-CI / DEV-WINDOWS)",
       "status": {
         "authoring": "done",
-        "validation": "partial",
+        "validation": "done",
         "calculation": "n/a",
         "livePlay": "n/a",
         "distribution": "pending"
       },
       "decisions": [],
-      "note": "Full-local run-20261208T053617Z-5ea933 on code commit ce47aeb: 110 passed, 5 failed, 2 unavailable (offline schema engine), 3 pending Windows. The 5 failures are pre-existing stale mutation anchors in earlier-milestone control scripts (RW2-STALE-CONTROL-ANCHORS), not DEV-WO1 changes; validation stays partial until they pass."
+      "note": "Acceptance: full-local run-20261209T073556Z-c93ce5 on 4bbf8f1 — 115 passed, 0 failed; 2 UNAVAILABLE (schema engine), 3 PENDING_WINDOWS. The five stale control scripts were repaired first (docs/devtools/control-maintenance-dev-wo1.md). Report: docs/reports/dev-wo1-acceptance.md."
     },
     {
       "id": "DEV-HOSTED-CI",

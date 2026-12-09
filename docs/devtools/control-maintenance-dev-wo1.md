@@ -31,7 +31,12 @@ populated.
 - the file is restored byte for byte;
 - the whole tree is checked at the end.
 
-The results are in the DEV-WO1 verification report.
+Results:
+
+- Runner run `run-20261209T001032Z-fbd234` (the five repaired scripts) passed 20/20 checks.
+- The final full-local run `run-20261209T073556Z-c93ce5` on `4bbf8f1` passed all 31 control scripts: M5-WO5 31/31,
+  M6-WO4 37/37, M6-WO5 34/34, M6-WO7 68/68 and M6-WO8 36/36 caught and restored.
+- Full report: `docs/reports/dev-wo1-acceptance.md`.
 
 ## The five controls
 

@@ -1,3 +1,9 @@
+> **SUPERSEDED by `docs/reports/dev-wo1-acceptance.md`.** Kept as delivered in `dev-wo1-f7ce8df` (that package is
+> unchanged). Known errors, corrected there (§6): its DEV01–DEV16 numbering was reconstructed and does not match the
+> work order (`docs/work-registry/DEV-WO1-work-order.md`); it attributed the invalid pass to the *demo upgrade* proof —
+> the invalid passes were the **upgrade** proof's, in runs `30c877` and `36891f` (now recorded as superseded); and it
+> left the five stale control scripts unrepaired.
+
 # DEV-WO1 — Development automation: verification report
 
 **Status: delivered locally, not complete.** The four stages (A–D) are built and their own checks pass. The full-local
