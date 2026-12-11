@@ -90,17 +90,48 @@ export function runControls({
   const expected = process.env.PROWESS_EXPECT_CONTROLS;
   if (expected !== undefined) assert.equal(controls.length, Number(expected), `${title}: control inventory changed (expected ${expected}, found ${controls.length})`);
   const abs = (file) => path.join(root, file);
+  // DEV-WO1: PROWESS_CONTROLS_ANCHOR_AUDIT=1 applies every mutation to the pristine text IN MEMORY only (nothing is
+  // written, no guard runs) and reports every control whose mutation cannot be applied or changes nothing, instead of
+  // stopping at the first. It proves nothing about catching: a normal run is still required.
+  if (process.env.PROWESS_CONTROLS_ANCHOR_AUDIT === "1") {
+    const problems = [];
+    for (const { name, file, mutate } of controls) {
+      try {
+        const original = readFileSync(abs(file), "utf8");
+        if (mutate(original) === original) problems.push(`${name}: mutation changed nothing`);
+      } catch (error) {
+        problems.push(`${name}: ${String(error.message).split("\n")[0]}`);
+      }
+    }
+    for (const p of problems) console.log(`ANCHOR ${p}`);
+    console.log(`${title} anchor audit: ${controls.length - problems.length} of ${controls.length} mutations apply; nothing written, no guard run.`);
+    if (problems.length) process.exitCode = 1;
+    return { controls: controls.length, anchorProblems: problems.length };
+  }
   const before = treeState(root);
   const originals = new Map();
   const green = new Set(); // guard keys with a green baseline on the pristine tree
   const stats = { controls: controls.length, baselineRuns: 0, mutationRuns: 0, restoreRuns: 0 };
   const requireGreen = (guard, label, phase) => {
-    const result = guard();
+    const result = observe(guard());
+    if (interrupted) throw new Error(`${title}: interrupted by ${interrupted} during the ${phase} guard of ${label}`);
     assert.equal(result.status, 0, `${phase} guard is not green for ${label}:\n${result.stdout}${result.stderr}`);
     if (emptyBaseline) assert.doesNotMatch(result.stdout, emptyBaseline, `${phase} guard selected no tests for ${label}`);
   };
+  // DEV-WO1: a SIGINT / SIGTERM / SIGHUP sent to this process group (for example by a verification runner) must not
+  // leave a mutation behind. Guards run synchronously, so a listener alone would never fire in time: the interruption
+  // is detected from the guard itself (its child was ended by that signal), the `finally` blocks below restore every
+  // file, and the process exits 130 — an interrupted control run is never reported as passed. The listener only
+  // stops Node's default immediate exit, so the restore can happen.
+  let interrupted = null;
+  const signals = ["SIGINT", "SIGTERM", "SIGHUP"];
+  const onSignal = (signal) => { interrupted ??= signal; };
+  for (const s of signals) process.on(s, onSignal);
+  const observe = (result) => { if (result && signals.includes(result.signal)) interrupted ??= result.signal; return result; };
+  const stopIfInterrupted = () => { if (interrupted) throw new Error(`${title}: interrupted by ${interrupted}; restoring every mutated file`); };
   try {
     for (const control of controls) {
+      stopIfInterrupted();
       const { name, file, mutate, guard } = control;
       assert.equal(typeof guard, "function", `${name}: guard missing`);
       if (!originals.has(file)) originals.set(file, readFileSync(abs(file), "utf8"));
@@ -116,7 +147,8 @@ export function runControls({
       assert.notEqual(mutated, original, `${name}: mutation changed nothing`);
       writeFileSync(abs(file), mutated);
       try {
-        const result = guard();
+        const result = observe(guard());
+        stopIfInterrupted();
         stats.mutationRuns += 1;
         assert.notEqual(result.status, 0, `control was NOT caught: ${name}`);
         assert.match(`${result.stdout}${result.stderr}`, control.expect ?? defaultExpect, `control failed for infrastructure rather than behaviour: ${name}\n${result.stdout}${result.stderr}`);
@@ -133,6 +165,12 @@ export function runControls({
     if (after) after();
   } finally {
     for (const [file, text] of originals) writeFileSync(abs(file), text);
+    for (const s of signals) process.off(s, onSignal);
+    if (interrupted) {
+      for (const [file, text] of originals) if (readFileSync(abs(file), "utf8") !== text) console.error(`${file} was NOT restored after ${interrupted}`);
+      console.error(`${title}: interrupted by ${interrupted}; every mutated file restored`);
+      process.exit(130);
+    }
   }
   for (const [file, text] of originals) assert.equal(readFileSync(abs(file), "utf8"), text, `${file} was not restored byte-for-byte`);
   assert.equal(treeState(root), before, `${title}: the working tree differs from its state before the controls (residue or unexpected file)`);

@@ -1,0 +1,11 @@
+{
+  "$comment": "DEV-WO1 control-harness interruption fixture.",
+  "version": 1,
+  "placeholders": ["reportsDir", "artifactsDir", "runDir", "snapshot", "migrateScript", "commit"],
+  "resources": { "fs:source-mutation": "fixture" },
+  "environments": {},
+  "ciSetupCommands": [],
+  "checks": [
+    { "id": "controls:fixture", "description": "one real control", "steps": [{ "argv": ["node", "fixture-controls.mjs"], "env": { "PROWESS_EXPECT_CONTROLS": "1" } }], "tools": ["node", "git"], "effect": "mutating", "resources": ["fs:source-mutation"], "concurrency": "exclusive", "timeoutSec": 120, "profiles": ["full-local"] }
+  ]
+}

@@ -82,7 +82,9 @@ const rows = [
   ["11 obligatory Performance consumes ordinary capacity", CONDITIONS, replaceNode(CONDITIONS, "compileDurationConditions", "consumesSlot: cr.consumesSlot", "consumesSlot: true"), game, /Performance TRAINED|Performance EXPERT|Performance MASTER/],
   ["12 unfinished draft consumes an active slot", REPO, replaceNode(REPO, "insertSignatureSpellDraft", 'status: "DRAFT"', 'status: "ACTIVE"'), database, /creates a choices-only DRAFT/],
   ["13 invalid rebuild replaces the current revision", REPO, replaceNode(REPO, "finalizeSignatureSpell", "!decision.ok", "false"), database, /invalid rebuild cannot append/],
-  ["14 shared Spell and Maneuver capacity bypassed", REPO, initializer(REPO, "finalizeSignatureSpell", "usedSlots", "0"), database, /OTHER ACTIVE roster|shared capacity exhaustion/],
+  // DEV-WO1 retarget (RULES-WO2 W2-G14, c3737e5): the shared count `usedSlots` became the typed roster `others` (its
+  // length is the used-slot count); an empty roster bypasses the shared Spell and Maneuver capacity exactly as `0` did.
+  ["14 shared Spell and Maneuver capacity bypassed", REPO, initializer(REPO, "finalizeSignatureSpell", "others", "[]"), database, /OTHER ACTIVE roster|shared capacity exhaustion/],
   ["15 stale draft version accepted", REPO, replaceNode(REPO, "casAbility", "stored.lockVersion !== expected", "false"), database, /refuses stale draft and finalize versions/],
   ["16 derived AP persisted on immutable revisions", "packages/prowess-db/prisma/schema.prisma", addPriceColumn, architecture, /D-I099 I111 I119 persisted models/],
   ["17 authoritative AP calculated in React", BUILDER, append("export const localManeuverPrice = (baseApCost: number) => baseApCost - 1;"), architecture, /D-I116 I117 no Maneuver frontend/],

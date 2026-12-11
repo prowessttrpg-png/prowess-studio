@@ -1,0 +1,138 @@
+{
+  "$comment": "DEV-WO1 generation pilot input: REVIEWED records that reproduce four shipped Maneuver Conditions (already populated at checkpoint 23), plus one UNRESOLVED marker (Cannot Move This Turn, M5-SC-043) that must never become a publishable record. Not new content; the 108 pending catalogue rows are NOT here.",
+  "version": 1,
+  "kind": "maneuver-condition",
+  "compareWith": [
+    "content/core-playtest/b3-maneuver.json"
+  ],
+  "records": [
+    {
+      "key": "maneuver.condition.stationary",
+      "name": "Stationary",
+      "review": {
+        "status": "REVIEWED",
+        "by": "M5-WO9 shipped module, reconciled at RULES-WO2 checkpoint 22",
+        "rulings": [
+          "M5-SC-012",
+          "M5-SC-025"
+        ]
+      },
+      "source": {
+        "section": "s2020"
+      },
+      "restriction": "STATIONARY",
+      "discount": {
+        "ap": 1
+      },
+      "appliesTo": "ANY_MANEUVER",
+      "runtime": {
+        "key": "STATIONARY",
+        "fact": "runtime.stationary",
+        "atLeast": 1
+      },
+      "incompatibleWith": [
+        "MUST_MOVE_FIRST"
+      ],
+      "rulesText": "Maneuver Condition (Stationary; s2020), copied unchanged from the shipped M5-WO9 module (rulings M5-SC-012, M5-SC-025)."
+    },
+    {
+      "key": "maneuver.condition.must_move_first",
+      "name": "Must Move First",
+      "review": {
+        "status": "REVIEWED",
+        "by": "M5-WO9 shipped module, reconciled at RULES-WO2 checkpoint 22",
+        "rulings": [
+          "M5-SC-012",
+          "M5-SC-025"
+        ]
+      },
+      "source": {
+        "section": "s2020"
+      },
+      "restriction": "MUST_MOVE_FIRST",
+      "discount": {
+        "ap": 1
+      },
+      "appliesTo": "ANY_MANEUVER",
+      "runtime": {
+        "key": "MOVE_TEN_FEET_FIRST",
+        "fact": "runtime.feetMovedBefore",
+        "atLeast": 10
+      },
+      "incompatibleWith": [
+        "STATIONARY",
+        "CANNOT_MOVE_THIS_TURN"
+      ],
+      "rulesText": "Maneuver Condition (Must Move First; s2020), copied unchanged from the shipped M5-WO9 module (rulings M5-SC-012, M5-SC-025)."
+    },
+    {
+      "key": "maneuver.condition.no_counter_action",
+      "name": "No Counter Action",
+      "review": {
+        "status": "REVIEWED",
+        "by": "M5-WO9 shipped module, reconciled at RULES-WO2 checkpoint 22",
+        "rulings": [
+          "M5-SC-012",
+          "M5-SC-025"
+        ]
+      },
+      "source": {
+        "section": "s2020"
+      },
+      "restriction": "NO_COUNTER_ACTION",
+      "discount": {
+        "apOrMp": {
+          "ap": 1,
+          "mp": 3
+        }
+      },
+      "appliesTo": "ANY_MANEUVER",
+      "runtime": {
+        "key": "NO_COUNTER_ACTION",
+        "fact": "runtime.no_counter_action",
+        "atLeast": 1
+      },
+      "incompatibleWith": [],
+      "rulesText": "Maneuver Condition (No Counter Action; s2020), copied unchanged from the shipped M5-WO9 module (rulings M5-SC-012, M5-SC-025)."
+    },
+    {
+      "key": "maneuver.condition.target_unaware",
+      "name": "Target Unaware",
+      "review": {
+        "status": "REVIEWED",
+        "by": "M5-WO9 shipped module, reconciled at RULES-WO2 checkpoint 22",
+        "rulings": [
+          "M5-SC-012",
+          "M5-SC-025"
+        ]
+      },
+      "source": {
+        "section": "s2020"
+      },
+      "restriction": "TARGET_UNAWARE",
+      "discount": {
+        "ap": 2
+      },
+      "appliesTo": "CREATURE_TARGET",
+      "runtime": {
+        "key": "TARGET_UNAWARE",
+        "fact": "runtime.target_unaware",
+        "atLeast": 1
+      },
+      "incompatibleWith": [],
+      "rulesText": "Maneuver Condition (Target Unaware; s2020), copied unchanged from the shipped M5-WO9 module (rulings M5-SC-012, M5-SC-025)."
+    },
+    {
+      "key": "maneuver.condition.cannot_move_this_turn",
+      "name": "Cannot Move This Turn",
+      "review": {
+        "status": "UNRESOLVED",
+        "decision": "M5-SC-043"
+      },
+      "source": {
+        "section": "s2099",
+        "entry": "s2099.t1r5"
+      }
+    }
+  ]
+}

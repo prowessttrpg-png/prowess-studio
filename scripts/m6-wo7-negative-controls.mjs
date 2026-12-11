@@ -96,7 +96,9 @@ const controls = [
   ["41 M5-SC-052 Mana Lock amount guessed", CONTENT("active-magic.ts"), replace('  manaLock: { amount: null, conflictKey: "M5-SC-052" },', '  manaLock: { amount: 5, conflictKey: "M5-SC-052" },'), game],
   ["42 M5-SC-053 Channel MP timing guessed", CONTENT("active-magic.ts"), replace("mpPaymentTiming: null,", 'mpPaymentTiming: "ON_CAST",'), studio],
   // ---- Roster and finalization (M6-I089 … M6-I091) ----
-  ["43 Draft consumes a Signature slot", REPO, replace('count({ where: { characterId, status: "ACTIVE", id: { not: abilityId } } })', "count({ where: { characterId, id: { not: abilityId } } })"), studio],
+  //      DEV-WO1 retarget (RULES-WO2 W2-G14 typed Signature capacity, c3737e5): the other ACTIVE abilities are now read with
+  //      their kind (findMany) instead of counted; dropping the ACTIVE filter still lets a DRAFT consume a slot.
+  ["43 Draft consumes a Signature slot", REPO, replace('findMany({ where: { characterId, status: "ACTIVE", id: { not: abilityId } }', "findMany({ where: { characterId, id: { not: abilityId } }"), studio],
   ["44 invalid Draft finalized", SERVICE, replace('      if (e.state === "VALID" || e.state === "VALID_WITH_RUNTIME_DEFERRED") return { ok: true, payload:', '      if (e.state !== "INCOMPLETE") return { ok: true, payload:'), studio],
   ["45 over-capacity accepted", ADAPTER, replace("    signature: { usedSlots: request.usedSlots,", "    signature: { usedSlots: 0,"), studio],
   ["46 concurrent finalization overfills (no Character lock)", REPO, replace('::uuid FOR UPDATE`;', "::uuid`;"), studio],

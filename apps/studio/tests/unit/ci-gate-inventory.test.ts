@@ -27,7 +27,7 @@ describe("CI gate inventory (M5-CLOSEOUT-03)", () => {
       "scripts/m5-wo2-negative-controls.mjs": 18,
       "scripts/m5-wo3-negative-controls.mjs": 21,
       "scripts/m5-wo4-negative-controls.mjs": 34,
-      "scripts/m5-wo5-negative-controls.mjs": 29,
+      "scripts/m5-wo5-negative-controls.mjs": 31,
       "scripts/m5-wo6-negative-controls.mjs": 16,
       "scripts/m5-wo7-negative-controls.mjs": 22,
       "scripts/m5-wo8-negative-controls.mjs": 8,
@@ -40,7 +40,7 @@ describe("CI gate inventory (M5-CLOSEOUT-03)", () => {
       "scripts/m6-wo2-negative-controls.mjs": 18,
       "scripts/m6-wo3-negative-controls.mjs": 28,
       "scripts/m6-wo4-negative-controls.mjs": 37,
-      "scripts/m6-wo5-negative-controls.mjs": 33,
+      "scripts/m6-wo5-negative-controls.mjs": 34,
       "scripts/m6-wo6-negative-controls.mjs": 53,
       "scripts/m6-wo7-negative-controls.mjs": 68,
       "scripts/m6-wo8-negative-controls.mjs": 36,
@@ -54,7 +54,7 @@ describe("CI gate inventory (M5-CLOSEOUT-03)", () => {
       "scripts/rules-wo1-negative-controls.mjs": 13,
       "scripts/rules-wo2-negative-controls.mjs": 110,
     });
-    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(869);
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(872); // DEV-WO1: M6-WO5 control 14 split into 14 / 14b (W2-G27); M5-WO5 §152c / §152d (W2-C28)
     expect(inventory.gates.length).toBe(49); // + RULES-WO1, RULES-WO2
   });
 

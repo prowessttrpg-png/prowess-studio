@@ -49,7 +49,12 @@ try {
     const url = new URL(expected);
     url.pathname = "/" + name;
     urls[role] = url.toString();
-    const deploy = spawnSync(process.execPath, [prisma, "migrate", "deploy"], {
+    // PROWESS_MIGRATE_SCRIPT (optional): a local script that applies the same migration chain to a database name, for
+    // environments without the Prisma schema engine (DEV-WO1: scripts/devtools/bin/migrate-test-db.sh). CI uses
+    // `prisma migrate deploy`.
+    const deploy = process.env.PROWESS_MIGRATE_SCRIPT
+      ? spawnSync("bash", [process.env.PROWESS_MIGRATE_SCRIPT, name], { cwd: root, stdio: "inherit", timeout: 300_000 })
+      : spawnSync(process.execPath, [prisma, "migrate", "deploy"], {
       cwd: path.join(root, "packages/prowess-db"), env: { ...process.env, DATABASE_URL: urls[role] }, stdio: "inherit", timeout: 120_000,
     });
     assert.equal(deploy.status, 0, `Migrations failed for ${role}`);

@@ -1,0 +1,1106 @@
+{
+  "$comment": "DEV-WO1 verification recipes (version 1). Hand-authored checks below; every permanent suite, gate, control script and non-vitest check of scripts/ci/gates.json is DERIVED from that inventory by scripts/devtools/lib/recipes.mjs, so local runs and CI verify the same gates. Steps are explicit argument vectors; the only substitutions are the allowlisted placeholders {reportsDir} {artifactsDir} {runDir} {snapshot} {migrateScript} {input:NAME}. See docs/devtools/README.md.",
+  "version": 1,
+  "placeholders": [
+    "reportsDir",
+    "artifactsDir",
+    "runDir",
+    "snapshot",
+    "migrateScript",
+    "commit"
+  ],
+  "resources": {
+    "db:prowess_studio_test": "The shared test database named by apps/studio/.env.test and the Playwright web server. Exclusive; reset before every check that CI runs on a fresh database.",
+    "db:disposable": "Proof scripts that create and drop their own uniquely named *_test databases on a loopback host. Safe to share.",
+    "port:3100": "The Studio production server used by Playwright and DIST-WO2 --browser.",
+    "fs:source-mutation": "A check that edits tracked source (negative / mutation controls). Exclusive; runs only in the run's snapshot worktree, which is verified clean (and restored if necessary) afterwards.",
+    "fs:build-output": "Writes ignored build output (dist/, .next/, generated/) in the snapshot."
+  },
+  "environments": {
+    "ci-job": {
+      "APP_URL": "http://127.0.0.1:3100",
+      "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/prowess_studio_test",
+      "LOG_LEVEL": "warn",
+      "DEVELOPMENT_MODE": "false"
+    }
+  },
+  "ciSetupCommands": [
+    "pnpm install --frozen-lockfile",
+    "pnpm run db:generate",
+    "pnpm --filter \"@prowess/model\" --filter \"@prowess/ui\" --filter \"@prowess/import\" --filter \"@prowess/rules\" --filter \"@prowess/game\" --filter \"@prowess/db\" run build",
+    "pnpm run db:migrate:deploy",
+    "psql -h localhost -U postgres -d postgres -c \"CREATE DATABASE prowess_studio_dev;\"",
+    "psql -h localhost -U postgres -d postgres -c \"CREATE DATABASE prowess_studio_test;\"",
+    "until pg_isready -h localhost -p 5432 -U postgres > /dev/null 2>&1; do sleep 2; done",
+    "pnpm --filter \"@prowess/studio\" exec playwright install --with-deps chromium",
+    "pnpm --filter \"@prowess/studio\" exec playwright install-deps chromium",
+    "echo \"version=$(node -p \"require('./apps/studio/node_modules/@playwright/test/package.json').version\")\" >> \"$GITHUB_OUTPUT\"",
+    "node scripts/ci/collect-reports.mjs",
+    "node scripts/ci/require-success.mjs",
+    "choco install nsis.install --version=3.12.0 --yes --no-progress"
+  ],
+  "checks": [
+    {
+      "id": "prep:install",
+      "description": "Resolve dependencies in the snapshot from the lockfile (no lockfile change).",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile",
+            "--prefer-offline"
+          ]
+        }
+      ],
+      "tools": [
+        "node",
+        "pnpm"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "fs:build-output"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 900,
+      "profiles": [
+        "focused",
+        "full-local"
+      ],
+      "impact": [
+        "**"
+      ],
+      "source": "ci.yml#*: Install dependencies (frozen lockfile)",
+      "ci": [
+        "pnpm install --frozen-lockfile"
+      ]
+    },
+    {
+      "id": "prep:prisma-generate",
+      "description": "Generate the Prisma client (PRISMA-GENERATE). With the offline-schema-engine adaptation the CLI is told not to fetch the schema engine, which generation does not use.",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "db:generate"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:install"
+      ],
+      "tools": [
+        "node",
+        "pnpm"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "fs:build-output"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 300,
+      "profiles": [
+        "focused",
+        "full-local"
+      ],
+      "impact": [
+        "**"
+      ],
+      "source": "gates.json#checks/PRISMA-GENERATE",
+      "ci": [
+        "pnpm run db:generate"
+      ]
+    },
+    {
+      "id": "prep:build-packages",
+      "description": "Build the workspace packages exactly as every CI job does before its tests.",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@prowess/model",
+            "--filter",
+            "@prowess/ui",
+            "--filter",
+            "@prowess/import",
+            "--filter",
+            "@prowess/rules",
+            "--filter",
+            "@prowess/game",
+            "--filter",
+            "@prowess/db",
+            "run",
+            "build"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:prisma-generate"
+      ],
+      "tools": [
+        "node",
+        "pnpm"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "fs:build-output"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 900,
+      "profiles": [
+        "focused",
+        "full-local"
+      ],
+      "impact": [
+        "**"
+      ],
+      "source": "ci.yml#*: Build workspace packages",
+      "ci": [
+        "pnpm --filter \"@prowess/model\" --filter \"@prowess/ui\" --filter \"@prowess/import\" --filter \"@prowess/rules\" --filter \"@prowess/game\" --filter \"@prowess/db\" run build"
+      ]
+    },
+    {
+      "id": "devtools:self-test",
+      "description": "DEV-WO1 development automation self-tests: runner faults (failing child, interruption, stale inputs, missing logs, dirty control worktree), registry validation, WO2 accounting, the Condition generation pilot, packaging and recovery. Fixtures run in temporary repositories whose paths contain spaces and Unicode.",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "--test",
+            "--test-concurrency=1",
+            "scripts/devtools/test/*.test.mjs"
+          ],
+          "env": {
+            "PROWESS_DEVTOOLS_REQUIRE_BUILD": "1"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "git"
+      ],
+      "effect": "read-only",
+      "resources": [],
+      "concurrency": "parallel-safe",
+      "timeoutSec": 1200,
+      "profiles": [
+        "focused",
+        "full-local"
+      ],
+      "impact": [
+        "scripts/devtools/**",
+        "scripts/lib/control-harness.mjs",
+        "docs/work-registry/**",
+        "docs/content/rules-wo2/entry-ledger.csv",
+        "docs/content/rules-wo2/entry-summary.json",
+        "docs/content/rules-wo2/decision-register.md",
+        "content/core-playtest/b3-maneuver.json",
+        "package.json",
+        ".github/workflows/ci.yml",
+        "docs/devtools/**"
+      ],
+      "source": "gates.json#checks/DEV-WO1-DEVTOOLS",
+      "ci": [
+        "node --test --test-concurrency=1 \"scripts/devtools/test/*.test.mjs\""
+      ]
+    },
+    {
+      "id": "db:validate",
+      "description": "Prisma schema validation (PRISMA-VALIDATE).",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "db:validate"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:install"
+      ],
+      "tools": [
+        "node",
+        "pnpm"
+      ],
+      "effect": "read-only",
+      "resources": [],
+      "concurrency": "parallel-safe",
+      "timeoutSec": 300,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "packages/prowess-db/prisma/**",
+        "packages/prowess-db/prisma.config.ts"
+      ],
+      "source": "gates.json#checks/PRISMA-VALIDATE",
+      "ci": [
+        "pnpm run db:validate"
+      ]
+    },
+    {
+      "id": "db:migrate-test",
+      "description": "Apply the migration chain to a fresh prowess_studio_test (PRISMA-MIGRATE). Never touches the developer's prowess_studio_dev; CI additionally migrates its own disposable dev database.",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "{migrateScript}",
+            "--reset",
+            "prowess_studio_test"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:prowess_studio_test"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 600,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "packages/prowess-db/prisma/**"
+      ],
+      "source": "gates.json#checks/PRISMA-MIGRATE",
+      "ci": [
+        "pnpm run db:migrate:deploy"
+      ]
+    },
+    {
+      "id": "db:schema-drift",
+      "description": "Schema drift check — migrations vs schema.prisma (PRISMA-DRIFT). Needs the Prisma schema engine.",
+      "steps": [
+        {
+          "argv": [
+            "./node_modules/.bin/prisma",
+            "migrate",
+            "diff",
+            "--from-config-datasource",
+            "--to-schema",
+            "prisma/schema.prisma",
+            "--exit-code"
+          ],
+          "cwd": "packages/prowess-db",
+          "env": {
+            "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/prowess_studio_test"
+          }
+        }
+      ],
+      "needs": [
+        "db:migrate-test"
+      ],
+      "tools": [
+        "node",
+        "postgres",
+        "prisma-schema-engine"
+      ],
+      "effect": "read-only",
+      "resources": [
+        "db:prowess_studio_test"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 300,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "packages/prowess-db/prisma/**"
+      ],
+      "source": "gates.json#checks/PRISMA-DRIFT",
+      "ci": [
+        "./node_modules/.bin/prisma migrate diff \\"
+      ]
+    },
+    {
+      "id": "db:guard-reset",
+      "description": "Guarded reset of the test database through the vetted entrypoint (TEST-DB-GUARD-RESET). Needs the Prisma schema engine.",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "db:reset:test"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "pnpm",
+        "postgres",
+        "prisma-schema-engine"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:prowess_studio_test"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 600,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "packages/prowess-db/scripts/reset-test-db.mjs",
+        "packages/prowess-db/src/testDatabaseGuard.ts"
+      ],
+      "source": "gates.json#checks/TEST-DB-GUARD-RESET",
+      "ci": [
+        "pnpm run db:reset:test"
+      ]
+    },
+    {
+      "id": "db:guard-refusal",
+      "description": "The reset safety guard refuses a non-test target (TEST-DB-GUARD-REFUSAL). Locally the target is a NON-EXISTENT non-test database name, so even a broken guard cannot reset the developer's prowess_studio_dev.",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "db:reset:test"
+          ],
+          "env": {
+            "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/prowess_studio_dev_devtools_guard_probe"
+          },
+          "expect": {
+            "exitCode": "nonzero",
+            "output": "test database|refus|Refus|guard"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "pnpm"
+      ],
+      "effect": "read-only",
+      "resources": [],
+      "concurrency": "parallel-safe",
+      "timeoutSec": 300,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "packages/prowess-db/scripts/reset-test-db.mjs",
+        "packages/prowess-db/src/testDatabaseGuard.ts"
+      ],
+      "source": "gates.json#checks/TEST-DB-GUARD-REFUSAL",
+      "ci": [
+        "DATABASE_URL=\"postgresql://postgres:postgres@localhost:5432/prowess_studio_dev\" pnpm run db:reset:test"
+      ]
+    },
+    {
+      "id": "static:desktop-tests",
+      "description": "DIST-WO1 desktop boundary node tests (the first command of the DIST-WO1 desktop step).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "--test",
+            "scripts/distribution/prototype-evidence.test.mjs",
+            "scripts/distribution/desktop/desktop-boundary.test.mjs",
+            "scripts/distribution/desktop/installed-upgrade.test.mjs"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "git"
+      ],
+      "effect": "read-only",
+      "resources": [],
+      "concurrency": "parallel-safe",
+      "timeoutSec": 900,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/**"
+      ],
+      "source": "ci.yml#static: DIST-WO1 desktop boundary and mutation controls",
+      "ci": [
+        "node --test scripts/distribution/prototype-evidence.test.mjs scripts/distribution/desktop/desktop-boundary.test.mjs scripts/distribution/desktop/installed-upgrade.test.mjs"
+      ]
+    },
+    {
+      "id": "proof:dist-wo2-transfer",
+      "description": "DIST-WO2 — independent PostgreSQL content pack transfer (disposable databases).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-dist-wo2-transfer.mjs"
+          ],
+          "env": {
+            "PROWESS_DIST_WO2_EVIDENCE_DIR": "{artifactsDir}/dist-wo2"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-dist-wo2-transfer.mjs",
+        "packages/prowess-db/src/**",
+        "packages/prowess-game/src/**",
+        "packages/prowess-db/prisma/**"
+      ],
+      "artifacts": [
+        "{artifactsDir}/dist-wo2"
+      ],
+      "source": "gates.json#checks/DIST-WO2-TRANSFER",
+      "ci": [
+        "node scripts/distribution/verify-dist-wo2-transfer.mjs"
+      ]
+    },
+    {
+      "id": "proof:pre-m7-wo1-transfer",
+      "description": "PRE-M7-WO1 — Strength → Armor across machines, restart and restore (disposable databases).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-pre-m7-wo1-transfer.mjs"
+          ],
+          "env": {
+            "PROWESS_PM7_EVIDENCE_DIR": "{artifactsDir}/pre-m7-wo1"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-pre-m7-wo1-transfer.mjs",
+        "packages/prowess-db/src/**",
+        "packages/prowess-game/src/**",
+        "packages/prowess-db/prisma/**"
+      ],
+      "source": "ci.yml#db-api: PRE-M7-WO1 — Strength → Armor across machines, restart and restore",
+      "ci": [
+        "node scripts/distribution/verify-pre-m7-wo1-transfer.mjs"
+      ]
+    },
+    {
+      "id": "proof:m7-wo1-encounter-restore",
+      "description": "M7-WO1 — encounters across restart and whole-workspace restore (disposable databases).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-m7-wo1-encounter-restore.mjs"
+          ],
+          "env": {
+            "PROWESS_M7_EVIDENCE_DIR": "{artifactsDir}/m7-wo1"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-m7-wo1-encounter-restore.mjs",
+        "packages/prowess-db/src/**",
+        "packages/prowess-game/src/**",
+        "packages/prowess-db/prisma/**"
+      ],
+      "source": "ci.yml#db-api: M7-WO1 — encounters across restart and whole-workspace restore",
+      "ci": [
+        "node scripts/distribution/verify-m7-wo1-encounter-restore.mjs"
+      ]
+    },
+    {
+      "id": "proof:rules-wo1-transfer",
+      "description": "RULES-WO1 — new rule kinds across packs, restart, restore and upgrade (disposable databases).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-rules-wo1-transfer.mjs"
+          ],
+          "env": {
+            "PROWESS_RW1_EVIDENCE_DIR": "{artifactsDir}/rules-wo1"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "timeoutSec": 2400,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-rules-wo1-transfer.mjs",
+        "packages/prowess-db/src/**",
+        "packages/prowess-game/src/**",
+        "packages/prowess-db/prisma/**"
+      ],
+      "source": "ci.yml#db-api: RULES-WO1 — new rule kinds across packs, restart, restore and upgrade",
+      "ci": [
+        "node scripts/distribution/verify-rules-wo1-transfer.mjs"
+      ]
+    },
+    {
+      "id": "proof:rules-wo2-pack",
+      "description": "RULES-WO2 — Core rules candidate pack: reproducible preparation (publishes a candidate Release in a DISPOSABLE source database), install, replay, restart, restore. The candidate pack is an artifact.",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-rules-wo2-pack.mjs"
+          ],
+          "env": {
+            "PROWESS_RW2_EVIDENCE_DIR": "{artifactsDir}/rules-wo2-pack"
+          }
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "timeoutSec": 5400,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-rules-wo2-pack.mjs",
+        "scripts/content/**",
+        "scripts/playtest/**",
+        "content/**",
+        "packages/prowess-db/src/**",
+        "packages/prowess-game/src/**",
+        "packages/prowess-db/prisma/**"
+      ],
+      "artifacts": [
+        "{artifactsDir}/rules-wo2-pack/prowess-core-candidate.prowesspack",
+        "{artifactsDir}/rules-wo2-pack/rules-wo2-pack-evidence.json"
+      ],
+      "source": "ci.yml#db-api: RULES-WO2 — Core rules candidate pack",
+      "ci": [
+        "node scripts/distribution/verify-rules-wo2-pack.mjs"
+      ]
+    },
+    {
+      "id": "proof:rules-wo2-upgrade",
+      "description": "RULES-WO2 — the candidate pack after upgrading from the released application (local proof; the installed Windows proof is windows-upgrade). Needs a prepared checkout of the released build and the candidate pack from proof:rules-wo2-pack.",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-rules-wo2-upgrade.mjs"
+          ],
+          "env": {
+            "PROWESS_PREVIOUS_BUILD_DIR": "{input:PROWESS_PREVIOUS_BUILD_DIR}",
+            "PROWESS_RW2_PACK": "{artifactsDir}/rules-wo2-pack/prowess-core-candidate.prowesspack",
+            "PROWESS_RW2_EVIDENCE_DIR": "{artifactsDir}/rules-wo2-upgrade"
+          }
+        }
+      ],
+      "needs": [
+        "proof:rules-wo2-pack"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "inputs": [
+        {
+          "name": "PROWESS_PREVIOUS_BUILD_DIR",
+          "kind": "directory",
+          "fingerprint": "git-head",
+          "description": "a checkout of the released build named by scripts/distribution/upgrade-baseline.json, dependencies installed and packages built"
+        }
+      ],
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-rules-wo2-upgrade.mjs",
+        "packages/prowess-db/prisma/**",
+        "content/**"
+      ],
+      "source": "local proof (not a ci.yml step)",
+      "ci": []
+    },
+    {
+      "id": "proof:rules-wo2-demo-upgrade",
+      "description": "RULES-WO2 — the released Demo upgrade path (0.1.0 backup, 0.1.2 and 0.1.3 packs, onward, restart, restore). Needs the released inputs named below. Both applications run as production servers of their own builds, so this commit's production build comes first.",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-rules-wo2-demo-upgrade.mjs"
+          ],
+          "env": {
+            "PROWESS_DEMO_010_BACKUP": "{input:PROWESS_DEMO_010_BACKUP}",
+            "PROWESS_DEMO_010_DIR": "{input:PROWESS_DEMO_010_DIR}",
+            "PROWESS_DEMO_012_PACK": "{input:PROWESS_DEMO_012_PACK}",
+            "PROWESS_PREVIOUS_BUILD_DIR": "{input:PROWESS_PREVIOUS_BUILD_DIR}",
+            "PROWESS_PREVIOUS_PACKAGE_MANIFEST": "{input:PROWESS_PREVIOUS_PACKAGE_MANIFEST}",
+            "PROWESS_DEMO_PACK": "{input:PROWESS_DEMO_PACK}",
+            "PROWESS_RW2_EVIDENCE_DIR": "{artifactsDir}/rules-wo2-demo-upgrade"
+          }
+        }
+      ],
+      "needs": [
+        "e2e:build-production"
+      ],
+      "tools": [
+        "node",
+        "postgres"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable",
+        "fs:build-output"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "inputs": [
+        {
+          "name": "PROWESS_DEMO_010_BACKUP",
+          "kind": "file",
+          "fingerprint": "sha256",
+          "description": "the released 0.1.0 Demo workspace backup"
+        },
+        {
+          "name": "PROWESS_DEMO_010_DIR",
+          "kind": "directory",
+          "fingerprint": "git-head",
+          "description": "a prepared checkout of the 0.1.0 build"
+        },
+        {
+          "name": "PROWESS_DEMO_012_PACK",
+          "kind": "file",
+          "fingerprint": "sha256",
+          "description": "the released 0.1.2 Demo pack"
+        },
+        {
+          "name": "PROWESS_PREVIOUS_BUILD_DIR",
+          "kind": "directory",
+          "fingerprint": "git-head",
+          "description": "a prepared checkout of the released 0.1.3 build"
+        },
+        {
+          "name": "PROWESS_PREVIOUS_PACKAGE_MANIFEST",
+          "kind": "file",
+          "fingerprint": "sha256",
+          "description": "prototype.json of the installed released package"
+        },
+        {
+          "name": "PROWESS_DEMO_PACK",
+          "kind": "file",
+          "fingerprint": "sha256",
+          "description": "that package's Demo.prowesspack, unchanged"
+        }
+      ],
+      "timeoutSec": 2400,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-rules-wo2-demo-upgrade.mjs",
+        "scripts/distribution/desktop/**",
+        "packages/prowess-db/prisma/**",
+        "content/**"
+      ],
+      "source": "local proof (not a ci.yml step)",
+      "ci": []
+    },
+    {
+      "id": "e2e:build-production",
+      "description": "The one production build of this commit (BUILD-PRODUCTION): every workspace package, then Next.js.",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "build"
+          ]
+        }
+      ],
+      "needs": [
+        "prep:build-packages"
+      ],
+      "tools": [
+        "node",
+        "pnpm"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "fs:build-output"
+      ],
+      "concurrency": "exclusive",
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "apps/studio/**",
+        "packages/**"
+      ],
+      "source": "gates.json#checks/BUILD-PRODUCTION",
+      "ci": [
+        "pnpm build"
+      ],
+      "environment": "ci-job"
+    },
+    {
+      "id": "e2e:dist-wo2-browser",
+      "description": "DIST-WO2 — production browser content pack transfer (DIST-WO2-BROWSER).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/distribution/verify-dist-wo2-transfer.mjs",
+            "--browser"
+          ],
+          "env": {
+            "PROWESS_DIST_WO2_EVIDENCE_DIR": "{artifactsDir}/dist-wo2-browser"
+          }
+        }
+      ],
+      "needs": [
+        "e2e:build-production",
+        "db:migrate-test"
+      ],
+      "tools": [
+        "node",
+        "postgres",
+        "chromium"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:disposable",
+        "db:prowess_studio_test",
+        "port:3100"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "freshDatabase": true,
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "scripts/distribution/verify-dist-wo2-transfer.mjs",
+        "apps/studio/**",
+        "packages/prowess-db/src/**"
+      ],
+      "source": "gates.json#checks/DIST-WO2-BROWSER",
+      "ci": [
+        "node scripts/distribution/verify-dist-wo2-transfer.mjs --browser"
+      ]
+    },
+    {
+      "id": "e2e:playwright",
+      "description": "The COMPLETE Playwright suite (E2E) against the production build, as CI runs it (CI=1: one worker, one retry, forbidOnly).",
+      "steps": [
+        {
+          "argv": [
+            "pnpm",
+            "run",
+            "test:e2e"
+          ],
+          "env": {
+            "PROWESS_E2E_PREBUILT": "1",
+            "CI": "1"
+          }
+        }
+      ],
+      "needs": [
+        "e2e:build-production",
+        "db:migrate-test"
+      ],
+      "tools": [
+        "node",
+        "pnpm",
+        "postgres",
+        "chromium"
+      ],
+      "effect": "mutating",
+      "resources": [
+        "db:prowess_studio_test",
+        "db:disposable",
+        "port:3100"
+      ],
+      "concurrency": "exclusive",
+      "environment": "ci-job",
+      "freshDatabase": true,
+      "timeoutSec": 7200,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "apps/studio/**",
+        "packages/**",
+        "scripts/distribution/rules-wo2-e2e-world.mjs",
+        "content/**"
+      ],
+      "artifacts": [
+        "apps/studio/playwright-report/results.json"
+      ],
+      "source": "gates.json#checks/E2E",
+      "ci": [
+        "pnpm run test:e2e"
+      ]
+    },
+    {
+      "id": "e2e:m6-wo12-browser-evidence",
+      "description": "M6-WO12 browser evidence read from the Playwright JSON report of e2e:playwright (M6-WO12-BROWSER-EVIDENCE).",
+      "steps": [
+        {
+          "argv": [
+            "node",
+            "scripts/ci/verify-browser-evidence.mjs",
+            "M6-WO12"
+          ]
+        }
+      ],
+      "needs": [
+        "e2e:playwright"
+      ],
+      "tools": [
+        "node"
+      ],
+      "effect": "read-only",
+      "resources": [],
+      "concurrency": "parallel-safe",
+      "timeoutSec": 300,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "apps/studio/**"
+      ],
+      "source": "gates.json#checks/M6-WO12-BROWSER-EVIDENCE",
+      "ci": [
+        "node scripts/ci/verify-browser-evidence.mjs M6-WO12"
+      ]
+    },
+    {
+      "id": "windows:package",
+      "description": "DIST-WO1 — build the Windows x64 installer (DIST-WO1-WINDOWS-PACKAGE).",
+      "steps": [
+        {
+          "argv": [
+            "pwsh",
+            "./scripts/distribution/build-windows-installer.ps1"
+          ]
+        }
+      ],
+      "availability": "windows-only",
+      "tools": [
+        "pwsh",
+        "nsis"
+      ],
+      "platforms": [
+        "win32"
+      ],
+      "effect": "mutating",
+      "resources": [],
+      "concurrency": "exclusive",
+      "timeoutSec": 2700,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "**"
+      ],
+      "source": "gates.json#checks/DIST-WO1-WINDOWS-PACKAGE",
+      "ci": [
+        "./scripts/distribution/build-windows-installer.ps1"
+      ]
+    },
+    {
+      "id": "windows:installed",
+      "description": "DIST-WO1 — verify the installed Windows artifact (DIST-WO1-INSTALLED-ARTIFACT).",
+      "steps": [
+        {
+          "argv": [
+            "pwsh",
+            "{input:PROWESS_WINDOWS_ARTIFACT}/verify-windows-installer.ps1",
+            "-ArtifactDirectory",
+            "{input:PROWESS_WINDOWS_ARTIFACT}",
+            "-ExpectedCommit",
+            "{commit}",
+            "-BuildRunner"
+          ]
+        }
+      ],
+      "needs": [
+        "windows:package"
+      ],
+      "availability": "windows-only",
+      "tools": [
+        "pwsh"
+      ],
+      "platforms": [
+        "win32"
+      ],
+      "effect": "mutating",
+      "resources": [],
+      "concurrency": "exclusive",
+      "timeoutSec": 1800,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "**"
+      ],
+      "source": "gates.json#checks/DIST-WO1-INSTALLED-ARTIFACT",
+      "ci": [
+        "-ExpectedCommit $env:GITHUB_SHA -BuildRunner"
+      ],
+      "inputs": [
+        {
+          "name": "PROWESS_WINDOWS_ARTIFACT",
+          "kind": "directory",
+          "fingerprint": "tree-sha256",
+          "description": "the installer directory produced by windows:package (CI artifact prowess-windows-x64-<commit>)"
+        }
+      ]
+    },
+    {
+      "id": "windows:upgrade",
+      "description": "Installed Windows upgrade proof (windows-upgrade job).",
+      "steps": [
+        {
+          "argv": [
+            "pwsh",
+            "{input:PROWESS_WINDOWS_ARTIFACT}/verify-windows-upgrade.ps1",
+            "-CandidateArtifact",
+            "{input:PROWESS_WINDOWS_ARTIFACT}",
+            "-ExpectedCommit",
+            "{commit}",
+            "-BuildRunner"
+          ]
+        }
+      ],
+      "needs": [
+        "windows:package"
+      ],
+      "availability": "windows-only",
+      "tools": [
+        "pwsh"
+      ],
+      "platforms": [
+        "win32"
+      ],
+      "effect": "mutating",
+      "resources": [],
+      "concurrency": "exclusive",
+      "timeoutSec": 3600,
+      "profiles": [
+        "full-local"
+      ],
+      "impact": [
+        "**"
+      ],
+      "source": "ci.yml#windows-upgrade: Installed upgrade proof",
+      "ci": [
+        "verify-windows-upgrade.ps1",
+        "upgrade-baseline.json' -Raw",
+        "\\prowess-baseline\" -Recurse",
+        "./baseline-src/scripts/distribution/build-windows-installer.ps1"
+      ],
+      "inputs": [
+        {
+          "name": "PROWESS_WINDOWS_ARTIFACT",
+          "kind": "directory",
+          "fingerprint": "tree-sha256",
+          "description": "the installer directory produced by windows:package (CI artifact prowess-windows-x64-<commit>)"
+        }
+      ]
+    }
+  ]
+}

@@ -59,7 +59,11 @@ const controls = [
   // ---- Exact Release and the one profile (M6-I045, M6-I052) ----
   // 14 · The sheet uses the latest Release.
   //      (Since M6-WO6 the sheet loads the Character through loadEquippedCharacter — the same exact-Release read.)
-  ["sheet uses latest Release", SERVICE, replace("  const state = await loadEquippedCharacter(id);", "  const state = await loadEquippedCharacter(await latestCharacterRelease(id));"), studio],
+  //      DEV-WO1 retarget (RULES-WO2 W2-G27, 6511b78): a sheet view now prepares its state once in sheet-request.ts and
+  //      the service falls back to its own read for writes (play state). Both reads must stay the exact-Release read, so
+  //      the one control became two: 14 the prepared read every sheet view uses, 14b the service's fallback read.
+  ["sheet uses latest Release", "packages/prowess-db/src/character/sheet-request.ts", replace("  const equipped = await loadEquippedCharacter(characterId);", "  const equipped = await loadEquippedCharacter(await latestCharacterRelease(characterId));"), studio],
+  ["14b sheet fallback read uses latest Release", SERVICE, replace("request?.equipped ?? (await loadEquippedCharacter(id));", "request?.equipped ?? (await loadEquippedCharacter(await latestCharacterRelease(id)));"), studio],
   // 15 · The sheet rebuilds the profile itself.
   ["sheet rebuilds the mechanical profile", GAME, append("export const sheetProfile = (r: Parameters<typeof buildCharacterSheetMechanics>[0]) => buildCharacterMechanicalProfile({ bundle: r.bundle, ruleset: r.ruleset, character: { creation: {} as never, level: 1, history: [] } });"), studio],
   // 16 · Performance omitted despite being in the Release.

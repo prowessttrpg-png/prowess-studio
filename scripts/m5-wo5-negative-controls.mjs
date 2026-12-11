@@ -14,6 +14,7 @@ import { runControls, vitestGuard } from "./lib/control-harness.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const vitest = (pkgDir, args) => vitestGuard(root, pkgDir, args, { timeout: 180_000 });
 const golden = (pattern) => vitest("packages/prowess-game", ["src/construction-legality-golden.test.ts", "-t", pattern]);
+const conditionCapacity = vitest("packages/prowess-db", ["--config", "vitest.unit.config.ts", "tests/unit/rules-wo2-condition-capacity.test.ts"]);
 const contracts = (pattern) => vitest("packages/prowess-game", ["src/construction-legality-contracts.test.ts", "-t", pattern]);
 const staticWo5 = (pattern) => vitest("apps/studio", ["tests/unit/m5-wo5-static.test.ts", "-t", pattern]);
 const staticWo1 = (pattern) => vitest("apps/studio", ["tests/unit/m5-wo1-static.test.ts", "-t", pattern]);
@@ -109,7 +110,9 @@ const controls = [
   {
     name: "§152 Casting Condition capacity granted by Affinity rank under Affinity Authority",
     file: LEGALITY,
-    mutate: replaceOnce(".capacity : martialRow.conditionCapacity;", '.capacity + (path === "AFFINITY_AUTHORITY" ? baseEffects : 0) : martialRow.conditionCapacity;'),
+    // DEV-WO1 retarget (RULES-WO2 W2-C28, 7f96da9): the ARCANE_RANK branch is now the inner arm of the Authority-rank
+    // choice. Under an ARCANE_RANK rule (the M5 content) an Affinity rank still grants no Casting Condition capacity.
+    mutate: replaceOnce(".capacity) : martialRow.conditionCapacity;", '.capacity + (path === "AFFINITY_AUTHORITY" ? baseEffects : 0)) : martialRow.conditionCapacity;'),
     guard: golden("§74"),
   },
   {
@@ -117,6 +120,20 @@ const controls = [
     file: CONTENT,
     mutate: rule((p) => void (p.spell.castingConditions.ranks = p.spell.castingConditions.ranks.map((r) => ({ ...r, capacity: r.capacity + 1 })))),
     guard: CONTENT_RULES,
+  },
+  // DEV-WO1: the replacement requirement of RULES-WO2 W2-C28 (owner, checkpoint 19). Under an AUTHORITY_RANK rule
+  // M5-I157 is superseded: capacity follows the chosen Authority's rank and the ranks are never combined.
+  {
+    name: "§152c W2-C28 Affinity Authority reads Arcane Rank for Casting Condition capacity under an AUTHORITY_RANK rule",
+    file: LEGALITY,
+    mutate: replaceOnce("const conditionRank = byAffinity ? access.rank : arcaneRank;", "const conditionRank = arcaneRank;"),
+    guard: conditionCapacity,
+  },
+  {
+    name: "§152d W2-C28 Affinity and Arcane ranks combined for Casting Condition capacity under Affinity Authority",
+    file: LEGALITY,
+    mutate: replaceOnce("x.rankKey === conditionRank)?.capacity ?? 0)", "x.rankKey === conditionRank)?.capacity ?? 0) + (R.spell.castingConditions.ranks.find((x) => x.rankKey === arcaneRank)?.capacity ?? 0)"),
+    guard: conditionCapacity,
   },
   // ---- Stacking (§153–§155) -------------------------------------------------------------------------------------------
   {

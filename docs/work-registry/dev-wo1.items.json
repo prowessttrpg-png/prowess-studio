@@ -1,0 +1,163 @@
+{
+  "$comment": "DEV-WO1 work items (authored).",
+  "version": 1,
+  "workOrder": "DEV-WO1",
+  "items": [
+    {
+      "id": "DEV-A-INVENTORY",
+      "title": "Stage A: base verified, automation inventory, recipes and evidence schema, doctor and plan",
+      "kind": "tooling",
+      "locations": {
+        "tooling": [
+          "scripts/devtools/recipes.json",
+          "scripts/devtools/lib/doctor.mjs",
+          "scripts/devtools/lib/plan.mjs",
+          "docs/devtools/automation-inventory.md"
+        ]
+      },
+      "checks": [
+        "devtools:self-test"
+      ],
+      "blocker": null,
+      "closureEvidence": "doctor/plan output on checkpoint-23 content; recipe validation and CI coverage tests",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "pending"
+      },
+      "decisions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "DEV-B-RUNNER",
+      "title": "Stage B: fixed-snapshot runner, evidence, interruption, conservative resume, fault tests",
+      "kind": "tooling",
+      "dependsOn": [
+        "DEV-A-INVENTORY"
+      ],
+      "locations": {
+        "tooling": [
+          "scripts/devtools/lib/runner.mjs",
+          "scripts/devtools/lib/report.mjs",
+          "scripts/devtools/test/runner.test.mjs",
+          "scripts/devtools/test/controls.test.mjs"
+        ]
+      },
+      "checks": [
+        "devtools:self-test"
+      ],
+      "blocker": null,
+      "closureEvidence": "fault tests: failing child, interruption, crash + orphan, stale inputs, recipe change, missing log, dirty control worktree, lock contention",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "pending"
+      },
+      "decisions": []
+    },
+    {
+      "id": "DEV-C-STATUS-PILOT",
+      "title": "Stage C: registry and status reports; Maneuver Condition generation pilot on existing records",
+      "kind": "tooling",
+      "dependsOn": [
+        "DEV-B-RUNNER"
+      ],
+      "locations": {
+        "tooling": [
+          "scripts/devtools/lib/registry.mjs",
+          "docs/work-registry/work-orders.json"
+        ]
+      },
+      "checks": [
+        "devtools:self-test"
+      ],
+      "blocker": null,
+      "closureEvidence": "B3 2,122 / 5,196 reproduced; registry fault tests; deterministic pilot with independent scenarios",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "pending"
+      },
+      "decisions": []
+    },
+    {
+      "id": "DEV-D-PACKAGE-ACCEPT",
+      "title": "Stage D: packaging and recovery automation; affected checks and the full-local profile on the final code commit",
+      "kind": "tooling",
+      "dependsOn": [
+        "DEV-C-STATUS-PILOT"
+      ],
+      "locations": {
+        "tooling": [
+          "scripts/devtools/cli.mjs"
+        ]
+      },
+      "checks": [
+        "devtools:self-test"
+      ],
+      "blocker": null,
+      "closureEvidence": "package + verified recovery; full-local on the final code commit with every runnable check passing (hosted / Windows tracked by DEV-HOSTED-CI / DEV-WINDOWS)",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "pending"
+      },
+      "decisions": [],
+      "note": "Acceptance: full-local run-20261209T073556Z-c93ce5 on 4bbf8f1 — 115 passed, 0 failed; 2 UNAVAILABLE (schema engine), 3 PENDING_WINDOWS. The five stale control scripts were repaired first (docs/devtools/control-maintenance-dev-wo1.md). Report: docs/reports/dev-wo1-acceptance.md."
+    },
+    {
+      "id": "DEV-HOSTED-CI",
+      "title": "Hosted CI run of the DEV-WO1 commit (no GitHub access in this session)",
+      "kind": "verification",
+      "dependsOn": [
+        "DEV-D-PACKAGE-ACCEPT"
+      ],
+      "blocker": {
+        "kind": "external",
+        "refs": [
+          "GitHub authorization (owner)"
+        ]
+      },
+      "closureEvidence": "a green hosted CI run on the same commit",
+      "status": {
+        "authoring": "n/a",
+        "validation": "pending",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      },
+      "decisions": []
+    },
+    {
+      "id": "DEV-WINDOWS",
+      "title": "Windows execution of the workflow and the Windows CI jobs",
+      "kind": "verification",
+      "dependsOn": [
+        "DEV-D-PACKAGE-ACCEPT"
+      ],
+      "blocker": {
+        "kind": "external",
+        "refs": [
+          "a Windows runner"
+        ]
+      },
+      "closureEvidence": "devtools self-tests and windows-* jobs on Windows",
+      "status": {
+        "authoring": "n/a",
+        "validation": "pending",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "n/a"
+      },
+      "decisions": []
+    }
+  ]
+}

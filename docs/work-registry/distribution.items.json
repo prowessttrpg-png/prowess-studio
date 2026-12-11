@@ -1,0 +1,95 @@
+{
+  "$comment": "Distribution requirements mapped to existing recipe checks (authored).",
+  "version": 1,
+  "workOrder": "DIST",
+  "items": [
+    {
+      "id": "DIST-WO2-TRANSFER",
+      "title": "Content pack transfer between independent PostgreSQL workspaces",
+      "kind": "distribution",
+      "checks": [
+        "proof:dist-wo2-transfer",
+        "e2e:dist-wo2-browser"
+      ],
+      "blocker": null,
+      "closureEvidence": "transfer proof and browser transfer on the commit",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "done"
+      },
+      "decisions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "DIST-RULES-WO2-PACK",
+      "title": "RULES-WO2 Core candidate pack: reproducible preparation, install, replay, restart, restore",
+      "kind": "distribution",
+      "checks": [
+        "proof:rules-wo2-pack",
+        "proof:rules-wo2-upgrade",
+        "proof:rules-wo2-demo-upgrade"
+      ],
+      "blocker": null,
+      "closureEvidence": "pack proof; local upgrade and Demo upgrade proofs (need released inputs)",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "partial"
+      },
+      "decisions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "DIST-WO1-WINDOWS-INSTALLER",
+      "title": "Windows installer build, installed-artifact checks and installed upgrade",
+      "kind": "distribution",
+      "checks": [
+        "windows:package",
+        "windows:installed",
+        "windows:upgrade"
+      ],
+      "blocker": {
+        "kind": "external",
+        "refs": [
+          "Windows runner (CI windows-* jobs)"
+        ]
+      },
+      "closureEvidence": "windows-package, windows-installed and windows-upgrade green on the commit",
+      "status": {
+        "authoring": "done",
+        "validation": "pending",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "pending"
+      },
+      "decisions": [],
+      "dependsOn": []
+    },
+    {
+      "id": "DIST-RESTORE-PROOFS",
+      "title": "Workspace restart / restore proofs (PRE-M7-WO1, M7-WO1, RULES-WO1)",
+      "kind": "distribution",
+      "checks": [
+        "proof:pre-m7-wo1-transfer",
+        "proof:m7-wo1-encounter-restore",
+        "proof:rules-wo1-transfer"
+      ],
+      "blocker": null,
+      "closureEvidence": "the three proofs on the commit",
+      "status": {
+        "authoring": "done",
+        "validation": "done",
+        "calculation": "n/a",
+        "livePlay": "n/a",
+        "distribution": "done"
+      },
+      "decisions": [],
+      "dependsOn": []
+    }
+  ]
+}
